@@ -1,0 +1,129 @@
+import type { Page, Locator } from '@playwright/test';
+
+export interface MedianData {
+  readonly characters: Record<string, { medians: number[][][] }>;
+}
+
+/** Lee las medianas de un carácter desde el paquete publicado (datos reales de Make Me a Hanzi). */
+export async function medianasDe(page: Page, caracter: string): Promise<number[][][]> {
+  return page.evaluate(async (ch) => {
+    const response = await fetch('/content/hsk1/caracteres.json');
+    const json = (await response.json()) as MedianData;
+    return json.characters[ch]?.medians ?? [];
+  }, caracter);
+}
+
+/**
+ * Dibuja un carácter siguiendo sus medianas. Hanzi Writer usa un cuadro de 1024 unidades
+ * con el eje y hacia arriba y un desplazamiento de 124 unidades (CHARACTER_BOUNDS).
+ */
+export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: number[][][], pasos = 8): Promise<void> {
+  const box = await lienzo.boundingBox();
+  if (box === null) {
+    throw new Error('El lienzo no está visible');
+  }
+  const PADDING = 12;
+  const escala = (box.width - 2 * PADDING) / 1024;
+  const aPantalla = ([x, y]: number[]): { x: number; y: number } => ({
+    x: box.x + PADDING + (x ?? 0) * escala,
+    y: box.y + PADDING + (900 - (y ?? 0)) * escala,
+  });
+
+  for (const trazo of medianas) {
+    const puntos = trazo.map(aPantalla);
+    const inicio = puntos[0];
+    if (inicio === undefined) {
+      continue;
+    }
+    await page.mouse.move(inicio.x, inicio.y);
+    await page.mouse.down();
+    for (let i = 1; i < puntos.length; i++) {
+      const anterior = puntos[i - 1];
+      const actual = puntos[i];
+      if (anterior === undefined || actual === undefined) {
+        continue;
+      }
+      for (let p = 1; p <= pasos; p++) {
+        const t = p / pasos;
+        await page.mouse.move(anterior.x + (actual.x - anterior.x) * t, anterior.y + (actual.y - anterior.y) * t);
+      }
+    }
+    await page.mouse.up();
+  }
+}
+
+/** Deja un único repaso pendiente: el resto de las palabras queda programado a futuro. */
+export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promise<void> {
+  await page.evaluate(async (vencida) => {
+    const words = (await (await fetch('/content/hsk1/palabras.json')).json()) as { words: { id: string }[] };
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('memozi');
+      req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('cards', 'readwrite');
+        const store = tx.objectStore('cards');
+        const now = Date.now();
+        for (const w of words.words) {
+          const vencidaAhora = w.id === vencida;
+          store.put({
+            wordId: w.id,
+            stage: 'review',
+            stability: 3,
+            difficulty: 5,
+            dueMs: vencidaAhora ? now - 3_600_000 : now + 30 * 86_400_000,
+            lastReviewMs: now - 86_400_000,
+            reps: 2,
+            lapses: 0,
+            scheduledDays: 1,
+            learningSteps: 0,
+          });
+        }
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { reject(tx.error ?? new Error('tx')); };
+      };
+    });
+  }, palabraVencida);
+}
+
+/** Deja pendiente solo una palabra nueva: todas las demás están programadas a futuro. */
+export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void> {
+  await page.evaluate(async (palabra) => {
+    const words = (await (await fetch('/content/hsk1/palabras.json')).json()) as { words: { id: string }[] };
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('memozi');
+      req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('cards', 'readwrite');
+        const now = Date.now();
+        for (const w of words.words) {
+          if (w.id === palabra) {
+            continue;
+          }
+          tx.objectStore('cards').put({
+            wordId: w.id, stage: 'review', stability: 3, difficulty: 5,
+            dueMs: now + 30 * 86_400_000, lastReviewMs: now - 86_400_000,
+            reps: 2, lapses: 0, scheduledDays: 1, learningSteps: 0,
+          });
+        }
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { reject(tx.error ?? new Error('tx')); };
+      };
+    });
+  }, nueva);
+}
+
+/** Un trazo recto que no corresponde a ningún trazo de 八 (provoca un error). */
+export async function trazarMal(page: Page, lienzo: Locator): Promise<void> {
+  const box = await lienzo.boundingBox();
+  if (box === null) {
+    throw new Error('El lienzo no está visible');
+  }
+  await page.mouse.move(box.x + 30, box.y + box.height - 40);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) {
+    await page.mouse.move(box.x + 30 + i * 18, box.y + box.height - 40 - i * 4);
+  }
+  await page.mouse.up();
+}
