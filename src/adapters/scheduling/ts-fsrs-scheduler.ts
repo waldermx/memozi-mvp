@@ -1,0 +1,67 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- API heredada de ts-fsrs que fija FSRS-6 de forma explícita; ver ADR-0010. */
+import { createEmptyCard, fsrs, Rating, State, type Card } from 'ts-fsrs';
+import type { Scheduler } from '../../application/ports';
+import type { CardStage, CardState } from '../../domain/card';
+import type { Grade } from '../../domain/grading';
+
+/**
+ * Adaptador del puerto Scheduler sobre ts-fsrs (ADR-0003). Es el único archivo
+ * que conoce la librería: si cambia la versión o el algoritmo, solo cambia aquí.
+ */
+
+const STAGE_FROM_FSRS: Record<State, CardStage> = {
+  [State.New]: 'new',
+  [State.Learning]: 'learning',
+  [State.Review]: 'review',
+  [State.Relearning]: 'relearning',
+};
+
+const FSRS_FROM_STAGE: Record<CardStage, State> = {
+  new: State.New,
+  learning: State.Learning,
+  review: State.Review,
+  relearning: State.Relearning,
+};
+
+function toCardState(wordId: string, card: Card): CardState {
+  return {
+    wordId,
+    stage: STAGE_FROM_FSRS[card.state],
+    stability: card.stability,
+    difficulty: card.difficulty,
+    dueMs: card.due.getTime(),
+    lastReviewMs: card.last_review ? card.last_review.getTime() : null,
+    reps: card.reps,
+    lapses: card.lapses,
+    scheduledDays: card.scheduled_days,
+    learningSteps: card.learning_steps,
+  };
+}
+
+function toFsrsCard(state: CardState): Card {
+  return {
+    due: new Date(state.dueMs),
+    stability: state.stability,
+    difficulty: state.difficulty,
+    scheduled_days: state.scheduledDays,
+    learning_steps: state.learningSteps,
+    reps: state.reps,
+    lapses: state.lapses,
+    state: FSRS_FROM_STAGE[state.stage],
+    ...(state.lastReviewMs === null ? {} : { last_review: new Date(state.lastReviewMs) }),
+  };
+}
+
+export function createTsFsrsScheduler(): Scheduler {
+  const scheduler = fsrs();
+  return {
+    initialState(wordId, nowMs) {
+      return toCardState(wordId, createEmptyCard(new Date(nowMs)));
+    },
+    schedule(state, grade: Grade, nowMs) {
+      const rating = grade === 'again' ? Rating.Again : Rating.Good;
+      const item = scheduler.next(toFsrsCard(state), new Date(nowMs), rating);
+      return toCardState(state.wordId, item.card);
+    },
+  };
+}
