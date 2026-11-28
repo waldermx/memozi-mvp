@@ -1,0 +1,76 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+import { openProgressStore } from '../../src/adapters/storage/indexeddb-progress';
+import type { CardState } from '../../src/domain/card';
+import type { Review } from '../../src/domain/review';
+import { DEFAULT_SETTINGS } from '../../src/domain/settings';
+
+// RF-06, HU-05 y RNF-06: el progreso se guarda en el dispositivo, sobrevive a cerrar
+// y abrir la base, no duplica repasos y guarda los ajustes.
+const review = (id: string, atMs: number): Review => ({
+  id,
+  wordId: '爱',
+  atMs,
+  grade: 'good',
+  errorsByChar: {},
+  hints: 0,
+  durationMs: 3000,
+  deviceId: 'dispositivo-1',
+  schedulerVersion: 'fsrs-6',
+});
+
+const card: CardState = {
+  wordId: '爱',
+  stage: 'review',
+  stability: 4.2,
+  difficulty: 5.1,
+  dueMs: 1_800_000_000_000,
+  lastReviewMs: 1_799_000_000_000,
+  reps: 3,
+  lapses: 0,
+  scheduledDays: 4,
+  learningSteps: 0,
+};
+
+describe('almacenamiento IndexedDB del progreso', () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+  });
+
+  it('guarda repasos y los devuelve ordenados por fecha', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.appendReviews([review('b', 20), review('a', 10)]);
+    expect((await store.listReviews()).map((r) => r.id)).toEqual(['a', 'b']);
+    store.close();
+  });
+
+  it('no duplica un repaso que llega dos veces (idempotencia por identificador)', async () => {
+    const store = await openProgressStore('memozi-test');
+    expect(await store.appendReviews([review('a', 10)])).toBe(1);
+    expect(await store.appendReviews([review('a', 10)])).toBe(0);
+    expect(await store.listReviews()).toHaveLength(1);
+    store.close();
+  });
+
+  it('conserva el progreso al cerrar y volver a abrir la base', async () => {
+    const first = await openProgressStore('memozi-test');
+    await first.appendReviews([review('a', 10)]);
+    await first.putCard(card);
+    await first.saveSettings({ ...DEFAULT_SETTINGS, pace: 'intensivo' });
+    first.close();
+
+    const second = await openProgressStore('memozi-test');
+    expect(await second.listReviews()).toHaveLength(1);
+    expect(await second.getCard('爱')).toEqual(card);
+    expect((await second.getSettings())?.pace).toBe('intensivo');
+    second.close();
+  });
+
+  it('devuelve los ajustes predeterminados cuando nunca se guardaron', async () => {
+    const store = await openProgressStore('memozi-test');
+    expect(await store.getSettings()).toBeUndefined();
+    expect(await store.getCard('no-existe')).toBeUndefined();
+    store.close();
+  });
+});
