@@ -26,35 +26,6 @@ export function homeView(p: {
   );
 }
 
-export interface LessonWord {
-  readonly simplified: string;
-  readonly pinyin: string;
-  readonly definition: string;
-}
-
-export function lessonsView(lessons: readonly { number: number; words: readonly LessonWord[] }[], onVolver: () => void): HTMLElement {
-  return h(
-    'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-lecciones' },
-    h('h1', { id: 'titulo-lecciones' }, es.lecciones.titulo),
-    ...lessons.map((lesson) =>
-      h(
-        'details',
-        { open: lesson.number === 1 },
-        h('summary', {}, format(es.lecciones.leccion, { n: lesson.number })),
-        h(
-          'ul',
-          { class: 'palabras' },
-          ...lesson.words.map((w) =>
-            h('li', {}, h('span', { class: 'forma' }, w.simplified), ' ', h('span', { class: 'pinyin' }, w.pinyin), ' — ', w.definition),
-          ),
-        ),
-      ),
-    ),
-    h('button', { type: 'button', onclick: onVolver }, es.lecciones.volver),
-  );
-}
-
 export function summaryView(p: { reviewed: number; newWords: number; firstTryCorrect: number; nextDueText: string | null; onVolver: () => void }): HTMLElement {
   return h(
     'section',
