@@ -51,6 +51,7 @@ async function main(): Promise<void> {
       catalog: catalogFromPackage(words),
       characterData: loadCharacter,
       deviceId: deviceId(),
+      storage: localStorage,
       schedulerVersion: SCHEDULER_VERSION,
     });
   } catch (error: unknown) {

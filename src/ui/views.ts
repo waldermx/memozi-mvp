@@ -105,3 +105,138 @@ export function sessionView(p: SessionViewParams): HTMLElement {
     ),
   );
 }
+
+export type Tab = 'inicio' | 'diccionario' | 'avances' | 'cuenta';
+
+/** Barra inferior de cuatro destinos (Figura 1). Se oculta durante la sesión. */
+export function navBar(activa: Tab, on: Readonly<Record<Tab, () => void>>): HTMLElement {
+  const item = (tab: Tab, texto: string): HTMLElement =>
+    h('button', { type: 'button', 'aria-current': activa === tab ? 'page' : 'false', onclick: () => { on[tab](); } }, texto);
+  return h(
+    'nav',
+    { class: 'barra', 'aria-label': es.nav.principal },
+    item('inicio', es.nav.inicio),
+    item('diccionario', es.nav.diccionario),
+    item('avances', es.nav.avances),
+    item('cuenta', es.nav.cuenta),
+  );
+}
+
+export interface OverviewView {
+  readonly total: number;
+  readonly aprendidas: number;
+  readonly porRepasar: number;
+  readonly nuevas: number;
+  readonly actividad: readonly { readonly dia: string; readonly repasos: number }[];
+}
+
+export function avancesView(o: OverviewView): HTMLElement {
+  const maximo = Math.max(1, ...o.actividad.map((d) => d.repasos));
+  const total = o.actividad.reduce((s, d) => s + d.repasos, 0);
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-labelledby': 'titulo-avances' },
+    h('h1', { id: 'titulo-avances' }, es.avances.titulo),
+    h('p', {}, format(es.avances.total, { n: o.total })),
+    h('ul', { class: 'resumen-avances' }, h('li', {}, format(es.avances.aprendidas, { n: o.aprendidas })), h('li', {}, format(es.avances.porRepasar, { n: o.porRepasar })), h('li', {}, format(es.avances.nuevas, { n: o.nuevas }))),
+    h('h2', {}, es.avances.actividad),
+    total === 0
+      ? h('p', {}, es.avances.sinActividad)
+      : h(
+          'ol',
+          { class: 'actividad' },
+          ...o.actividad.map((d) =>
+            h(
+              'li',
+              {},
+              h('span', { class: 'barra-actividad', style: `width:${String(Math.round((d.repasos / maximo) * 100))}%` }),
+              ' ',
+              format(es.avances.dia, { fecha: d.dia, n: d.repasos }),
+            ),
+          ),
+        ),
+  );
+}
+
+export function cuentaView(p: { onAjustes: () => void; onRespaldo: () => void }): HTMLElement {
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-labelledby': 'titulo-cuenta' },
+    h('h1', { id: 'titulo-cuenta' }, es.cuenta.titulo),
+    h('p', {}, es.cuenta.sinCuenta),
+    h('button', { type: 'button', onclick: p.onAjustes }, es.cuenta.ajustes),
+    h('button', { type: 'button', onclick: p.onRespaldo }, es.cuenta.respaldo),
+  );
+}
+
+export function ajustesView(p: {
+  ritmo: string;
+  tema: string;
+  mano: string;
+  tamano: string;
+  onCambio: (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string) => void;
+}): HTMLElement {
+  const opciones = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', actual: string, lista: readonly [string, string][]): HTMLElement =>
+    h(
+      'fieldset',
+      {},
+      h('legend', {}, { ritmo: es.ajustes.ritmo, tema: es.ajustes.tema, mano: es.ajustes.mano, tamano: es.ajustes.tamano }[campo]),
+      ...lista.map(([valor, texto]) =>
+        h(
+          'label',
+          { class: 'opcion' },
+          h('input', { type: 'radio', name: campo, value: valor, checked: actual === valor, onchange: () => { p.onCambio(campo, valor); } }),
+          ' ',
+          texto,
+        ),
+      ),
+    );
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-labelledby': 'titulo-ajustes' },
+    h('h1', { id: 'titulo-ajustes' }, es.ajustes.titulo),
+    opciones('ritmo', p.ritmo, [['relajado', es.ajustes.relajado], ['estandar', es.ajustes.estandar], ['intensivo', es.ajustes.intensivo]]),
+    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro], ['pop', es.ajustes.pop], ['te', es.ajustes.te]]),
+    opciones('mano', p.mano, [['derecha', es.ajustes.derecha], ['izquierda', es.ajustes.izquierda]]),
+    opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
+    h('p', { class: 'estado', role: 'status' }),
+  );
+}
+
+export function respaldoView(p: {
+  avisoAntiguo: boolean;
+  mensaje: string | null;
+  onExportar: () => void;
+  onImportar: (archivo: File) => void;
+}): HTMLElement {
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-labelledby': 'titulo-respaldo' },
+    h('h1', { id: 'titulo-respaldo' }, es.respaldo.titulo),
+    h('p', {}, es.respaldo.descripcion),
+    p.avisoAntiguo ? h('p', { class: 'aviso-ambar', role: 'status' }, `⚠ ${es.respaldo.aviso}`) : null,
+    h('button', { type: 'button', class: 'primario', onclick: p.onExportar }, es.respaldo.exportar),
+    h('label', { class: 'boton-archivo' }, es.respaldo.importar, h('input', { type: 'file', accept: 'application/json,.json', onchange: (ev: Event) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f !== undefined) { p.onImportar(f); } } })),
+    p.mensaje !== null ? h('p', { role: 'status' }, p.mensaje) : null,
+  );
+}
+
+export function bienvenidaView(p: { paso: 1 | 2 | 3; onSiguiente: () => void; onOmitir: () => void; onRitmo: (ritmo: 'relajado' | 'estandar' | 'intensivo') => void; onTerminar: () => void }): HTMLElement {
+  const cabecera = h('p', { class: 'progreso-bienvenida' }, `${String(p.paso)} / 3`);
+  if (p.paso === 1) {
+    return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.titulo), h('p', {}, es.bienvenida.texto), h('button', { type: 'button', class: 'primario', onclick: p.onSiguiente }, es.bienvenida.continuar), h('button', { type: 'button', onclick: p.onOmitir }, es.bienvenida.omitir));
+  }
+  if (p.paso === 2) {
+    return h(
+      'section',
+      { class: 'pantalla' },
+      cabecera,
+      h('h1', {}, es.bienvenida.ritmoTitulo),
+      h('p', {}, es.bienvenida.ritmoAyuda),
+      h('button', { type: 'button', onclick: () => { p.onRitmo('relajado'); } }, es.ajustes.relajado),
+      h('button', { type: 'button', onclick: () => { p.onRitmo('estandar'); } }, es.ajustes.estandar),
+      h('button', { type: 'button', onclick: () => { p.onRitmo('intensivo'); } }, es.ajustes.intensivo),
+    );
+  }
+  return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.guiadaTitulo), h('p', {}, es.bienvenida.guiadaTexto), h('button', { type: 'button', class: 'primario', onclick: p.onTerminar }, es.bienvenida.terminar));
+}

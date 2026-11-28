@@ -36,3 +36,28 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #1d4ed8; outlin
 .lienzo-wrap { display: flex; justify-content: center; }
 .lienzo { width: 260px; height: 260px; border: 2px dashed var(--borde); border-radius: 0.5rem; background: #fff; touch-action: none; }
 .acciones { display: flex; flex-wrap: wrap; }
+
+/* Barra inferior de cuatro destinos (Figura 1). */
+#app { padding-bottom: 6rem; }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #ffffff; border-top: 2px solid var(--borde); }
+.barra button { flex: 1; margin: 0; border: 0; border-radius: 0; }
+.barra button[aria-current="page"] { background: var(--primario); color: var(--primario-texto); }
+
+/* Temas y tamaño del texto (RF-13). */
+[data-tamano="grande"] { font-size: 22px; }
+[data-tamano="muy-grande"] { font-size: 26px; }
+[data-tema="calma-oscuro"] { --fondo: #111827; --texto: #f9fafb; --borde: #9ca3af; --primario: #3b8f7b; color-scheme: dark; }
+[data-tema="calma-oscuro"] button { background: #1f2937; color: #f9fafb; }
+[data-tema="pop"] { --fondo: #fff7ed; --primario: #be185d; }
+[data-tema="te"] { --fondo: #f5f0e6; --primario: #6b4f2a; }
+
+/* Ajustes, respaldo y avances. */
+fieldset { border: 0; padding: 0; margin: 1rem 0; }
+legend { font-weight: 600; margin-bottom: 0.25rem; }
+.opcion { display: block; min-height: 48px; line-height: 48px; }
+.boton-archivo { position: relative; display: inline-block; min-height: 48px; line-height: 48px; padding: 0 1rem; border: 2px solid var(--borde); border-radius: 0.5rem; cursor: pointer; background: #fff; }
+.boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.boton-archivo:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.actividad { padding-left: 1.2rem; }
+.barra-actividad { display: inline-block; height: 0.6rem; background: var(--primario); vertical-align: middle; min-width: 2px; }
+.progreso-bienvenida { color: #374151; }

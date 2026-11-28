@@ -1,16 +1,19 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
+import { exportBackup, importBackup } from '../application/backup-use-cases';
 import type { ContentCatalog, ContentWord, ProgressRepository } from '../application/ports';
+import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
+import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
 import { startQuiz, type QuizResult, type Stage } from '../adapters/writing/hanzi-writer-quiz';
 import type { CharacterData } from '../adapters/writing/character-loader';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { h } from './dom';
-import { homeView, lessonsView, sessionView, summaryView } from './views';
+import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, lessonsView, navBar, respaldoView, sessionView, summaryView, type Tab } from './views';
 
 /**
- * Controlador de la interfaz: dirige las pantallas y la sesión de estudio.
+ * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
  * Recibe sus dependencias ya construidas (composición en src/main.ts).
  */
 
@@ -18,12 +21,24 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: (character: string) => CharacterData | undefined;
+  readonly storage: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
+const DAY_MS = 86_400_000;
+const BACKUP_REMINDER_DAYS = 14;
+const LAST_BACKUP_KEY = 'memozi.ultimoRespaldo';
+const GUIDED_WORD = '一';
+
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+const dayFormat = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
 function formatDate(ms: number | null): string | null {
   return ms === null ? null : dateFormat.format(new Date(ms));
+}
+
+/** Clave de día en la zona horaria local, formato AAAA-MM-DD. */
+function localDayKey(ms: number): string {
+  return dayFormat.format(new Date(ms));
 }
 
 const ETAPAS: Readonly<Record<Stage, string>> = {
@@ -31,6 +46,12 @@ const ETAPAS: Readonly<Record<Stage, string>> = {
   contorno: es.sesion.etapaContorno,
   lienzo: es.sesion.etapaLienzo,
 };
+
+const ERRORES_RESPALDO = {
+  'formato-invalido': es.respaldo.errorFormato,
+  'version-no-soportada': es.respaldo.errorVersion,
+  'repaso-invalido': es.respaldo.errorRepaso,
+} as const;
 
 interface WordResult {
   readonly errors: number;
@@ -42,23 +63,54 @@ interface WordResult {
 export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
 
-  async function showHome(): Promise<void> {
+  /** Pinta una pantalla con la barra inferior (Figura 1). */
+  function screen(content: HTMLElement, tab: Tab | null): void {
+    const nodes: HTMLElement[] = [content];
+    if (tab !== null) {
+      nodes.push(
+        navBar(tab, {
+          inicio: () => { void showInicio(); },
+          diccionario: () => { showDiccionario(); },
+          avances: () => { void showAvances(); },
+          cuenta: () => { showCuenta(); },
+        }),
+      );
+    }
+    root.replaceChildren(...nodes);
+  }
+
+  async function applyStoredSettings(): Promise<Settings> {
+    const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+    document.documentElement.dataset['tema'] = settings.theme;
+    document.documentElement.dataset['tamano'] = settings.textSize;
+    return settings;
+  }
+
+  async function showInicio(): Promise<void> {
+    const stored = await deps.progress.getSettings();
+    const reviews = await deps.progress.listReviews();
+    if (stored === undefined && reviews.length === 0) {
+      showBienvenida(1);
+      return;
+    }
+    await applyStoredSettings();
     const { session, nextDueMs } = await prepareSession(deps);
     const pendientes = session.queue.filter((i) => i.kind === 'review').length;
     const nuevas = session.queue.filter((i) => i.kind === 'new').length;
-    root.replaceChildren(
+    screen(
       homeView({
         pendientes,
         nuevas,
         proximoRepaso: formatDate(nextDueMs),
         puedeEmpezar: session.queue.length > 0,
         onEmpezar: () => { void runSession(session); },
-        onLecciones: () => { showLessons(); },
+        onLecciones: () => { showDiccionario(); },
       }),
+      'inicio',
     );
   }
 
-  function showLessons(): void {
+  function showDiccionario(): void {
     const byLesson = new Map<number, ContentWord[]>();
     for (const w of wordsById.values()) {
       const list = byLesson.get(w.lesson) ?? [];
@@ -71,7 +123,120 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         number,
         words: words.map((w) => ({ simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })),
       }));
-    root.replaceChildren(lessonsView(lessons, () => void showHome()));
+    screen(lessonsView(lessons, () => { void showInicio(); }), 'diccionario');
+  }
+
+  async function showAvances(): Promise<void> {
+    const overview = overviewOf({
+      words: [...wordsById.keys()],
+      cards: await deps.progress.listCards(),
+      reviews: await deps.progress.listReviews(),
+      nowMs: deps.clock.nowMs(),
+      dayKey: localDayKey,
+    });
+    screen(avancesView(overview), 'avances');
+  }
+
+  function showCuenta(): void {
+    screen(
+      cuentaView({
+        onAjustes: () => { void showAjustes(); },
+        onRespaldo: () => { void showRespaldo(); },
+      }),
+      'cuenta',
+    );
+  }
+
+  async function showAjustes(): Promise<void> {
+    const settings = await applyStoredSettings();
+    const estado = (texto: string): void => {
+      const el = root.querySelector('.estado');
+      if (el !== null) {
+        el.textContent = texto;
+      }
+    };
+    const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
+      void (async () => {
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        const next: Settings = {
+          ...actual,
+          ...(campo === 'ritmo' ? { pace: valor as Pace } : {}),
+          ...(campo === 'tema' ? { theme: valor as Settings['theme'] } : {}),
+          ...(campo === 'mano' ? { dominantHand: valor as Settings['dominantHand'] } : {}),
+          ...(campo === 'tamano' ? { textSize: valor as Settings['textSize'] } : {}),
+        };
+        await deps.progress.saveSettings(next);
+        await applyStoredSettings();
+        estado(es.ajustes.guardado);
+      })();
+    };
+    screen(
+      ajustesView({ ritmo: settings.pace, tema: settings.theme, mano: settings.dominantHand, tamano: settings.textSize, onCambio }),
+      'cuenta',
+    );
+  }
+
+  async function showRespaldo(mensaje: string | null = null): Promise<void> {
+    const ultimo = Number(deps.storage.getItem(LAST_BACKUP_KEY) ?? '0');
+    const reviews = await deps.progress.listReviews();
+    const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
+    screen(
+      respaldoView({
+        avisoAntiguo: antiguo,
+        mensaje,
+        onExportar: () => { void exportarArchivo(); },
+        onImportar: (archivo) => { void importarArchivo(archivo); },
+      }),
+      'cuenta',
+    );
+  }
+
+  async function exportarArchivo(): Promise<void> {
+    const texto = await exportBackup({ progress: deps.progress, nowMs: () => deps.clock.nowMs() });
+    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `memozi-respaldo-${localDayKey(deps.clock.nowMs())}.json`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+    deps.storage.setItem(LAST_BACKUP_KEY, String(deps.clock.nowMs()));
+    await showRespaldo();
+  }
+
+  async function importarArchivo(archivo: File): Promise<void> {
+    const resultado = await importBackup(deps, await archivo.text());
+    if (resultado.ok) {
+      await showRespaldo(format(es.respaldo.importado, { n: resultado.added }));
+    } else {
+      await showRespaldo(ERRORES_RESPALDO[resultado.error]);
+    }
+  }
+
+  function showBienvenida(paso: 1 | 2 | 3): void {
+    root.replaceChildren(
+      bienvenidaView({
+        paso,
+        onSiguiente: () => { showBienvenida(2); },
+        onOmitir: () => { void omitirBienvenida(); },
+        onRitmo: (ritmo) => { void guardarYEntrar(ritmo); },
+        onTerminar: () => { void practicaGuiada(); },
+      }),
+    );
+  }
+
+  /** Omitir el recorrido aplica los valores predeterminados y lleva al inicio (HU-08). */
+  async function omitirBienvenida(): Promise<void> {
+    await deps.progress.saveSettings(DEFAULT_SETTINGS);
+    await showInicio();
+  }
+
+  async function guardarYEntrar(ritmo: Pace): Promise<void> {
+    await deps.progress.saveSettings({ ...DEFAULT_SETTINGS, pace: ritmo });
+    showBienvenida(3);
+  }
+
+  async function practicaGuiada(): Promise<void> {
+    await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]));
   }
 
   /** Recorre la cola: cada palabra pasa por sus etapas y se registra al terminar (Figura 3). */
@@ -89,7 +254,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
       const result = await runWord(word, item, stages, progreso);
       if (result === 'salir') {
-        await showHome();
+        await showInicio();
         return;
       }
       if (item.kind === 'new') {
@@ -105,14 +270,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     const after = await prepareSession(deps);
     const summary = summarizeSession(session, after.nextDueMs);
-    root.replaceChildren(
+    screen(
       summaryView({
         reviewed: summary.reviewed,
         newWords: summary.newWords,
         firstTryCorrect: summary.firstTryCorrect,
         nextDueText: formatDate(summary.nextDueMs),
-        onVolver: () => void showHome(),
+        onVolver: () => { void showInicio(); },
       }),
+      null,
     );
   }
 
@@ -130,15 +296,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         if (data === undefined) {
           throw new Error(format(es.errores.sinTrazos, { caracter: character }));
         }
-        const step = await quizStep({
-          word,
-          item,
-          stage,
-          character,
-          data,
-          index,
-          progreso,
-        });
+        const step = await quizStep({ word, item, stage, character, data, index, progreso });
         if (step === 'salir') {
           return 'salir';
         }
@@ -190,5 +348,5 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     });
   }
 
-  void showHome();
+  void showInicio();
 }
