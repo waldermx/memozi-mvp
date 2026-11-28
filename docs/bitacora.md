@@ -110,7 +110,7 @@ Registro del proceso de principio a fin. Cada historia del backlog (Tabla 3 del 
 
 ### HU-14. Medir la latencia del trazo en el teléfono de referencia
 - **Qué se hizo:** la prueba `tests/e2e/latencia.spec.ts` mide el tiempo entre el fin de cada trazo y la aparición de su resultado en el DOM de Hanzi Writer. Se ejecuta en Chromium de escritorio, Firefox y Chromium emulando Pixel 7.
-- **Resultados en el navegador de prueba (dos trazos por perfil):** mediana de 13,0 ms en Chromium de escritorio; 15,4 ms en Chromium emulando Android; 9,0 ms en Firefox de escritorio. Estos números no sustituyen la medición en el teléfono de referencia; con dos trazos la muestra es pequeña.
+- **Resultados en el navegador de prueba (dos trazos por perfil), última ejecución:** mediana de 26,2 ms en Chromium de escritorio; 7,8 ms en Chromium emulando Android; 7,0 ms en Firefox de escritorio. Entre ejecuciones la mediana osciló entre 7 y 26 ms, así que la cifra depende de la carga del equipo. Estos números no sustituyen la medición en el teléfono de referencia, y con dos trazos la muestra es pequeña.
 - **Estado:** **pendiente**. Falta la medición en el teléfono físico. Si supera 100 ms, ADR-0002 se sustituye. Hasta entonces, ADR-0002 sigue como propuesta.
 
 ### HU-15. Generar el paquete de contenido de forma reproducible
@@ -124,7 +124,7 @@ Registro del proceso de principio a fin. Cada historia del backlog (Tabla 3 del 
 ### HU-16. Guía de contribución y pruebas con un comando
 - **Qué se hizo:** `npm run ci` corre tipos, lint, pruebas con cobertura y licencias. El flujo de GitHub Actions (`.github/workflows/ci.yml`) añade el paquete y el extremo a extremo.
 - **Commits:** `afc0554`.
-- **Pruebas:** la propia `npm run ci`, que pasó: 80 pruebas, cobertura del núcleo de 98,6 % de líneas (umbral 90 %), licencias compatibles con AGPLv3.
+- **Pruebas:** la propia `npm run ci`, que pasó: 80 pruebas, cobertura del núcleo de 97,8 % de líneas (umbral 90 %), licencias compatibles con AGPLv3.
 - **Estado:** parcial. Falta `CONTRIBUTING.md` (está en el README como pendiente) y el flujo no se ha ejecutado en GitHub porque el repositorio no tiene remoto (no se hizo push, por instrucción).
 
 ### HU-17. Sitio que explique la aplicación
@@ -146,7 +146,7 @@ Registro del proceso de principio a fin. Cada historia del backlog (Tabla 3 del 
 | RNF-04 Accesibilidad | Parcial: objetivos de 48 px, nombres de controles y texto ampliable; falta la revisión con lector de pantalla y el contraste de todos los estados | Revisión manual pendiente |
 | RNF-05 Privacidad | Verificado | `sin-conexion.spec.ts` (ninguna petición fuera del origen) |
 | RNF-06 Integridad | Verificado | `indexeddb-progress.test.ts`; `backup-use-cases.test.ts` |
-| RNF-07 Mantenibilidad | Verificado | `dependency-rule.test.ts`; cobertura del núcleo 98,6 % |
+| RNF-07 Mantenibilidad | Verificado | `dependency-rule.test.ts`; cobertura del núcleo 97,8 % de líneas |
 | RNF-08 Portabilidad | Parcial: Chromium y Firefox de escritorio, y Chromium emulando Android; APK pendiente | E2E en tres perfiles |
 | RNF-09 Licencias | Verificado en CI | `npm run licencias` |
 | RNF-10 Localización | Verificado | `strings.test.ts` |
@@ -155,7 +155,7 @@ Registro del proceso de principio a fin. Cada historia del backlog (Tabla 3 del 
 ## Definición de terminado (Tabla 4): cumplimiento al cierre
 
 - Código: cambios en la rama `main` con commits pequeños. No hay push ni solicitud de cambios (sin remoto, por instrucción).
-- Pruebas: la lógica nueva del núcleo tiene pruebas; cobertura de líneas 98,6 %.
+- Pruebas: la lógica nueva del núcleo tiene pruebas; cobertura de líneas 97,8 %.
 - Sin conexión, privacidad, idioma: ver la tabla anterior.
 - Navegadores: Chrome para Android (emulado) y Firefox de escritorio (E2E). Falta la prueba en un teléfono real.
 - Publicación: sin vista previa de Netlify (sin cuenta ni remoto).
