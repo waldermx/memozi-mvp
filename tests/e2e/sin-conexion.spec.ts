@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { abrirInicio } from './helpers';
 
 // RNF-01 y HU-06: tras la primera carga, el recorrido funciona en modo avión.
 // RNF-05: ninguna petición sale del propio origen.
 test('la aplicación funciona sin conexión después de la primera carga', async ({ page, context, baseURL }) => {
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.reload();
@@ -28,7 +29,7 @@ test('ninguna petición de red sale del propio origen (privacidad)', async ({ pa
     }
   });
 
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
   await page.getByRole('button', { name: 'Lecciones' }).click();
   await expect(page.getByText('Lección 1', { exact: true })).toBeVisible();

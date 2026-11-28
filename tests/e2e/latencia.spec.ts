@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { dibujarCaracter, medianasDe, sembrarUnRepaso } from './helpers';
+import { dibujarCaracter, medianasDe, sembrarUnRepaso, abrirInicio } from './helpers';
 
 // HU-14 y RNF-02: medición del retraso entre el fin de un trazo y su resultado en pantalla.
 // Se mide en el navegador de la prueba; no sustituye la medición en el teléfono de referencia.
 test('mide la latencia del trazo en el navegador de prueba', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
   await sembrarUnRepaso(page, '八');
   await page.reload();

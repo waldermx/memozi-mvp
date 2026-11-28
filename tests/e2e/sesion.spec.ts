@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { dibujarCaracter, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal } from './helpers';
+import { dibujarCaracter, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal, abrirInicio } from './helpers';
 
 // Recorrido de repaso (Figura 3): una palabra vencida, dibujada con sus trazos,
 // termina con «bien», un resumen y el próximo repaso (HU-03, HU-04, HU-07).
 test('repasa una palabra vencida, la califica desde los trazos y muestra el resumen', async ({ page }) => {
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
 
   await sembrarUnRepaso(page, '八');
@@ -25,7 +25,7 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
 
 // HU-02: un trazo equivocado muestra el aviso ámbar; la palabra se califica «otra vez» en el resumen.
 test('un trazo equivocado muestra el aviso ámbar', async ({ page }) => {
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
   await sembrarUnRepaso(page, '八');
   await page.reload();
@@ -38,7 +38,7 @@ test('un trazo equivocado muestra el aviso ámbar', async ({ page }) => {
 
 // HU-02, RF-04 y Tabla 6: una palabra nueva recorre las tres etapas y, sin errores en el lienzo, es «bien».
 test('una palabra nueva recorre guía, contorno y lienzo', async ({ page }) => {
-  await page.goto('/');
+  await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
   await sembrarSoloNueva(page, '八');
   await page.reload();
