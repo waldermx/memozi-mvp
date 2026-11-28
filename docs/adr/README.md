@@ -16,3 +16,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0008](0008-netlify-y-vps-con-suscripcion.md) | Netlify primero y VPS con la suscripción | Aceptada |
 | [0009](0009-sin-analitica-ni-rastreo.md) | Sin analítica ni rastreo | Aceptada |
 | [0010](0010-version-fsrs-6.md) | Versión del algoritmo: FSRS-6 mediante la API heredada de ts-fsrs | Aceptada |
+| [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (provisionales) | Propuesta |
