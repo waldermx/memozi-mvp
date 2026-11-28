@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { prepareSession, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
+import type { CardState } from '../../../src/domain/card';
+import type { ContentWord } from '../../../src/application/ports';
+import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
+import { MemoryProgress } from '../../fakes/memory-progress';
+
+// Casos de uso de estudio: preparan la cola desde el progreso y registran el
+// resultado de una palabra como repaso inmutable (RF-02, RF-05, ADR-0004).
+const NOW = Date.parse('2026-11-27T12:00:00.000Z');
+const HOUR = 3_600_000;
+
+const words: ContentWord[] = ['爱', '八', '爸爸', '听'].map((w, i) => ({
+  id: w,
+  lesson: 1,
+  number: i + 1,
+  simplified: w,
+  pinyin: 'x',
+  characters: [...w],
+  definition: 'x',
+}));
+
+function makeDeps(progress = new MemoryProgress()): StudyDeps {
+  let seq = 0;
+  return {
+    progress,
+    scheduler: createTsFsrsScheduler(),
+    clock: { nowMs: () => NOW },
+    ids: { newId: () => `rev-${String(++seq)}` },
+    catalog: { words: () => words },
+    deviceId: 'dispositivo-1',
+    schedulerVersion: 'fsrs-6',
+  };
+}
+
+const dueCard: CardState = {
+  wordId: '听',
+  stage: 'review',
+  stability: 3,
+  difficulty: 5,
+  dueMs: NOW - HOUR,
+  lastReviewMs: NOW - 5 * HOUR,
+  reps: 2,
+  lapses: 0,
+  scheduledDays: 1,
+  learningSteps: 0,
+};
+
+describe('prepareSession', () => {
+  it('pone primero el repaso vencido y después las palabras nuevas del ritmo estándar', async () => {
+    const progress = new MemoryProgress();
+    await progress.putCard(dueCard);
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['听:review', '爱:new', '八:new', '爸爸:new']);
+  });
+
+  it('usa el ritmo guardado para limitar las palabras nuevas', async () => {
+    const progress = new MemoryProgress();
+    await progress.saveSettings({ pace: 'relajado', theme: 'calma', dominantHand: 'derecha', textSize: 'normal' });
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(session.queue.filter((i) => i.kind === 'new')).toHaveLength(4);
+  });
+});
+
+describe('recordWordOutcome', () => {
+  it('guarda un repaso «bien» y recalcula la tarjeta con el planificador', async () => {
+    const deps = makeDeps();
+    const result = await recordWordOutcome(deps, {
+      wordId: '爱',
+      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 9000,
+    });
+    expect(result.grade).toBe('good');
+    expect(deps.progress.reviews.size).toBe(1);
+    expect(deps.progress.cards.get('爱')?.reps).toBe(1);
+  });
+
+  it('no registra nada si el estudiante salió antes de terminar la palabra', async () => {
+    const deps = makeDeps();
+    const result = await recordWordOutcome(deps, {
+      wordId: '爱',
+      outcome: { kind: 'new', completed: false, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 1000,
+    });
+    expect(result.grade).toBeNull();
+    expect(deps.progress.reviews.size).toBe(0);
+    expect(deps.progress.cards.size).toBe(0);
+  });
+
+  it('un error registra «otra vez» con los errores por carácter', async () => {
+    const deps = makeDeps();
+    const result = await recordWordOutcome(deps, {
+      wordId: '八',
+      outcome: { kind: 'review', completed: true, errors: 2, hints: 0 },
+      errorsByChar: { 八: 2 },
+      durationMs: 5000,
+    });
+    expect(result.grade).toBe('again');
+    const [stored] = [...deps.progress.reviews.values()];
+    expect(stored?.errorsByChar).toEqual({ 八: 2 });
+    expect(stored?.grade).toBe('again');
+  });
+});

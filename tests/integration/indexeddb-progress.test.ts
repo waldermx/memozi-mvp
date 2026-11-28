@@ -74,3 +74,14 @@ describe('almacenamiento IndexedDB del progreso', () => {
     store.close();
   });
 });
+
+describe('listado de tarjetas', () => {
+  it('devuelve todas las tarjetas guardadas, para armar la cola', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const store = await openProgressStore('memozi-test');
+    await store.putCard(card);
+    await store.putCard({ ...card, wordId: '八' });
+    expect((await store.listCards()).map((c) => c.wordId).sort()).toEqual(['八', '爱']);
+    store.close();
+  });
+});
