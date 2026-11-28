@@ -1,11 +1,12 @@
 import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig([
   { ignores: ['dist', 'coverage', 'node_modules', 'test-results', 'playwright-report', 'public/content'] },
   js.configs.recommended,
-  ...tseslint.configs.strictTypeChecked,
+  tseslint.configs.strictTypeChecked,
   {
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
@@ -17,8 +18,8 @@ export default tseslint.config(
     },
   },
   {
-    // El núcleo no depende de nada del entorno: ni DOM ni Node ni librerías.
+    // El núcleo no depende de nada del entorno: ni DOM ni Node.
     files: ['src/domain/**/*.ts', 'src/application/**/*.ts'],
     languageOptions: { globals: {} },
   },
-);
+]);
