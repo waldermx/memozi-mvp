@@ -49,6 +49,10 @@ export const es = {
     leccion: 'Lección {n}',
     volver: 'Volver al inicio',
   },
+  errores: {
+    palabraInexistente: 'Palabra inexistente en el catálogo: {id}',
+    sinTrazos: 'Sin datos de trazo para {caracter}',
+  },
   comun: {
     volver: 'Volver al inicio',
     bien: 'bien',

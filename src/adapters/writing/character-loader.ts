@@ -4,14 +4,14 @@
  */
 
 export interface CharacterData {
-  readonly strokes: readonly string[];
-  readonly medians: readonly (readonly (readonly [number, number])[])[];
+  readonly strokes: string[];
+  readonly medians: number[][][];
   readonly radical?: string;
 }
 
 /** Forma del archivo caracteres.json publicado por content:build. */
 export interface CharactersFile {
-  readonly characters: Readonly<Record<string, { readonly strokes: readonly string[]; readonly medians: CharacterData['medians']; readonly radical: string | null }>>;
+  readonly characters: Readonly<Record<string, { readonly strokes: string[]; readonly medians: number[][][]; readonly radical: string | null }>>;
 }
 
 export function createCharacterLoader(file: CharactersFile): (character: string) => CharacterData | undefined {

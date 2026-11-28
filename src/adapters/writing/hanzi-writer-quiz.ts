@@ -1,0 +1,77 @@
+import HanziWriter from 'hanzi-writer';
+import type { CharacterData } from './character-loader';
+
+/**
+ * Adaptador de Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
+ * Cada etapa de aprendizaje (Figura 3) es una configuración de la misma librería.
+ */
+
+export type Stage = 'guia' | 'contorno' | 'lienzo';
+
+const STAGE_VIEW: Readonly<Record<Stage, { showCharacter: boolean; showOutline: boolean }>> = {
+  guia: { showCharacter: true, showOutline: true },
+  contorno: { showCharacter: false, showOutline: true },
+  lienzo: { showCharacter: false, showOutline: false },
+};
+
+/** Pistas tras tres errores en el mismo trazo (HU-02). */
+export const HINT_AFTER_MISTAKES = 3;
+
+export interface QuizResult {
+  /** Trazos equivocados en el carácter. */
+  readonly mistakes: number;
+  /** Trazos en los que se mostró la pista. */
+  readonly hints: number;
+}
+
+export interface QuizHandle {
+  readonly done: Promise<QuizResult>;
+  animateOrder(): void;
+}
+
+export interface QuizHooks {
+  readonly onMistake: () => void;
+}
+
+/** Monta un carácter en el contenedor y empieza el cuestionario de trazos. */
+export function startQuiz(container: HTMLElement, character: string, data: CharacterData, stage: Stage, hooks: QuizHooks): QuizHandle {
+  container.replaceChildren();
+  const view = STAGE_VIEW[stage];
+  const writer = HanziWriter.create(container, character, {
+    width: 260,
+    height: 260,
+    padding: 12,
+    showCharacter: view.showCharacter,
+    showOutline: view.showOutline,
+    strokeColor: '#1f2937',
+    outlineColor: '#cbd5e1',
+    highlightColor: '#f59e0b',
+    charDataLoader: (_char, onLoad) => {
+      onLoad({ strokes: data.strokes, medians: data.medians });
+    },
+  });
+
+  let hints = 0;
+  const done = new Promise<QuizResult>((resolve) => {
+    void writer.quiz({
+      showHintAfterMisses: HINT_AFTER_MISTAKES,
+      highlightOnComplete: true,
+      onMistake: (info) => {
+        if (info.mistakesOnStroke === HINT_AFTER_MISTAKES) {
+          hints += 1;
+        }
+        hooks.onMistake();
+      },
+      onComplete: (summary) => {
+        resolve({ mistakes: summary.totalMistakes, hints });
+      },
+    });
+  });
+
+  return {
+    done,
+    animateOrder: () => {
+      void writer.animateCharacter();
+    },
+  };
+}
