@@ -14,12 +14,34 @@ export interface Clock {
   nowMs(): number;
 }
 
+/** Puerto de identificadores únicos para los repasos (UUID en producción). */
+export interface IdGenerator {
+  newId(): string;
+}
+
+/** Palabra del contenido, de solo lectura (Tabla 9). */
+export interface ContentWord {
+  readonly id: string;
+  readonly number: number;
+  readonly lesson: number;
+  readonly simplified: string;
+  readonly pinyin: string;
+  readonly characters: readonly string[];
+  readonly definition: string;
+}
+
+/** Puerto del contenido: palabras en orden de lección. */
+export interface ContentCatalog {
+  words(): readonly ContentWord[];
+}
+
 /** Puerto del progreso guardado en el dispositivo (ADR-0001, ADR-0004). */
 export interface ProgressRepository {
   /** Agrega repasos que no existan todavía. Devuelve cuántos se agregaron. */
   appendReviews(reviews: readonly Review[]): Promise<number>;
   listReviews(): Promise<Review[]>;
   getCard(wordId: string): Promise<CardState | undefined>;
+  listCards(): Promise<CardState[]>;
   putCard(card: CardState): Promise<void>;
   getSettings(): Promise<Settings | undefined>;
   saveSettings(settings: Settings): Promise<void>;

@@ -47,6 +47,9 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     async getCard(wordId) {
       return db.get('cards', wordId);
     },
+    async listCards() {
+      return db.getAll('cards');
+    },
     async putCard(card) {
       await db.put('cards', card);
     },
