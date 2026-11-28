@@ -17,3 +17,8 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0009](0009-sin-analitica-ni-rastreo.md) | Sin analítica ni rastreo | Aceptada |
 | [0010](0010-version-fsrs-6.md) | Versión del algoritmo: FSRS-6 mediante la API heredada de ts-fsrs | Aceptada |
 | [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (provisionales) | Propuesta |
+| [0012](0012-interfaz-sin-framework.md) | Interfaz en TypeScript con DOM nativo, sin framework | Aceptada (provisional) |
+| [0013](0013-fuentes-del-contenido-fijadas.md) | Fuentes del contenido fijadas por commit y SHA-256 | Aceptada |
+| [0014](0014-pwa-con-paquete-precacheado.md) | PWA con el paquete completo precacheado | Aceptada |
+| [0015](0015-practica-sin-registro.md) | Practicar desde el diccionario no registra repasos | Aceptada |
+| [0016](0016-respaldo-validado-por-codigos.md) | Respaldo validado antes de escribir, con códigos de error | Aceptada |
