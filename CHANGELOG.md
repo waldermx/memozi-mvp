@@ -13,7 +13,7 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 - PWA instalable con todo el contenido precacheado para funcionar sin conexión (HU-06, ADR-0014).
 - Pruebas: Vitest (unitarias, integración y de arquitectura) con cobertura del núcleo de 90 % o más, y Playwright en Chromium, Firefox y Android emulado.
 - Integración continua: tipos, lint, pruebas, licencias y extremo a extremo (`npm run ci`, `.github/workflows/ci.yml`).
-- Diez decisiones de arquitectura documentadas en `docs/adr/` (ADR-0001 a ADR-0016).
+- Dieciséis decisiones de arquitectura documentadas en `docs/adr/` (ADR-0001 a ADR-0016).
 
 ### Pendiente
 - Diseño visual desde Penpot (la interfaz es provisional, ADR-0012).
