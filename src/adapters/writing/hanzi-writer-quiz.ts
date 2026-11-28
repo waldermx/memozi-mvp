@@ -75,3 +75,23 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     },
   };
 }
+
+/** Muestra un carácter estático y devuelve la función que reproduce el orden de sus trazos. */
+export function mountAnimated(container: HTMLElement, character: string, data: CharacterData): () => void {
+  container.replaceChildren();
+  const writer = HanziWriter.create(container, character, {
+    width: 160,
+    height: 160,
+    padding: 8,
+    showCharacter: true,
+    showOutline: true,
+    strokeColor: '#1f2937',
+    outlineColor: '#cbd5e1',
+    charDataLoader: (_char, onLoad) => {
+      onLoad({ strokes: data.strokes, medians: data.medians });
+    },
+  });
+  return () => {
+    void writer.animateCharacter();
+  };
+}

@@ -61,3 +61,11 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .actividad { padding-left: 1.2rem; }
 .barra-actividad { display: inline-block; height: 0.6rem; background: var(--primario); vertical-align: middle; min-width: 2px; }
 .progreso-bienvenida { color: #374151; }
+
+/* Diccionario, búsqueda y ficha (HU-10). */
+.buscador { display: block; margin: 0.5rem 0 1rem; }
+.buscador span { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+.buscador input { width: 100%; min-height: 48px; box-sizing: border-box; font: inherit; padding: 0.5rem 0.75rem; border: 2px solid var(--borde); border-radius: 0.5rem; background: #fff; color: var(--texto); }
+.enlace-palabra { min-height: 48px; text-align: left; background: transparent; border: 0; padding: 0.25rem 0; }
+.trazos-ficha { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.trazo-ficha-caracter { width: 160px; height: 160px; border: 2px dashed var(--borde); border-radius: 0.5rem; background: #fff; }

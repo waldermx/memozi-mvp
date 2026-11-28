@@ -5,12 +5,13 @@ import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
 import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
-import { startQuiz, type QuizResult, type Stage } from '../adapters/writing/hanzi-writer-quiz';
+import { mountAnimated, startQuiz, type QuizResult, type Stage } from '../adapters/writing/hanzi-writer-quiz';
+import { matchesQuery } from '../domain/search';
 import type { CharacterData } from '../adapters/writing/character-loader';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { h } from './dom';
-import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, lessonsView, navBar, respaldoView, sessionView, summaryView, type Tab } from './views';
+import { avancesView, ajustesView, bienvenidaView, cuentaView, dictionaryView, fichaView, homeView, navBar, respaldoView, sessionView, summaryView, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -119,11 +120,70 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     const lessons = [...byLesson.entries()]
       .sort(([a], [b]) => a - b)
-      .map(([number, words]) => ({
-        number,
-        words: words.map((w) => ({ simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })),
-      }));
-    screen(lessonsView(lessons, () => { void showInicio(); }), 'diccionario');
+      .map(([number, words]) => ({ number, words: words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })) }));
+    screen(
+      dictionaryView({
+        lessons,
+        resultadosDe: (query) => resultadosDe(query),
+        onAbrir: (id) => { showFicha(id); },
+      }),
+      'diccionario',
+    );
+  }
+
+  /** Resultados de búsqueda: coincidencias o un mensaje sin resultados (HU-10). */
+  function resultadosDe(query: string): HTMLElement[] {
+    if (query.trim() === '') {
+      return [];
+    }
+    const hits = [...wordsById.values()].filter((w) => matchesQuery(w, query));
+    if (hits.length === 0) {
+      return [h('p', { role: 'status' }, es.diccionario.sinResultados)];
+    }
+    return [
+      h(
+        'ul',
+        { class: 'palabras' },
+        ...hits.map((w) =>
+          h('li', {}, h('button', { type: 'button', class: 'enlace-palabra', onclick: () => { showFicha(w.id); } }, h('span', { class: 'forma' }, w.simplified), ' ', h('span', { class: 'pinyin' }, w.pinyin), ' — ', w.definition)),
+        ),
+      ),
+    ];
+  }
+
+  /** Ficha de una palabra con la animación del orden de sus trazos. Practicar no registra repasos. */
+  function showFicha(id: string): void {
+    const word = wordsById.get(id);
+    if (word === undefined) {
+      throw new Error(format(es.errores.palabraInexistente, { id }));
+    }
+    const canvases = word.characters.map(() => h('div', { class: 'trazo-ficha-caracter' }));
+    const piezas = word.characters.map((character, i) => {
+      const data = deps.characterData(character);
+      const canvas = canvases[i];
+      if (data === undefined || canvas === undefined) {
+        throw new Error(format(es.errores.sinTrazos, { caracter: character }));
+      }
+      return { canvas, data, character };
+    });
+    screen(
+      fichaView({
+        simplificado: word.simplified,
+        pinyin: word.pinyin,
+        significado: word.definition,
+        canvases,
+        onVerOrden: () => { for (const animar of animaciones) { animar(); } },
+        onPracticar: () => { void practicar(word); },
+        onVolver: () => { showDiccionario(); },
+      }),
+      'diccionario',
+    );
+    const animaciones = piezas.map((p) => mountAnimated(p.canvas, p.character, p.data));
+  }
+
+  async function practicar(word: ContentWord): Promise<void> {
+    await runWord(word, { wordId: word.id, kind: 'review' }, ['lienzo'], '');
+    showFicha(word.id);
   }
 
   async function showAvances(): Promise<void> {

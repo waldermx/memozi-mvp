@@ -118,6 +118,15 @@ export const es = {
     guiadaTexto: 'Es un solo trazo horizontal. Escríbelo para empezar.',
     terminar: 'Empezar a estudiar',
   },
+  diccionario: {
+    buscar: 'Buscar por carácter, pinyin o español',
+    sinResultados: 'Sin resultados. Prueba sin tonos o en español.',
+    ficha: 'Ficha de la palabra',
+    practicar: 'Practicar esta palabra',
+    verOrden: 'Ver orden de los trazos',
+    volver: 'Volver al diccionario',
+    noRegistra: 'Practicar no cambia tu programación de repasos.',
+  },
   comun: {
     volver: 'Volver al inicio',
     bien: 'bien',

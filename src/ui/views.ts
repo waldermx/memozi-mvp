@@ -240,3 +240,68 @@ export function bienvenidaView(p: { paso: 1 | 2 | 3; onSiguiente: () => void; on
   }
   return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.guiadaTitulo), h('p', {}, es.bienvenida.guiadaTexto), h('button', { type: 'button', class: 'primario', onclick: p.onTerminar }, es.bienvenida.terminar));
 }
+
+/** Diccionario: búsqueda y lecciones. Los resultados se pintan con resultadosDe(). */
+export function dictionaryView(p: {
+  lessons: readonly { number: number; words: readonly { id: string; simplified: string; pinyin: string; definition: string }[] }[];
+  resultadosDe: (query: string) => HTMLElement[];
+  onAbrir: (id: string) => void;
+}): HTMLElement {
+  const resultados = h('div', { class: 'resultados' });
+  const lista = (words: readonly { id: string; simplified: string; pinyin: string; definition: string }[]): HTMLElement =>
+    h(
+      'ul',
+      { class: 'palabras' },
+      ...words.map((w) =>
+        h('li', {}, h('button', { type: 'button', class: 'enlace-palabra', onclick: () => { p.onAbrir(w.id); } }, h('span', { class: 'forma' }, w.simplified), ' ', h('span', { class: 'pinyin' }, w.pinyin), ' — ', w.definition)),
+      ),
+    );
+  const contenidoLecciones = p.lessons.map((lesson) =>
+    h('details', { open: lesson.number === 1 }, h('summary', {}, format(es.lecciones.leccion, { n: lesson.number })), lista(lesson.words)),
+  );
+  const bloqueLecciones = h('div', { class: 'lecciones' }, ...contenidoLecciones);
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-labelledby': 'titulo-diccionario' },
+    h('h1', { id: 'titulo-diccionario' }, es.lecciones.titulo),
+    h(
+      'label',
+      { class: 'buscador' },
+      h('span', {}, es.diccionario.buscar),
+      h('input', {
+        type: 'search',
+        name: 'buscar',
+        autocomplete: 'off',
+        oninput: (ev: Event) => {
+          const query = (ev.target as HTMLInputElement).value;
+          resultados.replaceChildren(...p.resultadosDe(query));
+          resultados.hidden = query.trim() === '';
+          bloqueLecciones.hidden = query.trim() !== '';
+        },
+      }),
+    ),
+    resultados,
+    bloqueLecciones,
+  );
+}
+
+export function fichaView(p: {
+  simplificado: string;
+  pinyin: string;
+  significado: string;
+  canvases: readonly HTMLElement[];
+  onVerOrden: () => void;
+  onPracticar: () => void;
+  onVolver: () => void;
+}): HTMLElement {
+  return h(
+    'section',
+    { class: 'pantalla', 'aria-label': es.diccionario.ficha },
+    h('p', { class: 'forma-grande', lang: 'zh-Hans' }, p.simplificado),
+    h('dl', { class: 'datos' }, h('dt', {}, es.sesion.pinyin), h('dd', { class: 'pinyin' }, p.pinyin), h('dt', {}, es.sesion.significado), h('dd', {}, p.significado)),
+    h('div', { class: 'trazos-ficha' }, ...p.canvases),
+    h('div', { class: 'acciones' }, h('button', { type: 'button', onclick: p.onVerOrden }, es.diccionario.verOrden), h('button', { type: 'button', onclick: p.onPracticar }, es.diccionario.practicar)),
+    h('p', { class: 'info-caracter' }, es.diccionario.noRegistra),
+    h('button', { type: 'button', onclick: p.onVolver }, es.diccionario.volver),
+  );
+}
