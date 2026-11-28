@@ -1,0 +1,37 @@
+{
+  "description": "Fuentes del paquete de contenido HSK 1. Cada archivo se descarga a content/sources/ y se verifica con su SHA-256 antes de usarse (ADR-0006).",
+  "sources": [
+    {
+      "file": "cedict.zip",
+      "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip",
+      "sha256": "0ff746b31e4554106dcd480fae4c2bcaceaedfd474ddb181da60538ea68fdc56",
+      "name": "CC-CEDICT (instantánea del 27 de noviembre de 2026)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "file": "graphics.txt",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt",
+      "sha256": "a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee",
+      "name": "Make Me a Hanzi: trazos y medianas (commit bddc96d)",
+      "license": "Arphic Public License",
+      "licenseUrl": "https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING"
+    },
+    {
+      "file": "dictionary.txt",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/dictionary.txt",
+      "sha256": "744bb05d5b0742e9ee35c37791f94d56a173349b3367569e7ca11e510364d203",
+      "name": "Make Me a Hanzi: radicales (commit bddc96d)",
+      "license": "LGPL-3.0-or-later",
+      "licenseUrl": "https://www.gnu.org/licenses/lgpl-3.0.html"
+    },
+    {
+      "file": "COPYING",
+      "url": "https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING",
+      "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c",
+      "name": "Make Me a Hanzi: texto de licencias (commit bddc96d)",
+      "license": "Ver el texto",
+      "licenseUrl": "https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING"
+    }
+  ]
+}

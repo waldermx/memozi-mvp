@@ -1,0 +1,33 @@
+{
+  "name": "memozi-hsk1",
+  "schema": 1,
+  "version": "1.0.0",
+  "level": "HSK1",
+  "files": [
+    "palabras.json",
+    "caracteres.json",
+    "licencias/LEEME.md"
+  ],
+  "sources": [
+    {
+      "name": "CC-CEDICT (instantánea del 27 de noviembre de 2026)",
+      "license": "CC BY-SA 4.0",
+      "sha256": "0ff746b31e4554106dcd480fae4c2bcaceaedfd474ddb181da60538ea68fdc56"
+    },
+    {
+      "name": "Make Me a Hanzi: trazos y medianas (commit bddc96d)",
+      "license": "Arphic Public License",
+      "sha256": "a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee"
+    },
+    {
+      "name": "Make Me a Hanzi: radicales (commit bddc96d)",
+      "license": "LGPL-3.0-or-later",
+      "sha256": "744bb05d5b0742e9ee35c37791f94d56a173349b3367569e7ca11e510364d203"
+    },
+    {
+      "name": "Make Me a Hanzi: texto de licencias (commit bddc96d)",
+      "license": "Ver el texto",
+      "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c"
+    }
+  ]
+}
