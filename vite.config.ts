@@ -1,5 +1,39 @@
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
+/**
+ * PWA local primero (RF-07, HU-06): el service worker precachea la aplicación y el
+ * paquete de contenido completo, de modo que el recorrido funciona en modo avión.
+ * No se usa ningún servicio de terceros (RNF-05).
+ */
 export default defineConfig({
-  build: { target: 'es2022' },
+  build: { target: 'es2022', sourcemap: true },
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icono.svg'],
+      manifest: {
+        name: 'MemoZi',
+        short_name: 'MemoZi',
+        description: 'Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión.',
+        lang: 'es',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f7f6f1',
+        theme_color: '#2f6f5e',
+        icons: [
+          { src: 'icono-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icono.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,json}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: '/index.html',
+      },
+    }),
+  ],
 });
