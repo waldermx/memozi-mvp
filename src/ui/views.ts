@@ -167,7 +167,7 @@ export function ajustesView(p: {
     { class: 'pantalla', 'aria-labelledby': 'titulo-ajustes' },
     h('h1', { id: 'titulo-ajustes' }, es.ajustes.titulo),
     opciones('ritmo', p.ritmo, [['relajado', es.ajustes.relajado], ['estandar', es.ajustes.estandar], ['intensivo', es.ajustes.intensivo]]),
-    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro], ['pop', es.ajustes.pop], ['te', es.ajustes.te]]),
+    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro]]),
     opciones('mano', p.mano, [['derecha', es.ajustes.derecha], ['izquierda', es.ajustes.izquierda]]),
     opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
     h('p', { class: 'estado', role: 'status' }),

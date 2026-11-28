@@ -4,7 +4,8 @@
  */
 
 export type Pace = 'relajado' | 'estandar' | 'intensivo';
-export type Theme = 'calma' | 'calma-oscuro' | 'pop' | 'te';
+/** Pop y Té son RF-17 (Could): fuera del MVP. Solo se ofrecen Calma y su variante oscura. */
+export type Theme = 'calma' | 'calma-oscuro';
 export type DominantHand = 'derecha' | 'izquierda';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
 

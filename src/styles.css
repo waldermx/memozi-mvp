@@ -48,8 +48,6 @@ button:focus-visible, summary:focus-visible { outline: 3px solid #1d4ed8; outlin
 [data-tamano="muy-grande"] { font-size: 26px; }
 [data-tema="calma-oscuro"] { --fondo: #111827; --texto: #f9fafb; --borde: #9ca3af; --primario: #3b8f7b; color-scheme: dark; }
 [data-tema="calma-oscuro"] button { background: #1f2937; color: #f9fafb; }
-[data-tema="pop"] { --fondo: #fff7ed; --primario: #be185d; }
-[data-tema="te"] { --fondo: #f5f0e6; --primario: #6b4f2a; }
 
 /* Ajustes, respaldo y avances. */
 fieldset { border: 0; padding: 0; margin: 1rem 0; }

@@ -85,8 +85,6 @@ export const es = {
     tema: 'Tema',
     calma: 'Calma',
     calmaOscuro: 'Calma oscuro',
-    pop: 'Pop',
-    te: 'Té',
     mano: 'Mano dominante',
     derecha: 'Derecha',
     izquierda: 'Izquierda',

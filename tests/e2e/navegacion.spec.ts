@@ -30,10 +30,10 @@ test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async 
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
   await page.getByRole('button', { name: 'Ajustes' }).click();
-  await page.getByLabel('Pop').check();
+  await page.getByLabel('Calma oscuro').check();
   await expect(page.getByText('Cambio guardado. Se aplica a la siguiente sesión.')).toBeVisible();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'pop');
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'calma-oscuro');
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
   await page.getByRole('button', { name: 'Respaldo' }).click();
