@@ -1,0 +1,87 @@
+import { mergeReviews, type Review } from './review';
+import type { Settings } from './settings';
+
+/**
+ * Respaldo por archivo (HU-12, RF-14). Usa el mismo formato y la misma fusión que la
+ * sincronización futura (ADR-0007). Los errores son códigos; el texto sale de la traducción.
+ */
+
+export const BACKUP_FORMAT = 'memozi-respaldo';
+export const BACKUP_VERSION = 1;
+
+export interface Backup {
+  readonly format: typeof BACKUP_FORMAT;
+  readonly version: typeof BACKUP_VERSION;
+  readonly exportedAtMs: number;
+  readonly settings: Settings;
+  readonly reviews: readonly Review[];
+}
+
+export type BackupError = 'formato-invalido' | 'version-no-soportada' | 'repaso-invalido';
+export type ParseResult = { readonly ok: true; readonly backup: Backup } | { readonly ok: false; readonly error: BackupError };
+
+export function createBackup(input: { reviews: readonly Review[]; settings: Settings; exportedAtMs: number }): Backup {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAtMs: input.exportedAtMs,
+    settings: input.settings,
+    reviews: mergeReviews([], input.reviews),
+  };
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isReview(value: unknown): value is Review {
+  if (!isObject(value)) {
+    return false;
+  }
+  return (
+    typeof value.id === 'string' &&
+    typeof value.wordId === 'string' &&
+    typeof value.atMs === 'number' &&
+    Number.isFinite(value.atMs) &&
+    (value.grade === 'again' || value.grade === 'good') &&
+    isObject(value.errorsByChar) &&
+    typeof value.hints === 'number' &&
+    typeof value.durationMs === 'number' &&
+    typeof value.deviceId === 'string' &&
+    typeof value.schedulerVersion === 'string'
+  );
+}
+
+/** Valida un archivo antes de tocar cualquier dato: formato, versión y cada repaso. */
+export function parseBackup(input: unknown): ParseResult {
+  let value: unknown = input;
+  if (typeof input === 'string') {
+    try {
+      value = JSON.parse(input) as unknown;
+    } catch {
+      return { ok: false, error: 'formato-invalido' };
+    }
+  }
+  if (!isObject(value) || value.format !== BACKUP_FORMAT || !isObject(value.settings)) {
+    return { ok: false, error: 'formato-invalido' };
+  }
+  if (value.version !== BACKUP_VERSION) {
+    return { ok: false, error: 'version-no-soportada' };
+  }
+  if (!Array.isArray(value.reviews) || typeof value.exportedAtMs !== 'number') {
+    return { ok: false, error: 'formato-invalido' };
+  }
+  if (!value.reviews.every(isReview)) {
+    return { ok: false, error: 'repaso-invalido' };
+  }
+  return {
+    ok: true,
+    backup: {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAtMs: value.exportedAtMs,
+      settings: value.settings as unknown as Settings,
+      reviews: value.reviews,
+    },
+  };
+}
