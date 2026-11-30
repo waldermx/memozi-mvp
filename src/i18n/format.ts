@@ -5,3 +5,8 @@ export function format(template: string, values: Readonly<Record<string, string 
     return value === undefined ? `{${key}}` : String(value);
   });
 }
+
+/** Cifra con su etiqueta en singular o plural (Penpot: «12 repasos pendientes»). */
+export function plural(n: number, forma: { readonly uno: string; readonly varios: string }): string {
+  return `${String(n)} ${n === 1 ? forma.uno : forma.varios}`;
+}

@@ -1,7 +1,7 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
 import type { CardState } from '../domain/card';
-import { endOfLocalDayMs } from '../domain/calendar';
-import { buildQueue } from '../domain/queue';
+import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
+import { buildQueue, newWordsStartedOn } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
 import { startSession, type StudySession } from '../domain/session';
@@ -21,24 +21,45 @@ export interface StudyDeps {
 export interface PreparedSession {
   readonly session: StudySession;
   readonly nextDueMs: number | null;
+  /** ADR-0026: lo que falta del cupo diario de palabras nuevas. */
   readonly newLeftToday: number;
+  /** Quedan palabras del catálogo sin empezar: Penpot ofrece «Aprender caracteres nuevos». */
   readonly newAvailable: boolean;
 }
 
-/** Arma la cola de la sesión: repasos vencidos y palabras nuevas según el ritmo (HU-03). */
-export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>, _options: { readonly extraNew?: boolean } = {}): Promise<PreparedSession> {
+/**
+ * Arma la cola de la sesión: repasos vencidos y palabras nuevas según el ritmo (HU-03). El cupo de
+ * nuevas es por día local (ADR-0026); con `extraNew` el estudiante pide otro bloque del ritmo
+ * aunque el de hoy esté cumplido (Penpot, «Inicio · todo al día»).
+ */
+export async function prepareSession(
+  deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>,
+  options: { readonly extraNew?: boolean } = {},
+): Promise<PreparedSession> {
   const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
   const cards = await deps.progress.listCards();
   const nowMs = deps.clock.nowMs();
+  const offset = (ms: number): number => deps.clock.utcOffsetMinutes(ms);
+  const dayKey = (ms: number): string => localDayKey(ms, offset);
+  const newPerDay = newWordsPerDay(settings.pace);
+  const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
+  const newWordIds = deps.catalog.words().map((w) => w.id);
   const queue = buildQueue({
     cards,
-    newWordIds: deps.catalog.words().map((w) => w.id),
+    newWordIds,
     nowMs,
     // RF-02 y Tabla 14: el día es el del reloj local del estudiante.
-    dayEndMs: endOfLocalDayMs(nowMs, (ms) => deps.clock.utcOffsetMinutes(ms)),
-    newPerDay: newWordsPerDay(settings.pace),
+    dayEndMs: endOfLocalDayMs(nowMs, offset),
+    newPerDay,
+    newStartedToday: startedToday,
   });
-  return { session: startSession(queue.items), nextDueMs: queue.nextDueMs, newLeftToday: 0, newAvailable: false };
+  const known = new Set(cards.map((c) => c.wordId));
+  return {
+    session: startSession(queue.items),
+    nextDueMs: queue.nextDueMs,
+    newLeftToday: Math.max(0, newPerDay - startedToday),
+    newAvailable: newWordIds.some((id) => !known.has(id)),
+  };
 }
 
 export interface WordOutcomeInput {

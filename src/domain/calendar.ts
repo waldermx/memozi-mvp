@@ -31,3 +31,9 @@ export function endOfLocalDayMs(atMs: number, offset: UtcOffset): number {
 export function addDaysToKey(dayKey: string, days: number): string {
   return new Date(Date.parse(`${dayKey}T00:00:00.000Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
+
+/** Días de calendario local de `fromMs` a `toMs` (0 si es el mismo día o ya pasó). ADR-0017. */
+export function localDaysBetween(fromMs: number, toMs: number, offset: UtcOffset): number {
+  const days = (Date.parse(localDayKey(toMs, offset)) - Date.parse(localDayKey(fromMs, offset))) / DAY_MS;
+  return Math.max(0, Math.round(days));
+}

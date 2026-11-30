@@ -4,8 +4,8 @@ import type { HelpStage } from './help-stage';
 /**
  * Armado de la cola de una sesión de estudio (HU-03, Figura 3).
  * Primero los repasos vencidos, del más atrasado al más reciente; después las
- * palabras nuevas, en orden de lección, hasta el límite del ritmo. El límite
- * nunca recorta los repasos.
+ * palabras nuevas, en orden de lección, hasta lo que falte del cupo diario del
+ * ritmo (ADR-0026). El límite nunca recorta los repasos.
  */
 
 export interface QueueItem {
@@ -22,7 +22,9 @@ export interface QueueInput {
   readonly nowMs: number;
   /** Último milisegundo del día local del estudiante (ver calendar.ts). */
   readonly dayEndMs: number;
+  /** ADR-0026: palabras nuevas por día local que fija el ritmo (ADR-0011). */
   readonly newPerDay: number;
+  /** ADR-0026: palabras nuevas ya empezadas hoy; descuentan del cupo. */
   readonly newStartedToday?: number;
 }
 
@@ -43,7 +45,7 @@ export function isDue(card: CardState, nowMs: number, dayEndMs: number): boolean
 }
 
 export function buildQueue(input: QueueInput): QueueResult {
-  const { cards, newWordIds, nowMs, dayEndMs, newPerDay } = input;
+  const { cards, newWordIds, nowMs, dayEndMs, newPerDay, newStartedToday = 0 } = input;
 
   const due = cards
     .filter((c) => isDue(c, nowMs, dayEndMs))
@@ -53,7 +55,7 @@ export function buildQueue(input: QueueInput): QueueResult {
   const knownIds = new Set(cards.map((c) => c.wordId));
   const newItems = newWordIds
     .filter((id) => !knownIds.has(id))
-    .slice(0, Math.max(0, newPerDay))
+    .slice(0, Math.max(0, newPerDay - newStartedToday))
     .map<QueueItem>((id) => ({ wordId: id, kind: 'new' }));
 
   const futureDues = cards.filter((c) => !isDue(c, nowMs, dayEndMs)).map((c) => c.dueMs);
@@ -62,6 +64,14 @@ export function buildQueue(input: QueueInput): QueueResult {
   return { items: [...due, ...newItems], nextDueMs };
 }
 
-export function newWordsStartedOn(_reviews: readonly { readonly wordId: string; readonly atMs: number }[], _dayKey: (ms: number) => string, _today: string): number {
-  return 0;
+/**
+ * ADR-0026: palabras cuyo primer repaso registrado cae en el día local `today`. Una palabra nueva
+ * empezada y abandonada antes del lienzo en blanco no deja repaso (Tabla 6), así que no cuenta.
+ */
+export function newWordsStartedOn(reviews: readonly { readonly wordId: string; readonly atMs: number }[], dayKey: (ms: number) => string, today: string): number {
+  const first = new Map<string, number>();
+  for (const r of reviews) {
+    first.set(r.wordId, Math.min(first.get(r.wordId) ?? Infinity, r.atMs));
+  }
+  return [...first.values()].filter((atMs) => dayKey(atMs) === today).length;
 }

@@ -11,7 +11,7 @@ import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } fr
 import { matchesQuery } from '../domain/search';
 import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
 import type { CardState } from '../domain/card';
-import { localDayKey } from '../domain/calendar';
+import { localDayKey, localDaysBetween } from '../domain/calendar';
 import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/word-outcome';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
@@ -44,12 +44,9 @@ const GUIDED_WORD = '一';
 const PASOS_APRENDIZAJE = 4;
 const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
 
-const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
 const horaFormat = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
 
-function formatDate(ms: number | null): string | null {
-  return ms === null ? null : dateFormat.format(new Date(ms));
-}
 
 
 const ERRORES_RESPALDO = {
@@ -117,6 +114,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return settings;
   }
 
+  /** Penpot «Inicio · todo al día»: «mañana a las 08:30», en el día local del estudiante (ADR-0017). */
+  function cuandoConHora(ms: number | null): string | null {
+    if (ms === null) {
+      return null;
+    }
+    const hora = horaFormat.format(new Date(ms));
+    const dias = localDaysBetween(deps.clock.nowMs(), ms, (at) => deps.clock.utcOffsetMinutes(at));
+    if (dias === 0) {
+      return format(es.fechas.hoyALas, { hora });
+    }
+    return dias === 1 ? format(es.fechas.mananaALas, { hora }) : format(es.fechas.elDiaALas, { fecha: fechaCorta.format(new Date(ms)), hora });
+  }
+
   async function showInicio(): Promise<void> {
     const stored = await deps.progress.getSettings();
     const reviews = await deps.progress.listReviews();
@@ -125,17 +135,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       return;
     }
     await applyStoredSettings();
-    const { session, nextDueMs } = await prepareSession(deps);
-    const pendientes = session.queue.filter((i) => i.kind === 'review').length;
-    const nuevas = session.queue.filter((i) => i.kind === 'new').length;
+    const { session, nextDueMs, newAvailable } = await prepareSession(deps);
     screen(
       homeView({
-        pendientes,
-        nuevas,
-        proximoRepaso: formatDate(nextDueMs),
-        puedeEmpezar: session.queue.length > 0,
+        pendientes: session.queue.filter((i) => i.kind === 'review').length,
+        nuevas: session.queue.filter((i) => i.kind === 'new').length,
+        siguiente: cuandoConHora(nextDueMs),
+        puedeAprenderMas: newAvailable,
         onEmpezar: () => { void runSession(session); },
-        onLecciones: () => { void showDiccionario(); },
+        // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
+        onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
+        onDiccionario: () => { void showDiccionario(); },
       }),
       'inicio',
     );
@@ -382,7 +392,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         reviewed: summary.reviewed,
         newWords: summary.newWords,
         firstTryCorrect: summary.firstTryCorrect,
-        nextDueText: formatDate(summary.nextDueMs),
+        nuevas: summary.newWordIds.flatMap((id) => wordsById.get(id) ?? []),
+        proximo: cuandoConHora(summary.nextDueMs),
         onVolver: () => { void showInicio(); },
       }),
       null,

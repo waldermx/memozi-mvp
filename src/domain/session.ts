@@ -26,10 +26,11 @@ export interface StudySession {
 }
 
 export interface SessionSummary {
-  /** Palabras distintas trabajadas en la sesión. */
+  /** HU-07: palabras distintas repasadas (las que ya se estudiaban). */
   readonly reviewed: number;
-  /** Palabras distintas nuevas trabajadas en la sesión. */
+  /** HU-07: palabras distintas nuevas trabajadas en la sesión. */
   readonly newWords: number;
+  /** Penpot «Resumen de sesión»: las palabras nuevas de hoy, en el orden en que se terminaron. */
   readonly newWordIds: readonly string[];
   /** Palabras cuyo primer intento fue «bien». */
   readonly firstTryCorrect: number;
@@ -94,12 +95,13 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     }
     kinds.set(entry.wordId, entry.kind);
   }
-  const newWords = [...kinds.values()].filter((kind) => kind === 'new').length;
+  const newWordIds = [...kinds].filter(([, kind]) => kind === 'new').map(([id]) => id);
   const firstTryCorrect = [...firstAttempt.values()].filter((e) => e.grade === 'good').length;
   return {
-    reviewed: firstAttempt.size,
-    newWords,
-    newWordIds: [],
+    // HU-07: repasadas y nuevas por separado; antes las repasadas incluían las nuevas.
+    reviewed: kinds.size - newWordIds.length,
+    newWords: newWordIds.length,
+    newWordIds,
     firstTryCorrect,
     done: session.queue.length === 0,
     nextDueMs,

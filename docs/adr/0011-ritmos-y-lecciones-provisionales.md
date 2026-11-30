@@ -19,3 +19,6 @@ El diseño exige tres ritmos (relajado, estándar, intensivo) que fijan el lími
 - Se mantienen los bloques de 10 en el orden de la lista oficial, que es alfabético por pinyin. Agrupar por tema o por dificultad de escritura es una decisión pedagógica del autor y del asesor de contenido, no de implementación. Por eso no se cambió: queda como propuesta n.º 7 en «Cambios propuestos a la especificación». Cambiar el criterio solo toca el generador y el paquete, no el progreso guardado.
 - Penpot propone ritmos de 5, 10 y 15 palabras nuevas. Este ADR fija 5, 10 y 20. Se resuelve en el sprint de ajustes (5).
 
+
+## Revisión del sprint 4 (2026-11-30)
+- El límite de palabras nuevas pasa a ser **por día local**, no por sesión (ADR-0026, decisión del autor).

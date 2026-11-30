@@ -24,10 +24,14 @@ async function recorrerSesion(page: Page, conPista: readonly string[] = []): Pro
     if (await resumen.isVisible()) {
       return turnos;
     }
+    // Tras cada clic se espera a que el botón se vaya: guardar el repaso y pintar lo siguiente es
+    // asíncrono, y otro clic en el mismo botón quedaría esperando un elemento que ya no existe.
     if (await empezar.isVisible()) {
       await empezar.click();
+      await expect(empezar).toHaveCount(0);
     } else if (await continuar.isVisible()) {
       await continuar.click();
+      await expect(continuar).toHaveCount(0);
     } else {
       const pinyin = (await page.locator('.mz-consigna .mz-pinyin').textContent()) ?? '';
       turnos.push(pinyin);
@@ -66,18 +70,20 @@ test('con historial de varios días, la cola trae las vencidas de la más atrasa
   // ADR-0026: no quedan palabras nuevas sin tarjeta, así que no se ofrece otro bloque.
   await expect(page.getByRole('button', { name: 'Aprender caracteres nuevos' })).toHaveCount(0);
 
-  // Dos horas después vencen los dos pasos de aprendizaje: 八 terminó primero, así que va primero.
+  // Dos horas después vencen los dos pasos de aprendizaje. El reloj fijo hace que venzan en el mismo
+  // instante, así que aquí el orden no dice nada: solo se comprueba que estén las dos.
   await irA(page, DIA0 + 2 * HORA);
   await expect(page.getByText('2 repasos pendientes', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  // 一 se escribe con pista: «difícil» programa un intervalo más corto que «bien» (ADR-0023).
-  expect(await recorrerSesion(page, ['yī'])).toEqual(['bā', 'yī']);
+  // 八 se escribe con pista: «difícil» programa un intervalo más corto que «bien» (ADR-0023).
+  expect((await recorrerSesion(page, ['bā'])).sort()).toEqual(['bā', 'yī']);
   await page.getByRole('button', { name: 'Volver al inicio' }).click();
   await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
 
-  // Semanas después las dos están vencidas; 一 vencía antes, así que es la más atrasada.
+  // Semanas después las dos están vencidas; 八 vencía antes, así que es la más atrasada y va primero,
+  // aunque en un empate el orden de las claves pondría 一 delante.
   await irA(page, DIA0 + 20 * DIA);
   await expect(page.getByText('2 repasos pendientes', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  expect(await recorrerSesion(page)).toEqual(['yī', 'bā']);
+  expect(await recorrerSesion(page)).toEqual(['bā', 'yī']);
 });
