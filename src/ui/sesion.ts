@@ -114,6 +114,11 @@ export interface TrazoView {
   readonly herramientas: HTMLElement;
   /** Rótulo bajo el lienzo: la etapa o la pista (ADR-0021). */
   readonly rotulo: (p: { pista: boolean }) => void;
+  /**
+   * Pedido n.º 9 y HU-04 (Penpot «Repaso · carácter terminado»): al terminar la palabra, el pie deja
+   * las herramientas y muestra el próximo repaso con «Continuar». Se resuelve al pulsarlo.
+   */
+  readonly cerrar: (detalle: string) => Promise<void>;
 }
 
 /** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, lienzo, pasos y herramientas. */
@@ -174,5 +179,15 @@ export function trazoView(p: {
     rotulo: ({ pista }) => {
       rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
     },
+    cerrar: (detalle) =>
+      new Promise((resolve) => {
+        const continuar = boton({ texto: es.sesion.continuar, variante: 'primario', onClick: () => { resolve(); } });
+        herramientas.removeAttribute('role');
+        herramientas.removeAttribute('aria-label');
+        herramientas.className = 'mz-sesion__pie mz-cierre';
+        herramientas.replaceChildren(h('p', { class: 'mz-t-cuerpo mz-cierre__detalle' }, detalle), continuar);
+        // RNF-04: el foco pasa a la única acción; sin límite de tiempo (WCAG 2.2.1).
+        continuar.focus();
+      }),
   };
 }

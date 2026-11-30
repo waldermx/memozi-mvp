@@ -18,9 +18,10 @@ import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
-import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, type Filtros } from './diccionario';
+import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
+import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
-import { etiquetaEtapa, presentacionView, trazoView, type Progreso } from './sesion';
+import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
 import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
 
 /**
@@ -44,6 +45,7 @@ const PASOS_APRENDIZAJE = 4;
 const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+const horaFormat = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
 
 function formatDate(ms: number | null): string | null {
   return ms === null ? null : dateFormat.format(new Date(ms));
@@ -59,6 +61,22 @@ const ERRORES_RESPALDO = {
 interface WordResult {
   readonly result: WordOutcome;
   readonly durationMs: number;
+  /** La pantalla del último carácter, donde se cierra la palabra (pedido n.º 9). */
+  readonly pantalla: TrazoView;
+}
+
+/**
+ * Pedido n.º 9: entre caracteres, la sesión sigue sola después de la animación del carácter
+ * terminado. Al terminar la palabra espera «Continuar» (decisión del autor; WCAG 2.2.1).
+ */
+const PAUSA_CARACTER_MS = 1500;
+
+/** Pedido n.º 9 y Penpot «Repaso · carácter terminado»: «Sin errores · valorado como “Bien”». */
+function mensajeDe(outcome: TraceOutcome, grade: Grade | null): string {
+  const { reason, errors } = gradeReason(outcome);
+  const motivo =
+    reason !== 'errores' ? es.sesion.motivo[reason] : errors === 1 ? es.sesion.motivo.unError : format(es.sesion.motivo.errores, { n: errors });
+  return grade === null ? motivo : format(es.sesion.valorado, { motivo, nota: es.sesion.nota[grade] });
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
@@ -341,8 +359,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
+      const grade = recorded.grade ?? 'good';
+      // Pedido n.º 9, HU-04 y RF-05: la calificación y la fecha del próximo repaso, hasta «Continuar».
+      const proximo = nextReviewOf(recorded.card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at));
+      const detalle =
+        grade === 'again'
+          ? es.sesion.vuelve
+          : proximo.kind === 'dias' && proximo.dias === 0 && recorded.card !== undefined
+            ? format(es.sesion.proximoHoy, { hora: horaFormat.format(new Date(recorded.card.dueMs)) })
+            : format(es.sesion.proximo, { cuando: proximoTexto(proximo) });
+      const continuar = result.pantalla.cerrar(detalle);
+      mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
+      await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
-      session = completeItem(session, recorded.grade ?? 'good', recorded.card?.helpStage);
+      session = completeItem(session, grade, recorded.card?.helpStage);
     }
     await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
@@ -370,6 +400,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const evaluada = stage === 'lienzo';
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
+    let ultima: TrazoView | undefined;
     // ADR-0021: la presentación abre el turno de guía de una palabra nueva.
     if (item.kind === 'new' && stage === 'guia') {
       const seguir = await presentacion(word, piezas, progreso);
@@ -383,13 +414,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         item.kind === 'review'
           ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica });
+      // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
+      const pausa = !(evaluada && !practica && index === piezas.length - 1);
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa });
       if (step === 'salir') {
         return 'salir';
       }
-      resultados.push(step);
+      resultados.push(step.result);
+      ultima = step.pantalla;
     }
-    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started) };
+    if (ultima === undefined) {
+      throw new Error(format(es.errores.palabraInexistente, { id: word.id }));
+    }
+    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
   }
 
   function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
@@ -463,7 +500,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     pasos: { total: number; actual: number; nombre: string };
     evaluada: boolean;
     practica: boolean;
-  }): Promise<QuizResult | 'salir'> {
+    pausa: boolean;
+  }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
       const herramientas = canvasTools(p.stage, { practice: p.practica });
       const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
@@ -515,7 +553,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           await fichaEnSesion(p.word);
         })();
       };
-      void handle.done.then((r) => { resolve(r); });
+      void handle.done.then(async (r) => {
+        if (p.pausa) {
+          // Pedido n.º 9: durante la animación del carácter terminado se dice cómo salió. En la
+          // guía y el contorno no se califica, así que solo se nombra el motivo.
+          const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;
+          const grade = p.evaluada && !p.practica ? gradeFromTrace(unCaracter) : null;
+          mensajes.mostrar(mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
+          await new Promise((espera) => setTimeout(espera, PAUSA_CARACTER_MS));
+        }
+        resolve({ result: r, pantalla });
+      });
     });
   }
 

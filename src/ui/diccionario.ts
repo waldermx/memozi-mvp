@@ -88,7 +88,7 @@ export function diccionarioView(p: {
   return { view, resultados };
 }
 
-function proximoTexto(proximo: NextReview): string {
+export function proximoTexto(proximo: NextReview): string {
   if (proximo.kind === 'sin-estudiar') {
     return es.ficha.sinEstudiar;
   }

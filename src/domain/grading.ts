@@ -44,6 +44,11 @@ export function gradeFromTrace(outcome: TraceOutcome): Grade | null {
 
 export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario';
 
-export function gradeReason(_outcome: TraceOutcome): { reason: GradeReason; errors: number } {
-  return { reason: 'sinErrores', errors: 0 };
+/**
+ * Pedido n.º 9: el motivo de la calificación que se nombra en el mensaje al terminar. Se nombra el
+ * de más peso en la regla del ADR-0023: el diccionario, después los errores y al final la pista.
+ */
+export function gradeReason(outcome: TraceOutcome): { reason: GradeReason; errors: number } {
+  const reason: GradeReason = outcome.dictionaryOpened ? 'diccionario' : outcome.errors > 0 ? 'errores' : outcome.hints > 0 ? 'pista' : 'sinErrores';
+  return { reason, errors: outcome.errors };
 }

@@ -22,7 +22,8 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
   // Pedido n.º 9 y HU-04: la calificación y la fecha del próximo repaso, hasta pulsar «Continuar».
   await expect(page.getByRole('status')).toHaveText('Sin errores · valorado como «Bien»', { timeout: 15_000 });
-  await expect(page.getByText(/^Próximo repaso: en \d+ días$/)).toBeVisible();
+  // Sin repasos previos, «bien» deja la tarjeta en aprendizaje: vuelve hoy, a una hora.
+  await expect(page.getByText(/^Próximo repaso: hoy a las \d{1,2}:\d{2}/)).toBeVisible();
   await expect(page.getByRole('group', { name: 'Herramientas del lienzo' })).toHaveCount(0);
   await continuar(page);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });

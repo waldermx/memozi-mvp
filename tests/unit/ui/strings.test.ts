@@ -17,9 +17,12 @@ function uiFiles(dir: string): string[] {
   });
 }
 
+type Textos = string | { readonly [clave: string]: Textos };
+const cadenas = (v: Textos): string[] => (typeof v === 'string' ? [v] : Object.values(v).flatMap(cadenas));
+
 describe('textos de la interfaz', () => {
   it('el archivo de traducción tiene cadenas no vacías', () => {
-    const values = Object.values(es).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)));
+    const values = cadenas(es);
     expect(values.length).toBeGreaterThan(20);
     expect(values.every((v) => v.trim() !== '')).toBe(true);
   });
