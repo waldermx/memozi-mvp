@@ -243,6 +243,7 @@ export const es = {
     filtros: 'Filtros',
     nivel: 'HSK {n}',
     sinResultados: 'Sin resultados. Prueba sin tonos o en español.',
+    tituloResultados: 'Resultados: {n}',
     sinPalabras: 'Ninguna palabra coincide con los filtros.',
   },
   estados: {
@@ -266,6 +267,8 @@ export const es = {
     practicar: 'Practicar',
     escuchar: 'Escuchar la pronunciación',
     noRegistra: 'Practicar no cambia tu programación de repasos.',
+    agregar: 'Agregar a mi estudio',
+    agregada: 'Está en tu estudio: sale en tu siguiente sesión.',
   },
   comun: {
     volver: 'Volver al inicio',

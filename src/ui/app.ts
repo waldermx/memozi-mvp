@@ -1,4 +1,4 @@
-import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
+import { addedWords, addToStudy, prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
 import type { HelpStage } from '../domain/help-stage';
@@ -11,7 +11,7 @@ import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAt
 import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
-import { matchesQuery } from '../domain/search';
+import { matchesQuery, searchRank } from '../domain/search';
 import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
 import type { CardState } from '../domain/card';
 import { localDayKey, localDaysBetween } from '../domain/calendar';
@@ -202,11 +202,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const pintar = (): void => {
       const candidatas = busqueda.trim() === '' ? [...wordsById.values()] : [...wordsById.values()].filter((w) => matchesQuery(w, busqueda));
       const visibles = filterDictionary(candidatas, { levels: filtros.niveles, statuses: filtros.estados }, statusOf);
-      // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
-      const lecciones = groupByLesson(visibles).map((g) => ({
-        titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
-        palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
-      }));
+      // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2). ADR-0032: con
+      // una búsqueda, una sola lista ordenada por relevancia.
+      const lecciones =
+        busqueda.trim() === ''
+          ? groupByLesson(visibles).map((g) => ({
+              titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
+              palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
+            }))
+          : [{
+              titulo: format(es.diccionario.tituloResultados, { n: visibles.length }),
+              palabras: [...visibles].sort((a, b) => searchRank(a, busqueda) - searchRank(b, busqueda)).map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
+            }];
       resultados.replaceChildren(...contenidoDiccionario({ lecciones, busqueda, onAbrir: (id) => { void showFicha(id); } }));
     };
     const alternar = <T,>(lista: readonly T[], v: T): T[] => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
@@ -244,6 +251,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const card = cards.get(id);
     const piezas = piezasDe(word);
     const audio = await audioActivo();
+    const agregada = (await addedWords(deps.progress)).includes(id);
     const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById.values()], word.simplified, word.id).slice(0, 6) : [];
     const { view, modelos } = fichaView({
       palabra: word,
@@ -256,6 +264,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
       ...(audio ? { onEscuchar: () => { voz.decir(word.simplified); } } : {}),
+      // Tabla 7 y ADR-0032: solo una palabra sin empezar se agrega a mi estudio.
+      estudio: card !== undefined ? null : agregada ? 'agregada' : 'agregar',
+      onAgregar: () => { void addToStudy(deps.progress, id).then(() => showFicha(id)); },
     });
     screen(view, 'diccionario');
     // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.

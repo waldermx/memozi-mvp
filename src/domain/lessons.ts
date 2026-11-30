@@ -32,7 +32,13 @@ export function newWordOrder(words: readonly { readonly id: string; readonly lev
     .map(({ w }) => w.id);
 }
 
-/** Esqueleto (sprint 5, rojo): ADR-0032. */
-export function prioritize(order: readonly string[], _first: readonly string[]): string[] {
-  return [...order];
+/**
+ * Tabla 7 y ADR-0032: las palabras agregadas a mi estudio pasan al frente de las nuevas, en el orden en
+ * que se agregaron. Las que ya no están entre las nuevas se ignoran.
+ */
+export function prioritize(order: readonly string[], first: readonly string[]): string[] {
+  const pending = new Set(order);
+  const front = [...new Set(first)].filter((id) => pending.has(id));
+  const inFront = new Set(front);
+  return [...front, ...order.filter((id) => !inFront.has(id))];
 }

@@ -112,6 +112,9 @@ export function fichaView(p: {
   onAbrir: (id: string) => void;
   /** HU-18 y ADR-0029: solo si hay una voz local en chino y el audio está activado. */
   onEscuchar?: () => void;
+  /** Tabla 7 y ADR-0032: una palabra sin empezar se puede agregar a mi estudio. */
+  estudio: 'agregar' | 'agregada' | null;
+  onAgregar: () => void;
 }): { view: HTMLElement; modelos: HTMLElement[] } {
   const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
   const trazos = p.piezas.map((x) => x.data.strokes.length).join(' + ');
@@ -166,7 +169,12 @@ export function fichaView(p: {
             ),
           )
         : null,
-      tarjeta({ rotulo: es.ficha.proximoRepaso }, h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo))),
+      tarjeta(
+        { rotulo: es.ficha.proximoRepaso },
+        h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo)),
+        p.estudio === 'agregar' ? boton({ texto: es.ficha.agregar, variante: 'secundario', onClick: p.onAgregar }) : null,
+        p.estudio === 'agregada' ? h('p', { class: 'mz-t-cuerpo', role: 'status' }, es.ficha.agregada) : null,
+      ),
       h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.ficha.noRegistra),
     ),
     h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.ficha.practicar, variante: 'primario', onClick: p.onPracticar }, ' ', h('span', { lang: 'zh-Hans' }, p.palabra.simplified))),

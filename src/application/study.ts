@@ -1,7 +1,7 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
-import { newWordOrder } from '../domain/lessons';
+import { newWordOrder, prioritize } from '../domain/lessons';
 import { buildQueue, newWordsStartedOn } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
@@ -45,7 +45,8 @@ export async function prepareSession(
   const newPerDay = newWordsPerDay(settings.pace);
   const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
   // ADR-0028: las palabras nuevas salen primero del nivel elegido, como de un mazo.
-  const newWordIds = newWordOrder(deps.catalog.words(), settings.newWordsLevel);
+  // ADR-0032: las agregadas desde la ficha van primero (Tabla 7).
+  const newWordIds = prioritize(newWordOrder(deps.catalog.words(), settings.newWordsLevel), await addedWords(deps.progress));
   const queue = buildQueue({
     cards,
     newWordIds,
@@ -63,6 +64,24 @@ export async function prepareSession(
     newLeftToday: Math.max(0, newPerDay - startedToday),
     newAvailable: newWordIds.some((id) => !known.has(id)),
   };
+}
+
+/** ADR-0032: la lista de palabras agregadas a mi estudio; una lista dañada se trata como vacía. */
+export async function addedWords(progress: Pick<ProgressRepository, 'getMeta'>): Promise<string[]> {
+  try {
+    const parsed: unknown = JSON.parse((await progress.getMeta('agregadas')) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Tabla 7 y ADR-0032: «agregar a mi estudio» guarda la palabra al final de la lista. */
+export async function addToStudy(progress: Pick<ProgressRepository, 'getMeta' | 'setMeta'>, wordId: string): Promise<void> {
+  const current = await addedWords(progress);
+  if (!current.includes(wordId)) {
+    await progress.setMeta('agregadas', JSON.stringify([...current, wordId]));
+  }
 }
 
 export interface WordOutcomeInput {
