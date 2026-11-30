@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { catalogFromPackage, type PackageWordsFile } from '../../src/adapters/content/package-catalog';
+import { catalogFromPackage, catalogFromPackages, type PackageWordsFile } from '../../src/adapters/content/package-catalog';
 import { createCharacterLoader, type CharactersFile } from '../../src/adapters/content/character-loader';
 
 // HU-01: el catálogo sale del paquete publicado, en orden de lección (Tabla 9: solo lectura).
@@ -28,3 +28,18 @@ describe('createCharacterLoader', () => {
     expect(load('no-existe')).toBeUndefined();
   });
 });
+
+// RF-15: el catálogo junta los tres niveles; las palabras nuevas salen primero de HSK 1.
+describe('catalogFromPackages', () => {
+  const level = (n: number): PackageWordsFile =>
+    JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'public', 'content', `hsk${String(n)}`, 'palabras.json'), 'utf8')) as PackageWordsFile;
+
+  it('ordena por nivel y luego por lección, y cada palabra sabe su nivel', () => {
+    const all = catalogFromPackages([level(3), level(1), level(2)]).words();
+    expect(all).toHaveLength(150 + 147 + 298);
+    expect(all[0]).toMatchObject({ id: '爱', level: 1 });
+    expect(all[150]).toMatchObject({ level: 2, lesson: 1 });
+    expect(all.at(-1)?.level).toBe(3);
+  });
+});
+

@@ -1,0 +1,2811 @@
+{
+  "schema": 1,
+  "version": "1.1.0",
+  "level": "HSK2",
+  "lessons": [
+    {
+      "number": 1,
+      "wordIds": [
+        "吧",
+        "白",
+        "百",
+        "帮助",
+        "报纸",
+        "比",
+        "便宜",
+        "别",
+        "唱歌",
+        "出"
+      ]
+    },
+    {
+      "number": 2,
+      "wordIds": [
+        "穿",
+        "船",
+        "次",
+        "从",
+        "错",
+        "打篮球",
+        "大家",
+        "但是",
+        "到",
+        "得"
+      ]
+    },
+    {
+      "number": 3,
+      "wordIds": [
+        "弟弟",
+        "第一",
+        "懂",
+        "房间",
+        "非常",
+        "服务员",
+        "高",
+        "告诉",
+        "哥哥",
+        "给"
+      ]
+    },
+    {
+      "number": 4,
+      "wordIds": [
+        "公共汽车",
+        "公斤",
+        "公司",
+        "贵",
+        "还",
+        "孩子",
+        "好吃",
+        "号",
+        "黑",
+        "红"
+      ]
+    },
+    {
+      "number": 5,
+      "wordIds": [
+        "欢迎",
+        "回答",
+        "机场",
+        "鸡蛋",
+        "件",
+        "教室",
+        "介绍",
+        "姐姐",
+        "近",
+        "进"
+      ]
+    },
+    {
+      "number": 6,
+      "wordIds": [
+        "就",
+        "觉得",
+        "咖啡",
+        "开始",
+        "考试",
+        "可能",
+        "可以",
+        "课",
+        "快",
+        "快乐"
+      ]
+    },
+    {
+      "number": 7,
+      "wordIds": [
+        "累",
+        "离",
+        "两",
+        "路",
+        "旅游",
+        "卖",
+        "慢",
+        "忙",
+        "每",
+        "妹妹"
+      ]
+    },
+    {
+      "number": 8,
+      "wordIds": [
+        "门",
+        "男人",
+        "您",
+        "牛奶",
+        "女人",
+        "旁边",
+        "跑步",
+        "票",
+        "妻子",
+        "起床"
+      ]
+    },
+    {
+      "number": 9,
+      "wordIds": [
+        "千",
+        "晴",
+        "去年",
+        "让",
+        "上班",
+        "身体",
+        "生病",
+        "生日",
+        "时间",
+        "事情"
+      ]
+    },
+    {
+      "number": 10,
+      "wordIds": [
+        "手表",
+        "手机",
+        "送",
+        "所以",
+        "它",
+        "踢",
+        "题",
+        "跳舞",
+        "外",
+        "完"
+      ]
+    },
+    {
+      "number": 11,
+      "wordIds": [
+        "玩",
+        "晚上",
+        "为",
+        "问",
+        "问题",
+        "希望",
+        "洗",
+        "西瓜",
+        "向",
+        "小时"
+      ]
+    },
+    {
+      "number": 12,
+      "wordIds": [
+        "笑",
+        "新",
+        "姓",
+        "休息",
+        "雪",
+        "颜色",
+        "眼睛",
+        "羊肉",
+        "药",
+        "要"
+      ]
+    },
+    {
+      "number": 13,
+      "wordIds": [
+        "也",
+        "一起",
+        "已经",
+        "意思",
+        "因为",
+        "阴",
+        "游泳",
+        "右边",
+        "鱼",
+        "元"
+      ]
+    },
+    {
+      "number": 14,
+      "wordIds": [
+        "远",
+        "运动",
+        "再",
+        "早上",
+        "张",
+        "长",
+        "丈夫",
+        "找",
+        "着",
+        "真"
+      ]
+    },
+    {
+      "number": 15,
+      "wordIds": [
+        "正在",
+        "知道",
+        "准备",
+        "自行车",
+        "走",
+        "最",
+        "左边"
+      ]
+    }
+  ],
+  "words": [
+    {
+      "id": "吧",
+      "number": 1,
+      "lesson": 1,
+      "simplified": "吧",
+      "pinyin": "ba",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "partícula de sugerencia o suposición: ¿no?, ¿verdad?",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "吧"
+      ]
+    },
+    {
+      "id": "白",
+      "number": 2,
+      "lesson": 1,
+      "simplified": "白",
+      "pinyin": "bái",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "blanco",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "白"
+      ]
+    },
+    {
+      "id": "百",
+      "number": 3,
+      "lesson": 1,
+      "simplified": "百",
+      "pinyin": "bǎi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cien",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "百"
+      ]
+    },
+    {
+      "id": "帮助",
+      "number": 4,
+      "lesson": 1,
+      "simplified": "帮助",
+      "pinyin": "bāng zhù",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "ayudar; ayuda",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "帮",
+        "助"
+      ]
+    },
+    {
+      "id": "报纸",
+      "number": 5,
+      "lesson": 1,
+      "simplified": "报纸",
+      "pinyin": "bào zhǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "periódico",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "报",
+        "纸"
+      ]
+    },
+    {
+      "id": "比",
+      "number": 6,
+      "lesson": 1,
+      "simplified": "比",
+      "pinyin": "bǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "comparar; más que (en comparaciones)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "比"
+      ]
+    },
+    {
+      "id": "便宜",
+      "number": 7,
+      "lesson": 1,
+      "simplified": "便宜",
+      "pinyin": "pián yi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "barato",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "便",
+        "宜"
+      ]
+    },
+    {
+      "id": "别",
+      "number": 8,
+      "lesson": 1,
+      "simplified": "别",
+      "pinyin": "bié",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "no (en prohibiciones); otro",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "别"
+      ]
+    },
+    {
+      "id": "唱歌",
+      "number": 9,
+      "lesson": 1,
+      "simplified": "唱歌",
+      "pinyin": "chàng gē",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cantar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "唱",
+        "歌"
+      ]
+    },
+    {
+      "id": "出",
+      "number": 10,
+      "lesson": 1,
+      "simplified": "出",
+      "pinyin": "chū",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "salir",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "出"
+      ]
+    },
+    {
+      "id": "穿",
+      "number": 11,
+      "lesson": 2,
+      "simplified": "穿",
+      "pinyin": "chuān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "vestir; ponerse (ropa)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "穿"
+      ]
+    },
+    {
+      "id": "船",
+      "number": 12,
+      "lesson": 2,
+      "simplified": "船",
+      "pinyin": "chuán",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "barco",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "船"
+      ]
+    },
+    {
+      "id": "次",
+      "number": 13,
+      "lesson": 2,
+      "simplified": "次",
+      "pinyin": "cì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "vez (clasificador)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "次"
+      ]
+    },
+    {
+      "id": "从",
+      "number": 14,
+      "lesson": 2,
+      "simplified": "从",
+      "pinyin": "cóng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "desde; de",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "从"
+      ]
+    },
+    {
+      "id": "错",
+      "number": 15,
+      "lesson": 2,
+      "simplified": "错",
+      "pinyin": "cuò",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "incorrecto; error",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "错"
+      ]
+    },
+    {
+      "id": "打篮球",
+      "number": 16,
+      "lesson": 2,
+      "simplified": "打篮球",
+      "pinyin": "dǎ lán qiú",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "jugar baloncesto",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "打",
+        "篮",
+        "球"
+      ]
+    },
+    {
+      "id": "大家",
+      "number": 17,
+      "lesson": 2,
+      "simplified": "大家",
+      "pinyin": "dà jiā",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "todos",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "大",
+        "家"
+      ]
+    },
+    {
+      "id": "但是",
+      "number": 18,
+      "lesson": 2,
+      "simplified": "但是",
+      "pinyin": "dàn shì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "pero",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "但",
+        "是"
+      ]
+    },
+    {
+      "id": "到",
+      "number": 19,
+      "lesson": 2,
+      "simplified": "到",
+      "pinyin": "dào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "llegar; hasta",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "到"
+      ]
+    },
+    {
+      "id": "得",
+      "number": 20,
+      "lesson": 2,
+      "simplified": "得",
+      "pinyin": "de",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "partícula de grado o resultado tras un verbo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "得"
+      ]
+    },
+    {
+      "id": "弟弟",
+      "number": 21,
+      "lesson": 3,
+      "simplified": "弟弟",
+      "pinyin": "dì di",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hermano menor",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "弟",
+        "弟"
+      ]
+    },
+    {
+      "id": "第一",
+      "number": 22,
+      "lesson": 3,
+      "simplified": "第一",
+      "pinyin": "dì yī",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "primero",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "第",
+        "一"
+      ]
+    },
+    {
+      "id": "懂",
+      "number": 23,
+      "lesson": 3,
+      "simplified": "懂",
+      "pinyin": "dǒng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "entender",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "懂"
+      ]
+    },
+    {
+      "id": "房间",
+      "number": 24,
+      "lesson": 3,
+      "simplified": "房间",
+      "pinyin": "fáng jiān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "habitación",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "房",
+        "间"
+      ]
+    },
+    {
+      "id": "非常",
+      "number": 25,
+      "lesson": 3,
+      "simplified": "非常",
+      "pinyin": "fēi cháng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "muy; extremadamente",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "非",
+        "常"
+      ]
+    },
+    {
+      "id": "服务员",
+      "number": 26,
+      "lesson": 3,
+      "simplified": "服务员",
+      "pinyin": "fú wù yuán",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "mesero; dependiente",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "服",
+        "务",
+        "员"
+      ]
+    },
+    {
+      "id": "高",
+      "number": 27,
+      "lesson": 3,
+      "simplified": "高",
+      "pinyin": "gāo",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "alto",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "高"
+      ]
+    },
+    {
+      "id": "告诉",
+      "number": 28,
+      "lesson": 3,
+      "simplified": "告诉",
+      "pinyin": "gào su",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "decir; informar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "告",
+        "诉"
+      ]
+    },
+    {
+      "id": "哥哥",
+      "number": 29,
+      "lesson": 3,
+      "simplified": "哥哥",
+      "pinyin": "gē ge",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hermano mayor",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "哥",
+        "哥"
+      ]
+    },
+    {
+      "id": "给",
+      "number": 30,
+      "lesson": 3,
+      "simplified": "给",
+      "pinyin": "gěi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "dar; para",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "给"
+      ]
+    },
+    {
+      "id": "公共汽车",
+      "number": 31,
+      "lesson": 4,
+      "simplified": "公共汽车",
+      "pinyin": "gōng gòng qì chē",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "autobús",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "公",
+        "共",
+        "汽",
+        "车"
+      ]
+    },
+    {
+      "id": "公斤",
+      "number": 32,
+      "lesson": 4,
+      "simplified": "公斤",
+      "pinyin": "gōng jīn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "kilogramo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "公",
+        "斤"
+      ]
+    },
+    {
+      "id": "公司",
+      "number": 33,
+      "lesson": 4,
+      "simplified": "公司",
+      "pinyin": "gōng sī",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "empresa",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "公",
+        "司"
+      ]
+    },
+    {
+      "id": "贵",
+      "number": 34,
+      "lesson": 4,
+      "simplified": "贵",
+      "pinyin": "guì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "caro",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "贵"
+      ]
+    },
+    {
+      "id": "还",
+      "number": 35,
+      "lesson": 4,
+      "simplified": "还",
+      "pinyin": "hái",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "todavía; además",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "还"
+      ]
+    },
+    {
+      "id": "孩子",
+      "number": 36,
+      "lesson": 4,
+      "simplified": "孩子",
+      "pinyin": "hái zi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "niño; hijo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "孩",
+        "子"
+      ]
+    },
+    {
+      "id": "好吃",
+      "number": 37,
+      "lesson": 4,
+      "simplified": "好吃",
+      "pinyin": "hǎo chī",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "sabroso, rico",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "好",
+        "吃"
+      ]
+    },
+    {
+      "id": "号",
+      "number": 38,
+      "lesson": 4,
+      "simplified": "号",
+      "pinyin": "hào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "número; día del mes",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "号"
+      ]
+    },
+    {
+      "id": "黑",
+      "number": 39,
+      "lesson": 4,
+      "simplified": "黑",
+      "pinyin": "hēi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "negro; oscuro",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "黑"
+      ]
+    },
+    {
+      "id": "红",
+      "number": 40,
+      "lesson": 4,
+      "simplified": "红",
+      "pinyin": "hóng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "rojo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "红"
+      ]
+    },
+    {
+      "id": "欢迎",
+      "number": 41,
+      "lesson": 5,
+      "simplified": "欢迎",
+      "pinyin": "huān yíng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "dar la bienvenida; bienvenido",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "欢",
+        "迎"
+      ]
+    },
+    {
+      "id": "回答",
+      "number": 42,
+      "lesson": 5,
+      "simplified": "回答",
+      "pinyin": "huí dá",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "responder; respuesta",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "回",
+        "答"
+      ]
+    },
+    {
+      "id": "机场",
+      "number": 43,
+      "lesson": 5,
+      "simplified": "机场",
+      "pinyin": "jī chǎng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "aeropuerto",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "机",
+        "场"
+      ]
+    },
+    {
+      "id": "鸡蛋",
+      "number": 44,
+      "lesson": 5,
+      "simplified": "鸡蛋",
+      "pinyin": "jī dàn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "huevo (de gallina)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "鸡",
+        "蛋"
+      ]
+    },
+    {
+      "id": "件",
+      "number": 45,
+      "lesson": 5,
+      "simplified": "件",
+      "pinyin": "jiàn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "pieza; prenda (clasificador)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "件"
+      ]
+    },
+    {
+      "id": "教室",
+      "number": 46,
+      "lesson": 5,
+      "simplified": "教室",
+      "pinyin": "jiào shì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "salón de clases",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "教",
+        "室"
+      ]
+    },
+    {
+      "id": "介绍",
+      "number": 47,
+      "lesson": 5,
+      "simplified": "介绍",
+      "pinyin": "jiè shào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "presentar (a alguien); introducir",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "介",
+        "绍"
+      ]
+    },
+    {
+      "id": "姐姐",
+      "number": 48,
+      "lesson": 5,
+      "simplified": "姐姐",
+      "pinyin": "jiě jie",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hermana mayor",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "姐",
+        "姐"
+      ]
+    },
+    {
+      "id": "近",
+      "number": 49,
+      "lesson": 5,
+      "simplified": "近",
+      "pinyin": "jìn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cerca",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "近"
+      ]
+    },
+    {
+      "id": "进",
+      "number": 50,
+      "lesson": 5,
+      "simplified": "进",
+      "pinyin": "jìn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "entrar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "进"
+      ]
+    },
+    {
+      "id": "就",
+      "number": 51,
+      "lesson": 6,
+      "simplified": "就",
+      "pinyin": "jiù",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "entonces; justo, precisamente",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "就"
+      ]
+    },
+    {
+      "id": "觉得",
+      "number": 52,
+      "lesson": 6,
+      "simplified": "觉得",
+      "pinyin": "jué de",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "sentir; creer que",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "觉",
+        "得"
+      ]
+    },
+    {
+      "id": "咖啡",
+      "number": 53,
+      "lesson": 6,
+      "simplified": "咖啡",
+      "pinyin": "kā fēi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "café",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "咖",
+        "啡"
+      ]
+    },
+    {
+      "id": "开始",
+      "number": 54,
+      "lesson": 6,
+      "simplified": "开始",
+      "pinyin": "kāi shǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "empezar; comienzo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "开",
+        "始"
+      ]
+    },
+    {
+      "id": "考试",
+      "number": 55,
+      "lesson": 6,
+      "simplified": "考试",
+      "pinyin": "kǎo shì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hacer un examen; examen",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "考",
+        "试"
+      ]
+    },
+    {
+      "id": "可能",
+      "number": 56,
+      "lesson": 6,
+      "simplified": "可能",
+      "pinyin": "kě néng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "posible; quizá",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "可",
+        "能"
+      ]
+    },
+    {
+      "id": "可以",
+      "number": 57,
+      "lesson": 6,
+      "simplified": "可以",
+      "pinyin": "kě yǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "poder; estar permitido",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "可",
+        "以"
+      ]
+    },
+    {
+      "id": "课",
+      "number": 58,
+      "lesson": 6,
+      "simplified": "课",
+      "pinyin": "kè",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "clase; lección",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "课"
+      ]
+    },
+    {
+      "id": "快",
+      "number": 59,
+      "lesson": 6,
+      "simplified": "快",
+      "pinyin": "kuài",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "rápido",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "快"
+      ]
+    },
+    {
+      "id": "快乐",
+      "number": 60,
+      "lesson": 6,
+      "simplified": "快乐",
+      "pinyin": "kuài lè",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "feliz, alegre",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "快",
+        "乐"
+      ]
+    },
+    {
+      "id": "累",
+      "number": 61,
+      "lesson": 7,
+      "simplified": "累",
+      "pinyin": "lèi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cansado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "累"
+      ]
+    },
+    {
+      "id": "离",
+      "number": 62,
+      "lesson": 7,
+      "simplified": "离",
+      "pinyin": "lí",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "estar a cierta distancia de; separarse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "离"
+      ]
+    },
+    {
+      "id": "两",
+      "number": 63,
+      "lesson": 7,
+      "simplified": "两",
+      "pinyin": "liǎng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "dos (con clasificador)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "两"
+      ]
+    },
+    {
+      "id": "路",
+      "number": 64,
+      "lesson": 7,
+      "simplified": "路",
+      "pinyin": "lù",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "camino; calle",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "路"
+      ]
+    },
+    {
+      "id": "旅游",
+      "number": 65,
+      "lesson": 7,
+      "simplified": "旅游",
+      "pinyin": "lǚ yóu",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "viajar; turismo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "旅",
+        "游"
+      ]
+    },
+    {
+      "id": "卖",
+      "number": 66,
+      "lesson": 7,
+      "simplified": "卖",
+      "pinyin": "mài",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "vender",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "卖"
+      ]
+    },
+    {
+      "id": "慢",
+      "number": 67,
+      "lesson": 7,
+      "simplified": "慢",
+      "pinyin": "màn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "lento",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "慢"
+      ]
+    },
+    {
+      "id": "忙",
+      "number": 68,
+      "lesson": 7,
+      "simplified": "忙",
+      "pinyin": "máng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "ocupado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "忙"
+      ]
+    },
+    {
+      "id": "每",
+      "number": 69,
+      "lesson": 7,
+      "simplified": "每",
+      "pinyin": "měi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cada",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "每"
+      ]
+    },
+    {
+      "id": "妹妹",
+      "number": 70,
+      "lesson": 7,
+      "simplified": "妹妹",
+      "pinyin": "mèi mei",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hermana menor",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "妹",
+        "妹"
+      ]
+    },
+    {
+      "id": "门",
+      "number": 71,
+      "lesson": 8,
+      "simplified": "门",
+      "pinyin": "mén",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "puerta",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "门"
+      ]
+    },
+    {
+      "id": "男人",
+      "number": 72,
+      "lesson": 8,
+      "simplified": "男人",
+      "pinyin": "nán rén",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hombre",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "男",
+        "人"
+      ]
+    },
+    {
+      "id": "您",
+      "number": 73,
+      "lesson": 8,
+      "simplified": "您",
+      "pinyin": "nín",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "usted",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "您"
+      ]
+    },
+    {
+      "id": "牛奶",
+      "number": 74,
+      "lesson": 8,
+      "simplified": "牛奶",
+      "pinyin": "niú nǎi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "leche (de vaca)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "牛",
+        "奶"
+      ]
+    },
+    {
+      "id": "女人",
+      "number": 75,
+      "lesson": 8,
+      "simplified": "女人",
+      "pinyin": "nǚ rén",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "mujer",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "女",
+        "人"
+      ]
+    },
+    {
+      "id": "旁边",
+      "number": 76,
+      "lesson": 8,
+      "simplified": "旁边",
+      "pinyin": "páng biān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "al lado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "旁",
+        "边"
+      ]
+    },
+    {
+      "id": "跑步",
+      "number": 77,
+      "lesson": 8,
+      "simplified": "跑步",
+      "pinyin": "pǎo bù",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "correr; trotar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "跑",
+        "步"
+      ]
+    },
+    {
+      "id": "票",
+      "number": 78,
+      "lesson": 8,
+      "simplified": "票",
+      "pinyin": "piào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "boleto",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "票"
+      ]
+    },
+    {
+      "id": "妻子",
+      "number": 79,
+      "lesson": 8,
+      "simplified": "妻子",
+      "pinyin": "qī zi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "esposa",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "妻",
+        "子"
+      ]
+    },
+    {
+      "id": "起床",
+      "number": 80,
+      "lesson": 8,
+      "simplified": "起床",
+      "pinyin": "qǐ chuáng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "levantarse (de la cama)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "起",
+        "床"
+      ]
+    },
+    {
+      "id": "千",
+      "number": 81,
+      "lesson": 9,
+      "simplified": "千",
+      "pinyin": "qiān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "mil",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "千"
+      ]
+    },
+    {
+      "id": "晴",
+      "number": 82,
+      "lesson": 9,
+      "simplified": "晴",
+      "pinyin": "qíng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "despejado, soleado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "晴"
+      ]
+    },
+    {
+      "id": "去年",
+      "number": 83,
+      "lesson": 9,
+      "simplified": "去年",
+      "pinyin": "qù nián",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "el año pasado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "去",
+        "年"
+      ]
+    },
+    {
+      "id": "让",
+      "number": 84,
+      "lesson": 9,
+      "simplified": "让",
+      "pinyin": "ràng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "dejar; hacer que",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "让"
+      ]
+    },
+    {
+      "id": "上班",
+      "number": 85,
+      "lesson": 9,
+      "simplified": "上班",
+      "pinyin": "shàng bān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "ir a trabajar; estar de turno",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "上",
+        "班"
+      ]
+    },
+    {
+      "id": "身体",
+      "number": 86,
+      "lesson": 9,
+      "simplified": "身体",
+      "pinyin": "shēn tǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cuerpo; salud",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "身",
+        "体"
+      ]
+    },
+    {
+      "id": "生病",
+      "number": 87,
+      "lesson": 9,
+      "simplified": "生病",
+      "pinyin": "shēng bìng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "enfermarse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "生",
+        "病"
+      ]
+    },
+    {
+      "id": "生日",
+      "number": 88,
+      "lesson": 9,
+      "simplified": "生日",
+      "pinyin": "shēng rì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "cumpleaños",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "生",
+        "日"
+      ]
+    },
+    {
+      "id": "时间",
+      "number": 89,
+      "lesson": 9,
+      "simplified": "时间",
+      "pinyin": "shí jiān",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "tiempo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "时",
+        "间"
+      ]
+    },
+    {
+      "id": "事情",
+      "number": 90,
+      "lesson": 9,
+      "simplified": "事情",
+      "pinyin": "shì qing",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "asunto; cosa",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "事",
+        "情"
+      ]
+    },
+    {
+      "id": "手表",
+      "number": 91,
+      "lesson": 10,
+      "simplified": "手表",
+      "pinyin": "shǒu biǎo",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "reloj de pulsera",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "手",
+        "表"
+      ]
+    },
+    {
+      "id": "手机",
+      "number": 92,
+      "lesson": 10,
+      "simplified": "手机",
+      "pinyin": "shǒu jī",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "teléfono celular",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "手",
+        "机"
+      ]
+    },
+    {
+      "id": "送",
+      "number": 93,
+      "lesson": 10,
+      "simplified": "送",
+      "pinyin": "sòng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "regalar; llevar, entregar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "送"
+      ]
+    },
+    {
+      "id": "所以",
+      "number": 94,
+      "lesson": 10,
+      "simplified": "所以",
+      "pinyin": "suǒ yǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "por eso; así que",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "所",
+        "以"
+      ]
+    },
+    {
+      "id": "它",
+      "number": 95,
+      "lesson": 10,
+      "simplified": "它",
+      "pinyin": "tā",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "eso; ello (para cosas y animales)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "它"
+      ]
+    },
+    {
+      "id": "踢",
+      "number": 96,
+      "lesson": 10,
+      "simplified": "踢",
+      "pinyin": "tī",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "patear; jugar (futbol)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "踢"
+      ]
+    },
+    {
+      "id": "题",
+      "number": 97,
+      "lesson": 10,
+      "simplified": "题",
+      "pinyin": "tí",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "pregunta (de examen); tema",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "题"
+      ]
+    },
+    {
+      "id": "跳舞",
+      "number": 98,
+      "lesson": 10,
+      "simplified": "跳舞",
+      "pinyin": "tiào wǔ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "bailar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "跳",
+        "舞"
+      ]
+    },
+    {
+      "id": "外",
+      "number": 99,
+      "lesson": 10,
+      "simplified": "外",
+      "pinyin": "wài",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "fuera; exterior",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "外"
+      ]
+    },
+    {
+      "id": "完",
+      "number": 100,
+      "lesson": 10,
+      "simplified": "完",
+      "pinyin": "wán",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "terminar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "完"
+      ]
+    },
+    {
+      "id": "玩",
+      "number": 101,
+      "lesson": 11,
+      "simplified": "玩",
+      "pinyin": "wán",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "jugar; divertirse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "玩"
+      ]
+    },
+    {
+      "id": "晚上",
+      "number": 102,
+      "lesson": 11,
+      "simplified": "晚上",
+      "pinyin": "wǎn shang",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "noche",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "晚",
+        "上"
+      ]
+    },
+    {
+      "id": "为",
+      "number": 103,
+      "lesson": 11,
+      "simplified": "为",
+      "pinyin": "wèi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "para; por",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "为"
+      ]
+    },
+    {
+      "id": "问",
+      "number": 104,
+      "lesson": 11,
+      "simplified": "问",
+      "pinyin": "wèn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "preguntar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "问"
+      ]
+    },
+    {
+      "id": "问题",
+      "number": 105,
+      "lesson": 11,
+      "simplified": "问题",
+      "pinyin": "wèn tí",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "pregunta; problema",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "问",
+        "题"
+      ]
+    },
+    {
+      "id": "希望",
+      "number": 106,
+      "lesson": 11,
+      "simplified": "希望",
+      "pinyin": "xī wàng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "esperar (desear); esperanza",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "希",
+        "望"
+      ]
+    },
+    {
+      "id": "洗",
+      "number": 107,
+      "lesson": 11,
+      "simplified": "洗",
+      "pinyin": "xǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "lavar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "洗"
+      ]
+    },
+    {
+      "id": "西瓜",
+      "number": 108,
+      "lesson": 11,
+      "simplified": "西瓜",
+      "pinyin": "xī guā",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "sandía",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "西",
+        "瓜"
+      ]
+    },
+    {
+      "id": "向",
+      "number": 109,
+      "lesson": 11,
+      "simplified": "向",
+      "pinyin": "xiàng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hacia",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "向"
+      ]
+    },
+    {
+      "id": "小时",
+      "number": 110,
+      "lesson": 11,
+      "simplified": "小时",
+      "pinyin": "xiǎo shí",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hora (duración)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "小",
+        "时"
+      ]
+    },
+    {
+      "id": "笑",
+      "number": 111,
+      "lesson": 12,
+      "simplified": "笑",
+      "pinyin": "xiào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "reír; sonreír",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "笑"
+      ]
+    },
+    {
+      "id": "新",
+      "number": 112,
+      "lesson": 12,
+      "simplified": "新",
+      "pinyin": "xīn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "nuevo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "新"
+      ]
+    },
+    {
+      "id": "姓",
+      "number": 113,
+      "lesson": 12,
+      "simplified": "姓",
+      "pinyin": "xìng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "apellido; apellidarse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "姓"
+      ]
+    },
+    {
+      "id": "休息",
+      "number": 114,
+      "lesson": 12,
+      "simplified": "休息",
+      "pinyin": "xiū xi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "descansar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "休",
+        "息"
+      ]
+    },
+    {
+      "id": "雪",
+      "number": 115,
+      "lesson": 12,
+      "simplified": "雪",
+      "pinyin": "xuě",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "nieve",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "雪"
+      ]
+    },
+    {
+      "id": "颜色",
+      "number": 116,
+      "lesson": 12,
+      "simplified": "颜色",
+      "pinyin": "yán sè",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "color",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "颜",
+        "色"
+      ]
+    },
+    {
+      "id": "眼睛",
+      "number": 117,
+      "lesson": 12,
+      "simplified": "眼睛",
+      "pinyin": "yǎn jing",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "ojo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "眼",
+        "睛"
+      ]
+    },
+    {
+      "id": "羊肉",
+      "number": 118,
+      "lesson": 12,
+      "simplified": "羊肉",
+      "pinyin": "yáng ròu",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "carne de cordero",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "羊",
+        "肉"
+      ]
+    },
+    {
+      "id": "药",
+      "number": 119,
+      "lesson": 12,
+      "simplified": "药",
+      "pinyin": "yào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "medicina",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "药"
+      ]
+    },
+    {
+      "id": "要",
+      "number": 120,
+      "lesson": 12,
+      "simplified": "要",
+      "pinyin": "yào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "querer; necesitar; ir a (futuro)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "要"
+      ]
+    },
+    {
+      "id": "也",
+      "number": 121,
+      "lesson": 13,
+      "simplified": "也",
+      "pinyin": "yě",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "también",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "也"
+      ]
+    },
+    {
+      "id": "一起",
+      "number": 122,
+      "lesson": 13,
+      "simplified": "一起",
+      "pinyin": "yī qǐ",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "juntos",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "一",
+        "起"
+      ]
+    },
+    {
+      "id": "已经",
+      "number": 123,
+      "lesson": 13,
+      "simplified": "已经",
+      "pinyin": "yǐ jīng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "ya",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "已",
+        "经"
+      ]
+    },
+    {
+      "id": "意思",
+      "number": 124,
+      "lesson": 13,
+      "simplified": "意思",
+      "pinyin": "yì si",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "significado; idea",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "意",
+        "思"
+      ]
+    },
+    {
+      "id": "因为",
+      "number": 125,
+      "lesson": 13,
+      "simplified": "因为",
+      "pinyin": "yīn wèi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "porque",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "因",
+        "为"
+      ]
+    },
+    {
+      "id": "阴",
+      "number": 126,
+      "lesson": 13,
+      "simplified": "阴",
+      "pinyin": "yīn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "nublado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "阴"
+      ]
+    },
+    {
+      "id": "游泳",
+      "number": 127,
+      "lesson": 13,
+      "simplified": "游泳",
+      "pinyin": "yóu yǒng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "nadar; natación",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "游",
+        "泳"
+      ]
+    },
+    {
+      "id": "右边",
+      "number": 128,
+      "lesson": 13,
+      "simplified": "右边",
+      "pinyin": "yòu bian",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "derecha; lado derecho",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "右",
+        "边"
+      ]
+    },
+    {
+      "id": "鱼",
+      "number": 129,
+      "lesson": 13,
+      "simplified": "鱼",
+      "pinyin": "yú",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "pez; pescado",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "鱼"
+      ]
+    },
+    {
+      "id": "元",
+      "number": 130,
+      "lesson": 13,
+      "simplified": "元",
+      "pinyin": "yuán",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "yuan (unidad monetaria)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "元"
+      ]
+    },
+    {
+      "id": "远",
+      "number": 131,
+      "lesson": 14,
+      "simplified": "远",
+      "pinyin": "yuǎn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "lejos",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "远"
+      ]
+    },
+    {
+      "id": "运动",
+      "number": 132,
+      "lesson": 14,
+      "simplified": "运动",
+      "pinyin": "yùn dòng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hacer ejercicio; deporte",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "运",
+        "动"
+      ]
+    },
+    {
+      "id": "再",
+      "number": 133,
+      "lesson": 14,
+      "simplified": "再",
+      "pinyin": "zài",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "otra vez, de nuevo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "再"
+      ]
+    },
+    {
+      "id": "早上",
+      "number": 134,
+      "lesson": 14,
+      "simplified": "早上",
+      "pinyin": "zǎo shang",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "mañana (temprano)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "早",
+        "上"
+      ]
+    },
+    {
+      "id": "张",
+      "number": 135,
+      "lesson": 14,
+      "simplified": "张",
+      "pinyin": "zhāng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "hoja (clasificador de objetos planos)",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "张"
+      ]
+    },
+    {
+      "id": "长",
+      "number": 136,
+      "lesson": 14,
+      "simplified": "长",
+      "pinyin": "cháng",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "largo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "长"
+      ]
+    },
+    {
+      "id": "丈夫",
+      "number": 137,
+      "lesson": 14,
+      "simplified": "丈夫",
+      "pinyin": "zhàng fu",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "esposo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "丈",
+        "夫"
+      ]
+    },
+    {
+      "id": "找",
+      "number": 138,
+      "lesson": 14,
+      "simplified": "找",
+      "pinyin": "zhǎo",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "buscar",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "找"
+      ]
+    },
+    {
+      "id": "着",
+      "number": 139,
+      "lesson": 14,
+      "simplified": "着",
+      "pinyin": "zhe",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "partícula de acción continua",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "着"
+      ]
+    },
+    {
+      "id": "真",
+      "number": 140,
+      "lesson": 14,
+      "simplified": "真",
+      "pinyin": "zhēn",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "de verdad; realmente",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "真"
+      ]
+    },
+    {
+      "id": "正在",
+      "number": 141,
+      "lesson": 15,
+      "simplified": "正在",
+      "pinyin": "zhèng zài",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "estar (haciendo algo) en este momento",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "正",
+        "在"
+      ]
+    },
+    {
+      "id": "知道",
+      "number": 142,
+      "lesson": 15,
+      "simplified": "知道",
+      "pinyin": "zhī dào",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "saber",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "知",
+        "道"
+      ]
+    },
+    {
+      "id": "准备",
+      "number": 143,
+      "lesson": 15,
+      "simplified": "准备",
+      "pinyin": "zhǔn bèi",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "preparar; prepararse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "准",
+        "备"
+      ]
+    },
+    {
+      "id": "自行车",
+      "number": 144,
+      "lesson": 15,
+      "simplified": "自行车",
+      "pinyin": "zì xíng chē",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "bicicleta",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "自",
+        "行",
+        "车"
+      ]
+    },
+    {
+      "id": "走",
+      "number": 145,
+      "lesson": 15,
+      "simplified": "走",
+      "pinyin": "zǒu",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "caminar; irse",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "走"
+      ]
+    },
+    {
+      "id": "最",
+      "number": 146,
+      "lesson": 15,
+      "simplified": "最",
+      "pinyin": "zuì",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "el más",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "最"
+      ]
+    },
+    {
+      "id": "左边",
+      "number": 147,
+      "lesson": 15,
+      "simplified": "左边",
+      "pinyin": "zuǒ bian",
+      "hsk": 2,
+      "definitions": {
+        "es": {
+          "text": "izquierda; lado izquierdo",
+          "source": "Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor"
+        }
+      },
+      "characters": [
+        "左",
+        "边"
+      ]
+    }
+  ]
+}

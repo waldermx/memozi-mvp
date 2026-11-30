@@ -26,7 +26,7 @@ test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async 
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Avances' }).click();
-  await expect(page.getByText('Palabras en HSK 1: 150')).toBeVisible();
+  await expect(page.getByText('Palabras de HSK 1 a 3: 595')).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
   await page.getByRole('button', { name: 'Ajustes' }).click();

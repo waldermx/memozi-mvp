@@ -1,0 +1,302 @@
+# HSK 3 (lista de 2010; 298 palabras que no están en HSK 1 ni 2, según complete-hsk-vocabulary,
+# commit 4ce901f). Columnas separadas por «|»:
+# número | forma simplificada | pinyin con tonos (sílabas separadas por espacio) | significado en español
+# Las glosas en español son un borrador a partir de CC-CEDICT, pendiente de la revisión del autor.
+1|阿姨|ā yí|tía; señora (trato a una mujer mayor)
+2|啊|a|partícula final de énfasis o exclamación
+3|矮|ǎi|bajo (de estatura)
+4|爱好|ài hào|afición, pasatiempo; gustar de
+5|安静|ān jìng|tranquilo, silencioso
+6|把|bǎ|partícula que antepone el objeto al verbo; tomar
+7|班|bān|grupo; clase (de alumnos)
+8|搬|bān|mudarse; cargar, trasladar
+9|办法|bàn fǎ|manera, solución
+10|办公室|bàn gōng shì|oficina
+11|半|bàn|mitad; medio
+12|帮忙|bāng máng|echar una mano, ayudar
+13|包|bāo|bolsa; envolver
+14|饱|bǎo|lleno (de comer), satisfecho
+15|北方|běi fāng|el norte
+16|被|bèi|partícula de voz pasiva: por
+17|鼻子|bí zi|nariz
+18|比较|bǐ jiào|bastante, relativamente; comparar
+19|比赛|bǐ sài|competencia, partido
+20|必须|bì xū|tener que, deber
+21|变化|biàn huà|cambio; cambiar
+22|表示|biǎo shì|expresar, mostrar
+23|表演|biǎo yǎn|actuación, espectáculo; actuar
+24|别人|bié ren|los demás, otra persona
+25|宾馆|bīn guǎn|hotel
+26|冰箱|bīng xiāng|refrigerador
+27|才|cái|apenas, solo entonces
+28|菜单|cài dān|menú
+29|参加|cān jiā|participar, asistir
+30|草|cǎo|hierba, pasto
+31|层|céng|piso (de un edificio); capa
+32|差|chà|faltar; malo, deficiente
+33|超市|chāo shì|supermercado
+34|衬衫|chèn shān|camisa
+35|成绩|chéng jì|calificación; resultado, logro
+36|城市|chéng shì|ciudad
+37|迟到|chí dào|llegar tarde
+38|出现|chū xiàn|aparecer
+39|除了|chú le|además de; excepto
+40|厨房|chú fáng|cocina
+41|春|chūn|primavera
+42|词语|cí yǔ|palabra, expresión
+43|聪明|cōng ming|inteligente, listo
+44|打扫|dǎ sǎo|limpiar, barrer
+45|打算|dǎ suàn|planear, tener la intención de
+46|带|dài|llevar (consigo); traer
+47|担心|dān xīn|preocuparse
+48|蛋糕|dàn gāo|pastel
+49|当然|dāng rán|por supuesto
+50|地|de|partícula que forma adverbios (-mente)
+51|地方|dì fang|lugar
+52|地铁|dì tiě|metro
+53|地图|dì tú|mapa
+54|灯|dēng|lámpara, luz
+55|低|dī|bajo
+56|电梯|diàn tī|elevador
+57|电子|diàn zǐ|electrónico
+58|东|dōng|este (punto cardinal)
+59|冬|dōng|invierno
+60|动物|dòng wù|animal
+61|短|duǎn|corto
+62|段|duàn|tramo, fragmento (clasificador)
+63|锻炼|duàn liàn|ejercitarse, entrenar
+64|多么|duō me|qué (en exclamaciones), cuán
+65|饿|è|hambriento, tener hambre
+66|而且|ér qiě|además; y también
+67|耳朵|ěr duo|oreja
+68|发烧|fā shāo|tener fiebre
+69|发现|fā xiàn|descubrir, darse cuenta
+70|方便|fāng biàn|conveniente, práctico
+71|放|fàng|poner, colocar
+72|放心|fàng xīn|quedarse tranquilo, no preocuparse
+73|分|fēn|dividir; minuto; punto (calificación)
+74|附近|fù jìn|cerca; alrededores
+75|复习|fù xí|repasar
+76|敢|gǎn|atreverse
+77|感冒|gǎn mào|resfriado; resfriarse
+78|干净|gān jìng|limpio
+79|刚才|gāng cái|hace un momento
+80|根据|gēn jù|según; base
+81|跟|gēn|con; seguir
+82|更|gèng|más, aún más
+83|公园|gōng yuán|parque
+84|故事|gù shi|cuento, historia
+85|刮|guā|soplar (el viento); raspar
+86|关|guān|cerrar; apagar
+87|关系|guān xi|relación
+88|关心|guān xīn|preocuparse por, interesarse por
+89|关于|guān yú|sobre, acerca de
+90|国家|guó jiā|país, nación
+91|果汁|guǒ zhī|jugo de fruta
+92|过去|guò qù|el pasado; pasar
+93|还是|hái shi|o (en preguntas); todavía; más vale
+94|害怕|hài pà|tener miedo
+95|河|hé|río
+96|黑板|hēi bǎn|pizarrón
+97|护照|hù zhào|pasaporte
+98|花|huā|flor; gastar
+99|花园|huā yuán|jardín
+100|画|huà|dibujar, pintar; cuadro
+101|坏|huài|malo; descompuesto
+102|环境|huán jìng|medio ambiente; entorno
+103|换|huàn|cambiar
+104|黄|huáng|amarillo
+105|会议|huì yì|reunión, conferencia
+106|或者|huò zhě|o (en afirmaciones)
+107|机会|jī huì|oportunidad
+108|极|jí|extremadamente
+109|几乎|jī hū|casi
+110|记得|jì de|recordar
+111|季节|jì jié|estación (del año)
+112|检查|jiǎn chá|revisar, examinar; revisión
+113|简单|jiǎn dān|sencillo
+114|见面|jiàn miàn|verse, encontrarse
+115|健康|jiàn kāng|salud; sano
+116|讲|jiǎng|hablar; explicar
+117|角|jiǎo|ángulo, esquina; jiao (moneda)
+118|脚|jiǎo|pie
+119|教|jiāo|enseñar
+120|接|jiē|recibir, recoger (a alguien); contestar
+121|街道|jiē dào|calle
+122|节目|jié mù|programa (de televisión o de un espectáculo)
+123|节日|jié rì|día festivo, fiesta
+124|结婚|jié hūn|casarse
+125|结束|jié shù|terminar; fin
+126|解决|jiě jué|resolver
+127|借|jiè|prestar; pedir prestado
+128|经常|jīng cháng|a menudo
+129|经过|jīng guò|pasar por; proceso
+130|经理|jīng lǐ|gerente
+131|久|jiǔ|mucho tiempo
+132|旧|jiù|viejo, usado
+133|举行|jǔ xíng|celebrar, llevar a cabo (un evento)
+134|句子|jù zi|oración (gramatical)
+135|决定|jué dìng|decidir; decisión
+136|可爱|kě ài|lindo, adorable
+137|渴|kě|sediento, tener sed
+138|刻|kè|cuarto de hora
+139|客人|kè rén|invitado; cliente
+140|空调|kōng tiáo|aire acondicionado
+141|口|kǒu|boca; clasificador de miembros de una familia
+142|哭|kū|llorar
+143|裤子|kù zi|pantalón
+144|筷子|kuài zi|palillos (para comer)
+145|蓝|lán|azul
+146|老|lǎo|viejo; siempre
+147|了解|liǎo jiě|conocer a fondo, entender
+148|离开|lí kāi|irse de, dejar
+149|礼物|lǐ wù|regalo
+150|历史|lì shǐ|historia
+151|脸|liǎn|cara
+152|练习|liàn xí|practicar; ejercicio
+153|辆|liàng|clasificador de vehículos
+154|邻居|lín jū|vecino
+155|楼|lóu|edificio; piso
+156|绿|lǜ|verde
+157|马|mǎ|caballo
+158|马上|mǎ shàng|enseguida
+159|满意|mǎn yì|satisfecho
+160|帽子|mào zi|sombrero, gorra
+161|米|mǐ|arroz; metro
+162|面包|miàn bāo|pan
+163|面条|miàn tiáo|fideos
+164|明白|míng bai|entender; claro
+165|拿|ná|tomar, agarrar; llevar
+166|奶奶|nǎi nai|abuela (paterna)
+167|南|nán|sur
+168|难|nán|difícil
+169|难过|nán guò|triste; sentirse mal
+170|年级|nián jí|grado, año escolar
+171|年轻|nián qīng|joven
+172|鸟|niǎo|pájaro
+173|努力|nǔ lì|esforzarse; esfuerzo
+174|爬山|pá shān|escalar una montaña, subir al cerro
+175|盘子|pán zi|plato
+176|胖|pàng|gordo
+177|啤酒|pí jiǔ|cerveza
+178|葡萄|pú tao|uva
+179|普通话|pǔ tōng huà|chino mandarín estándar
+180|其实|qí shí|en realidad
+181|其他|qí tā|otro, los demás
+182|奇怪|qí guài|raro, extraño
+183|骑|qí|montar (a caballo o en bicicleta)
+184|铅笔|qiān bǐ|lápiz
+185|清楚|qīng chu|claro, nítido
+186|秋|qiū|otoño
+187|裙子|qún zi|falda
+188|然后|rán hòu|después, luego
+189|热情|rè qíng|entusiasta, cordial
+190|认为|rèn wéi|considerar, opinar
+191|认真|rèn zhēn|serio, concienzudo
+192|容易|róng yì|fácil
+193|如果|rú guǒ|si (condicional)
+194|伞|sǎn|paraguas
+195|上网|shàng wǎng|conectarse a internet
+196|生气|shēng qì|enojarse
+197|声音|shēng yīn|sonido; voz
+198|使|shǐ|hacer que, causar
+199|世界|shì jiè|mundo
+200|瘦|shòu|delgado
+201|叔叔|shū shu|tío (hermano menor del padre); señor
+202|舒服|shū fu|cómodo; sentirse bien
+203|树|shù|árbol
+204|数学|shù xué|matemáticas
+205|刷|shuā|cepillar
+206|双|shuāng|par (clasificador)
+207|水平|shuǐ píng|nivel
+208|司机|sī jī|conductor, chofer
+209|虽然|suī rán|aunque
+210|太阳|tài yang|sol
+211|糖|táng|azúcar; dulce
+212|特别|tè bié|especial; especialmente
+213|疼|téng|doler
+214|提高|tí gāo|elevar, mejorar
+215|体育|tǐ yù|deporte; educación física
+216|甜|tián|dulce
+217|条|tiáo|clasificador de objetos largos y estrechos
+218|同事|tóng shì|colega
+219|同意|tóng yì|estar de acuerdo
+220|头发|tóu fa|cabello
+221|突然|tū rán|de repente
+222|图书馆|tú shū guǎn|biblioteca
+223|腿|tuǐ|pierna
+224|完成|wán chéng|completar, terminar
+225|碗|wǎn|tazón
+226|万|wàn|diez mil
+227|忘记|wàng jì|olvidar
+228|为了|wèi le|para, con el fin de
+229|为什么|wèi shén me|¿por qué?
+230|位|wèi|clasificador cortés de personas
+231|文化|wén huà|cultura
+232|习惯|xí guàn|costumbre; acostumbrarse
+233|洗手间|xǐ shǒu jiān|baño, sanitario
+234|洗澡|xǐ zǎo|bañarse
+235|西|xī|oeste
+236|夏|xià|verano
+237|先|xiān|primero, antes
+238|相同|xiāng tóng|igual, idéntico
+239|相信|xiāng xìn|creer, confiar
+240|香蕉|xiāng jiāo|plátano
+241|像|xiàng|parecerse a; como
+242|小心|xiǎo xīn|tener cuidado; ¡cuidado!
+243|校长|xiào zhǎng|director (de escuela); rector
+244|鞋|xié|zapato
+245|新闻|xīn wén|noticias
+246|新鲜|xīn xiān|fresco
+247|信|xìn|carta; creer
+248|行李箱|xíng li xiāng|maleta
+249|兴趣|xìng qù|interés
+250|熊猫|xióng māo|panda
+251|需要|xū yào|necesitar; necesidad
+252|选择|xuǎn zé|elegir; elección
+253|眼镜|yǎn jìng|lentes, anteojos
+254|要求|yāo qiú|exigir, pedir; requisito
+255|爷爷|yé ye|abuelo (paterno)
+256|一般|yī bān|normal, común; por lo general
+257|一边|yī biān|un lado; mientras (una acción y otra)
+258|一定|yī dìng|sin falta, seguramente
+259|一共|yī gòng|en total
+260|一会儿|yī huì r|un rato
+261|一样|yī yàng|igual
+262|一直|yī zhí|todo el tiempo; todo derecho
+263|以后|yǐ hòu|después; en el futuro
+264|以前|yǐ qián|antes
+265|以为|yǐ wéi|creer (erróneamente), pensar
+266|音乐|yīn yuè|música
+267|银行|yín háng|banco
+268|应该|yīng gāi|deber, tener que
+269|影响|yǐng xiǎng|influir; influencia
+270|用|yòng|usar
+271|游戏|yóu xì|juego
+272|有名|yǒu míng|famoso
+273|又|yòu|otra vez (en el pasado); y además
+274|遇到|yù dào|encontrarse con, toparse con
+275|愿意|yuàn yì|estar dispuesto a, querer
+276|月亮|yuè liang|luna
+277|越|yuè|cuanto más… más
+278|云|yún|nube
+279|站|zhàn|estación; estar de pie
+280|照顾|zhào gu|cuidar, atender
+281|照片|zhào piàn|fotografía
+282|照相机|zhào xiàng jī|cámara fotográfica
+283|着急|zháo jí|apurarse; estar ansioso
+284|只|zhǐ|solo, solamente
+285|中间|zhōng jiān|en medio, centro
+286|终于|zhōng yú|por fin
+287|种|zhǒng|tipo, clase
+288|重要|zhòng yào|importante
+289|周末|zhōu mò|fin de semana
+290|主要|zhǔ yào|principal; principalmente
+291|注意|zhù yì|prestar atención
+292|祝|zhù|desear (buenos deseos)
+293|字典|zì diǎn|diccionario (de caracteres)
+294|自己|zì jǐ|uno mismo
+295|总是|zǒng shì|siempre
+296|最近|zuì jìn|últimamente, recientemente
+297|作业|zuò yè|tarea (escolar)
+298|作用|zuò yòng|función, efecto

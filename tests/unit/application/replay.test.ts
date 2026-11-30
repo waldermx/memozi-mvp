@@ -59,4 +59,17 @@ describe('replayCard', () => {
     expect(left).toEqual(right);
     expect(left).toMatchObject({ reps: 3, lapses: 1 } satisfies Partial<CardState>);
   });
+
+  // Tabla 9 y ADR-0018: la etapa de ayuda se recalcula con la tarjeta.
+  it('recalcula la etapa de ayuda junto con la tarjeta', () => {
+    expect(replayCard(fakeScheduler, 'w-hao', [rev('1', 1000, 'again')])?.helpStage).toBe('contorno');
+    expect(replayCard(fakeScheduler, 'w-hao', [rev('1', 1000, 'again'), rev('2', 2000, 'good')])?.helpStage).toBe('lienzo');
+  });
+
+  // ADR-0004: el resultado no depende del orden de llegada, ni siquiera con dos repasos del mismo instante.
+  it('desempata por identificador los repasos con la misma fecha', () => {
+    const a = [rev('x', 1000, 'again'), rev('y', 1000, 'good')];
+    expect(replayCard(fakeScheduler, 'w-hao', a)).toEqual(replayCard(fakeScheduler, 'w-hao', [...a].reverse()));
+  });
 });
+

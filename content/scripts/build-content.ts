@@ -1,12 +1,13 @@
 /**
- * Genera el paquete de contenido HSK 1 (HU-15, ADR-0006).
+ * Genera los paquetes de contenido HSK 1, 2 y 3 (HU-15, RF-15, ADR-0006).
  *
  *   npm run content:build
  *
  * 1. Descarga las fuentes que falten en content/sources/ y verifica su SHA-256 (content/sources.json).
- * 2. Lee la tabla curada content/data/hsk1.psv y las fuentes.
- * 3. Valida cada palabra y cada carácter. Si hay errores, no escribe nada y termina con código 1.
- * 4. Escribe public/content/hsk1/: palabras, trazos, manifiesto y licencias.
+ * 2. Lee las tablas curadas content/data/hskN.psv y las fuentes.
+ * 3. Valida cada palabra contra la lista de referencia del nivel, CC-CEDICT y Make Me a Hanzi.
+ *    Si hay errores en cualquier nivel, no escribe nada y termina con código 1.
+ * 4. Escribe public/content/hskN/: palabras, trazos, manifiesto y licencias.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -14,16 +15,27 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCedict } from './lib/cedict';
-import { buildPackage, type ContentPackage } from './lib/build-package';
+import { buildPackage, DEFINITION_SOURCE, DRAFT_DEFINITION_SOURCE, type ContentPackage, type HskLevel } from './lib/build-package';
 import { parseDictionary, parseGraphics } from './lib/makemeahanzi';
 
-const CONTENT_VERSION = '1.0.0';
+/** 1.1.0: se agregan HSK 2 y 3 (RF-15) y la lista de referencia de cada nivel. */
+const CONTENT_VERSION = '1.1.0';
 const LESSON_SIZE = 10;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT_DIR = join(ROOT, 'content');
 const SOURCES_DIR = join(CONTENT_DIR, 'sources');
-const OUT_DIR = join(ROOT, 'public', 'content', 'hsk1');
+const outDir = (level: HskLevel): string => join(ROOT, 'public', 'content', `hsk${String(level)}`);
+
+/**
+ * Las glosas de HSK 1 las revisó el autor; las de HSK 2 y 3 son un borrador y lo dicen en su
+ * fuente (Tabla 9, Definición), para que la interfaz y el paquete no las presenten como revisadas.
+ */
+const LEVELS: readonly { readonly level: HskLevel; readonly definitionSource: string }[] = [
+  { level: 1, definitionSource: DEFINITION_SOURCE },
+  { level: 2, definitionSource: DRAFT_DEFINITION_SOURCE },
+  { level: 3, definitionSource: DRAFT_DEFINITION_SOURCE },
+];
 
 interface SourceEntry {
   readonly file: string;
@@ -74,39 +86,59 @@ async function main(): Promise<void> {
   const dictionary = await ensureSource(need('dictionary.txt'));
   const copying = await ensureSource(need('COPYING'));
 
-  const zipPath = join(SOURCES_DIR, 'cedict.zip');
-  const result = buildPackage({
-    psv: readFileSync(join(CONTENT_DIR, 'data', 'hsk1.psv'), 'utf8'),
-    cedict: parseCedict(readCedictText(zipPath)),
-    graphics: parseGraphics(graphics.toString('utf8')),
-    dictionary: parseDictionary(dictionary.toString('utf8')),
-    lessonSize: LESSON_SIZE,
-    version: CONTENT_VERSION,
-  });
+  const chvLicense = await ensureSource(need('complete-hsk-vocabulary-LICENSE'));
 
-  if (result.errors.length > 0) {
-    console.error(`El paquete no se generó. ${String(result.errors.length)} error(es):`);
-    for (const error of result.errors) {
+  const zipPath = join(SOURCES_DIR, 'cedict.zip');
+  const cedict = parseCedict(readCedictText(zipPath));
+  const parsedGraphics = parseGraphics(graphics.toString('utf8'));
+  const parsedDictionary = parseDictionary(dictionary.toString('utf8'));
+
+  const results: ContentPackage[] = [];
+  for (const { level, definitionSource } of LEVELS) {
+    const list = JSON.parse((await ensureSource(need(`hsk-${String(level)}.json`))).toString('utf8')) as { simplified: string }[];
+    results.push(
+      buildPackage({
+        psv: readFileSync(join(CONTENT_DIR, 'data', `hsk${String(level)}.psv`), 'utf8'),
+        cedict,
+        graphics: parsedGraphics,
+        dictionary: parsedDictionary,
+        lessonSize: LESSON_SIZE,
+        version: CONTENT_VERSION,
+        level,
+        definitionSource,
+        expectedWordIds: list.map((w) => w.simplified),
+      }),
+    );
+  }
+
+  const errors = results.flatMap((r) => r.errors.map((e) => `${r.level}: ${e}`));
+  if (errors.length > 0) {
+    console.error(`No se generó ningún paquete. ${String(errors.length)} error(es):`);
+    for (const error of errors) {
       console.error(`  - ${error}`);
     }
     process.exitCode = 1;
     return;
   }
 
-  writePackage(result, copying, manifest.sources);
-  console.log(`Paquete ${CONTENT_VERSION}: ${String(result.words.length)} palabras, ${String(Object.keys(result.characters).length)} caracteres.`);
+  for (const result of results) {
+    writePackage(result, { copying, chvLicense }, manifest.sources);
+    console.log(`${result.level} ${CONTENT_VERSION}: ${String(result.words.length)} palabras, ${String(Object.keys(result.characters).length)} caracteres.`);
+  }
 }
 
-function writePackage(pkg: ContentPackage, copying: Buffer, sources: readonly SourceEntry[]): void {
+function writePackage(pkg: ContentPackage, licenses: { copying: Buffer; chvLicense: Buffer }, sources: readonly SourceEntry[]): void {
+  const OUT_DIR = outDir(pkg.words[0]?.hsk ?? 1);
   mkdirSync(join(OUT_DIR, 'licencias'), { recursive: true });
   const words = { schema: pkg.schema, version: pkg.version, level: pkg.level, lessons: pkg.lessons, words: pkg.words };
   const characters = { schema: pkg.schema, version: pkg.version, characters: pkg.characters };
   writeJson(join(OUT_DIR, 'palabras.json'), words);
   writeJson(join(OUT_DIR, 'caracteres.json'), characters);
-  writeFileSync(join(OUT_DIR, 'licencias', 'make-me-a-hanzi-COPYING.txt'), copying);
-  writeFileSync(join(OUT_DIR, 'licencias', 'LEEME.md'), licenseNotes(sources));
+  writeFileSync(join(OUT_DIR, 'licencias', 'make-me-a-hanzi-COPYING.txt'), licenses.copying);
+  writeFileSync(join(OUT_DIR, 'licencias', 'complete-hsk-vocabulary-LICENSE.txt'), licenses.chvLicense);
+  writeFileSync(join(OUT_DIR, 'licencias', 'LEEME.md'), licenseNotes(pkg.level, sources));
   writeJson(join(OUT_DIR, 'manifiesto.json'), {
-    name: 'memozi-hsk1',
+    name: `memozi-${pkg.level.toLowerCase()}`,
     schema: pkg.schema,
     version: pkg.version,
     level: pkg.level,
@@ -119,16 +151,16 @@ function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function licenseNotes(sources: readonly SourceEntry[]): string {
+function licenseNotes(level: string, sources: readonly SourceEntry[]): string {
   const lines = sources.map((s) => `- **${s.name}**: ${s.license}. ${s.licenseUrl}`);
   return [
-    '# Licencias de los datos del paquete HSK 1',
+    `# Licencias de los datos del paquete ${level}`,
     '',
     'El código de MemoZi es AGPLv3. Los datos tienen licencias propias que se conservan aparte (ADR-0006):',
     '',
     ...lines,
     '',
-    'Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0.',
+    'Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión.',
     '',
   ].join('\n');
 }

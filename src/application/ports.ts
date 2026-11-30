@@ -1,12 +1,13 @@
-import type { CardState } from '../domain/card';
+import type { CardState, ScheduleState } from '../domain/card';
 import type { Grade } from '../domain/grading';
 import type { Review } from '../domain/review';
+import type { SessionRecord } from '../domain/session-record';
 import type { Settings } from '../domain/settings';
 
 /** Puerto del planificador (FSRS). El adaptador vive en src/adapters. */
 export interface Scheduler {
-  initialState(wordId: string, nowMs: number): CardState;
-  schedule(state: CardState, grade: Grade, nowMs: number): CardState;
+  initialState(wordId: string, nowMs: number): ScheduleState;
+  schedule(state: ScheduleState, grade: Grade, nowMs: number): ScheduleState;
 }
 
 /** Puerto de reloj: permite probar el núcleo con tiempo controlado. */
@@ -25,6 +26,9 @@ export interface IdGenerator {
 export interface ContentWord {
   readonly id: string;
   readonly number: number;
+  /** Nivel HSK (RF-15). */
+  readonly level: 1 | 2 | 3;
+  /** Lección dentro del nivel. */
   readonly lesson: number;
   readonly simplified: string;
   readonly pinyin: string;
@@ -50,14 +54,32 @@ export interface CharacterStrokes {
 /** Puerto de trazos: devuelve undefined si el paquete no trae el carácter. */
 export type StrokeSource = (character: string) => CharacterStrokes | undefined;
 
+export type MetaKey = 'deviceId' | 'lastBackupMs';
+
 /** Puerto del progreso guardado en el dispositivo (ADR-0001, ADR-0004). */
 export interface ProgressRepository {
   /** Agrega repasos que no existan todavía. Devuelve cuántos se agregaron. */
   appendReviews(reviews: readonly Review[]): Promise<number>;
   listReviews(): Promise<Review[]>;
+  /** Repasos de una palabra, ordenados por fecha (para recalcular solo esa tarjeta). */
+  listReviewsForWord(wordId: string): Promise<Review[]>;
+  /**
+   * HU-05 y RNF-06: guarda el repaso y la tarjeta recalculada en una sola operación atómica.
+   * Si algo falla, no queda ninguno de los dos: un cierre forzado pierde, a lo sumo, la palabra.
+   */
+  recordReview(review: Review, card: CardState): Promise<void>;
   getCard(wordId: string): Promise<CardState | undefined>;
   listCards(): Promise<CardState[]>;
   putCard(card: CardState): Promise<void>;
+  /** Tabla 9, Sesión: para el resumen y los avances. */
+  saveSession(record: SessionRecord): Promise<void>;
+  listSessions(): Promise<SessionRecord[]>;
+  /**
+   * Datos propios del dispositivo que no son progreso: identificador del dispositivo (Tabla 9,
+   * Repaso) y fecha del último respaldo (Tabla 7). Viven en IndexedDB junto al progreso.
+   */
+  getMeta(key: MetaKey): Promise<string | undefined>;
+  setMeta(key: MetaKey, value: string): Promise<void>;
   getSettings(): Promise<Settings | undefined>;
   saveSettings(settings: Settings): Promise<void>;
 }

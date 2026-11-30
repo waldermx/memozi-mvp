@@ -1,0 +1,14 @@
+# Licencias de los datos del paquete HSK3
+
+El código de MemoZi es AGPLv3. Los datos tienen licencias propias que se conservan aparte (ADR-0006):
+
+- **CC-CEDICT (instantánea del 27 de noviembre de 2026)**: CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
+- **Make Me a Hanzi: trazos y medianas (commit bddc96d)**: Arphic Public License. https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING
+- **Make Me a Hanzi: radicales (commit bddc96d)**: LGPL-3.0-or-later. https://www.gnu.org/licenses/lgpl-3.0.html
+- **Make Me a Hanzi: texto de licencias (commit bddc96d)**: Ver el texto. https://github.com/skishore/makemeahanzi/blob/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/COPYING
+- **complete-hsk-vocabulary: lista de HSK 1 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: lista de HSK 2 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: lista de HSK 3 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)**: MIT. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+
+Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión.

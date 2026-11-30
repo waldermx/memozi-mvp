@@ -1,3 +1,5 @@
+import type { HelpStage } from './help-stage';
+
 /**
  * Estado de programación de una tarjeta (una por palabra). Es un resultado que se
  * recalcula a partir de sus repasos (ADR-0004); el dominio no sabe cómo se calcula.
@@ -5,7 +7,8 @@
 
 export type CardStage = 'new' | 'learning' | 'review' | 'relearning';
 
-export interface CardState {
+/** Lo que calcula el planificador (ADR-0010). */
+export interface ScheduleState {
   readonly wordId: string;
   readonly stage: CardStage;
   readonly stability: number;
@@ -17,4 +20,9 @@ export interface CardState {
   readonly lapses: number;
   readonly scheduledDays: number;
   readonly learningSteps: number;
+}
+
+/** Tabla 9, Tarjeta: el estado del planificador más la etapa de ayuda (ADR-0018). */
+export interface CardState extends ScheduleState {
+  readonly helpStage: HelpStage;
 }

@@ -73,10 +73,13 @@ export async function recordWordOutcome(deps: StudyDeps, input: WordOutcomeInput
     deviceId: deps.deviceId,
     schedulerVersion: deps.schedulerVersion,
   };
-  await deps.progress.appendReviews([review]);
-  const card = replayCard(deps.scheduler, input.wordId, await deps.progress.listReviews());
-  if (card !== null) {
-    await deps.progress.putCard(card);
+  // Espec. §4.3: la tarjeta se recalcula con sus propios repasos, incluido el nuevo.
+  const previous = await deps.progress.listReviewsForWord(input.wordId);
+  const card = replayCard(deps.scheduler, input.wordId, [...previous, review]);
+  if (card === null) {
+    throw new Error(`No se pudo recalcular la tarjeta de ${input.wordId}`);
   }
-  return { grade, card: card ?? undefined };
+  // HU-05 y RNF-06: el repaso y la tarjeta se guardan en una sola operación atómica.
+  await deps.progress.recordReview(review, card);
+  return { grade, card };
 }

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- API heredada de ts-fsrs que fija FSRS-6 de forma explícita; ver ADR-0010. */
 import { createEmptyCard, fsrs, Rating, State, type Card } from 'ts-fsrs';
 import type { Scheduler } from '../../application/ports';
-import type { CardStage, CardState } from '../../domain/card';
+import type { CardStage, ScheduleState } from '../../domain/card';
 import type { Grade } from '../../domain/grading';
 
 /**
@@ -23,7 +23,7 @@ const FSRS_FROM_STAGE: Record<CardStage, State> = {
   relearning: State.Relearning,
 };
 
-function toCardState(wordId: string, card: Card): CardState {
+function toScheduleState(wordId: string, card: Card): ScheduleState {
   return {
     wordId,
     stage: STAGE_FROM_FSRS[card.state],
@@ -38,7 +38,7 @@ function toCardState(wordId: string, card: Card): CardState {
   };
 }
 
-function toFsrsCard(state: CardState): Card {
+function toFsrsCard(state: ScheduleState): Card {
   return {
     due: new Date(state.dueMs),
     stability: state.stability,
@@ -56,12 +56,12 @@ export function createTsFsrsScheduler(): Scheduler {
   const scheduler = fsrs();
   return {
     initialState(wordId, nowMs) {
-      return toCardState(wordId, createEmptyCard(new Date(nowMs)));
+      return toScheduleState(wordId, createEmptyCard(new Date(nowMs)));
     },
     schedule(state, grade: Grade, nowMs) {
       const rating = grade === 'again' ? Rating.Again : Rating.Good;
       const item = scheduler.next(toFsrsCard(state), new Date(nowMs), rating);
-      return toCardState(state.wordId, item.card);
+      return toScheduleState(state.wordId, item.card);
     },
   };
 }

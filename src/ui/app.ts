@@ -1,10 +1,13 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
+import { closeSession } from '../application/session-use-cases';
+import { stagesFrom, startingStage, type HelpStage } from '../domain/help-stage';
+import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
-import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
 import { mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
 import { localDayKey } from '../domain/calendar';
@@ -23,12 +26,10 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
-  readonly storage: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
 const DAY_MS = 86_400_000;
 const BACKUP_REMINDER_DAYS = 14;
-const LAST_BACKUP_KEY = 'memozi.ultimoRespaldo';
 const GUIDED_WORD = '一';
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -108,15 +109,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   function showDiccionario(): void {
-    const byLesson = new Map<number, ContentWord[]>();
-    for (const w of wordsById.values()) {
-      const list = byLesson.get(w.lesson) ?? [];
-      list.push(w);
-      byLesson.set(w.lesson, list);
-    }
-    const lessons = [...byLesson.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([number, words]) => ({ number, words: words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })) }));
+    // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
+    const lessons = groupByLesson([...wordsById.values()]).map((group) => ({
+      level: group.level,
+      number: group.lesson,
+      words: group.words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })),
+    }));
     screen(
       dictionaryView({
         lessons,
@@ -214,13 +212,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
       void (async () => {
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-        const next: Settings = {
-          ...actual,
-          ...(campo === 'ritmo' ? { pace: valor as Pace } : {}),
-          ...(campo === 'tema' ? { theme: valor as Settings['theme'] } : {}),
-          ...(campo === 'mano' ? { dominantHand: valor as Settings['dominantHand'] } : {}),
-          ...(campo === 'tamano' ? { textSize: valor as Settings['textSize'] } : {}),
-        };
+        const now = deps.clock.nowMs();
+        // Tabla 9: cada cambio lleva la fecha de su campo.
+        const next =
+          campo === 'ritmo' ? changeSetting(actual, 'pace', valor as Pace, now)
+          : campo === 'tema' ? changeSetting(actual, 'theme', valor as Settings['theme'], now)
+          : campo === 'mano' ? changeSetting(actual, 'dominantHand', valor as Settings['dominantHand'], now)
+          : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
         estado(es.ajustes.guardado);
@@ -233,7 +231,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function showRespaldo(mensaje: string | null = null): Promise<void> {
-    const ultimo = Number(deps.storage.getItem(LAST_BACKUP_KEY) ?? '0');
+    const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
     screen(
@@ -255,7 +253,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     enlace.download = `memozi-respaldo-${dayKey(deps.clock.nowMs())}.json`;
     enlace.click();
     URL.revokeObjectURL(url);
-    deps.storage.setItem(LAST_BACKUP_KEY, String(deps.clock.nowMs()));
+    await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
     await showRespaldo();
   }
 
@@ -287,7 +285,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function guardarYEntrar(ritmo: Pace): Promise<void> {
-    await deps.progress.saveSettings({ ...DEFAULT_SETTINGS, pace: ritmo });
+    await deps.progress.saveSettings(changeSetting(DEFAULT_SETTINGS, 'pace', ritmo, deps.clock.nowMs()));
     showBienvenida(3);
   }
 
@@ -298,23 +296,24 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Recorre la cola: cada palabra pasa por sus etapas y se registra al terminar (Figura 3). */
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
-    const learned = new Set<string>();
+    const startedAtMs = deps.clock.nowMs();
+    // Etapa de cada palabra según su tarjeta recién recalculada (ADR-0018).
+    const stageNow = new Map<string, HelpStage>();
     while (currentItem(session) !== undefined) {
       const item = currentItem(session) as QueueItem;
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const stages: Stage[] = item.kind === 'new' && !learned.has(word.id) ? ['guia', 'contorno', 'lienzo'] : ['lienzo'];
+      const stages = stagesFrom(stageNow.get(word.id) ?? startingStage(item));
       const progreso = format(es.sesion.progreso, { actual: session.log.length, total: session.log.length + session.queue.length });
 
       const result = await runWord(word, item, stages, progreso);
       if (result === 'salir') {
+        // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
+        await closeSession(deps, session, startedAtMs);
         await showInicio();
         return;
-      }
-      if (item.kind === 'new') {
-        learned.add(word.id);
       }
       const recorded = await recordWordOutcome(deps, {
         wordId: word.id,
@@ -322,8 +321,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
+      if (recorded.card !== undefined) {
+        stageNow.set(word.id, recorded.card.helpStage);
+      }
       session = completeItem(session, recorded.grade ?? 'good');
     }
+    await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
     const summary = summarizeSession(session, after.nextDueMs);
     screen(

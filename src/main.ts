@@ -1,34 +1,32 @@
 import { openProgressStore } from './adapters/storage/indexeddb-progress';
 import { createTsFsrsScheduler } from './adapters/scheduling/ts-fsrs-scheduler';
-import { catalogFromPackage, type PackageWordsFile } from './adapters/content/package-catalog';
+import { catalogFromPackages, type PackageWordsFile } from './adapters/content/package-catalog';
 import { createCharacterLoader, type CharactersFile } from './adapters/content/character-loader';
+import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
 import { es } from './i18n/es';
 import './styles.css';
 
 /** Composición de dependencias: el único lugar que conoce todos los adaptadores (ADR-0003). */
 
-const CONTENT_BASE = `${import.meta.env.BASE_URL}content/hsk1/`;
+/** RF-15: los tres niveles se cargan del paquete local, precacheado por la PWA (ADR-0014). */
+const LEVELS = [1, 2, 3] as const;
+const contentBase = (level: number): string => `${import.meta.env.BASE_URL}content/hsk${String(level)}/`;
 const SCHEDULER_VERSION = 'fsrs-6';
 
-async function fetchJson<T>(file: string): Promise<T> {
-  const response = await fetch(`${CONTENT_BASE}${file}`);
+async function fetchJson<T>(level: number, file: string): Promise<T> {
+  const response = await fetch(`${contentBase(level)}${file}`);
   if (!response.ok) {
     throw new Error(`HTTP ${String(response.status)} al leer ${file}`);
   }
   return (await response.json()) as T;
 }
 
-function deviceId(): string {
-  const key = 'memozi.dispositivo';
-  const existing = localStorage.getItem(key);
-  if (existing !== null) {
-    return existing;
-  }
-  const created = crypto.randomUUID();
-  localStorage.setItem(key, created);
-  return created;
-}
+/**
+ * El borrador guardaba el identificador del dispositivo en localStorage; si existe, se conserva
+ * para que los repasos ya hechos sigan atribuidos al mismo dispositivo.
+ */
+const LEGACY_DEVICE_KEY = 'memozi.dispositivo';
 
 async function main(): Promise<void> {
   const root = document.getElementById('app');
@@ -38,20 +36,22 @@ async function main(): Promise<void> {
   root.textContent = es.app.cargando;
   try {
     const [words, characters, progress] = await Promise.all([
-      fetchJson<PackageWordsFile>('palabras.json'),
-      fetchJson<CharactersFile>('caracteres.json'),
+      Promise.all(LEVELS.map((level) => fetchJson<PackageWordsFile>(level, 'palabras.json'))),
+      Promise.all(LEVELS.map((level) => fetchJson<CharactersFile>(level, 'caracteres.json'))),
       openProgressStore(),
     ]);
-    const loadCharacter = createCharacterLoader(characters);
+    const loadCharacter = createCharacterLoader({ characters: Object.assign({}, ...characters.map((file) => file.characters)) as CharactersFile['characters'] });
+    const legacy = localStorage.getItem(LEGACY_DEVICE_KEY);
+    const ids = { newId: () => crypto.randomUUID() };
+    const deviceId = await ensureDeviceId({ progress, ids: legacy === null ? ids : { newId: () => legacy } });
     startApp(root, {
       progress,
       scheduler: createTsFsrsScheduler(),
       clock: { nowMs: () => Date.now(), utcOffsetMinutes: (ms) => -new Date(ms).getTimezoneOffset() },
-      ids: { newId: () => crypto.randomUUID() },
-      catalog: catalogFromPackage(words),
+      ids,
+      catalog: catalogFromPackages(words),
       characterData: loadCharacter,
-      deviceId: deviceId(),
-      storage: localStorage,
+      deviceId,
       schedulerVersion: SCHEDULER_VERSION,
     });
   } catch (error: unknown) {

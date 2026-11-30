@@ -55,7 +55,12 @@ export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: num
 /** Deja un único repaso pendiente: el resto de las palabras queda programado a futuro. */
 export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promise<void> {
   await page.evaluate(async (vencida) => {
-    const words = (await (await fetch('/content/hsk1/palabras.json')).json()) as { words: { id: string }[] };
+    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    const words = { words: [] as { id: string }[] };
+    for (const nivel of [1, 2, 3]) {
+      const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
+      words.words.push(...file.words);
+    }
     await new Promise<void>((resolve, reject) => {
       const req = indexedDB.open('memozi');
       req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
@@ -89,7 +94,12 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
 /** Deja pendiente solo una palabra nueva: todas las demás están programadas a futuro. */
 export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void> {
   await page.evaluate(async (palabra) => {
-    const words = (await (await fetch('/content/hsk1/palabras.json')).json()) as { words: { id: string }[] };
+    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    const words = { words: [] as { id: string }[] };
+    for (const nivel of [1, 2, 3]) {
+      const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
+      words.words.push(...file.words);
+    }
     await new Promise<void>((resolve, reject) => {
       const req = indexedDB.open('memozi');
       req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };

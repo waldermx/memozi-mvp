@@ -13,3 +13,9 @@ El diseño exige tres ritmos (relajado, estándar, intensivo) que fijan el lími
 ## Consecuencias
 - Son valores de partida. Se revisan con datos de uso o con el diseño de Penpot cuando esté disponible; cambiarlos no altera el progreso, porque el ritmo solo se aplica a la siguiente sesión.
 - Si el diseño define lecciones con otra agrupación, el cambio ocurre en el generador y se refleja en el paquete.
+
+## Revisión del sprint 2 (2026-11-30)
+- Con HSK 2 y 3 (ADR-0019), las lecciones se numeran dentro de cada nivel: 15, 15 y 30.
+- Se mantienen los bloques de 10 en el orden de la lista oficial, que es alfabético por pinyin. Agrupar por tema o por dificultad de escritura es una decisión pedagógica del autor y del asesor de contenido, no de implementación. Por eso no se cambió: queda como propuesta n.º 7 en «Cambios propuestos a la especificación». Cambiar el criterio solo toca el generador y el paquete, no el progreso guardado.
+- Penpot propone ritmos de 5, 10 y 15 palabras nuevas. Este ADR fija 5, 10 y 20. Se resuelve en el sprint de ajustes (5).
+

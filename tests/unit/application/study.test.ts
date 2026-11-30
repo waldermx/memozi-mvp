@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS } from '../../../src/domain/settings';
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
@@ -11,10 +12,10 @@ const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 const HOUR = 3_600_000;
 
 const words: ContentWord[] = [
-  { id: '爱', number: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
-  { id: '八', number: 2, lesson: 1, simplified: '八', pinyin: 'bā', characters: ['八'], definition: 'ocho' },
-  { id: '爸爸', number: 3, lesson: 1, simplified: '爸爸', pinyin: 'bà ba', characters: ['爸', '爸'], definition: 'papá' },
-  { id: '听', number: 4, lesson: 1, simplified: '听', pinyin: 'tīng', characters: ['听'], definition: 'escuchar' },
+  { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
+  { id: '八', number: 2, level: 1, lesson: 1, simplified: '八', pinyin: 'bā', characters: ['八'], definition: 'ocho' },
+  { id: '爸爸', number: 3, level: 1, lesson: 1, simplified: '爸爸', pinyin: 'bà ba', characters: ['爸', '爸'], definition: 'papá' },
+  { id: '听', number: 4, level: 1, lesson: 1, simplified: '听', pinyin: 'tīng', characters: ['听'], definition: 'escuchar' },
 ];
 
 function makeDeps(progress = new MemoryProgress()): StudyDeps & { progress: MemoryProgress } {
@@ -41,6 +42,7 @@ const dueCard: CardState = {
   lapses: 0,
   scheduledDays: 1,
   learningSteps: 0,
+  helpStage: 'lienzo',
 };
 
 describe('prepareSession', () => {
@@ -53,7 +55,7 @@ describe('prepareSession', () => {
 
   it('usa el ritmo guardado para limitar las palabras nuevas', async () => {
     const progress = new MemoryProgress();
-    await progress.saveSettings({ pace: 'relajado', theme: 'calma', dominantHand: 'derecha', textSize: 'normal' });
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, pace: 'relajado' });
     const { session } = await prepareSession(makeDeps(progress));
     expect(session.queue.filter((i) => i.kind === 'new')).toHaveLength(4);
   });
@@ -121,5 +123,32 @@ describe('recordWordOutcome', () => {
     const [stored] = [...deps.progress.reviews.values()];
     expect(stored?.errorsByChar).toEqual({ 八: 2 });
     expect(stored?.grade).toBe('again');
+  });
+
+  // HU-05: «Un cierre forzado pierde, a lo sumo, la palabra en curso». RNF-06.
+  it('guarda el repaso y la tarjeta en una sola escritura atómica', async () => {
+    const deps = makeDeps();
+    await recordWordOutcome(deps, {
+      wordId: '爱',
+      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 9000,
+    });
+    expect(deps.progress.writes).toEqual(['recordReview']);
+  });
+
+  // Espec. §4.3: la tarjeta se recalcula a partir de SUS repasos; leer todo el registro en cada
+  // palabra crece con el historial y retrasa el paso a la siguiente.
+  it('recalcula la tarjeta solo con los repasos de esa palabra', async () => {
+    const progress = new MemoryProgress();
+    progress.listReviews = () => Promise.reject(new Error('no debe leer el registro completo'));
+    const deps = makeDeps(progress);
+    const result = await recordWordOutcome(deps, {
+      wordId: '八',
+      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 4000,
+    });
+    expect(result.card?.reps).toBe(1);
   });
 });

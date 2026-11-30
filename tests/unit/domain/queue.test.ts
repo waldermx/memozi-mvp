@@ -21,6 +21,7 @@ function card(wordId: string, dueMs: number): CardState {
     lapses: 0,
     scheduledDays: 1,
     learningSteps: 0,
+    helpStage: 'lienzo',
   };
 }
 
@@ -42,7 +43,7 @@ describe('buildQueue', () => {
       newPerSession: 2,
     });
     expect(items).toEqual([
-      { wordId: 'vencida', kind: 'review' },
+      { wordId: 'vencida', kind: 'review', helpStage: 'lienzo' },
       { wordId: 'n1', kind: 'new' },
       { wordId: 'n2', kind: 'new' },
     ]);
@@ -66,7 +67,7 @@ describe('buildQueue', () => {
   it('una tarjeta en repaso que vence más tarde hoy ya entra en la cola (cambio de día)', () => {
     const cards = [card('esta-tarde', NOW + 5 * HOUR)];
     const result = buildQueue({ cards, newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 10 });
-    expect(result.items).toEqual([{ wordId: 'esta-tarde', kind: 'review' }]);
+    expect(result.items).toEqual([{ wordId: 'esta-tarde', kind: 'review', helpStage: 'lienzo' }]);
   });
 
   it('una tarjeta en aprendizaje espera a su hora exacta: sus pasos son de minutos', () => {
@@ -91,5 +92,19 @@ describe('buildQueue', () => {
   it('sin nada pendiente ni palabras nuevas, la cola está vacía y no hay próximo repaso', () => {
     const result = buildQueue({ cards: [], newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 5 });
     expect(result).toEqual({ items: [], nextDueMs: null });
+  });
+});
+
+// Tabla 9 y ADR-0018: el repaso empieza en la etapa de ayuda que guarda su tarjeta.
+describe('etapa de ayuda en la cola', () => {
+  it('un repaso lleva la etapa de su tarjeta', () => {
+    const { items } = buildQueue({
+      cards: [{ ...card('empezada', NOW - 1000), stage: 'learning', helpStage: 'contorno' }],
+      newWordIds: [],
+      nowMs: NOW,
+      dayEndMs: DAY_END,
+      newPerSession: 0,
+    });
+    expect(items).toEqual([{ wordId: 'empezada', kind: 'review', helpStage: 'contorno' }]);
   });
 });
