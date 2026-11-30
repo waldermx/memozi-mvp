@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS } from '../../../src/domain/settings';
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
@@ -53,7 +54,7 @@ describe('prepareSession', () => {
 
   it('usa el ritmo guardado para limitar las palabras nuevas', async () => {
     const progress = new MemoryProgress();
-    await progress.saveSettings({ pace: 'relajado', theme: 'calma', dominantHand: 'derecha', textSize: 'normal' });
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, pace: 'relajado' });
     const { session } = await prepareSession(makeDeps(progress));
     expect(session.queue.filter((i) => i.kind === 'new')).toHaveLength(4);
   });

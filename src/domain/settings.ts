@@ -9,11 +9,17 @@ export type Theme = 'calma' | 'calma-oscuro';
 export type DominantHand = 'derecha' | 'izquierda';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
 
-export interface Settings {
+export interface SettingValues {
   readonly pace: Pace;
   readonly theme: Theme;
   readonly dominantHand: DominantHand;
   readonly textSize: TextSize;
+}
+
+export type SettingField = keyof SettingValues;
+
+export interface Settings extends SettingValues {
+  readonly updatedAtMs: Readonly<Record<SettingField, number>>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,7 +27,20 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'calma',
   dominantHand: 'derecha',
   textSize: 'normal',
+  updatedAtMs: { pace: 0, theme: 0, dominantHand: 0, textSize: 0 },
 };
+
+export function changeSetting<F extends SettingField>(settings: Settings, _field: F, _value: SettingValues[F], _nowMs: number): Settings {
+  return settings;
+}
+
+export function mergeSettings(local: Settings, _incoming: Settings): Settings {
+  return local;
+}
+
+export function normalizeSettings(_stored: unknown): Settings {
+  return DEFAULT_SETTINGS;
+}
 
 /** Valores provisionales de los ritmos; ver ADR-0011. */
 const NEW_WORDS: Readonly<Record<Pace, number>> = { relajado: 5, estandar: 10, intensivo: 20 };
