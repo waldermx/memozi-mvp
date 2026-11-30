@@ -36,7 +36,7 @@ export function applyAttempt(attempt: CharacterAttempt, event: AttemptEvent): Ch
       return { ...attempt, strokesDone: attempt.strokesDone + 1, mistakesOnStroke: 0 };
     case 'mistake': {
       const onStroke = attempt.mistakesOnStroke + 1;
-      // Tabla 8: cada pista mostrada cuenta una vez, aunque el trazo siga fallando.
+      // Tabla 6: cada pista mostrada cuenta una vez, aunque el trazo siga fallando.
       const hint = onStroke === HINT_AFTER_MISTAKES ? 1 : 0;
       return { ...attempt, mistakes: attempt.mistakes + 1, mistakesOnStroke: onStroke, hints: attempt.hints + hint };
     }

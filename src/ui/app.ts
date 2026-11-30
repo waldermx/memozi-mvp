@@ -359,7 +359,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: Progreso): Promise<WordResult | 'salir'> {
     const started = performance.now();
     mensajes.mostrar(null);
-    // Tabla 6: solo cuenta la etapa evaluada (la última); Tabla 8: la palabra se califica al
+    // Tabla 6: solo cuenta la etapa evaluada (la última); Figura 3, nota: la palabra se califica al
     // terminar su último carácter.
     const evaluated: CharacterResult[] = [];
     const finalStage = stages[stages.length - 1];

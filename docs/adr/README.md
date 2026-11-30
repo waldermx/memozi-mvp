@@ -28,3 +28,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0020](0020-componentes-de-penpot-en-dom-nativo.md) | Componentes de Penpot en DOM nativo con tokens generados | Aceptada |
 | [0021](0021-ayudas-del-lienzo.md) | Ayudas del lienzo: presentación, deshacer y ver trazos | Propuesta |
 | [0022](0022-mensajes-como-toast-fijo.md) | Mensajes como toast fijo, fuera del flujo de la pantalla | Propuesta |
+| [0023](0023-calificacion-con-pista-y-diccionario.md) | Calificación: la pista baja a «difícil» y abrir el diccionario cuenta como no saber | Aceptada |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wordOutcome } from '../../../src/domain/word-outcome';
 
-// Tabla 6 y nota de la Tabla 8: las palabras de varios caracteres se escriben uno por
+// Tabla 6 y nota de la Figura 3: las palabras de varios caracteres se escriben uno por
 // uno y se califican al terminar el último. HU-04: «Las palabras de varios caracteres
 // se escriben uno por uno, con la palabra como referencia».
 describe('wordOutcome (Tabla 14: palabras de varios caracteres)', () => {

@@ -42,7 +42,7 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 ### Añadido
 - **Vencimiento por día local** (RF-02, ADR-0017). Una tarjeta en repaso se presenta durante todo el día en que vence; los pasos de aprendizaje respetan la hora exacta. El reloj aporta la zona horaria (`Clock.utcOffsetMinutes`).
 - `src/domain/calendar.ts`: día local, fin del día y suma de días de calendario. Tiene pruebas de zona horaria y de cambio de horario (Tabla 14).
-- `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (Tabla 8).
+- `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (nota de la Figura 3).
 - **Marca de rendimiento** `memozi:resultado-trazo` en el lienzo. La medición de HU-14 queda documentada en `docs/mediciones/`.
 - **Documentación del proceso:** matriz de trazabilidad (`docs/trazabilidad.md`), proceso guiado por la especificación (`docs/proceso-spec-driven.md`), ADR-0017 y el informe del sprint (`docs/sprints/sprint-1.md`).
 - **CI:** falla si el paquete de contenido regenerado difiere del versionado (HU-15).

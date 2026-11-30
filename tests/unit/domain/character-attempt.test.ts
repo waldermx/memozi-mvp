@@ -3,7 +3,7 @@ import { applyAttempt, attemptResult, hintVisible, isComplete, startAttempt, typ
 
 const run = (a: CharacterAttempt, ...events: AttemptEvent[]): CharacterAttempt => events.reduce(applyAttempt, a);
 
-describe('intento de un carácter (HU-02, Tabla 8)', () => {
+describe('intento de un carácter (HU-02, Tabla 6)', () => {
   it('un carácter sin errores termina con cero errores y cero pistas', () => {
     const a = run(startAttempt(3, true), 'correct', 'correct', 'correct');
     expect(isComplete(a)).toBe(true);

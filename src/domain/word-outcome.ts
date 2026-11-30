@@ -1,7 +1,7 @@
 import type { TraceOutcome } from './grading';
 
 /**
- * Resultado de una palabra a partir de sus caracteres. Espec. Tabla 8, nota: «las palabras de
+ * Resultado de una palabra a partir de sus caracteres. Espec. Figura 3, nota: «las palabras de
  * varios caracteres se escriben uno por uno y se califican al terminar el último». HU-04: si
  * hubo un error o una pista en cualquiera de ellos, la palabra entera es «otra vez» (Tabla 6).
  */
