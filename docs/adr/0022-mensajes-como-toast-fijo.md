@@ -20,18 +20,21 @@ El autor pidió mensajes como *toast*: fijos abajo al centro, opacos, sin mover 
 
 ## Decisión
 1. **Una sola región** `role="status"`, creada una vez al arrancar (`montarMensajes` en `src/ui/mensajes.ts`), como hermana de `#app` y no dentro: `#app` se repinta entero en cada pantalla y la región sobreviviría mal. Los mensajes **solo cambian su texto**; nunca se crea ni se quita la región.
-2. **Fija abajo al centro**, opaca (`--mz-surface` con borde `--mz-control`), sin ícono y con `pointer-events: none` para que no bloquee un toque aunque pase por encima de un control. Su posición cambia según el tipo de pantalla (`data-vista`): justo encima de la barra inferior en las pantallas con barra, y en la sesión **medida contra la fila de herramientas** (`apartarDe`): un hueco fijo no sirve porque, cuando el marco es más alto que la pantalla (portátil de 720 px, móvil pequeño), las herramientas quedan al ras del borde o bajo el pliegue; en ese caso el mensaje baja al borde, donde no hay nada que tapar.
+2. **Fija abajo al centro**, opaca y con `pointer-events: none` para que no bloquee un toque aunque pase por encima de un control. Su posición cambia según el tipo de pantalla (`data-vista`): justo encima de la barra inferior en las pantallas con barra, y en la sesión **medida contra la fila de herramientas** (`apartarDe`): un hueco fijo no sirve porque, cuando el marco es más alto que la pantalla (portátil de 720 px, móvil pequeño), las herramientas quedan al ras del borde o bajo el pliegue; en ese caso el mensaje baja al borde, donde no hay nada que tapar.
 3. **Vacía no se dibuja** (`:empty { display: none }`): en el árbol de accesibilidad no existe hasta que hay algo que anunciar.
 4. **Ciclo de vida del texto:**
    - Los avisos que dependen de un estado (el trazo equivocado) duran mientras dure ese estado: aparecen con el error y se retiran con el siguiente acierto o al deshacer.
-   - Las confirmaciones («Cambio guardado», mensajes de respaldo) viven 6 s.
+   - Las confirmaciones («Cambio guardado», «Respaldo importado») viven 6 s.
+   - Los errores (el archivo de respaldo dañado) **no caducan**: se quedan hasta la siguiente acción o pantalla (WCAG 2.2.1, tiempo ajustable).
    - Cada pantalla nueva lo limpia al pintarse.
-5. **No se repite el mismo texto.** Escribir dos veces la misma cadena lo anunciaría dos veces sin motivo; la región lo ignora.
-6. **El recordatorio de respaldo sigue en línea**, como pide Penpot: es un aviso permanente, no un mensaje. Se pinta con el componente `aviso()` (ícono de alerta en vez del emoji ⚠).
+5. **Dos tonos.** Un *aviso* (trazo equivocado, respaldo dañado) usa los colores de error del tema (`--mz-error-bg` con borde `--mz-error`) y el ícono de alerta, igual que «Aviso y banner»: HU-02 pide un aviso ámbar y la guía de estilo prohíbe el rojo. Una *confirmación* va en `--mz-surface` con borde `--mz-control` y sin ícono. El ícono y el texto se crean con la región; cada mensaje solo cambia el texto y el atributo `data-tono`.
+6. **No se repite el mismo texto.** Escribir dos veces la misma cadena lo anunciaría dos veces sin motivo; la región lo ignora.
+7. **El recordatorio de respaldo sigue en línea**, como pide Penpot: es un aviso permanente, no un mensaje. Se pinta con el componente `aviso()` (ícono de alerta en vez del emoji ⚠).
 
 ## Alternativas descartadas
 - **Mantener los avisos en línea (Penpot).** Es la causa del problema 1: el diseño se mueve al aparecer y desaparecer el mensaje, en mitad de un trazo.
 - **Crear una región `role="status"` por mensaje y destruirla después.** El lector de pantalla solo anuncia cambios en una región que ya estaba viva; una región nueva con texto suele pasar en silencio, y deja varias regiones a la vez.
+- **Toast neutro también para los avisos.** La primera versión del toast perdió el ámbar y el ícono; el trazo equivocado dejaba de distinguirse de una confirmación, contra HU-02.
 - **Toast translúcido o con `backdrop-filter`.** El lienzo se lee a través del mensaje y el contraste del texto depende de lo que haya debajo.
 - **Toast con temporizador también para el trazo equivocado.** El error se va antes de que el estudiante lo lea si vuelve a trazar rápido; atado al estado, dura lo que dura el error.
 

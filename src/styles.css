@@ -121,13 +121,18 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
   position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
   z-index: 20; box-sizing: border-box; width: max-content; max-width: min(calc(100vw - 2rem), 24rem);
   padding: 0.7rem 1.1rem; text-align: center; font-weight: 600; pointer-events: none;
+  display: flex; align-items: center; gap: 0.6rem;
   color: var(--mz-text); background: var(--mz-surface);
   border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius);
 }
+/* HU-02 y guía de estilo: el aviso es ámbar con ícono, nunca rojo; la confirmación queda neutra. */
+.mz-mensajes[data-tono='aviso'] { background: var(--mz-error-bg); border-color: var(--mz-error); }
+.mz-mensajes .mz-icono { flex: none; color: var(--mz-error); }
+.mz-mensajes[data-tono='info'] .mz-icono { display: none; }
 /* En la sesión no hay barra inferior: el mensaje se mide en pantalla (src/ui/mensajes.ts) para
    quedar por encima de las herramientas del lienzo, o al borde si éstas quedan bajo el pliegue. */
 :root[data-vista='sesion'] .mz-mensajes { bottom: calc(var(--mz-mensajes-abajo, 13.5rem) + env(safe-area-inset-bottom)); }
-.mz-mensajes:empty { display: none; }
+.mz-mensajes:has(> .mz-mensajes__texto:empty) { display: none; }
 
 /* ---------- Tarjeta ---------- */
 .mz-tarjeta { margin: 0 0 0.75rem; padding: 0.9rem 1rem; background: var(--mz-surface); border-radius: var(--mz-radius-lg); }

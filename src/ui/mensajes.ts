@@ -1,3 +1,4 @@
+import { icono } from './componentes';
 import { h } from './dom';
 
 /** Hueco mínimo entre el mensaje y la orilla de la pantalla o el elemento que no debe tapar (px). */
@@ -23,7 +24,9 @@ export interface OpcionesMensaje {
 }
 
 export function montarMensajes(raiz: HTMLElement = document.body): Mensajes {
-  const region = h('div', { class: 'mz-mensajes', role: 'status' });
+  // El ícono y el texto se crean una vez; cada mensaje solo cambia el texto y el tono.
+  const linea = h('span', { class: 'mz-mensajes__texto' });
+  const region = h('div', { class: 'mz-mensajes', role: 'status', 'data-tono': 'info' }, icono('alert'), linea);
   raiz.append(region);
   const html = document.documentElement;
   let actual: string | null = null;
@@ -54,7 +57,7 @@ export function montarMensajes(raiz: HTMLElement = document.body): Mensajes {
   };
 
   return {
-    mostrar: (texto, { duracionMs } = {}) => {
+    mostrar: (texto, { duracionMs, aviso = false } = {}) => {
       // RNF-04: repetir el mismo texto lo anunciaría otra vez sin motivo.
       if (texto === actual) {
         return;
@@ -64,16 +67,18 @@ export function montarMensajes(raiz: HTMLElement = document.body): Mensajes {
         temporizador = undefined;
       }
       actual = texto;
-      region.textContent = texto ?? '';
+      linea.textContent = texto ?? '';
       if (texto === null) {
         return;
       }
+      region.dataset['tono'] = aviso ? 'aviso' : 'info';
       // Se mide al aparecer: la pantalla ya está pintada y el elemento donde va el mensaje, colocado.
       colocar();
-      if (duracionMs !== undefined) {
+      // WCAG 2.2.1: un aviso de error no caduca; se retira con la siguiente acción o pantalla.
+      if (duracionMs !== undefined && !aviso) {
         temporizador = setTimeout(() => {
           actual = null;
-          region.textContent = '';
+          linea.textContent = '';
         }, duracionMs);
       }
     },

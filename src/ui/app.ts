@@ -240,7 +240,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  async function showRespaldo(mensaje: string | null = null): Promise<void> {
+  async function showRespaldo(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
     const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
@@ -253,7 +253,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       'cuenta',
     );
     if (mensaje !== null) {
-      mensajes.mostrar(mensaje, { duracionMs: MENSAJE_MS });
+      // ADR-0022: la confirmación se va a los 6 s; el error se queda hasta la siguiente acción.
+      mensajes.mostrar(mensaje.texto, mensaje.error ? { aviso: true } : { duracionMs: MENSAJE_MS });
     }
   }
 
@@ -272,9 +273,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function importarArchivo(archivo: File): Promise<void> {
     const resultado = await importBackup(deps, await archivo.text());
     if (resultado.ok) {
-      await showRespaldo(format(es.respaldo.importado, { n: resultado.added }));
+      await showRespaldo({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
     } else {
-      await showRespaldo(ERRORES_RESPALDO[resultado.error]);
+      await showRespaldo({ texto: ERRORES_RESPALDO[resultado.error], error: true });
     }
   }
 
@@ -451,7 +452,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           } else if (event === 'correct' || event === 'undo') {
             error = false;
           }
-          mensajes.mostrar(error ? es.sesion.trazoEquivocado : null);
+          mensajes.mostrar(error ? es.sesion.trazoEquivocado : null, { aviso: true });
           pantalla.rotulo({ pista: hintVisible(attempt) });
         },
       });
