@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { abrirInicio, sembrarHistorial } from './helpers';
 
+// Evaluación heurística A-01 (docs/usabilidad): Penpot dice «caracteres», pero las cifras son palabras.
 // HU-09, RF-11 y §3.5: avances por nivel, racha y actividad, calculados con el registro local.
 // Penpot «Avances», «Avances · sin datos» e «Inicio». ADR-0031.
 
@@ -25,7 +26,7 @@ test('con repasos, Avances muestra los niveles, la racha, la actividad, la previ
   await page.reload();
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Avances' }).click();
 
-  const niveles = page.getByRole('region', { name: 'Caracteres aprendidos por nivel' });
+  const niveles = page.getByRole('region', { name: 'Palabras aprendidas por nivel' });
   await expect(niveles.getByRole('progressbar', { name: 'HSK 1' })).toHaveAttribute('aria-valuenow', '4');
   await expect(niveles.getByText('4 de 150')).toBeVisible();
   await expect(niveles.getByRole('progressbar', { name: 'HSK 2' })).toHaveAttribute('aria-valuenow', '1');
@@ -37,6 +38,8 @@ test('con repasos, Avances muestra los niveles, la racha, la actividad, la previ
   // RNF-04: cada día de la cuadrícula se lee con su número de repasos.
   await expect(racha.getByRole('listitem')).toHaveCount(30);
   await expect(racha.getByText(/: 2 repasos$/)).toHaveCount(1);
+  // Evaluación heurística A-02: la cuadrícula dice qué columna es cada día de la semana.
+  await expect(racha.locator('.mz-semana > span')).toHaveText(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
 
   const prevision = page.getByRole('region', { name: 'Previsión de repasos · 7 días' });
   await expect(prevision.getByRole('listitem')).toHaveCount(7);
@@ -60,7 +63,7 @@ test('Inicio muestra la racha y los últimos caracteres aprendidos, que abren su
   await expect(racha.getByText('2 días')).toBeVisible();
   await expect(racha.getByRole('img', { name: 'Últimos 7 días: 2 con repasos' })).toBeVisible();
 
-  const ultimos = page.getByRole('region', { name: 'Últimos caracteres aprendidos' });
+  const ultimos = page.getByRole('region', { name: 'Últimas palabras aprendidas' });
   await expect(ultimos.getByRole('button')).toHaveCount(2);
   await ultimos.getByRole('button', { name: /^爱/ }).click();
   await expect(page.getByRole('heading', { name: 'ài' })).toBeVisible();

@@ -25,6 +25,8 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
 
   await expect(page.getByRole('heading', { name: 'Tu nivel y tu meta' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Nivel inicial' }).getByRole('radio')).toHaveCount(3);
+  // Evaluación heurística A-01: la meta es de palabras, como cuenta la app.
+  await expect(page.getByRole('group', { name: 'Meta diaria de palabras nuevas' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /^10/ })).toBeChecked();
   await page.getByRole('radio', { name: 'HSK 2' }).check();
   await page.getByRole('radio', { name: /^15/ }).check();
