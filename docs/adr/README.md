@@ -7,7 +7,7 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | ADR | Título | Estado |
 |---|---|---|
 | [0001](0001-local-primero.md) | Local primero | Aceptada |
-| [0002](0002-tecnologias-web-capacitor.md) | Tecnologías web empaquetadas con Capacitor | Propuesta (se confirma con HU-14) |
+| [0002](0002-tecnologias-web-capacitor.md) | Tecnologías web empaquetadas con Capacitor | Aceptada con condición (medir en el teléfono) |
 | [0003](0003-arquitectura-limpia-cliente.md) | Arquitectura limpia en el cliente | Aceptada |
 | [0004](0004-repasos-inmutables.md) | Repasos inmutables y estado derivado | Aceptada |
 | [0005](0005-calificacion-derivada-del-trazo.md) | Calificación derivada del trazo | Aceptada |
@@ -22,3 +22,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0014](0014-pwa-con-paquete-precacheado.md) | PWA con el paquete completo precacheado | Aceptada |
 | [0015](0015-practica-sin-registro.md) | Practicar desde el diccionario no registra repasos | Aceptada |
 | [0016](0016-respaldo-validado-por-codigos.md) | Respaldo validado antes de escribir, con códigos de error | Aceptada |
+| [0017](0017-vencimiento-por-dia-local.md) | Vencimiento por día local | Aceptada |

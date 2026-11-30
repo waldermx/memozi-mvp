@@ -30,7 +30,7 @@ export interface QueueResult {
 }
 
 /**
- * ¿La tarjeta toca hoy? Espec. RF-02: «presentar cada día las palabras vencidas». En la etapa
+ * ¿La tarjeta toca hoy? ADR-0017; Espec. RF-02: «presentar cada día las palabras vencidas». En la etapa
  * de repaso, FSRS programa en días, así que la tarjeta vence durante todo su día local (una que
  * vence a las 15:00 se presenta desde la mañana). En aprendizaje y reaprendizaje los pasos son
  * de minutos y se respeta la hora exacta.
