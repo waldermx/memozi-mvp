@@ -189,6 +189,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       reviews: await deps.progress.listReviews(),
       nowMs: deps.clock.nowMs(),
       dayKey,
+      utcOffset: (at) => deps.clock.utcOffsetMinutes(at),
     });
     screen(avancesView(overview), 'avances');
   }

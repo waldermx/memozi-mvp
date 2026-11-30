@@ -17,7 +17,8 @@ export interface OverviewInput {
   readonly cards: readonly CardState[];
   readonly reviews: readonly Review[];
   readonly nowMs: number;
-  readonly dayKey: (ms: number) => string;
+  readonly dayKey?: (ms: number) => string;
+  readonly utcOffset: (atMs: number) => number;
 }
 
 export interface Overview {
@@ -33,7 +34,8 @@ const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 30;
 
 export function overviewOf(input: OverviewInput): Overview {
-  const { words, cards, reviews, nowMs, dayKey } = input;
+  const { words, cards, reviews, nowMs } = input;
+  const dayKey = input.dayKey ?? ((ms: number): string => new Date(ms).toISOString().slice(0, 10));
   const withCard = new Set(cards.map((c) => c.wordId));
   const aprendidas = cards.filter((c) => c.stage === 'review').length;
   const porRepasar = cards.filter((c) => c.dueMs <= nowMs).length;
