@@ -3,7 +3,7 @@
  * La librería de trazos solo informa «correcto» o «equivocado»; las reglas de la pista, de
  * «Deshacer» y de «Ver trazos» viven aquí para que se prueben sin el DOM.
  */
-export type AttemptEvent = 'correct' | 'mistake' | 'undo' | 'showOrder';
+export type AttemptEvent = 'correct' | 'mistake' | 'undo' | 'showOrder' | 'hint' | 'dictionary';
 
 export interface CharacterAttempt {
   readonly totalStrokes: number;
@@ -49,6 +49,9 @@ export function applyAttempt(attempt: CharacterAttempt, event: AttemptEvent): Ch
         return attempt;
       }
       return { ...attempt, orderShown: true, hints: attempt.hints + 1 };
+    case 'hint':
+    case 'dictionary':
+      return attempt;
   }
 }
 
@@ -56,6 +59,6 @@ export function hintVisible(attempt: CharacterAttempt): boolean {
   return attempt.mistakesOnStroke >= HINT_AFTER_MISTAKES;
 }
 
-export function attemptResult(attempt: CharacterAttempt): { mistakes: number; hints: number } {
-  return { mistakes: attempt.mistakes, hints: attempt.hints };
+export function attemptResult(attempt: CharacterAttempt): { mistakes: number; hints: number; dictionaryOpened: boolean } {
+  return { mistakes: attempt.mistakes, hints: attempt.hints, dictionaryOpened: false };
 }

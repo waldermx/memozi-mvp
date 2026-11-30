@@ -84,12 +84,12 @@ describe('cola intercalada (ADR-0024)', () => {
   it('al terminar la guía, la palabra vuelve con el contorno tres turnos más atrás', () => {
     expect(INTERLEAVE_GAP).toBe(3);
     const s = advanceStage(startSession(palabras('abcde')));
-    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage ?? ''}`)).toEqual(['b:guia', 'c:guia', 'd:guia', 'a:contorno', 'e:guia']);
+    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['b:guia', 'c:guia', 'd:guia', 'a:contorno', 'e:guia']);
   });
 
   it('si quedan menos de tres palabras, la etapa siguiente va al final', () => {
     const s = advanceStage(startSession(palabras('ab')));
-    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage ?? ''}`)).toEqual(['b:guia', 'a:contorno']);
+    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['b:guia', 'a:contorno']);
   });
 
   it('con una sola palabra en la sesión, sus etapas se repiten seguidas', () => {

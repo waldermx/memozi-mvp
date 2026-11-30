@@ -72,43 +72,69 @@ test('la pista aparece al tercer error del mismo trazo', async ({ page }) => {
   await expect(page.getByText('Pista: el siguiente trazo')).toBeVisible();
 });
 
-// ADR-0021: en la etapa evaluada, ver la animación cuenta como pista y la palabra no es «bien».
-test('ver trazos durante el repaso cuenta como pista', async ({ page }) => {
+// ADR-0025, pedidos n.º 4, 5 y 7: en la etapa evaluada solo están Pista y Diccionario.
+test('el repaso ofrece Pista y Diccionario, sin Ver trazos, Deshacer ni Pinyin', async ({ page }) => {
   await empezarRepasoDe(page, '八');
-  await page.getByRole('button', { name: 'Ver trazos' }).click();
-  // El cuestionario se reanuda cuando termina la animación.
-  const medianas = await medianasDe(page, '八');
-  await dibujarCaracter(page, lienzoDe(page), medianas);
-  // Con pista no es «bien»: la palabra vuelve a la cola de la sesión (Figura 3).
-  await expect(page.getByRole('progressbar', { name: 'Palabra 2 de 2' })).toBeVisible({ timeout: 15_000 });
-  // ADR-0018: tras el fallo la palabra baja a «contorno» y luego se escribe en blanco.
-  await expect(page.getByRole('img', { name: 'Paso 1 de 1: Contorno' })).toBeVisible();
-  await dibujarCaracter(page, lienzoDe(page), medianas);
-  await expect(page.getByRole('img', { name: 'Paso 1 de 1: De memoria' })).toBeVisible();
-  await dibujarCaracter(page, lienzoDe(page), medianas);
+  const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
+  await expect(herramientas.getByRole('button')).toHaveText(['Pista', 'Diccionario']);
+});
+
+// ADR-0023 y ADR-0025: la pista pedida muestra el siguiente trazo y la palabra queda «difícil»:
+// avanza, no se repite en la sesión y no es un acierto a la primera.
+test('pedir una pista califica «difícil» y la palabra no se repite', async ({ page }) => {
+  await empezarRepasoDe(page, '八');
+  await page.getByRole('button', { name: 'Pista' }).click();
+  await expect(page.getByText('Pista: el siguiente trazo')).toBeVisible();
+  await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Aciertos a la primera: 0')).toBeVisible();
 });
 
-// ADR-0021: Deshacer retrocede un trazo; sin errores la palabra sigue siendo «bien».
-test('deshacer retrocede un trazo y permite rehacerlo', async ({ page }) => {
+// ADR-0023, regla 4, y pedido n.º 8: el diccionario en la etapa evaluada pide confirmación, se abre
+// sobre el ejercicio, vuelve al mismo trazo y la palabra cuenta como no sabida («otra vez»).
+test('abrir el diccionario en el repaso pide confirmación, vuelve al mismo trazo y califica «otra vez»', async ({ page }) => {
   await empezarRepasoDe(page, '八');
   const medianas = await medianasDe(page, '八');
   await dibujarCaracter(page, lienzoDe(page), medianas, 8, 0, 1);
-  await page.getByRole('button', { name: 'Deshacer' }).click();
-  await dibujarCaracter(page, lienzoDe(page), medianas);
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Diccionario' }).click();
+  const confirmar = page.getByRole('dialog', { name: '¿Abrir el diccionario?' });
+  await expect(confirmar).toBeVisible();
+  await expect(confirmar).toContainText('la palabra contará como no sabida');
+  await confirmar.getByRole('button', { name: 'Seguir escribiendo' }).click();
+  await expect(confirmar).toBeHidden();
+
+  await page.getByRole('button', { name: 'Diccionario' }).click();
+  await page.getByRole('dialog', { name: '¿Abrir el diccionario?' }).getByRole('button', { name: 'Abrir el diccionario' }).click();
+  const ficha = page.getByRole('dialog', { name: 'Ficha de 八' });
+  await expect(ficha).toBeVisible();
+  await expect(ficha.getByText('ocho')).toBeVisible();
+  await ficha.getByRole('button', { name: 'Volver al ejercicio' }).click();
+  await expect(ficha).toBeHidden();
+
+  // Pedido n.º 8: se vuelve al mismo trazo; basta el segundo para terminar 八.
+  await dibujarCaracter(page, lienzoDe(page), medianas, 8, 1, 2);
+  // Tabla 6: «otra vez» devuelve la palabra; ADR-0018: con la etapa de su tarjeta (contorno).
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 3' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('img', { name: 'Paso 1 de 1: Contorno' })).toBeVisible();
 });
 
-// ADR-0021: Pinyin oculta y muestra el pinyin de la consigna.
-test('el botón Pinyin oculta y muestra el pinyin', async ({ page }) => {
-  await empezarRepasoDe(page, '八');
-  const boton = page.getByRole('button', { name: 'Pinyin' });
-  await expect(boton).toHaveAttribute('aria-pressed', 'true');
-  await boton.click();
-  await expect(boton).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('bā', { exact: true })).toBeHidden();
+// ADR-0023: en el contorno el diccionario no se califica, así que no pregunta.
+test('en el contorno el diccionario se abre sin confirmación', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarSoloNueva(page, '八');
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
+  // Pedido n.º 5: en la guía se ve el orden de los trazos; la guía ya marca el siguiente.
+  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Diccionario']);
+  await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  await expect(page.getByRole('img', { name: 'Paso 3 de 4: Contorno' })).toBeVisible({ timeout: 15_000 });
+  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Pista', 'Diccionario']);
+  await herramientas.getByRole('button', { name: 'Diccionario' }).click();
+  await expect(page.getByRole('dialog', { name: '¿Abrir el diccionario?' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Ficha de 八' })).toBeVisible();
 });
 
 // HU-02, RF-04, Tabla 6 y ADR-0021: presentación y tres etapas; sin errores en el lienzo, «bien».
