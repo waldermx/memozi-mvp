@@ -6,8 +6,8 @@ import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
-import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
-import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type Pace, type SettingField, type Settings, type SettingValues } from '../domain/settings';
+import { advanceStage, completeItem, currentItem, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
+import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
 import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
@@ -20,13 +20,14 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
 import { crearVoz } from './voz';
+import type { Instalacion } from './instalacion';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, summaryView, type Tab } from './views';
+import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -37,6 +38,8 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
+  /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
+  readonly instalacion: Instalacion;
 }
 
 const DAY_MS = 86_400_000;
@@ -44,6 +47,9 @@ const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
+/** Penpot «Bienvenida 1 de 3» anima 永, que no está en el paquete; 学 («estudiar») es de HSK 1. */
+const CARACTER_BIENVENIDA = '学';
+
 /** Penpot «Inicio»: cuatro casillas de últimos caracteres aprendidos. */
 const ULTIMOS_APRENDIDOS = 4;
 /** ADR-0021: el indicador de una palabra nueva marca presentación, guía, contorno y lienzo. */
@@ -257,7 +263,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, true);
+    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, { practica: true });
     await showFicha(word.id);
   }
 
@@ -371,32 +377,97 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
   }
 
+  /** Lo elegido en la bienvenida; «Atrás» lo conserva y «Saltar» lo guarda (HU-08, Figura 2). */
+  let eleccion: EleccionInicial = { newWordsLevel: DEFAULT_SETTINGS.newWordsLevel, pace: DEFAULT_SETTINGS.pace, theme: DEFAULT_SETTINGS.theme, mode: DEFAULT_SETTINGS.mode };
+  let elegido = false;
+
+  /** Penpot «Bienvenida 1 a 3»: tres pantallas antes de la práctica guiada (HU-08). */
   function showBienvenida(paso: 1 | 2 | 3): void {
     document.documentElement.dataset['vista'] = 'app';
-    root.replaceChildren(
-      bienvenidaView({
-        paso,
-        onSiguiente: () => { showBienvenida(2); },
-        onOmitir: () => { void omitirBienvenida(); },
-        onRitmo: (ritmo) => { void guardarYEntrar(ritmo); },
-        onTerminar: () => { void practicaGuiada(); },
-      }),
-    );
+    const { view, modelo } = bienvenidaView({
+      paso,
+      eleccion,
+      porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
+      onElegir: (campo, valor) => {
+        eleccion = { ...eleccion, [campo]: valor };
+        elegido = true;
+        if (campo === 'theme' || campo === 'mode') {
+          // El tema se ve al elegirlo, antes de guardarlo.
+          document.documentElement.dataset['theme'] = themeAttribute(eleccion.theme as Theme, eleccion.mode as ThemeMode, oscuroDelSistema.matches);
+        }
+      },
+      onSiguiente: () => { if (paso === 3) { void empezarDesdeBienvenida(); } else { showBienvenida(paso === 1 ? 2 : 3); } },
+      onAtras: () => { showBienvenida(paso === 3 ? 2 : 1); },
+      onSaltar: () => { void guardarEleccion().then(showInicio); },
+      onImportar: (archivo) => { void importarEnBienvenida(archivo); },
+    });
+    root.replaceChildren(view);
+    if (modelo !== null) {
+      const datos = deps.characterData(CARACTER_BIENVENIDA);
+      if (datos !== undefined) {
+        // Penpot «Bienvenida 1 de 3» muestra 永, que no está en el paquete de HSK 1 a 3; se usa 学, fijo.
+        mountAnimated(modelo, CARACTER_BIENVENIDA, datos);
+      }
+    }
   }
 
-  /** Omitir el recorrido aplica los valores predeterminados y lleva al inicio (HU-08). */
-  async function omitirBienvenida(): Promise<void> {
-    await deps.progress.saveSettings(DEFAULT_SETTINGS);
+  /**
+   * HU-08: omitir aplica los valores predeterminados (Pressman, 2010, p. 315); lo que ya se eligió en la
+   * bienvenida se guarda con su fecha (Tabla 9).
+   */
+  async function guardarEleccion(): Promise<void> {
+    if (!elegido) {
+      await deps.progress.saveSettings(DEFAULT_SETTINGS);
+      return;
+    }
+    const now = deps.clock.nowMs();
+    let s = changeSetting(DEFAULT_SETTINGS, 'newWordsLevel', eleccion.newWordsLevel as HskLevel, now);
+    s = changeSetting(s, 'pace', eleccion.pace as Pace, now);
+    s = changeSetting(s, 'theme', eleccion.theme as Theme, now);
+    s = changeSetting(s, 'mode', eleccion.mode as ThemeMode, now);
+    await deps.progress.saveSettings(s);
+  }
+
+  /** Figura 2: después de las tres pantallas, la práctica guiada con 一 y la sugerencia de instalar. */
+  async function empezarDesdeBienvenida(): Promise<void> {
+    await guardarEleccion();
+    await applyStoredSettings();
+    await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]), showInstalacion);
+  }
+
+  /** I-2 del autor: con un respaldo válido se entra directo al inicio; si no, se avisa y se sigue aquí. */
+  async function importarEnBienvenida(archivo: File): Promise<void> {
+    const resultado = await importBackup(deps, await archivo.text());
+    if (!resultado.ok) {
+      mensajes.mostrar(ERRORES_RESPALDO[resultado.error], { aviso: true });
+      return;
+    }
     await showInicio();
+    mensajes.mostrar(format(es.respaldo.importado, { n: resultado.added }), { duracionMs: MENSAJE_MS });
   }
 
-  async function guardarYEntrar(ritmo: Pace): Promise<void> {
-    await deps.progress.saveSettings(changeSetting(DEFAULT_SETTINGS, 'pace', ritmo, deps.clock.nowMs()));
-    showBienvenida(3);
-  }
-
-  async function practicaGuiada(): Promise<void> {
-    await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]));
+  /**
+   * Figura 2: «sugerir instalar la PWA y pedir almacenamiento persistente». El navegador decide si lo
+   * concede; en Chromium suele concederlo a un sitio instalado o muy usado.
+   */
+  async function showInstalacion(): Promise<void> {
+    const pintar = (persistente: boolean | null): void => {
+      screen(
+        instalacionView({
+          puedeInstalar: deps.instalacion.disponible(),
+          persistente,
+          onInstalar: () => {
+            deps.instalacion.instalar();
+            pintar(persistente);
+          },
+          onInicio: () => { void showInicio(); },
+        }),
+        null,
+      );
+    };
+    pintar(null);
+    const persistente = 'storage' in navigator && typeof navigator.storage.persist === 'function' ? await navigator.storage.persist().catch(() => false) : null;
+    pintar(persistente);
   }
 
   /**
@@ -404,8 +475,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * y el contorno devuelven la palabra unos turnos más atrás; el lienzo en blanco se califica y se
    * registra al terminar (Tabla 6, HU-05).
    */
-  async function runSession(initial: StudySession): Promise<void> {
+  async function runSession(initial: StudySession, alTerminar?: () => Promise<void>): Promise<void> {
     let session = startSession(initial.queue);
+    // Pedido n.º 12: la X pregunta antes de salir y dice cuántas palabras faltan.
+    const confirmarSalida = (): Promise<boolean> => {
+      const n = remainingWords(session);
+      return confirmar({
+        titulo: es.sesion.salirTitulo,
+        texto: n === 1 ? es.sesion.quedan.uno : format(es.sesion.quedan.varios, { n }),
+        cancelar: es.sesion.continuarSesion,
+        aceptar: es.sesion.guardarSalir,
+      });
+    };
     const startedAtMs = deps.clock.nowMs();
     const ayuda = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).initialHelp;
     // ADR-0021 y ADR-0028: la palabra nueva se presenta en su primer turno, empiece en la etapa que empiece.
@@ -417,11 +498,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       }
       const presentar = item.kind === 'new' && !presentadas.has(word.id);
       presentadas.add(word.id);
-      const result = await runTurn(word, item, sessionProgress(session), false, presentar);
+      const result = await runTurn(word, item, sessionProgress(session), { presentar, confirmarSalida });
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
         await closeSession(deps, session, startedAtMs);
-        await showInicio();
+        await (alTerminar ?? showInicio)();
         return;
       }
       if (item.helpStage !== 'lienzo') {
@@ -451,6 +532,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       session = completeItem(session, grade, recorded.card === undefined ? undefined : withHelpLimit(recorded.card.helpStage, ayuda));
     }
     await closeSession(deps, session, startedAtMs);
+    if (alTerminar !== undefined) {
+      // Figura 2: la práctica guiada del primer uso sigue con la sugerencia de instalar.
+      await alTerminar();
+      return;
+    }
     const after = await prepareSession(deps);
     const summary = summarizeSession(session, after.nextDueMs);
     screen(
@@ -470,7 +556,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
    * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
    */
-  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false, presentar = false): Promise<WordResult | 'salir'> {
+  async function runTurn(
+    word: ContentWord,
+    item: SessionItem,
+    progreso: Progreso,
+    opciones: { readonly practica?: boolean; readonly presentar?: boolean; readonly confirmarSalida?: () => Promise<boolean> } = {},
+  ): Promise<WordResult | 'salir'> {
+    const { practica = false, presentar = false } = opciones;
+    // Practicar desde la ficha no es una sesión: se sale sin preguntar (ADR-0015).
+    const salir = async (): Promise<boolean> => (opciones.confirmarSalida === undefined ? true : opciones.confirmarSalida());
     const started = performance.now();
     mensajes.mostrar(null);
     const stage = item.helpStage;
@@ -481,7 +575,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     let ultima: TrazoView | undefined;
     // ADR-0021: la presentación abre el primer turno de una palabra nueva.
     if (presentar) {
-      const seguir = await presentacion(word, piezas, progreso);
+      const seguir = await presentacion(word, piezas, progreso, salir);
       if (seguir === 'salir') {
         return 'salir';
       }
@@ -494,7 +588,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
       // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
       const pausa = !(evaluada && !practica && index === piezas.length - 1);
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir });
       if (step === 'salir') {
         return 'salir';
       }
@@ -507,7 +601,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
   }
 
-  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
+  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, salir: () => Promise<boolean>): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
       let animar = (): void => undefined;
       const { view, modelos } = presentacionView({
@@ -515,7 +609,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         piezas,
         progreso,
         pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
-        onSalir: () => { resolve('salir'); },
+        onSalir: () => { void salir().then((si) => { if (si) { resolve('salir'); } }); },
         onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
@@ -588,6 +682,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     practica: boolean;
     pausa: boolean;
     audio: boolean;
+    salir: () => Promise<boolean>;
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
       const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
@@ -600,7 +695,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         progreso: p.progreso,
         pasos: p.pasos,
         herramientas,
-        onSalir: () => { resolve('salir'); },
+        onSalir: () => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); },
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },

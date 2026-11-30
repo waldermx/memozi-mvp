@@ -4,6 +4,7 @@ import { catalogFromPackages, type PackageWordsFile } from './adapters/content/p
 import { createCharacterLoader, type CharactersFile } from './adapters/content/character-loader';
 import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
+import { escucharInstalacion } from './ui/instalacion';
 import { es } from './i18n/es';
 import './ui/tema/fuentes.css';
 import './ui/tema/tokens.css';
@@ -30,6 +31,9 @@ async function fetchJson<T>(level: number, file: string): Promise<T> {
  */
 const LEGACY_DEVICE_KEY = 'memozi.dispositivo';
 
+// Figura 2: el navegador puede ofrecer instalar antes de que termine de cargar el contenido.
+const instalacion = escucharInstalacion();
+
 async function main(): Promise<void> {
   const root = document.getElementById('app');
   if (root === null) {
@@ -55,6 +59,7 @@ async function main(): Promise<void> {
       characterData: loadCharacter,
       deviceId,
       schedulerVersion: SCHEDULER_VERSION,
+      instalacion,
     });
   } catch (error: unknown) {
     console.error(error);

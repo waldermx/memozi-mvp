@@ -1,6 +1,6 @@
 import { es } from '../i18n/es';
 import { format, plural } from '../i18n/format';
-import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoOpciones, icono, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
+import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoOpciones, icono, indicadorPasos, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -439,22 +439,124 @@ export function acercaView(p: { onVolver: () => void }): HTMLElement {
   );
 }
 
-export function bienvenidaView(p: { paso: 1 | 2 | 3; onSiguiente: () => void; onOmitir: () => void; onRitmo: (ritmo: 'relajado' | 'estandar' | 'intensivo') => void; onTerminar: () => void }): HTMLElement {
-  const cabecera = h('p', { class: 'progreso-bienvenida' }, `${String(p.paso)} / 3`);
+export interface EleccionInicial {
+  readonly newWordsLevel: number;
+  readonly pace: string;
+  readonly theme: string;
+  readonly mode: string;
+}
+
+/**
+ * Penpot «Bienvenida 1 a 3» (HU-08, RF-10, Figura 2; ADR-0028): qué hace MemoZi, nivel y meta, y tema.
+ * Son tres pantallas antes de la práctica guiada; «Saltar» en cualquiera aplica lo elegido y los
+ * predeterminados. Ninguna pide datos personales.
+ */
+export function bienvenidaView(p: {
+  paso: 1 | 2 | 3;
+  eleccion: EleccionInicial;
+  /** ADR-0028: palabras nuevas por día de cada ritmo (5, 10 y 15). */
+  porDia: Readonly<Record<string, number>>;
+  onElegir: (campo: keyof EleccionInicial, valor: string | number) => void;
+  onSiguiente: () => void;
+  onAtras: () => void;
+  onSaltar: () => void;
+  onImportar: (archivo: File) => void;
+}): { view: HTMLElement; modelo: HTMLElement | null } {
+  const grupo = (campo: keyof EleccionInicial, leyenda: string, forma: 'tarjeta' | 'pildora', opciones: readonly Opcion[]): HTMLElement =>
+    grupoOpciones({ leyenda, forma, opciones, elegida: String(p.eleccion[campo]), onCambio: (valor) => { p.onElegir(campo, campo === 'newWordsLevel' ? Number(valor) : valor); } });
+  const numeral = (n: number): HTMLElement => h('span', { class: 'mz-numeral', 'aria-hidden': 'true' }, String(n));
+  const muestra = (id: string): HTMLElement => h('span', { class: `mz-muestra mz-muestra--${id}`, 'aria-hidden': 'true' }, h('span', {}), h('span', {}), h('span', {}));
+  let modelo: HTMLElement | null = null;
+  let cuerpo: (HTMLElement | null)[];
   if (p.paso === 1) {
-    return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.titulo), h('p', {}, es.bienvenida.texto), h('button', { type: 'button', class: 'primario', onclick: p.onSiguiente }, es.bienvenida.continuar), h('button', { type: 'button', onclick: p.onOmitir }, es.bienvenida.omitir));
+    modelo = h('div', { class: 'mz-lienzo mz-lienzo--modelo mz-bienvenida__modelo', 'aria-hidden': 'true' });
+    const archivo = h('input', {
+      type: 'file',
+      accept: 'application/json,.json',
+      class: 'mz-boton-archivo__entrada',
+      onchange: (ev: Event) => {
+        const f = (ev.target as HTMLInputElement).files?.[0];
+        if (f !== undefined) {
+          p.onImportar(f);
+        }
+      },
+    });
+    cuerpo = [
+      modelo,
+      h('h1', { class: 'mz-bienvenida__titulo' }, es.bienvenida.titulo),
+      h('p', { class: 'mz-t-cuerpo mz-bienvenida__texto' }, es.bienvenida.texto),
+      h('p', { class: 'mz-t-cuerpo mz-bienvenida__texto' }, es.bienvenida.sinConexion),
+      // I-2 del autor: quien ya tiene un respaldo lo importa aquí y se salta el resto.
+      h('p', { class: 'mz-bienvenida__ya' }, es.bienvenida.yaUsas),
+      h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.bienvenida.importar, archivo),
+    ];
+  } else if (p.paso === 2) {
+    cuerpo = [
+      h('h1', {}, es.bienvenida.nivelTitulo),
+      grupo('newWordsLevel', es.bienvenida.nivel, 'tarjeta', [1, 2, 3].map((n) => ({ valor: String(n), texto: format(es.ajustes.nivelHsk, { n }), visual: numeral(n) }))),
+      grupo('pace', es.bienvenida.meta, 'tarjeta', (['relajado', 'estandar', 'intensivo'] as const).map((ritmo) => {
+        const n = p.porDia[ritmo] ?? 0;
+        return { valor: ritmo, texto: ritmo === 'estandar' ? format(es.bienvenida.sugerido, { n }) : String(n), visual: numeral(n) };
+      })),
+    ];
+  } else {
+    cuerpo = [
+      h('h1', {}, es.bienvenida.temaTitulo),
+      grupo('theme', es.bienvenida.tema, 'tarjeta', [
+        { valor: 'calma', texto: es.ajustes.calma, visual: muestra('calma') },
+        { valor: 'pop', texto: es.ajustes.pop, visual: muestra('pop') },
+        { valor: 'te', texto: es.ajustes.te, visual: muestra('te') },
+      ]),
+      grupo('mode', es.bienvenida.modo, 'pildora', [
+        { valor: 'claro', texto: es.ajustes.claro },
+        { valor: 'oscuro', texto: es.ajustes.oscuro },
+        { valor: 'sistema', texto: es.ajustes.sistema },
+      ]),
+    ];
   }
-  if (p.paso === 2) {
-    return h(
-      'section',
-      { class: 'pantalla' },
-      cabecera,
-      h('h1', {}, es.bienvenida.ritmoTitulo),
-      h('p', {}, es.bienvenida.ritmoAyuda),
-      h('button', { type: 'button', onclick: () => { p.onRitmo('relajado'); } }, es.ajustes.relajado),
-      h('button', { type: 'button', onclick: () => { p.onRitmo('estandar'); } }, es.ajustes.estandar),
-      h('button', { type: 'button', onclick: () => { p.onRitmo('intensivo'); } }, es.ajustes.intensivo),
-    );
-  }
-  return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.guiadaTitulo), h('p', {}, es.bienvenida.guiadaTexto), h('button', { type: 'button', class: 'primario', onclick: p.onTerminar }, es.bienvenida.terminar));
+  const view = h(
+    'section',
+    { class: 'mz-pantalla mz-bienvenida' },
+    h('div', { class: 'mz-bienvenida__arriba' }, h('button', { type: 'button', class: 'mz-saltar', onclick: p.onSaltar }, es.bienvenida.saltar)),
+    h('div', { class: 'mz-bienvenida__cuerpo' }, ...cuerpo),
+    h(
+      'div',
+      { class: 'mz-bienvenida__pie' },
+      indicadorPasos({ total: 3, actual: p.paso, etiqueta: format(es.bienvenida.paso, { n: p.paso }) }),
+      h(
+        'div',
+        { class: 'mz-bienvenida__botones' },
+        p.paso === 1 ? null : boton({ texto: es.bienvenida.atras, variante: 'secundario', onClick: p.onAtras }),
+        boton({ texto: p.paso === 3 ? es.bienvenida.empezar : es.bienvenida.siguiente, variante: 'primario', onClick: p.onSiguiente }),
+      ),
+    ),
+  );
+  return { view, modelo };
+}
+
+/**
+ * Figura 2: al final del primer uso se sugiere instalar la PWA y se pide almacenamiento persistente.
+ * Wargo (2020, cap. 2): el botón propio solo aparece si el navegador ofreció instalar
+ * (`beforeinstallprompt`); si no, se explica cómo hacerlo desde su menú.
+ */
+export function instalacionView(p: { puedeInstalar: boolean; persistente: boolean | null; onInstalar: () => void; onInicio: () => void }): HTMLElement {
+  return h(
+    'section',
+    { class: 'mz-pantalla mz-bienvenida', 'aria-labelledby': 'titulo-instalar' },
+    h(
+      'div',
+      { class: 'mz-bienvenida__cuerpo mz-al-dia' },
+      h('span', { class: 'mz-al-dia__marca' }, icono('down')),
+      h('h1', { id: 'titulo-instalar', class: 'mz-al-dia__titulo' }, es.bienvenida.instalarTitulo),
+      h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.bienvenida.instalarTexto),
+      p.puedeInstalar ? null : h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.bienvenida.instalarMenu),
+      p.persistente === null ? null : h('p', { class: 'mz-t-cuerpo mz-ayuda' }, p.persistente ? es.bienvenida.persistente : es.bienvenida.noPersistente),
+    ),
+    h(
+      'div',
+      { class: 'mz-bienvenida__botones' },
+      p.puedeInstalar ? boton({ texto: es.bienvenida.instalar, variante: 'secundario', onClick: p.onInstalar }) : null,
+      boton({ texto: es.bienvenida.irInicio, variante: 'primario', onClick: p.onInicio }),
+    ),
+  );
 }
