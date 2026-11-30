@@ -149,3 +149,36 @@ describe('sesiones y datos del dispositivo (Tabla 9)', () => {
   });
 });
 
+
+// Una instalación del borrador (esquema v1) debe abrir con el esquema nuevo sin perder nada.
+describe('migración del esquema v1 al actual', () => {
+  it('conserva repasos, tarjetas y ajustes, y agrega los índices y almacenes nuevos', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const { openDB } = await import('idb');
+    const v1 = await openDB('memozi-test', 1, {
+      upgrade(database) {
+        const reviews = database.createObjectStore('reviews', { keyPath: 'id' });
+        reviews.createIndex('by-time', 'atMs');
+        database.createObjectStore('cards', { keyPath: 'wordId' });
+        database.createObjectStore('settings');
+      },
+    });
+    await v1.put('reviews', review('a', 10));
+    await v1.put('reviews', { ...review('b', 5), wordId: '八' });
+    await v1.put('cards', card);
+    await v1.put('settings', { pace: 'intensivo', theme: 'calma', dominantHand: 'izquierda', textSize: 'normal' }, 'ajustes');
+    v1.close();
+
+    const store = await openProgressStore('memozi-test');
+    expect((await store.listReviews()).map((r) => r.id)).toEqual(['b', 'a']);
+    expect((await store.listReviewsForWord('爱')).map((r) => r.id)).toEqual(['a']);
+    expect(await store.getCard('爱')).toEqual(card);
+    const settings = await store.getSettings();
+    expect(settings?.pace).toBe('intensivo');
+    expect(settings?.dominantHand).toBe('izquierda');
+    expect(settings?.updatedAtMs.pace).toBe(0);
+    expect(await store.listSessions()).toEqual([]);
+    expect(await store.getMeta('deviceId')).toBeUndefined();
+    store.close();
+  });
+});
