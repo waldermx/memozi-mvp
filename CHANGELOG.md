@@ -2,6 +2,33 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 5 (etiqueta `sprint-5`), 2026-11-30
+
+### Agregado
+- Primer uso con las tres pantallas de Penpot: qué hace MemoZi (sin conexión y sin cuenta), nivel y meta diaria, y tema y modo, con «Saltar» y «Atrás». Después, la práctica guiada con 一 y «Llévala contigo», que ofrece instalar si el navegador lo permite y pide almacenamiento persistente (HU-08, Figura 2).
+- Importar un respaldo desde la bienvenida, que entra directo al inicio (idea I-2 del autor).
+- Avances con el diseño de Penpot: palabras aprendidas por nivel (con las por repasar y las nuevas), racha con la actividad de 30 días, previsión de repasos a 7 días y aciertos por semana, más el estado «Aún no hay datos» (HU-09, ADR-0031).
+- Inicio con la racha de los últimos siete días y las últimas palabras aprendidas.
+- Ajustes con el diseño de Penpot: tema y modo (claro, oscuro o sistema), tamaño del texto, nivel de ayuda, nivel de las palabras nuevas, ritmo, audio, reducir movimiento y restablecer con confirmación (HU-11, ADR-0028).
+- Temas Pop oscuro y Té oscuro, creados en Penpot y exportados con contraste AA (RF-17).
+- Cuenta con el diseño de Penpot, sin datos personales, con el respaldo en la propia pantalla y «Acerca de y licencias».
+- Pronunciación con la voz local del sistema en la ficha y como herramienta Audio del lienzo. Las voces de red no se usan (HU-18, ADR-0029).
+- «Agregar a mi estudio» en la ficha (Tabla 7, ADR-0032).
+- Confirmación al salir de la sesión, que dice cuántas palabras faltan (pedido n.º 12).
+- Evaluación heurística del primer uso y de la sesión, con el guion de la prueba con tres personas (`docs/usabilidad/evaluacion-heuristica.md`).
+- Evidencia de instalabilidad de la PWA (`docs/mediciones/hu-06-instalacion.md`) y una E2E que publica una versión nueva a media sesión (ADR-0030).
+
+### Cambiado
+- Los ritmos son 5, 10 y 15 palabras nuevas por día (propuesta n.º 9, ADR-0028).
+- Las palabras nuevas salen primero del nivel elegido, como de un mazo; los repasos de todos los niveles se mezclan.
+- El nivel de ayuda fija la etapa con la que empiezan las palabras nuevas, y la palabra se presenta en su primer turno, empiece donde empiece.
+- La búsqueda acepta la ü como `v` o `u:`, busca el español por inicio de palabra y, con una consulta, ordena los resultados por relevancia en una sola lista (ADR-0032).
+- «Palabras» en lugar de «caracteres» donde la app cuenta palabras (evaluación heurística A-01).
+
+### Quitado
+- El ajuste de mano dominante, que no tenía ningún efecto (ADR-0028).
+- La pantalla de respaldo aparte: ahora está en Cuenta.
+
 ## Sprint 4 (etiqueta `sprint-4`), 2026-11-30
 
 ### Agregado

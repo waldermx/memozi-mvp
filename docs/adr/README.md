@@ -16,7 +16,7 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0008](0008-netlify-y-vps-con-suscripcion.md) | Netlify primero y VPS con la suscripción | Aceptada |
 | [0009](0009-sin-analitica-ni-rastreo.md) | Sin analítica ni rastreo | Aceptada |
 | [0010](0010-version-fsrs-6.md) | Versión del algoritmo: FSRS-6 mediante la API heredada de ts-fsrs | Aceptada |
-| [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (provisionales) | Propuesta |
+| [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (provisionales) | Propuesta; los ritmos los fija la 0028 |
 | [0012](0012-interfaz-sin-framework.md) | Interfaz en TypeScript con DOM nativo, sin framework | Sustituida por la 0020 |
 | [0013](0013-fuentes-del-contenido-fijadas.md) | Fuentes del contenido fijadas por commit y SHA-256 | Aceptada |
 | [0014](0014-pwa-con-paquete-precacheado.md) | PWA con el paquete completo precacheado | Aceptada |
@@ -33,3 +33,8 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) | Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario | Propuesta |
 | [0026](0026-cupo-diario-de-palabras-nuevas.md) | Cupo diario de palabras nuevas | Aceptada |
 | [0027](0027-politica-de-seguridad-de-contenido.md) | Política de seguridad de contenido en index.html | Propuesta |
+| [0028](0028-ajustes-y-punto-de-partida.md) | Ajustes de Penpot y punto de partida por nivel | Aceptada en lo esencial |
+| [0029](0029-voz-local-del-sistema.md) | Pronunciación con una voz local del sistema | Propuesta |
+| [0030](0030-actualizacion-de-la-pwa-sin-cortar-la-sesion.md) | Actualización de la PWA sin cortar la sesión | Propuesta |
+| [0031](0031-racha-prevision-y-aciertos.md) | Avances por nivel, racha, previsión y aciertos | Propuesta |
+| [0032](0032-busqueda-y-agregar-a-mi-estudio.md) | Búsqueda con ü y relevancia, y «agregar a mi estudio» | Propuesta |

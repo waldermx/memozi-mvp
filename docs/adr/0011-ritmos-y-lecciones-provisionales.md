@@ -22,3 +22,6 @@ El diseño exige tres ritmos (relajado, estándar, intensivo) que fijan el lími
 
 ## Revisión del sprint 4 (2026-11-30)
 - El límite de palabras nuevas pasa a ser **por día local**, no por sesión (ADR-0026, decisión del autor).
+
+## Revisión del sprint 5 (2026-11-30)
+- Los ritmos pasan a **5, 10 y 15** palabras nuevas por día, los de Penpot (decisión del autor; ADR-0028, propuesta n.º 9). Las lecciones no cambian.
