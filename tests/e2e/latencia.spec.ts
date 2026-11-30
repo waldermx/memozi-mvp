@@ -12,7 +12,8 @@ import { dibujarCaracter, medianasDe, sembrarUnRepaso, abrirInicio } from './hel
 
 const MARCA = 'memozi:resultado-trazo';
 const CARACTER = '八';
-const RONDAS = 3;
+// Tres rondas en CI; MEMOZI_RONDAS amplía la muestra para la medición documentada.
+const RONDAS = Number(process.env.MEMOZI_RONDAS ?? '3');
 
 interface Medicion {
   readonly decision: number[];
@@ -78,6 +79,7 @@ test.beforeEach(() => {
 });
 
 test('HU-14: mide la latencia del trazo sin freno de CPU', async ({ page }, testInfo) => {
+  test.setTimeout(60_000 + RONDAS * 30_000);
   const m = await medir(page);
   informar(testInfo, 1, m);
   // Un trazo por cada línea media del carácter y ronda: cada uno produjo su resultado.
@@ -88,6 +90,7 @@ test('HU-14: mide la latencia del trazo sin freno de CPU', async ({ page }, test
 for (const cpu of [4, 6]) {
   test(`HU-14: mide la latencia del trazo con la CPU frenada ×${String(cpu)}`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== 'chromium', 'El freno de CPU solo existe en Chromium (CDP)');
+    test.setTimeout(60_000 + RONDAS * 60_000);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
     const m = await medir(page);
