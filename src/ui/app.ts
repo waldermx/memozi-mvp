@@ -188,7 +188,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       cards: await deps.progress.listCards(),
       reviews: await deps.progress.listReviews(),
       nowMs: deps.clock.nowMs(),
-      dayKey,
       utcOffset: (at) => deps.clock.utcOffsetMinutes(at),
     });
     screen(avancesView(overview), 'avances');

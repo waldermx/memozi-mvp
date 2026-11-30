@@ -26,3 +26,8 @@ export function endOfLocalDayMs(atMs: number, offset: UtcOffset): number {
   const guess = nextLocalMidnight - offset(atMs) * MINUTE_MS;
   return nextLocalMidnight - offset(guess) * MINUTE_MS - 1;
 }
+
+/** Suma días de calendario a una fecha «AAAA-MM-DD», sin depender de la hora ni del horario. */
+export function addDaysToKey(dayKey: string, days: number): string {
+  return new Date(Date.parse(`${dayKey}T00:00:00.000Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}

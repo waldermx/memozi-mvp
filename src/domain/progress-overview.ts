@@ -1,9 +1,11 @@
 import type { CardState } from './card';
+import { addDaysToKey, endOfLocalDayMs, localDayKey, type UtcOffset } from './calendar';
+import { isDue } from './queue';
 import type { Review } from './review';
 
 /**
  * Avances del estudiante (HU-09): se calculan solo a partir del registro local.
- * La fecha de cada día se recibe como función para que el cálculo no dependa de la zona horaria.
+ * El desfase horario se recibe como función para que el cálculo no dependa de la zona del sistema.
  */
 
 export interface DailyActivity {
@@ -17,8 +19,8 @@ export interface OverviewInput {
   readonly cards: readonly CardState[];
   readonly reviews: readonly Review[];
   readonly nowMs: number;
-  readonly dayKey?: (ms: number) => string;
-  readonly utcOffset: (atMs: number) => number;
+  /** Desfase de la zona horaria del estudiante (Tabla 14). */
+  readonly utcOffset: UtcOffset;
 }
 
 export interface Overview {
@@ -30,18 +32,22 @@ export interface Overview {
   readonly actividad: readonly DailyActivity[];
 }
 
-const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 30;
 
 export function overviewOf(input: OverviewInput): Overview {
-  const { words, cards, reviews, nowMs } = input;
-  const dayKey = input.dayKey ?? ((ms: number): string => new Date(ms).toISOString().slice(0, 10));
+  const { words, cards, reviews, nowMs, utcOffset } = input;
+  const dayKey = (ms: number): string => localDayKey(ms, utcOffset);
+  const dayEndMs = endOfLocalDayMs(nowMs, utcOffset);
   const withCard = new Set(cards.map((c) => c.wordId));
   const aprendidas = cards.filter((c) => c.stage === 'review').length;
-  const porRepasar = cards.filter((c) => c.dueMs <= nowMs).length;
+  // RF-02: la misma regla que la cola, para que Inicio, Avances y la sesión coincidan.
+  const porRepasar = cards.filter((c) => isDue(c, nowMs, dayEndMs)).length;
   const nuevas = words.filter((w) => !withCard.has(w)).length;
 
-  const days = Array.from({ length: WINDOW_DAYS }, (_, i) => dayKey(nowMs - (WINDOW_DAYS - 1 - i) * DAY_MS));
+  // Tabla 14: días de calendario local, no bloques de 24 h, para no saltar ni repetir un día
+  // cuando cambia el horario.
+  const today = dayKey(nowMs);
+  const days = Array.from({ length: WINDOW_DAYS }, (_, i) => addDaysToKey(today, i - (WINDOW_DAYS - 1)));
   const counts = new Map<string, number>();
   for (const review of reviews) {
     const key = dayKey(review.atMs);
