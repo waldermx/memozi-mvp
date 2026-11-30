@@ -22,6 +22,8 @@ export function homeView(p: {
     p.puedeEmpezar
       ? h('button', { type: 'button', class: 'primario', onclick: p.onEmpezar }, es.inicio.empezar)
       : h('p', {}, es.inicio.sinPendientes),
+    // ADR-0023, regla 4: la regla del diccionario se explica antes de empezar la sesión.
+    p.puedeEmpezar ? h('p', { class: 'mz-ayuda' }, es.inicio.notaDiccionario) : null,
     p.proximoRepaso !== null ? h('p', {}, format(es.inicio.proximoRepaso, { fecha: p.proximoRepaso })) : null,
     h('button', { type: 'button', onclick: p.onLecciones }, es.inicio.lecciones),
   );

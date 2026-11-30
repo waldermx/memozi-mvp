@@ -1,6 +1,6 @@
 # ADR-0021. Ayudas del lienzo: presentación, deshacer y ver trazos
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Propuesta (espera la revisión del autor). Las reglas 3, 4 y 5 las sustituye el ADR-0025 (sprint 4)
 - **Fecha:** 2026-11-30 (sprint 3)
 
 ## Contexto

@@ -43,6 +43,15 @@ export function botonHerramienta(p: { icono: IconName; texto: string; presionado
   return h('button', attrs, h('span', { class: 'mz-herramienta__circulo' }, icono(p.icono)), h('span', { class: 'mz-herramienta__texto' }, p.texto));
 }
 
+/**
+ * Diálogo modal (ADR-0025). Penpot no tiene componente de diálogo: se usa `<dialog>` nativo, que
+ * vuelve inerte el resto de la página, atrapa el foco, cierra con Escape y lo devuelve al control
+ * que lo abrió (RNF-04).
+ */
+export function dialogo(p: { etiqueta: string }, ...hijos: (Node | string | null)[]): HTMLDialogElement {
+  return h('dialog', { class: 'mz-dialogo', 'aria-label': p.etiqueta }, ...hijos);
+}
+
 /** «Barra de progreso»: pista y relleno con el avance de la sesión. */
 export function barraProgreso(p: { actual: number; total: number; etiqueta: string }): HTMLElement {
   const pct = p.total > 0 ? Math.min(100, (100 * p.actual) / p.total) : 0;

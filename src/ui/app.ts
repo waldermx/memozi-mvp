@@ -15,8 +15,10 @@ import { localDayKey } from '../domain/calendar';
 import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/word-outcome';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
-import { navegacion } from './componentes';
-import { contenidoDiccionario, diccionarioView, fichaView, type Filtros } from './diccionario';
+import { boton, dialogo, navegacion } from './componentes';
+import { h } from './dom';
+import { canvasTools } from '../domain/canvas-tools';
+import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso } from './sesion';
 import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
@@ -194,7 +196,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 });
+    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, true);
     await showFicha(word.id);
   }
 
@@ -361,7 +363,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
    * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
    */
-  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso): Promise<WordResult | 'salir'> {
+  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false): Promise<WordResult | 'salir'> {
     const started = performance.now();
     mensajes.mostrar(null);
     const stage = item.helpStage;
@@ -381,7 +383,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         item.kind === 'review'
           ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica });
       if (step === 'salir') {
         return 'salir';
       }
@@ -408,6 +410,49 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     });
   }
 
+  /** Muestra un diálogo modal y espera a que se cierre (con un botón o con Escape). */
+  function abrirDialogo(d: HTMLDialogElement): Promise<void> {
+    return new Promise((resolve) => {
+      document.body.append(d);
+      d.addEventListener('close', () => { d.remove(); resolve(); }, { once: true });
+      d.showModal();
+    });
+  }
+
+  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
+  async function confirmarDiccionario(): Promise<boolean> {
+    let abrir = false;
+    const d = dialogo(
+      { etiqueta: es.sesion.confirmarTitulo },
+      h('h2', { class: 'mz-dialogo__titulo' }, es.sesion.confirmarTitulo),
+      h('p', { class: 'mz-t-cuerpo' }, es.sesion.confirmarTexto),
+      h(
+        'div',
+        { class: 'mz-dialogo__acciones' },
+        boton({ texto: es.sesion.seguirEscribiendo, variante: 'secundario', onClick: () => { d.close(); } }),
+        boton({ texto: es.sesion.abrirDiccionario, variante: 'primario', onClick: () => { abrir = true; d.close(); } }),
+      ),
+    );
+    await abrirDialogo(d);
+    return abrir;
+  }
+
+  /** Pedido n.º 8: la ficha se abre sobre el ejercicio, que sigue en el mismo trazo al volver. */
+  async function fichaEnSesion(word: ContentWord): Promise<void> {
+    const piezas = piezasDe(word);
+    const animaciones: (() => void)[] = [];
+    const { view, modelos } = fichaSesionView({
+      palabra: word,
+      piezas,
+      onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+      onVolver: () => { d.close(); },
+    });
+    const d = dialogo({ etiqueta: format(es.sesion.fichaDe, { palabra: word.simplified }) }, view);
+    const cerrada = abrirDialogo(d);
+    piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
+    await cerrada;
+  }
+
   function quizStep(p: {
     word: ContentWord;
     item: SessionItem;
@@ -417,9 +462,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     progreso: Progreso;
     pasos: { total: number; actual: number; nombre: string };
     evaluada: boolean;
+    practica: boolean;
   }): Promise<QuizResult | 'salir'> {
     return new Promise((resolve) => {
-      const acciones = { deshacer: (): void => undefined, verTrazos: (): void => undefined };
+      const herramientas = canvasTools(p.stage, { practice: p.practica });
+      const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
       const pantalla = trazoView({
         palabra: p.word,
         tipo: p.item.kind,
@@ -427,9 +474,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         indice: p.index,
         progreso: p.progreso,
         pasos: p.pasos,
+        herramientas,
         onSalir: () => { resolve('salir'); },
-        onDeshacer: () => { acciones.deshacer(); },
         onVerTrazos: () => { acciones.verTrazos(); },
+        onPista: () => { acciones.pista(); },
+        onDiccionario: () => { acciones.diccionario(); },
       });
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
@@ -446,15 +495,26 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           // HU-02: el mensaje aparece con el trazo equivocado y se va con el siguiente acierto.
           if (event === 'mistake') {
             error = true;
-          } else if (event === 'correct' || event === 'undo') {
+          } else if (event === 'correct') {
             error = false;
           }
           mensajes.mostrar(error ? es.sesion.trazoEquivocado : null, { aviso: true });
           pantalla.rotulo({ pista: hintVisible(attempt) });
         },
       });
-      acciones.deshacer = () => { handle.undo(); };
+      const confirmar = herramientas.some((t) => t.tool === 'diccionario' && t.confirm);
       acciones.verTrazos = () => { handle.animateOrder(); };
+      acciones.pista = () => { handle.hint(); };
+      acciones.diccionario = () => {
+        void (async () => {
+          if (confirmar && !(await confirmarDiccionario())) {
+            return;
+          }
+          // ADR-0023, regla 4: abrirlo ya cuenta, aunque después se escriba sin errores.
+          handle.dictionary();
+          await fichaEnSesion(p.word);
+        })();
+      };
       void handle.done.then((r) => { resolve(r); });
     });
   }

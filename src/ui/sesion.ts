@@ -1,4 +1,5 @@
 import type { CharacterStrokes, ContentWord } from '../application/ports';
+import type { CanvasTool } from '../domain/canvas-tools';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
@@ -123,9 +124,12 @@ export function trazoView(p: {
   indice: number;
   progreso: Progreso;
   pasos: Pasos;
+  /** ADR-0025: las herramientas que tocan en la etapa (canvasTools). */
+  herramientas: readonly CanvasTool[];
   onSalir: () => void;
-  onDeshacer: () => void;
   onVerTrazos: () => void;
+  onPista: () => void;
+  onDiccionario: () => void;
 }): TrazoView {
   const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
   const consigna =
@@ -141,24 +145,20 @@ export function trazoView(p: {
   const total = p.palabra.characters.length;
   const lienzo = h('div', { class: 'mz-lienzo', role: 'img', 'aria-label': format(es.sesion.lienzo, { n: p.indice + 1, total }) });
   const rotulo = h('p', { class: 'mz-t-etiqueta mz-rotulo-etapa', 'aria-live': 'polite' }, p.pasos.nombre);
-  let pinyinVisible = true;
-  const botonPinyin: HTMLButtonElement = botonHerramienta({
-    icono: 'eye',
-    texto: es.sesion.pinyin,
-    presionado: true,
-    onClick: () => {
-      // ADR-0021: ocultar el pinyin es un reto opcional, no una pista.
-      pinyinVisible = !pinyinVisible;
-      pinyin.classList.toggle('mz-oculto', !pinyinVisible);
-      botonPinyin.setAttribute('aria-pressed', String(pinyinVisible));
-    },
-  });
+  const herramienta = (t: CanvasTool): HTMLButtonElement => {
+    switch (t.tool) {
+      case 'verTrazos':
+        return botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos });
+      case 'pista':
+        return botonHerramienta({ icono: 'eye', texto: es.sesion.pistaBoton, onClick: p.onPista });
+      case 'diccionario':
+        return botonHerramienta({ icono: 'dict', texto: es.sesion.diccionario, onClick: p.onDiccionario });
+    }
+  };
   const herramientas = h(
     'div',
     { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
-    botonHerramienta({ icono: 'undo', texto: es.sesion.deshacer, onClick: p.onDeshacer }),
-    botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos }),
-    botonPinyin,
+    ...p.herramientas.map(herramienta),
   );
   const view = h(
     'section',

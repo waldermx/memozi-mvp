@@ -1,0 +1,51 @@
+# ADR-0025. Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario
+
+- **Estado:** Propuesta. Las herramientas las pidió el autor al revisar el sprint 3 (`docs/pendientes.md`, n.º 4 a 8); los detalles de este ADR esperan su revisión
+- **Fecha:** 2026-11-30 (sprint 4)
+- **Sustituye:** las reglas 3, 4 y 5 del ADR-0021
+- **Modifica:** HU-02 de la especificación; las herramientas del lienzo de Penpot
+
+## Contexto
+El ADR-0021 puso bajo el lienzo las cuatro herramientas de Penpot: Deshacer, Ver trazos, Pinyin y Audio. Al revisar el sprint 3, el autor pidió:
+- quitar Pinyin (n.º 4) y Deshacer (n.º 7);
+- quitar Ver trazos cuando el carácter no está dibujado, es decir, en el lienzo en blanco y en el repaso (n.º 5);
+- agregar un botón de **pista** que muestre solo el siguiente trazo (n.º 6);
+- agregar un botón para abrir el **diccionario** desde la sesión. En la etapa evaluada cuenta como no saber la palabra, pregunta antes en un modal y, al volver, el estudiante sigue en el mismo trazo (n.º 8).
+
+La calificación de la pista y del diccionario ya la fijó el ADR-0023. Falta decidir en qué etapa aparece cada herramienta y cómo se abre la ficha sin perder el trazo.
+
+## Decisión
+1. **Herramientas por etapa** (`canvasTools` en `src/domain/canvas-tools.ts`):
+
+   | Etapa | Herramientas |
+   |---|---|
+   | Guía | Ver trazos, Diccionario |
+   | Contorno | Ver trazos, Pista, Diccionario |
+   | Lienzo en blanco (palabra nueva o repaso) | Pista, Diccionario (con confirmación) |
+   | Practicar desde la ficha (ADR-0015) | Pista |
+
+   - En la guía no hay Pista, porque el siguiente trazo ya está marcado.
+   - Al practicar desde la ficha no hay Diccionario, porque se viene de él.
+   - Audio sigue esperando a HU-18.
+2. **Pista.** Marca el siguiente trazo en el color de marca y repite el resaltado hasta el siguiente acierto, como la guía. Bajo el lienzo se lee «Pista: el siguiente trazo».
+   - En la etapa evaluada cuenta como pista, una vez por trazo. ADR-0023: da «difícil», sin importar cuántas.
+   - En el contorno se muestra, pero no cuenta.
+   - La pista automática al tercer error se mantiene (HU-02). Si el trazo ya tenía una pista, no suma otra.
+3. **Diccionario.**
+   - En la etapa evaluada, un diálogo pregunta «¿Abrir el diccionario?» y explica que la palabra contará como no sabida. El botón con el foco inicial es «Seguir escribiendo».
+   - Si se confirma, la palabra queda marcada (ADR-0023, regla 4) y la ficha se abre **en un diálogo sobre el ejercicio**. El lienzo sigue montado debajo, así que al cerrarla se vuelve al mismo trazo. La ficha de la sesión muestra el carácter con su animación, el pinyin, la definición y el orden de trazos; no navega a otras palabras.
+   - En la guía y el contorno se abre sin preguntar.
+   - La regla se explica en Inicio, bajo «Empezar sesión», y en el propio diálogo (decisión del autor).
+4. **Diálogo nativo.** Penpot no tiene componente de diálogo. Se usa `<dialog>` con `showModal()` (`dialogo()` en `src/ui/componentes`): vuelve inerte el resto de la página, atrapa el foco, se cierra con Escape y devuelve el foco al botón que lo abrió (RNF-04). El fondo es la tinta del tema al 45 %.
+5. **Sin Deshacer ni Pinyin.** El dominio deja de tener los eventos `undo` y `showOrder`. Sin Deshacer no hay forma de borrar errores, que era el riesgo que la regla 4 del ADR-0021 evitaba. El pinyin queda siempre a la vista, porque es parte de la consigna (HU-04).
+6. **Íconos.** Pista usa el ícono `eye` (antes era el de Pinyin) y Diccionario usa `dict`, el de la barra de navegación. No hace falta ningún ícono fuera de Penpot.
+
+## Alternativas descartadas
+- **Navegar a la ficha y volver a montar el lienzo** con `quizStartStrokeNum`. Pierde el resaltado y los errores de Hanzi Writer, y duplica el estado del intento. El diálogo no toca el ejercicio.
+- **Pista también en la guía.** Repite lo que la guía ya muestra.
+- **Diccionario también al practicar desde la ficha.** Llevaría a la misma ficha de la que se viene.
+- **Un diálogo hecho a mano con `div` y `aria-modal`.** El elemento nativo ya resuelve el foco, Escape y la inercia del fondo.
+
+## Consecuencias
+- Hay que actualizar la propuesta n.º 12: cambiar HU-02 y las herramientas del lienzo en Penpot (Ver trazos solo con ayuda a la vista, Pista, Diccionario y Audio), y agregar a Penpot un componente de diálogo.
+- Las reglas viven en el dominio (`canvas-tools`, `character-attempt`) y se prueban sin el DOM. Las E2E comprueban las herramientas de cada etapa, el diálogo de confirmación y la vuelta al mismo trazo.

@@ -8,7 +8,7 @@ import { cuadricula, type Grid } from './dibujo';
  * Lienzo con Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
  * Espec. §4.2, Figura 6: el lienzo es parte de la interfaz, no un adaptador de salida.
  * Cada etapa de aprendizaje (Figura 3) es una configuración de la misma librería; las reglas
- * de errores, pistas y deshacer viven en el dominio (character-attempt, ADR-0021).
+ * de errores, pistas y diccionario viven en el dominio (character-attempt, ADR-0023 y ADR-0025).
  */
 
 /** Las etapas del lienzo son las etapas de ayuda del dominio (RF-04). */
@@ -36,14 +36,20 @@ function markStrokeResult(): void {
 export interface QuizResult {
   /** Trazos equivocados en el carácter. */
   readonly mistakes: number;
-  /** Pistas: tercer error de un trazo o la animación en la etapa evaluada (ADR-0021). */
+  /** Pistas en la etapa evaluada: tercer error de un trazo o pedida (ADR-0025). */
   readonly hints: number;
+  /** ADR-0023, regla 4: se abrió el diccionario en la etapa evaluada. */
+  readonly dictionaryOpened: boolean;
 }
 
 export interface QuizHandle {
   readonly done: Promise<QuizResult>;
+  /** Pedido n.º 5: animación del orden, solo en la guía y el contorno (ADR-0025). */
   animateOrder(): void;
-  undo(): void;
+  /** ADR-0025: marca el siguiente trazo. */
+  hint(): void;
+  /** ADR-0023: el estudiante abrió el diccionario; el lienzo queda en el mismo trazo. */
+  dictionary(): void;
 }
 
 export interface QuizOptions {
@@ -120,21 +126,20 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
 
   // Guía (Penpot «Trazos guía»): el siguiente trazo se marca en el color de marca y se repite
   // mientras se espera, porque el resaltado de Hanzi Writer se desvanece.
+  // ADR-0025: la pista pedida se repite igual hasta el siguiente acierto, para que no pase de largo.
   let animating = false;
   const guide = (): void => {
-    if (view.guideNext && !animating && !isComplete(attempt)) {
+    if ((view.guideNext || attempt.hintRequested) && !animating && !isComplete(attempt)) {
       void writer.highlightStroke(attempt.strokesDone);
     }
   };
-  if (view.guideNext) {
-    const timer = window.setInterval(() => {
-      if (!target.isConnected || isComplete(attempt)) {
-        window.clearInterval(timer);
-        return;
-      }
-      guide();
-    }, GUIDE_REPEAT_MS);
-  }
+  const timer = window.setInterval(() => {
+    if (!target.isConnected || isComplete(attempt)) {
+      window.clearInterval(timer);
+      return;
+    }
+    guide();
+  }, GUIDE_REPEAT_MS);
 
   // El lienzo avisa cuándo acepta trazos (el cuestionario arranca de forma asíncrona).
   const ready = (value: boolean): void => {
@@ -176,7 +181,6 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
       if (animating || isComplete(attempt)) {
         return;
       }
-      apply('showOrder');
       animating = true;
       ready(false);
       container.dataset['animando'] = 'true';
@@ -190,15 +194,15 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
         },
       });
     },
-    undo: () => {
-      if (animating || attempt.strokesDone === 0 || isComplete(attempt)) {
+    hint: () => {
+      if (animating || isComplete(attempt)) {
         return;
       }
-      // ADR-0021: Hanzi Writer no tiene deshacer; se reinicia el cuestionario un trazo antes.
-      apply('undo');
-      writer.cancelQuiz();
-      quizFrom(attempt.strokesDone);
+      apply('hint');
       guide();
+    },
+    dictionary: () => {
+      apply('dictionary');
     },
   };
 }

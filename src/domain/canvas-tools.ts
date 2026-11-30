@@ -1,7 +1,25 @@
 import type { HelpStage } from './help-stage';
 
+/**
+ * Herramientas bajo el lienzo según la etapa (ADR-0025, que sustituye las reglas 3 a 5 del ADR-0021;
+ * pedidos n.º 4 a 8 del autor). Audio llega con HU-18 y no aparece mientras no haya voz.
+ */
 export type CanvasTool = { readonly tool: 'verTrazos' } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean };
 
-export function canvasTools(_stage: HelpStage, _context: { readonly practice: boolean }): CanvasTool[] {
-  return [];
+export function canvasTools(stage: HelpStage, context: { readonly practice: boolean }): CanvasTool[] {
+  const tools: CanvasTool[] = [];
+  // Pedido n.º 5: ver la animación solo mientras el carácter está dibujado (guía y contorno).
+  if (stage !== 'lienzo') {
+    tools.push({ tool: 'verTrazos' });
+  }
+  // ADR-0025: en la guía el siguiente trazo ya está marcado; la pista no añade nada.
+  if (stage !== 'guia') {
+    tools.push({ tool: 'pista' });
+  }
+  // ADR-0015: practicar desde la ficha no necesita volver al diccionario.
+  if (!context.practice) {
+    // ADR-0023, regla 4: solo la etapa evaluada se califica, así que solo ahí se pide confirmar.
+    tools.push({ tool: 'diccionario', confirm: stage === 'lienzo' });
+  }
+  return tools;
 }

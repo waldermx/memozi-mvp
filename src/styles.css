@@ -134,6 +134,17 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 :root[data-vista='sesion'] .mz-mensajes { bottom: calc(var(--mz-mensajes-abajo, 13.5rem) + env(safe-area-inset-bottom)); }
 .mz-mensajes:has(> .mz-mensajes__texto:empty) { display: none; }
 
+/* ---------- Diálogo (ADR-0025; Penpot no tiene componente) ---------- */
+.mz-dialogo {
+  box-sizing: border-box; width: min(calc(100vw - 2rem), 26rem); max-height: calc(100dvh - 2rem); overflow: auto;
+  padding: 1.25rem; color: var(--mz-text); background: var(--mz-bg);
+  border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius-lg);
+}
+.mz-dialogo::backdrop { background: color-mix(in srgb, var(--mz-ink) 45%, transparent); }
+.mz-dialogo__titulo { margin: 0 0 0.5rem; font-family: var(--mz-font-display); font-size: calc(22px * var(--mz-escala)); }
+.mz-dialogo__acciones { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.mz-ficha--sesion .mz-boton { margin-top: 0.5rem; }
+
 /* ---------- Tarjeta ---------- */
 .mz-tarjeta { margin: 0 0 0.75rem; padding: 0.9rem 1rem; background: var(--mz-surface); border-radius: var(--mz-radius-lg); }
 .mz-tarjeta--acento { background: var(--mz-accent); color: var(--mz-on-accent); }
