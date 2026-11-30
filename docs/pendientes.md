@@ -2,7 +2,11 @@
 
 Pedidos del autor que todavía no entran en un sprint. Cada uno se mueve al `docs/sprints/sprint-N.md` que lo implemente y se borra de aquí.
 
-Sin pedidos abiertos. Los 11 pedidos de la revisión del sprint 3 se implementaron en el sprint 4, y los pedidos n.º 12 a 15 en el sprint 5 (sección «Pedidos del autor» de cada `docs/sprints/sprint-N.md`).
+Los 11 pedidos de la revisión del sprint 3 se implementaron en el sprint 4, y los pedidos n.º 12 a 15 en el sprint 5 (sección «Pedidos del autor» de cada `docs/sprints/sprint-N.md`).
+
+| # | Pedido (fecha) | Fuente afectada | Decisión del autor | Sprint |
+|---|---|---|---|---|
+| 25 (2026-11-30) | En el diccionario, la rejilla de palabras es **regular**: todas las celdas son cuadradas y del mismo tamaño, y las palabras de varios caracteres se adaptan a la celda en lugar de ocupar dos columnas | Penpot «Diccionario» (casillas anchas); HU-01, HU-10; `mz-rejilla`, `casilla()`; RNF-04 (48 px, texto al 200 %) | 1. El hanzi va **en una línea** y su tamaño baja según cuántos caracteres tenga la palabra (1 a 4; la más larga es 公共汽车). 2. El pinyin también **se encoge** para caber en una línea. 3. Vale también para «Últimas palabras aprendidas» de Inicio: el cambio vive en el componente `casilla`. **Cuidar:** la celda crece con la escala del texto (`--mz-escala`) y el pinyin tiene un tamaño mínimo legible, para no romper el 200 % de RNF-04 | 6 |
 
 ## Ideas del autor (sin sprint asignado)
 
