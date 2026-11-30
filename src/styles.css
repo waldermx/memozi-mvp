@@ -242,9 +242,10 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-lienzo--modelo { width: 120px; height: 120px; max-width: none; border-width: var(--mz-border); border-radius: var(--mz-radius); flex: none; }
 
 /* Presentación y cabecera de la ficha. */
-.mz-presentacion { display: flex; align-items: center; gap: 1rem; }
+/* Pedido n.º 2: con dos o más caracteres, los datos bajan debajo de los modelos si no caben al lado. */
+.mz-presentacion { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .mz-presentacion__modelos { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.mz-presentacion__datos { flex: 1; min-width: 0; }
+.mz-presentacion__datos { flex: 1 1 8rem; min-width: 0; }
 .mz-dato { margin-top: 0.35rem; color: var(--mz-on-accent-muted); }
 .mz-dato b { color: var(--mz-on-accent); }
 
@@ -263,9 +264,16 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
   color: var(--mz-text-muted); background: var(--mz-canvas); border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius-control);
 }
 .mz-buscador:focus-within { outline: var(--mz-foco); outline-offset: 2px; }
-.mz-buscador input { flex: 1; min-height: 46px; border: 0; background: transparent; color: var(--mz-text); font: inherit; outline: none; }
+.mz-buscador input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; color: var(--mz-text); font: inherit; outline: none; }
 .mz-buscador input::placeholder { color: var(--mz-text-muted); }
 .mz-filtros { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+/* Pedido n.º 3: el título, la búsqueda y los filtros quedan fijos; solo la lista se desplaza. El alto
+   descuenta el relleno de #app (1 rem arriba y 6 rem para la barra) y, en pantallas anchas, su margen. */
+.mz-diccionario { height: calc(100dvh - 7rem); }
+.mz-diccionario__lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -0.25rem; padding: 0 0.25rem; }
+@media (min-width: 40rem) {
+  .mz-diccionario { height: calc(100dvh - 10rem - 2 * var(--mz-border)); }
+}
 .mz-chip {
   display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; min-height: 48px; padding: 0 1.1rem;
   font-size: calc(14px * var(--mz-escala)); font-weight: 600; text-transform: var(--mz-case-label); letter-spacing: var(--mz-tracking-label);

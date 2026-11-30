@@ -159,7 +159,8 @@ test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y c
   await abrirDiccionario(page);
   await revisarEnTodosLosTamanos(page, 'Diccionario');
   await page.getByRole('searchbox', { name: 'Buscar por carácter, pinyin o significado' }).fill('baba');
-  await page.getByRole('button', { name: '爸爸 bà ba, Nuevo' }).click();
+  // sembrarUnRepaso da tarjeta a todo el catálogo, así que el estado no es «Nuevo».
+  await page.getByRole('button', { name: /^爸爸 bà ba,/ }).click();
   await revisarEnTodosLosTamanos(page, 'Ficha');
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();

@@ -7,6 +7,7 @@ import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository,
 import { overviewOf } from '../domain/progress-overview';
 import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
 import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
@@ -215,12 +216,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       proximo: nextReviewOf(card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at)),
       relacionadas,
       onVolver: () => { void showDiccionario(); },
-      onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+      onVerTrazos: () => { animar(); },
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
     });
     screen(view, 'diccionario');
-    const animaciones = piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data));
+    // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
+    const animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
   }
 
   async function practicar(word: ContentWord): Promise<void> {
@@ -442,19 +444,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
-      const animaciones: (() => void)[] = [];
+      let animar = (): void => undefined;
       const { view, modelos } = presentacionView({
         palabra: word,
         piezas,
         progreso,
         pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
         onSalir: () => { resolve('salir'); },
-        onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+        onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
       root.replaceChildren(view);
       document.documentElement.dataset['vista'] = 'sesion';
-      piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
+      animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
     });
   }
 
@@ -488,16 +490,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Pedido n.º 8: la ficha se abre sobre el ejercicio, que sigue en el mismo trazo al volver. */
   async function fichaEnSesion(word: ContentWord): Promise<void> {
     const piezas = piezasDe(word);
-    const animaciones: (() => void)[] = [];
+    let animar = (): void => undefined;
     const { view, modelos } = fichaSesionView({
       palabra: word,
       piezas,
-      onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+      onVerTrazos: () => { animar(); },
       onVolver: () => { d.close(); },
     });
     const d = dialogo({ etiqueta: format(es.sesion.fichaDe, { palabra: word.simplified }) }, view);
     const cerrada = abrirDialogo(d);
-    piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
+    animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
     await cerrada;
   }
 

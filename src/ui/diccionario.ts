@@ -62,7 +62,8 @@ export function diccionarioView(p: {
   onFiltroEstado: (estado: WordStatus) => void;
   onBuscar: (texto: string) => void;
 }): { view: HTMLElement; resultados: HTMLElement } {
-  const resultados = h('div', { class: 'mz-diccionario__resultados' });
+  // Pedido n.º 3: la lista es el único contenedor con desplazamiento.
+  const resultados = h('div', { class: 'mz-diccionario__resultados mz-diccionario__lista' });
   const input = h('input', {
     type: 'search',
     name: 'buscar',

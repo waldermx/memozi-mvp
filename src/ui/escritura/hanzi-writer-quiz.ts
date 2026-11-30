@@ -2,6 +2,7 @@ import HanziWriter from 'hanzi-writer';
 import type { CharacterStrokes } from '../../application/ports';
 import { applyAttempt, attemptResult, hintVisible, HINT_AFTER_MISTAKES, isComplete, startAttempt, type AttemptEvent, type CharacterAttempt } from '../../domain/character-attempt';
 import type { HelpStage } from '../../domain/help-stage';
+import type { Animacion } from './cadena';
 import { cuadricula, type Grid } from './dibujo';
 
 /**
@@ -207,8 +208,11 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
   };
 }
 
-/** Carácter estático que reproduce el orden de sus trazos (presentación y ficha). */
-export function mountAnimated(container: HTMLElement, character: string, data: CharacterStrokes, grid: Grid = 'tian'): () => void {
+/**
+ * Carácter estático que reproduce el orden de sus trazos (presentación y ficha). Devuelve la
+ * animación para encadenarla con la de los otros caracteres de la palabra (pedido n.º 1).
+ */
+export function mountAnimated(container: HTMLElement, character: string, data: CharacterStrokes, grid: Grid = 'tian'): Animacion {
   const target = document.createElement('div');
   target.className = 'mz-lienzo__escritura';
   container.replaceChildren(cuadricula(grid), target);
@@ -227,8 +231,14 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
       onLoad({ strokes: data.strokes, medians: data.medians });
     },
   });
-  return () => {
-    void writer.animateCharacter();
+  return (listo) => {
+    container.dataset['animando'] = 'true';
+    void writer.animateCharacter({
+      onComplete: () => {
+        container.dataset['animando'] = 'false';
+        listo();
+      },
+    });
   };
 }
 
