@@ -32,3 +32,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0024](0024-cola-intercalada-por-etapas.md) | Cola intercalada: cada etapa es un turno | Propuesta |
 | [0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) | Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario | Propuesta |
 | [0026](0026-cupo-diario-de-palabras-nuevas.md) | Cupo diario de palabras nuevas | Aceptada |
+| [0027](0027-politica-de-seguridad-de-contenido.md) | Política de seguridad de contenido en index.html | Propuesta |

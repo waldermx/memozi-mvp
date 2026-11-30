@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- RNF-11 y ADR-0027: todo sale del propio origen; sin scripts en línea, eval ni terceros. Vite incrusta
+         como data: las fuentes recortadas más pequeñas, por eso font-src lo admite. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <meta name="description" content="Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión." />
     <meta name="theme-color" content="#F2EDE3" />
     <title>MemoZi</title>
