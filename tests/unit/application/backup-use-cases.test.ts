@@ -3,7 +3,7 @@ import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-
 import { exportBackup, importBackup } from '../../../src/application/backup-use-cases';
 import { createBackup } from '../../../src/domain/backup';
 import type { Review } from '../../../src/domain/review';
-import { DEFAULT_SETTINGS } from '../../../src/domain/settings';
+import { changeSetting, DEFAULT_SETTINGS } from '../../../src/domain/settings';
 import { MemoryProgress } from '../../fakes/memory-progress';
 
 // RF-14: importar dos veces el mismo archivo da el mismo resultado; un archivo
@@ -58,4 +58,23 @@ describe('importar y exportar respaldo', () => {
     expect(progress.reviews.size).toBe(1);
     expect(progress.cards.size).toBe(0);
   });
+
+  // §4.4: al juntar datos de otro dispositivo, los ajustes se fusionan campo por campo y gana el
+  // cambio más reciente de cada uno (Tabla 9, Ajustes).
+  it('importar fusiona los ajustes campo por campo', async () => {
+    const progress = new MemoryProgress();
+    await progress.saveSettings(changeSetting(changeSetting(DEFAULT_SETTINGS, 'pace', 'intensivo', 500), 'textSize', 'grande', 100));
+    const remotos = changeSetting(changeSetting(DEFAULT_SETTINGS, 'pace', 'relajado', 200), 'textSize', 'muy-grande', 400);
+    await importBackup(deps(progress), JSON.stringify(createBackup({ reviews: [], settings: remotos, exportedAtMs: 600 })));
+    expect(progress.settings).toMatchObject({ pace: 'intensivo', textSize: 'muy-grande' });
+  });
+
+  // HU-05 y RNF-06: cada tarjeta se recalcula solo con los repasos de su palabra.
+  it('importar recalcula solo las palabras que llegaron en el respaldo', async () => {
+    const progress = new MemoryProgress();
+    progress.listReviews = () => Promise.reject(new Error('no debe leer el registro completo'));
+    await importBackup(deps(progress), JSON.stringify(createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 30 })));
+    expect(progress.cards.get('八')?.reps).toBe(1);
+  });
 });
+
