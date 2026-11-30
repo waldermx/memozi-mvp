@@ -36,9 +36,10 @@ describe.each(THEMES)('contraste del tema $name (RNF-04)', ({ name }) => {
   const c = themeColors(source, name);
   const text: [string, string][] = [
     ['text', 'bg'], ['text-muted', 'bg'], ['text', 'surface'], ['text', 'canvas'],
-    ['on-brand', 'brand'], ['cta-fg', 'cta-bg'], ['on-accent', 'accent'], ['error', 'error-bg'], ['drawer-fg', 'drawer-bg'], ['closing-fg', 'closing-bg'],
+    ['on-brand', 'brand'], ['cta-fg', 'cta-bg'], ['on-accent', 'accent'], ['text', 'error-bg'], ['drawer-fg', 'drawer-bg'], ['closing-fg', 'closing-bg'],
   ];
-  const ui: [string, string][] = [['control', 'bg'], ['ink', 'canvas'], ['success', 'bg'], ['accent-edge', 'bg']];
+  // El aviso de Penpot («Aviso y banner») escribe el mensaje con mz.text; mz.error solo pinta el ícono y el borde.
+  const ui: [string, string][] = [['control', 'bg'], ['ink', 'canvas'], ['success', 'bg'], ['accent-edge', 'bg'], ['error', 'error-bg']];
 
   it.each(text)('texto %s sobre %s ≥ 4,5:1', (fg, bg) => {
     expect(contrastRatio(c[fg] ?? '', c[bg] ?? '')).toBeGreaterThanOrEqual(4.5);

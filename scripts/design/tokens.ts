@@ -1,4 +1,8 @@
-/** Generador del CSS de los temas a partir de la exportación de Penpot (esqueleto). */
+/**
+ * Generador del CSS de los temas a partir de la exportación de Penpot (`design/penpot/tokens.json`).
+ * Penpot es la fuente de verdad del diseño: el CSS no se edita a mano, se regenera con
+ * `npm run design:tokens` y una prueba comprueba que el archivo publicado coincide.
+ */
 export interface PenpotToken {
   readonly name: string;
   readonly type: string;
@@ -9,13 +13,139 @@ export interface PenpotExport {
   readonly conjuntos: readonly { readonly name: string; readonly tokens: readonly PenpotToken[] }[];
   readonly tipografias: readonly Record<string, string>[];
 }
-export const THEMES: readonly { readonly id: string; readonly name: string }[] = [];
-export function buildTokensCss(_source: PenpotExport): string {
-  return '';
+
+// Espec. RF-17 y Penpot: Calma es el tema por defecto; los otros tres se eligen en Ajustes.
+export const THEMES: readonly { readonly id: string; readonly name: string }[] = [
+  { id: 'calma', name: 'Calma' },
+  { id: 'calma-oscuro', name: 'Calma oscuro' },
+  { id: 'pop', name: 'Pop' },
+  { id: 'te', name: 'Té' },
+];
+
+// Las familias se sirven desde la app (RNF-05: sin CDN); el respaldo solo cubre el instante de carga.
+const FALLBACKS: Record<string, string> = {
+  'DM Serif Display': 'Georgia, serif',
+  Archivo: 'system-ui, sans-serif',
+  'Source Serif 4': 'Georgia, serif',
+  'ZCOOL QingKe HuangYou': 'sans-serif',
+  'Noto Serif SC': "'Noto Serif CJK SC', serif",
+};
+
+// Las tipografías de Penpot nombran una familia fija; en CSS apuntan a la variable del tema
+// para que Té, que cambia la familia de títulos, las herede.
+const FAMILY_VARS: Record<string, string> = {
+  'DM Serif Display': '--mz-font-display',
+  Archivo: '--mz-font-ui',
+  'Source Serif 4': '--mz-font-serif',
+};
+const LABEL_TYPOS = new Set(['Etiqueta', 'Rótulo']);
+
+interface Shadow {
+  readonly offsetX: string;
+  readonly offsetY: string;
+  readonly blur: string;
+  readonly spread: string;
+  readonly color: string;
+  readonly inset: boolean;
 }
-export function themeColors(_source: PenpotExport, _theme: string): Record<string, string> {
-  return {};
+
+function cssName(token: string): string {
+  return `--${token.replace(/\./g, '-')}`;
 }
-export function contrastRatio(_a: string, _b: string): number {
-  return 0;
+
+function cssValue(token: PenpotToken): string {
+  const v = token.value;
+  switch (token.type) {
+    case 'borderRadius':
+    case 'borderWidth':
+    case 'sizing':
+    case 'letterSpacing':
+      return `${String(v)}px`;
+    case 'rotation':
+      return `${String(v)}deg`;
+    case 'fontFamilies': {
+      const family = (v as readonly string[])[0] ?? '';
+      return `'${family}', ${FALLBACKS[family] ?? 'sans-serif'}`;
+    }
+    case 'shadow':
+      return (v as readonly Shadow[])
+        .map((s) => `${s.inset ? 'inset ' : ''}${s.offsetX}px ${s.offsetY}px ${s.blur}px ${s.spread}px ${s.color}`)
+        .join(', ');
+    default:
+      return String(v);
+  }
+}
+
+function setFor(source: PenpotExport, theme: string): readonly PenpotToken[] {
+  const setName = source.temas.find((t) => t.name === theme)?.sets[0];
+  const set = source.conjuntos.find((s) => s.name === setName);
+  if (!set) throw new Error(`Penpot no tiene el tema «${theme}»`);
+  return set.tokens;
+}
+
+function slug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function typographyRule(t: Record<string, string>): string {
+  const name = t.name ?? '';
+  const family = t.fontFamily ?? '';
+  const familyVar = FAMILY_VARS[family];
+  const isLabel = LABEL_TYPOS.has(name);
+  const weight = isLabel ? 'var(--mz-weight-label)' : family === 'DM Serif Display' ? 'var(--mz-weight-display)' : t.fontWeight ?? '400';
+  const lines = [
+    `  font-family: ${familyVar ? `var(${familyVar})` : `'${family}'`};`,
+    `  font-weight: ${weight};`,
+    `  font-size: ${t.fontSize ?? '16'}px;`,
+    `  line-height: ${t.lineHeight ?? '1.2'};`,
+  ];
+  if (isLabel) {
+    lines.push('  text-transform: var(--mz-case-label);', '  letter-spacing: var(--mz-tracking-label);');
+  }
+  return `/* ${name} */\n.mz-t-${slug(name)} {\n${lines.join('\n')}\n}`;
+}
+
+export function buildTokensCss(source: PenpotExport): string {
+  const blocks = THEMES.map(({ id, name }) => {
+    const selector = id === 'calma' ? ":root,\n:root[data-theme='calma']" : `:root[data-theme='${id}']`;
+    const scheme = id === 'calma-oscuro' ? 'dark' : 'light';
+    const decls = setFor(source, name).map((t) => `  ${cssName(t.name)}: ${cssValue(t)};`);
+    return `${selector} {\n  color-scheme: ${scheme};\n${decls.join('\n')}\n}`;
+  });
+  const typos = [...source.tipografias].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'es')).map(typographyRule);
+  return [
+    '/* Generado por scripts/design/build-tokens.ts desde design/penpot/tokens.json. No editar a mano. */',
+    ...blocks,
+    ...typos,
+  ].join('\n\n') + '\n';
+}
+
+export function themeColors(source: PenpotExport, theme: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const t of setFor(source, theme)) {
+    if (t.type === 'color') out[t.name.replace(/^mz\./, '')] = String(t.value);
+  }
+  return out;
+}
+
+function luminance(hex: string): number {
+  const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(hex);
+  if (!m?.[1]) throw new Error(`Color no válido: ${hex}`);
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Razón de contraste de WCAG 2.2 entre dos colores opacos. */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
 }
