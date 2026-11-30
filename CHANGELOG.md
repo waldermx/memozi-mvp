@@ -2,6 +2,22 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 3 (etiqueta `sprint-3`), 2026-11-30
+
+### Agregado
+- Los cuatro temas de Penpot (Calma, Calma oscuro, Pop y Té) generados desde su exportación con `npm run design:tokens`. Una prueba exige que el CSS coincida y que el contraste sea AA (RF-17).
+- Fuentes de Penpot servidas desde la app, recortadas y con su licencia OFL (ADR-0020).
+- Componentes de Penpot como funciones del DOM y 25 íconos (ADR-0020, sustituye al ADR-0012).
+- Presentación de cada palabra nueva antes de la guía, con el orden de trazos en miniaturas e indicador de pasos (ADR-0021).
+- Herramientas bajo el lienzo: Deshacer, Ver trazos y Pinyin. Ver trazos en la etapa evaluada cuenta como pista (ADR-0021).
+- Diccionario con el estado de cada palabra y filtros por nivel y estado (HU-01).
+- Ficha con orden de trazos, próximo repaso y palabras que comparten el carácter (HU-10).
+- Mensajes en una sola región fija abajo al centro: los avisos son ámbar con ícono y no caducan; las confirmaciones se retiran a los 6 s (ADR-0022).
+
+### Cambiado
+- Las tipografías escalan con el tamaño de texto elegido (RF-13).
+- En el repaso, la etapa de contorno se rotula «Contorno»; solo el lienzo en blanco se rotula «De memoria».
+
 ## Sprint 2 (etiqueta `sprint-2`), 2026-11-30
 
 ### Agregado
