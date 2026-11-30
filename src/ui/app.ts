@@ -5,7 +5,7 @@ import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository,
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
-import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
 import { mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
 import { localDayKey } from '../domain/calendar';
@@ -213,13 +213,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
       void (async () => {
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-        const next: Settings = {
-          ...actual,
-          ...(campo === 'ritmo' ? { pace: valor as Pace } : {}),
-          ...(campo === 'tema' ? { theme: valor as Settings['theme'] } : {}),
-          ...(campo === 'mano' ? { dominantHand: valor as Settings['dominantHand'] } : {}),
-          ...(campo === 'tamano' ? { textSize: valor as Settings['textSize'] } : {}),
-        };
+        const now = deps.clock.nowMs();
+        // Tabla 9: cada cambio lleva la fecha de su campo.
+        const next =
+          campo === 'ritmo' ? changeSetting(actual, 'pace', valor as Pace, now)
+          : campo === 'tema' ? changeSetting(actual, 'theme', valor as Settings['theme'], now)
+          : campo === 'mano' ? changeSetting(actual, 'dominantHand', valor as Settings['dominantHand'], now)
+          : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
         estado(es.ajustes.guardado);
@@ -286,7 +286,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function guardarYEntrar(ritmo: Pace): Promise<void> {
-    await deps.progress.saveSettings({ ...DEFAULT_SETTINGS, pace: ritmo });
+    await deps.progress.saveSettings(changeSetting(DEFAULT_SETTINGS, 'pace', ritmo, deps.clock.nowMs()));
     showBienvenida(3);
   }
 

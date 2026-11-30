@@ -1,5 +1,5 @@
 import { mergeReviews, type Review } from './review';
-import type { Settings } from './settings';
+import { normalizeSettings, type Settings } from './settings';
 
 /**
  * Respaldo por archivo (HU-12, RF-14). Usa el mismo formato y la misma fusión que la
@@ -80,7 +80,7 @@ export function parseBackup(input: unknown): ParseResult {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
       exportedAtMs: value.exportedAtMs,
-      settings: value.settings as unknown as Settings,
+      settings: normalizeSettings(value.settings),
       reviews: value.reviews,
     },
   };

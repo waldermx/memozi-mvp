@@ -3,7 +3,7 @@ import type { MetaKey, ProgressRepository } from '../../application/ports';
 import type { CardState } from '../../domain/card';
 import type { Review } from '../../domain/review';
 import type { SessionRecord } from '../../domain/session-record';
-import type { Settings } from '../../domain/settings';
+import { normalizeSettings, type Settings } from '../../domain/settings';
 
 /** Adaptador IndexedDB del puerto ProgressRepository (ADR-0001). */
 
@@ -105,7 +105,9 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       await db.put('meta', value, key);
     },
     async getSettings() {
-      return db.get('settings', SETTINGS_KEY);
+      // Los ajustes del borrador no traen fechas por campo (Tabla 9); se normalizan al leer.
+      const stored: unknown = await db.get('settings', SETTINGS_KEY);
+      return stored === undefined ? undefined : normalizeSettings(stored);
     },
     async saveSettings(settings) {
       await db.put('settings', settings, SETTINGS_KEY);
