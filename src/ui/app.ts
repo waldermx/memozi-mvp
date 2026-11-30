@@ -5,6 +5,7 @@ import type { HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
+import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
 import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, themeAttribute, type Pace, type Settings } from '../domain/settings';
 import { withHelpLimit } from '../domain/help-stage';
@@ -25,7 +26,7 @@ import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../d
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
+import { avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -43,6 +44,8 @@ const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
+/** Penpot «Inicio»: cuatro casillas de últimos caracteres aprendidos. */
+const ULTIMOS_APRENDIDOS = 4;
 /** ADR-0021: el indicador de una palabra nueva marca presentación, guía, contorno y lienzo. */
 const PASOS_APRENDIZAJE = 4;
 const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
@@ -145,12 +148,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     await applyStoredSettings();
     const { session, nextDueMs, newAvailable } = await prepareSession(deps);
+    const cards = await cardsById();
+    // HU-09 y ADR-0031: la racha y los últimos aprendidos, como en Penpot «Inicio».
+    const racha = streakOf({ reviews, nowMs: deps.clock.nowMs(), utcOffset: (at) => deps.clock.utcOffsetMinutes(at) });
+    const ultimos = recentlyLearned(reviews, ULTIMOS_APRENDIDOS).flatMap((id) => {
+      const w = wordsById.get(id);
+      return w === undefined ? [] : [{ id, hanzi: w.simplified, pinyin: w.pinyin, estado: wordStatusOf(cards.get(id)) }];
+    });
     screen(
       homeView({
         pendientes: session.queue.filter((i) => i.kind === 'review').length,
         nuevas: session.queue.filter((i) => i.kind === 'new').length,
         siguiente: cuandoConHora(nextDueMs),
         puedeAprenderMas: newAvailable,
+        racha: racha.ultimosSiete.some(Boolean) ? racha : null,
+        ultimos,
+        onAbrir: (id) => { void showFicha(id); },
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
@@ -239,15 +252,26 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     await showFicha(word.id);
   }
 
+  /** HU-09, RF-11 y ADR-0031: Penpot «Avances» y, sin repasos, «Avances · sin datos». */
   async function showAvances(): Promise<void> {
-    const overview = overviewOf({
-      words: [...wordsById.keys()],
-      cards: await deps.progress.listCards(),
-      reviews: await deps.progress.listReviews(),
-      nowMs: deps.clock.nowMs(),
-      utcOffset: (at) => deps.clock.utcOffsetMinutes(at),
-    });
-    screen(avancesView(overview), 'avances');
+    const reviews = await deps.progress.listReviews();
+    if (reviews.length === 0) {
+      screen(avancesVacioView({ onEmpezar: () => { void prepareSession(deps).then((p) => runSession(p.session)); } }), 'avances');
+      return;
+    }
+    const cards = await deps.progress.listCards();
+    const reloj = { nowMs: deps.clock.nowMs(), utcOffset: (at: number) => deps.clock.utcOffsetMinutes(at) };
+    const overview = overviewOf({ words: [...wordsById.keys()], cards, reviews, ...reloj });
+    screen(
+      avancesView({
+        niveles: levelBreakdown({ words: [...wordsById.values()], cards, ...reloj }),
+        racha: streakOf({ reviews, ...reloj }).dias,
+        actividad: overview.actividad,
+        prevision: reviewForecast({ cards, ...reloj }),
+        aciertos: weeklyAccuracy({ reviews, ...reloj }),
+      }),
+      'avances',
+    );
   }
 
   function showCuenta(): void {

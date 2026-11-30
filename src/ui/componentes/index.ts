@@ -118,12 +118,19 @@ export function chip(p: { texto: string; elegido: boolean; onClick: Click }): HT
   return h('button', { type: 'button', class: 'mz-chip', 'aria-pressed': String(p.elegido), onclick: p.onClick }, p.elegido ? icono('check') : null, p.texto);
 }
 
-/** «Tarjeta»: superficie con rótulo opcional; la variante de acento es la cabecera de la ficha. */
-export function tarjeta(p: { rotulo?: string; acento?: boolean }, ...hijos: (Node | string | null)[]): HTMLElement {
+let siguienteRotulo = 0;
+
+/**
+ * «Tarjeta»: superficie con rótulo opcional; la variante de acento es la cabecera de la ficha. Con
+ * `region`, el rótulo nombra la sección para los lectores de pantalla (RNF-04).
+ */
+export function tarjeta(p: { rotulo?: string; acento?: boolean; region?: boolean }, ...hijos: (Node | string | null)[]): HTMLElement {
+  const id = `mz-rotulo-${String(++siguienteRotulo)}`;
+  const nombrada = p.region === true && p.rotulo !== undefined;
   return h(
     'section',
-    { class: p.acento === true ? 'mz-tarjeta mz-tarjeta--acento' : 'mz-tarjeta' },
-    p.rotulo !== undefined ? h('h2', { class: 'mz-tarjeta__rotulo mz-t-rotulo' }, p.rotulo) : null,
+    { class: p.acento === true ? 'mz-tarjeta mz-tarjeta--acento' : 'mz-tarjeta', ...(nombrada ? { 'aria-labelledby': id } : {}) },
+    p.rotulo !== undefined ? h('h2', { class: 'mz-tarjeta__rotulo mz-t-rotulo', ...(nombrada ? { id } : {}) }, p.rotulo) : null,
     ...hijos,
   );
 }

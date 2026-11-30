@@ -212,7 +212,7 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-rotulo-etapa { margin: 0.25rem 0 0; text-align: center; color: var(--mz-text-muted); }
 
 /* ---------- Inicio, «Todo al día» y resumen (Penpot; HU-03 y HU-07) ---------- */
-.mz-inicio, .mz-resumen { min-height: calc(100dvh - 9rem); }
+.mz-inicio, .mz-resumen, .mz-avances { min-height: calc(100dvh - 9rem); }
 .mz-inicio__cuerpo { flex: 1; }
 .mz-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .mz-cifras--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.75rem 0; }
@@ -321,9 +321,39 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .boton-archivo { position: relative; display: inline-block; min-height: 48px; line-height: 48px; padding: 0 1rem; border: var(--mz-border) solid var(--mz-control); border-radius: var(--mz-radius-control); cursor: pointer; background: var(--mz-canvas); }
 .boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .boton-archivo:focus-within { outline: var(--mz-foco); outline-offset: 2px; }
-.actividad { padding-left: 1.2rem; }
-.barra-actividad { display: inline-block; height: 0.6rem; background: var(--mz-success); vertical-align: middle; min-width: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Avances e Inicio (Penpot; HU-09, ADR-0031) ---------- */
+.mz-solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.mz-niveles { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.mz-nivel { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; }
+.mz-nivel__nombre { font-weight: 700; }
+.mz-nivel__cifra { color: var(--mz-text-muted); font-size: calc(14px * var(--mz-escala)); font-variant-numeric: tabular-nums; }
+.mz-nivel__detalle { grid-column: 2 / -1; color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); }
+.mz-racha { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.6rem; }
+.mz-racha .mz-icono { align-self: center; }
+.mz-racha__valor { font-family: var(--mz-font-display); font-weight: var(--mz-weight-display); font-size: calc(24px * var(--mz-escala)); }
+.mz-racha__texto { color: var(--mz-text-muted); }
+.mz-actividad { display: grid; grid-template-columns: repeat(7, minmax(0, 2.25rem)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.mz-dia { height: 1.1rem; border-radius: var(--mz-radius-control); background: var(--mz-bar-empty); }
+.mz-dia--hecho { background: var(--mz-success); }
+.mz-grafica { display: flex; justify-content: space-between; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.mz-grafica__columna { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; max-width: 2.5rem; }
+.mz-grafica__pista { display: flex; align-items: flex-end; width: 100%; height: 4rem; }
+.mz-grafica__barra { display: block; width: 100%; min-height: 0.35rem; background: var(--mz-success); border-radius: var(--mz-radius); }
+.mz-grafica__barra--vacia { background: var(--mz-bar-empty); }
+.mz-grafica__etiqueta { font-size: calc(13px * var(--mz-escala)); color: var(--mz-text-muted); }
+.mz-puntos { display: flex; gap: 0.5rem; margin: 0; }
+.mz-punto { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--mz-success); }
+.mz-punto--hecho { background: var(--mz-success); }
+.mz-ultimos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.mz-ultimos .mz-casilla { width: 100%; margin: 0; }
+.mz-ultimos .mz-casilla__hanzi { white-space: nowrap; font-size: min(34px, 9vw); }
+.mz-al-dia .mz-tarjeta { align-self: stretch; text-align: left; }
+@media (min-width: 60rem) {
+  .mz-avances__tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
+  .mz-avances__tarjetas > :first-child, .mz-avances__tarjetas > :last-child { grid-column: 1 / -1; }
 }

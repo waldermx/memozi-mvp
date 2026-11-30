@@ -29,7 +29,8 @@ test('con repasos, Avances muestra los niveles, la racha, la actividad, la previ
   await expect(niveles.getByRole('progressbar', { name: 'HSK 1' })).toHaveAttribute('aria-valuenow', '4');
   await expect(niveles.getByText('4 de 150')).toBeVisible();
   await expect(niveles.getByRole('progressbar', { name: 'HSK 2' })).toHaveAttribute('aria-valuenow', '1');
-  await expect(niveles.getByText('Por repasar: 0 · Nuevas: 146')).toBeVisible();
+  await expect(niveles.getByRole('listitem').filter({ hasText: 'HSK 1' }).getByText('Por repasar: 0 · Nuevas: 146')).toBeVisible();
+  await expect(niveles.getByRole('listitem').filter({ hasText: 'HSK 3' }).getByText('Por repasar: 0 · Nuevas: 298')).toBeVisible();
 
   const racha = page.getByRole('region', { name: 'Racha y actividad' });
   await expect(racha.getByText('3 días')).toBeVisible();
