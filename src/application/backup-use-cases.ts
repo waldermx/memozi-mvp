@@ -1,5 +1,5 @@
 import { parseBackup, createBackup, type BackupError } from '../domain/backup';
-import { DEFAULT_SETTINGS } from '../domain/settings';
+import { DEFAULT_SETTINGS, mergeSettings } from '../domain/settings';
 import type { ProgressRepository, Scheduler } from './ports';
 import { replayCard } from './replay';
 
@@ -24,16 +24,16 @@ export async function importBackup(deps: { progress: ProgressRepository; schedul
   }
   const { backup } = parsed;
   const added = await deps.progress.appendReviews(backup.reviews);
-  const all = await deps.progress.listReviews();
-  const wordIds = new Set(all.map((r) => r.wordId));
-  for (const wordId of wordIds) {
-    const card = replayCard(deps.scheduler, wordId, all);
+  // Espec. §4.3: solo cambian las tarjetas de las palabras que trae el respaldo, y cada una se
+  // recalcula con sus propios repasos (los locales más los importados).
+  for (const wordId of new Set(backup.reviews.map((r) => r.wordId))) {
+    const card = replayCard(deps.scheduler, wordId, await deps.progress.listReviewsForWord(wordId));
     if (card !== null) {
       await deps.progress.putCard(card);
     }
   }
-  if ((await deps.progress.getSettings()) === undefined) {
-    await deps.progress.saveSettings(backup.settings);
-  }
+  // §4.4: los ajustes se fusionan campo por campo; gana el cambio más reciente de cada uno.
+  const local = await deps.progress.getSettings();
+  await deps.progress.saveSettings(local === undefined ? backup.settings : mergeSettings(local, backup.settings));
   return { ok: true, added };
 }
