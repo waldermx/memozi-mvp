@@ -83,7 +83,7 @@ describe('buildQueue', () => {
   });
 
   it('no repite como nueva una palabra que ya tiene tarjeta', () => {
-    const cards = [card('ya', NOW + HOUR)];
+    const cards = [card('ya', DAY_END + HOUR)];
     const { items } = buildQueue({ cards, newWordIds: ['ya', 'n1'], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 5 });
     expect(items).toEqual([{ wordId: 'n1', kind: 'new' }]);
   });

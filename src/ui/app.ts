@@ -7,6 +7,8 @@ import type { QueueItem } from '../domain/queue';
 import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
 import { mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
+import { localDayKey } from '../domain/calendar';
+import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/word-outcome';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { h } from './dom';
@@ -30,16 +32,11 @@ const LAST_BACKUP_KEY = 'memozi.ultimoRespaldo';
 const GUIDED_WORD = '一';
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
-const dayFormat = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
 
 function formatDate(ms: number | null): string | null {
   return ms === null ? null : dateFormat.format(new Date(ms));
 }
 
-/** Clave de día en la zona horaria local, formato AAAA-MM-DD. */
-function localDayKey(ms: number): string {
-  return dayFormat.format(new Date(ms));
-}
 
 const ETAPAS: Readonly<Record<Stage, string>> = {
   guia: es.sesion.etapaGuia,
@@ -54,14 +51,14 @@ const ERRORES_RESPALDO = {
 } as const;
 
 interface WordResult {
-  readonly errors: number;
-  readonly hints: number;
-  readonly errorsByChar: Record<string, number>;
+  readonly result: WordOutcome;
   readonly durationMs: number;
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
+  // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
+  const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
   /** Pinta una pantalla con la barra inferior (Figura 1). */
   function screen(content: HTMLElement, tab: Tab | null): void {
@@ -191,7 +188,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       cards: await deps.progress.listCards(),
       reviews: await deps.progress.listReviews(),
       nowMs: deps.clock.nowMs(),
-      dayKey: localDayKey,
+      dayKey,
     });
     screen(avancesView(overview), 'avances');
   }
@@ -255,7 +252,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
     const enlace = document.createElement('a');
     enlace.href = url;
-    enlace.download = `memozi-respaldo-${localDayKey(deps.clock.nowMs())}.json`;
+    enlace.download = `memozi-respaldo-${dayKey(deps.clock.nowMs())}.json`;
     enlace.click();
     URL.revokeObjectURL(url);
     deps.storage.setItem(LAST_BACKUP_KEY, String(deps.clock.nowMs()));
@@ -321,8 +318,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       }
       const recorded = await recordWordOutcome(deps, {
         wordId: word.id,
-        outcome: { kind: item.kind, completed: true, errors: result.errors, hints: result.hints },
-        errorsByChar: result.errorsByChar,
+        outcome: result.result.outcome,
+        errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
       session = completeItem(session, recorded.grade ?? 'good');
@@ -344,9 +341,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa de lienzo, o «salir». */
   async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: string): Promise<WordResult | 'salir'> {
     const started = performance.now();
-    let errors = 0;
-    let hints = 0;
-    const errorsByChar: Record<string, number> = {};
+    // Tabla 6: solo cuenta la etapa evaluada (la última); Tabla 8: la palabra se califica al
+    // terminar su último carácter.
+    const evaluated: CharacterResult[] = [];
     const finalStage = stages[stages.length - 1];
 
     for (const stage of stages) {
@@ -360,13 +357,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           return 'salir';
         }
         if (stage === finalStage) {
-          errors += step.mistakes;
-          hints += step.hints;
-          errorsByChar[character] = (errorsByChar[character] ?? 0) + step.mistakes;
+          evaluated.push(step);
         }
       }
     }
-    return { errors, hints, errorsByChar, durationMs: Math.round(performance.now() - started) };
+    return { result: wordOutcome(item.kind, word.characters, evaluated), durationMs: Math.round(performance.now() - started) };
   }
 
   function quizStep(p: {
