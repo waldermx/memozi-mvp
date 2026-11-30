@@ -25,3 +25,12 @@ RNF-11 pide una «política de seguridad de contenido sin terceros» y que las d
 ## Consecuencias
 - `frame-ancestors` no funciona en un `<meta>`: la protección contra incrustación va como cabecera de Netlify con el sitio (HU-17, sprint 7).
 - Cualquier recurso de un tercero que se agregue por error falla en la E2E antes de llegar a `main`.
+
+## Revisión: el servidor de desarrollo (2026-11-30)
+El autor notó que con `npm run dev` la app se veía sin estilos. La causa fue que este ADR solo pensó en la compilación final:
+- En producción, Vite emite el CSS como archivo (`/assets/*.css`), que cumple `style-src 'self'`.
+- En desarrollo, Vite lo inyecta como `<style>` en línea desde JS para recargarlo en caliente, y la política lo bloquea («Refused to apply inline style…»).
+
+Las E2E no lo detectaron porque corren contra `vite preview`, es decir, contra la compilación.
+
+**Decisión:** un plugin de Vite (`scripts/vite/csp-desarrollo.ts`, `apply: 'serve'`) agrega `'unsafe-inline'` a `style-src` solo en `vite serve`. La compilación conserva la política estricta, y los scripts siguen sin código en línea en los dos casos. `tests/integration/csp-desarrollo.test.ts` exige que el único cambio sea ese.
