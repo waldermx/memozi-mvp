@@ -1,0 +1,58 @@
+{
+  "origen": "google/fonts, fijado por commit. Todas las familias tienen licencia SIL Open Font License 1.1.",
+  "repositorio": "https://raw.githubusercontent.com/google/fonts",
+  "commit": "5026800714d07231937d92eb4cceabf06e05d74e",
+  "selloTexto": "字新学",
+  "familias": [
+    {
+      "id": "archivo",
+      "familia": "Archivo",
+      "ruta": "ofl/archivo/Archivo[wdth,wght].ttf",
+      "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+      "licencia": "ofl/archivo/OFL.txt",
+      "licenciaSha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "ejes": { "wdth": 100, "wght": [400, 800] },
+      "glifos": "latino"
+    },
+    {
+      "id": "dm-serif-display",
+      "familia": "DM Serif Display",
+      "ruta": "ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+      "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+      "licencia": "ofl/dmserifdisplay/OFL.txt",
+      "licenciaSha256": "a3e5cdd67d4571dd0a24fcc968de0efde7ae97ef752daf0906e4767619dd7231",
+      "ejes": {},
+      "glifos": "latino"
+    },
+    {
+      "id": "source-serif-4",
+      "familia": "Source Serif 4",
+      "ruta": "ofl/sourceserif4/SourceSerif4[opsz,wght].ttf",
+      "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+      "licencia": "ofl/sourceserif4/OFL.txt",
+      "licenciaSha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
+      "ejes": { "opsz": 20, "wght": [400, 700] },
+      "glifos": "latino"
+    },
+    {
+      "id": "zcool-qingke-huangyou",
+      "familia": "ZCOOL QingKe HuangYou",
+      "ruta": "ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+      "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+      "licencia": "ofl/zcoolqingkehuangyou/OFL.txt",
+      "licenciaSha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d",
+      "ejes": {},
+      "glifos": "sello"
+    },
+    {
+      "id": "noto-serif-sc",
+      "familia": "Noto Serif SC",
+      "ruta": "ofl/notoserifsc/NotoSerifSC[wght].ttf",
+      "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "licencia": "ofl/notoserifsc/OFL.txt",
+      "licenciaSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "ejes": { "wght": 900 },
+      "glifos": "sello"
+    }
+  ]
+}
