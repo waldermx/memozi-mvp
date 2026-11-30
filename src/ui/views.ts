@@ -152,15 +152,15 @@ export function cuentaView(p: { onAjustes: () => void; onRespaldo: () => void })
 export function ajustesView(p: {
   ritmo: string;
   tema: string;
-  mano: string;
+  modo: string;
   tamano: string;
-  onCambio: (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string) => void;
+  onCambio: (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', valor: string) => void;
 }): HTMLElement {
-  const opciones = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', actual: string, lista: readonly [string, string][]): HTMLElement =>
+  const opciones = (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', actual: string, lista: readonly [string, string][]): HTMLElement =>
     h(
       'fieldset',
       {},
-      h('legend', {}, { ritmo: es.ajustes.ritmo, tema: es.ajustes.tema, mano: es.ajustes.mano, tamano: es.ajustes.tamano }[campo]),
+      h('legend', {}, { ritmo: es.ajustes.ritmo, tema: es.ajustes.tema, modo: es.ajustes.modo, tamano: es.ajustes.tamano }[campo]),
       ...lista.map(([valor, texto]) =>
         h(
           'label',
@@ -176,8 +176,8 @@ export function ajustesView(p: {
     { class: 'pantalla', 'aria-labelledby': 'titulo-ajustes' },
     h('h1', { id: 'titulo-ajustes' }, es.ajustes.titulo),
     opciones('ritmo', p.ritmo, [['relajado', es.ajustes.relajado], ['estandar', es.ajustes.estandar], ['intensivo', es.ajustes.intensivo]]),
-    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro]]),
-    opciones('mano', p.mano, [['derecha', es.ajustes.derecha], ['izquierda', es.ajustes.izquierda]]),
+    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['pop', es.ajustes.pop], ['te', es.ajustes.te]]),
+    opciones('modo', p.modo, [['claro', es.ajustes.claro], ['oscuro', es.ajustes.oscuro], ['sistema', es.ajustes.sistema]]),
     opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
   );
 }

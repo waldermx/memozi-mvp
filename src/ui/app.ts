@@ -6,7 +6,8 @@ import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
-import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { changeSetting, DEFAULT_SETTINGS, themeAttribute, type Pace, type Settings } from '../domain/settings';
+import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
@@ -109,8 +110,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function applyStoredSettings(): Promise<Settings> {
     const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-    // ADR-0020: los cuatro temas de Penpot se eligen con data-theme en <html>.
-    document.documentElement.dataset['theme'] = settings.theme;
+    // ADR-0020 y ADR-0028: el tema y el modo se aplican con data-theme en <html>.
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset['theme'] = themeAttribute(settings.theme, settings.mode, systemDark);
     document.documentElement.dataset['tamano'] = settings.textSize;
     return settings;
   }
@@ -252,7 +254,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function showAjustes(): Promise<void> {
     const settings = await applyStoredSettings();
-    const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
+    const onCambio = (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', valor: string): void => {
       void (async () => {
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
         const now = deps.clock.nowMs();
@@ -260,7 +262,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         const next =
           campo === 'ritmo' ? changeSetting(actual, 'pace', valor as Pace, now)
           : campo === 'tema' ? changeSetting(actual, 'theme', valor as Settings['theme'], now)
-          : campo === 'mano' ? changeSetting(actual, 'dominantHand', valor as Settings['dominantHand'], now)
+          : campo === 'modo' ? changeSetting(actual, 'mode', valor as Settings['mode'], now)
           : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
@@ -268,7 +270,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       })();
     };
     screen(
-      ajustesView({ ritmo: settings.pace, tema: settings.theme, mano: settings.dominantHand, tamano: settings.textSize, onCambio }),
+      ajustesView({ ritmo: settings.pace, tema: settings.theme, modo: settings.mode, tamano: settings.textSize, onCambio }),
       'cuenta',
     );
   }
@@ -348,12 +350,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
     const startedAtMs = deps.clock.nowMs();
+    const ayuda = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).initialHelp;
+    // ADR-0021 y ADR-0028: la palabra nueva se presenta en su primer turno, empiece en la etapa que empiece.
+    const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const result = await runTurn(word, item, sessionProgress(session));
+      const presentar = item.kind === 'new' && !presentadas.has(word.id);
+      presentadas.add(word.id);
+      const result = await runTurn(word, item, sessionProgress(session), false, presentar);
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
         await closeSession(deps, session, startedAtMs);
@@ -383,7 +390,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
       await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
-      session = completeItem(session, grade, recorded.card?.helpStage);
+      // ADR-0028, regla 3: sin más ayuda que la elegida.
+      session = completeItem(session, grade, recorded.card === undefined ? undefined : withHelpLimit(recorded.card.helpStage, ayuda));
     }
     await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
@@ -405,7 +413,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
    * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
    */
-  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false): Promise<WordResult | 'salir'> {
+  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false, presentar = false): Promise<WordResult | 'salir'> {
     const started = performance.now();
     mensajes.mostrar(null);
     const stage = item.helpStage;
@@ -413,8 +421,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
     let ultima: TrazoView | undefined;
-    // ADR-0021: la presentación abre el turno de guía de una palabra nueva.
-    if (item.kind === 'new' && stage === 'guia') {
+    // ADR-0021: la presentación abre el primer turno de una palabra nueva.
+    if (presentar) {
       const seguir = await presentacion(word, piezas, progreso);
       if (seguir === 'salir') {
         return 'salir';

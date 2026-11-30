@@ -1,6 +1,7 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
+import { newWordOrder } from '../domain/lessons';
 import { buildQueue, newWordsStartedOn } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
@@ -43,7 +44,8 @@ export async function prepareSession(
   const dayKey = (ms: number): string => localDayKey(ms, offset);
   const newPerDay = newWordsPerDay(settings.pace);
   const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
-  const newWordIds = deps.catalog.words().map((w) => w.id);
+  // ADR-0028: las palabras nuevas salen primero del nivel elegido, como de un mazo.
+  const newWordIds = newWordOrder(deps.catalog.words(), settings.newWordsLevel);
   const queue = buildQueue({
     cards,
     newWordIds,
@@ -52,6 +54,7 @@ export async function prepareSession(
     dayEndMs: endOfLocalDayMs(nowMs, offset),
     newPerDay,
     newStartedToday: startedToday,
+    newHelpStage: settings.initialHelp,
   });
   const known = new Set(cards.map((c) => c.wordId));
   return {
