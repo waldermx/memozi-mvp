@@ -178,8 +178,7 @@ test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y c
   await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible({ timeout: 15_000 });
   await revisarEnTodosLosTamanos(page, 'Cierre de la palabra');
   await continuar(page);
-  // «Otra vez» por el diccionario: la palabra vuelve en el contorno y luego en blanco.
-  await dibujarCaracter(page, lienzoDe(page), medianas);
+  // «Otra vez» por el diccionario: el repaso vuelve en blanco (§3.4).
   await dibujarCaracter(page, lienzoDe(page), medianas);
   await continuar(page);
   await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });

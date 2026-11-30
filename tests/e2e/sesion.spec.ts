@@ -131,9 +131,9 @@ test('abrir el diccionario en el repaso pide confirmación, vuelve al mismo traz
   await expect(page.getByRole('status')).toHaveText('Con el diccionario · valorado como «Otra vez»', { timeout: 15_000 });
   await expect(page.getByText('Vuelve a practicarse en esta sesión.')).toBeVisible();
   await continuar(page);
-  // Tabla 6: «otra vez» devuelve la palabra; ADR-0018: con la etapa de su tarjeta (contorno).
-  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 3' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('img', { name: 'Paso 1 de 1: Contorno' })).toBeVisible();
+  // Tabla 6: «otra vez» devuelve la palabra; §3.4: un repaso vuelve en blanco, sin contorno.
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 2' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('img', { name: 'Paso 1 de 1: De memoria' })).toBeVisible();
 });
 
 // ADR-0023: en el contorno el diccionario no se califica, así que no pregunta.

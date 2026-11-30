@@ -25,7 +25,12 @@ describe('sesión de estudio', () => {
     expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c', 'a']);
   });
 
-  it('ADR-0018: «otra vez» devuelve la palabra con la etapa de su tarjeta recalculada', () => {
+  it('§3.4: un repaso con «otra vez» vuelve en blanco, nunca con el contorno', () => {
+    const s = completeItem(startSession([{ wordId: 'a', kind: 'review' }]), 'again', 'contorno');
+    expect(currentItem(s)).toEqual({ wordId: 'a', kind: 'review', helpStage: 'lienzo' });
+  });
+
+  it('ADR-0018: una palabra nueva con «otra vez» vuelve con la etapa de su tarjeta recalculada', () => {
     const s = completeItem(startSession([{ wordId: 'a', kind: 'new', helpStage: 'lienzo' }]), 'again', 'contorno');
     expect(currentItem(s)).toEqual({ wordId: 'a', kind: 'new', helpStage: 'contorno' });
   });
@@ -81,7 +86,8 @@ describe('cola intercalada (ADR-0024)', () => {
 
   it('cada elemento de la cola lleva la etapa con la que empieza', () => {
     const s = startSession([{ wordId: 'a', kind: 'new' }, { wordId: 'b', kind: 'review' }, { wordId: 'c', kind: 'review', helpStage: 'contorno' }]);
-    expect(s.queue.map((i) => i.helpStage)).toEqual(['guia', 'lienzo', 'contorno']);
+    // §3.4: un repaso empieza siempre en blanco, aunque su tarjeta guarde otra etapa.
+    expect(s.queue.map((i) => i.helpStage)).toEqual(['guia', 'lienzo', 'lienzo']);
   });
 
   it('al terminar la guía, la palabra vuelve con el contorno tres turnos más atrás', () => {

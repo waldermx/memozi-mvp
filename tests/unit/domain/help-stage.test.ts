@@ -32,9 +32,10 @@ describe('etapa de ayuda (RF-04, Tabla 9, ADR-0018)', () => {
     expect(nextStage('lienzo')).toBeNull();
   });
 
-  it('la cola indica la etapa: nueva → guía; repaso → la de su tarjeta, o lienzo si no la trae', () => {
+  it('la cola indica la etapa: nueva → guía; repaso → siempre en blanco (§3.4)', () => {
     expect(startingStage({ wordId: 'a', kind: 'new' })).toBe('guia');
-    expect(startingStage({ wordId: 'a', kind: 'review', helpStage: 'contorno' })).toBe('contorno');
+    // §3.4: el repaso se escribe de memoria, aunque la tarjeta nunca se haya escrito bien (revisión del autor).
+    expect(startingStage({ wordId: 'a', kind: 'review', helpStage: 'contorno' })).toBe('lienzo');
     expect(startingStage({ wordId: 'a', kind: 'review' })).toBe('lienzo');
   });
 });

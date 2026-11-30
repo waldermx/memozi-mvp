@@ -83,7 +83,7 @@ for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
     await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible({ timeout: 15_000 });
     await revisar(page);
     await continuar(page);
-    await dibujarCaracter(page, lienzoDe(page), medianas);
+    // §3.4: el repaso vuelve en blanco, sin contorno.
     await dibujarCaracter(page, lienzoDe(page), medianas);
     await continuar(page);
     await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });

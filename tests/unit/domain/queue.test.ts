@@ -97,7 +97,7 @@ describe('buildQueue', () => {
 
 // Tabla 9 y ADR-0018: el repaso empieza en la etapa de ayuda que guarda su tarjeta.
 describe('etapa de ayuda en la cola', () => {
-  it('un repaso lleva la etapa de su tarjeta', () => {
+  it('un repaso empieza en blanco aunque su tarjeta guarde el contorno (§3.4)', () => {
     const { items } = buildQueue({
       cards: [{ ...card('empezada', NOW - 1000), stage: 'learning', helpStage: 'contorno' }],
       newWordIds: [],
@@ -105,7 +105,8 @@ describe('etapa de ayuda en la cola', () => {
       dayEndMs: DAY_END,
       newPerDay: 0,
     });
-    expect(items).toEqual([{ wordId: 'empezada', kind: 'review', helpStage: 'contorno' }]);
+    // §3.4 y revisión del autor: todo repaso se escribe en blanco, sin contorno.
+    expect(items).toEqual([{ wordId: 'empezada', kind: 'review', helpStage: 'lienzo' }]);
   });
 });
 
