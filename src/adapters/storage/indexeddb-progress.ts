@@ -1,6 +1,7 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 import type { MetaKey, ProgressRepository } from '../../application/ports';
 import type { CardState } from '../../domain/card';
+import { helpStageOf } from '../../domain/help-stage';
 import type { Review } from '../../domain/review';
 import type { SessionRecord } from '../../domain/session-record';
 import { normalizeSettings, type Settings } from '../../domain/settings';
@@ -16,6 +17,30 @@ interface MemozDB extends DBSchema {
 }
 
 const SETTINGS_KEY = 'ajustes';
+
+/**
+ * Calcula la etapa de ayuda de las tarjetas que no la tienen, a partir de sus repasos. Corre dentro
+ * de la transacción de la migración, que no termina hasta que acaban estas peticiones.
+ */
+async function addHelpStages(tx: IDBPTransaction<MemozDB, StoreNames<MemozDB>[], 'versionchange'>): Promise<void> {
+  const byWord = new Map<string, Review[]>();
+  for (const review of await tx.objectStore('reviews').getAll()) {
+    byWord.set(review.wordId, [...(byWord.get(review.wordId) ?? []), review]);
+  }
+  let cursor = await tx.objectStore('cards').openCursor();
+  while (cursor !== null) {
+    const card = cursor.value as Partial<CardState> & Omit<CardState, 'helpStage'>;
+    if (card.helpStage === undefined) {
+      await cursor.update({ ...card, helpStage: helpStageOf(byWord.get(card.wordId) ?? []) });
+    }
+    cursor = await cursor.continue();
+  }
+}
+
+/** Una tarjeta escrita sin etapa (por otra versión o a mano) se trata como ya aprendida. */
+function withHelpStage(card: CardState): CardState {
+  return (card as Partial<CardState>).helpStage === undefined ? { ...card, helpStage: 'lienzo' } : card;
+}
 
 /** Versión del esquema. v1: borrador. v2: índice de repasos por palabra, sesiones y meta. */
 export const SCHEMA_VERSION = 2;
@@ -41,6 +66,8 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
         // Tabla 9: la Sesión se persiste; meta guarda el dispositivo y el último respaldo.
         database.createObjectStore('sessions', { keyPath: 'id' }).createIndex('by-start', 'startedAtMs');
         database.createObjectStore('meta');
+        // Tabla 9 y ADR-0018: las tarjetas del borrador no traían la etapa de ayuda.
+        void addHelpStages(tx);
       }
     },
   });
@@ -84,10 +111,11 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       await tx.done;
     },
     async getCard(wordId) {
-      return db.get('cards', wordId);
+      const stored = await db.get('cards', wordId);
+      return stored === undefined ? undefined : withHelpStage(stored);
     },
     async listCards() {
-      return db.getAll('cards');
+      return (await db.getAll('cards')).map(withHelpStage);
     },
     async putCard(card) {
       await db.put('cards', card);

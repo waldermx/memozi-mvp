@@ -1,4 +1,5 @@
 import type { CardState, ScheduleState } from '../domain/card';
+import { helpStageOf } from '../domain/help-stage';
 import type { Review } from '../domain/review';
 import type { Scheduler } from './ports';
 
@@ -18,5 +19,6 @@ export function replayCard(scheduler: Scheduler, wordId: string, reviews: readon
     (acc, review) => scheduler.schedule(acc, review.grade, review.atMs),
     scheduler.initialState(wordId, first.atMs),
   );
-  return { ...state, helpStage: 'lienzo' };
+  // Tabla 9 y ADR-0018: la etapa de ayuda se recalcula con la tarjeta.
+  return { ...state, helpStage: helpStageOf(ordered) };
 }

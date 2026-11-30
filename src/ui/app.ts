@@ -1,6 +1,7 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
+import { stagesFrom, startingStage, type HelpStage } from '../domain/help-stage';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
@@ -298,14 +299,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
     const startedAtMs = deps.clock.nowMs();
-    const learned = new Set<string>();
+    // Etapa de cada palabra según su tarjeta recién recalculada (ADR-0018).
+    const stageNow = new Map<string, HelpStage>();
     while (currentItem(session) !== undefined) {
       const item = currentItem(session) as QueueItem;
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const stages: Stage[] = item.kind === 'new' && !learned.has(word.id) ? ['guia', 'contorno', 'lienzo'] : ['lienzo'];
+      const stages = stagesFrom(stageNow.get(word.id) ?? startingStage(item));
       const progreso = format(es.sesion.progreso, { actual: session.log.length, total: session.log.length + session.queue.length });
 
       const result = await runWord(word, item, stages, progreso);
@@ -315,15 +317,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         await showInicio();
         return;
       }
-      if (item.kind === 'new') {
-        learned.add(word.id);
-      }
       const recorded = await recordWordOutcome(deps, {
         wordId: word.id,
         outcome: result.result.outcome,
         errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
+      if (recorded.card !== undefined) {
+        stageNow.set(word.id, recorded.card.helpStage);
+      }
       session = completeItem(session, recorded.grade ?? 'good');
     }
     await closeSession(deps, session, startedAtMs);

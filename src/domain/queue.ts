@@ -48,7 +48,7 @@ export function buildQueue(input: QueueInput): QueueResult {
   const due = cards
     .filter((c) => isDue(c, nowMs, dayEndMs))
     .sort((a, b) => a.dueMs - b.dueMs)
-    .map<QueueItem>((c) => ({ wordId: c.wordId, kind: 'review' }));
+    .map<QueueItem>((c) => ({ wordId: c.wordId, kind: 'review', helpStage: c.helpStage }));
 
   const knownIds = new Set(cards.map((c) => c.wordId));
   const newItems = newWordIds

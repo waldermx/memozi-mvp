@@ -1,3 +1,4 @@
+import type { HelpStage } from '../../domain/help-stage';
 import HanziWriter from 'hanzi-writer';
 import type { CharacterStrokes } from '../../application/ports';
 
@@ -7,7 +8,8 @@ import type { CharacterStrokes } from '../../application/ports';
  * Cada etapa de aprendizaje (Figura 3) es una configuración de la misma librería.
  */
 
-export type Stage = 'guia' | 'contorno' | 'lienzo';
+/** Las etapas del lienzo son las etapas de ayuda del dominio (RF-04). */
+export type Stage = HelpStage;
 
 const STAGE_VIEW: Readonly<Record<Stage, { showCharacter: boolean; showOutline: boolean }>> = {
   guia: { showCharacter: true, showOutline: true },
