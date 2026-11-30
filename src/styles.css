@@ -22,6 +22,8 @@ button {
 }
 button.primario { background: var(--primario); border-color: var(--primario); color: var(--primario-texto); }
 button:focus-visible, summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+/* RNF-04 y guía de estilo: todo objetivo táctil mide 48 px, también el título de cada lección. */
+summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; }
 .pantalla h1 { font-size: 1.6rem; }
 .palabras { padding-left: 1.2rem; }
 .forma { font-size: 1.3rem; }
