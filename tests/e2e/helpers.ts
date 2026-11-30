@@ -161,3 +161,11 @@ export async function abrirInicio(page: Page): Promise<void> {
 export async function abrirDiccionario(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
 }
+
+/**
+ * Pedido n.º 9 y HU-04: al terminar la palabra, la sesión espera en «Continuar» con la calificación
+ * y la fecha del próximo repaso (decisión del autor; sin límite de tiempo, RNF-04).
+ */
+export async function continuar(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Continuar' }).click({ timeout: 15_000 });
+}

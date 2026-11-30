@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirInicio, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal } from './helpers';
+import { abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal } from './helpers';
 
 async function empezarRepasoDe(page: Page, palabra: string): Promise<void> {
   await abrirInicio(page);
@@ -20,6 +20,11 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
   await expect(page.getByText('De memoria', { exact: true })).toBeVisible();
 
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  // Pedido n.º 9 y HU-04: la calificación y la fecha del próximo repaso, hasta pulsar «Continuar».
+  await expect(page.getByRole('status')).toHaveText('Sin errores · valorado como «Bien»', { timeout: 15_000 });
+  await expect(page.getByText(/^Próximo repaso: en \d+ días$/)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Herramientas del lienzo' })).toHaveCount(0);
+  await continuar(page);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Palabras repasadas: 1')).toBeVisible();
   await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();
@@ -86,6 +91,8 @@ test('pedir una pista califica «difícil» y la palabra no se repite', async ({
   await page.getByRole('button', { name: 'Pista' }).click();
   await expect(page.getByText('Pista: el siguiente trazo')).toBeVisible();
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  await expect(page.getByRole('status')).toHaveText('Con pista · valorado como «Difícil»', { timeout: 15_000 });
+  await continuar(page);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Aciertos a la primera: 0')).toBeVisible();
 });
@@ -114,6 +121,10 @@ test('abrir el diccionario en el repaso pide confirmación, vuelve al mismo traz
 
   // Pedido n.º 8: se vuelve al mismo trazo; basta el segundo para terminar 八.
   await dibujarCaracter(page, lienzoDe(page), medianas, 8, 1, 2);
+  // Pedido n.º 9: «otra vez» no da fecha; la palabra vuelve en esta sesión.
+  await expect(page.getByRole('status')).toHaveText('Con el diccionario · valorado como «Otra vez»', { timeout: 15_000 });
+  await expect(page.getByText('Vuelve a practicarse en esta sesión.')).toBeVisible();
+  await continuar(page);
   // Tabla 6: «otra vez» devuelve la palabra; ADR-0018: con la etapa de su tarjeta (contorno).
   await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 3' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('img', { name: 'Paso 1 de 1: Contorno' })).toBeVisible();
@@ -151,9 +162,15 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
 
   const medianas = await medianasDe(page, '八');
   for (const [i, etapa] of ['Trazos guía', 'Contorno', 'En blanco'].entries()) {
-    await expect(page.getByRole('img', { name: `Paso ${String(i + 2)} de 4: ${etapa}` })).toBeVisible();
+    await expect(page.getByRole('img', { name: `Paso ${String(i + 2)} de 4: ${etapa}` })).toBeVisible({ timeout: 15_000 });
     await dibujarCaracter(page, lienzoDe(page), medianas);
+    if (i < 2) {
+      // Pedido n.º 9: en la guía y el contorno el mensaje no califica y la sesión sigue sola.
+      await expect(page.getByRole('status')).toHaveText('Sin errores');
+    }
   }
+  await expect(page.getByRole('status')).toHaveText('Sin errores · valorado como «Bien»', { timeout: 15_000 });
+  await continuar(page);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('Palabras nuevas: 1')).toBeVisible();
   await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();

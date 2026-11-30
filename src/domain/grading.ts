@@ -41,3 +41,9 @@ export function gradeFromTrace(outcome: TraceOutcome): Grade | null {
   // ADR-0023, regla 2: un error suelto o una pista pedida bajan a «difícil», pero la tarjeta avanza.
   return outcome.errors === 0 && outcome.hints === 0 ? 'good' : 'hard';
 }
+
+export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario';
+
+export function gradeReason(_outcome: TraceOutcome): { reason: GradeReason; errors: number } {
+  return { reason: 'sinErrores', errors: 0 };
+}
