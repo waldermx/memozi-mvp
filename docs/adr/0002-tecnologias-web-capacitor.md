@@ -16,7 +16,7 @@ TypeScript y tecnologías web. Capacitor para generar el APK (sprint 6). Ionic s
 ## Medición de HU-14 (2026-11-30)
 Ver `docs/mediciones/hu-14-latencia-del-trazo.md`.
 - **Sin freno de CPU**, el resultado del trazo está listo para pintarse en p95 ≤ 78 ms en Chromium (escritorio y Pixel 7 emulado) y en Firefox.
-- **Con la CPU frenada ×4 y ×6**, la decisión de Hanzi Writer sigue por debajo de 100 ms (p95 ≤ 96 ms), pero el fotograma llega en p95 entre 109 y 179 ms.
+- **Con la CPU frenada ×4 y ×6:** en un i5-6500 el fotograma sigue en p95 ≤ 81 ms. En un Celeron N4500 pasa de 100 ms (p95 de 109 a 246 ms).
 
 **Decisión:** se mantienen las tecnologías web, porque la evidencia disponible no justifica reescribir el trazo de forma nativa. La condición es medir en el teléfono Android de gama baja de referencia (Tabla 14). Si ahí el p95 del fotograma pasa de 100 ms, la primera respuesta será aligerar el lienzo:
 - quitar `highlightOnComplete`;
