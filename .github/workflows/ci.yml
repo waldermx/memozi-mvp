@@ -16,8 +16,11 @@ jobs:
       - run: npm ci
       - name: Tipos, estilo, pruebas con cobertura y licencias
         run: npm run ci
+      # HU-15 y ADR-0013: el paquete publicado debe salir idéntico de las fuentes fijadas.
       - name: Paquete de contenido reproducible
-        run: npm run content:build
+        run: |
+          npm run content:build
+          git diff --exit-code -- public/content
       - name: Navegadores para extremo a extremo
         run: npx playwright install --with-deps chromium firefox
       - name: Extremo a extremo
