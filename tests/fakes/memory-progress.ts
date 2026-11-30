@@ -8,8 +8,11 @@ export class MemoryProgress implements ProgressRepository {
   readonly reviews = new Map<string, Review>();
   readonly cards = new Map<string, CardState>();
   settings: Settings | undefined;
+  /** Operaciones de escritura en orden, para comprobar la atomicidad desde el núcleo. */
+  readonly writes: string[] = [];
 
   appendReviews(reviews: readonly Review[]): Promise<number> {
+    this.writes.push('appendReviews');
     let added = 0;
     for (const r of reviews) {
       if (!this.reviews.has(r.id)) {
@@ -22,6 +25,17 @@ export class MemoryProgress implements ProgressRepository {
   listReviews(): Promise<Review[]> {
     return Promise.resolve([...this.reviews.values()]);
   }
+  listReviewsForWord(wordId: string): Promise<Review[]> {
+    return Promise.resolve([...this.reviews.values()].filter((r) => r.wordId === wordId).sort((a, b) => a.atMs - b.atMs));
+  }
+  recordReview(review: Review, card: CardState): Promise<void> {
+    this.writes.push('recordReview');
+    if (!this.reviews.has(review.id)) {
+      this.reviews.set(review.id, review);
+    }
+    this.cards.set(card.wordId, card);
+    return Promise.resolve();
+  }
   getCard(wordId: string): Promise<CardState | undefined> {
     return Promise.resolve(this.cards.get(wordId));
   }
@@ -29,6 +43,7 @@ export class MemoryProgress implements ProgressRepository {
     return Promise.resolve([...this.cards.values()]);
   }
   putCard(card: CardState): Promise<void> {
+    this.writes.push('putCard');
     this.cards.set(card.wordId, card);
     return Promise.resolve();
   }

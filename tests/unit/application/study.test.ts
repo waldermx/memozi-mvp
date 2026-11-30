@@ -122,4 +122,31 @@ describe('recordWordOutcome', () => {
     expect(stored?.errorsByChar).toEqual({ 八: 2 });
     expect(stored?.grade).toBe('again');
   });
+
+  // HU-05: «Un cierre forzado pierde, a lo sumo, la palabra en curso». RNF-06.
+  it('guarda el repaso y la tarjeta en una sola escritura atómica', async () => {
+    const deps = makeDeps();
+    await recordWordOutcome(deps, {
+      wordId: '爱',
+      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 9000,
+    });
+    expect(deps.progress.writes).toEqual(['recordReview']);
+  });
+
+  // Espec. §4.3: la tarjeta se recalcula a partir de SUS repasos; leer todo el registro en cada
+  // palabra crece con el historial y retrasa el paso a la siguiente.
+  it('recalcula la tarjeta solo con los repasos de esa palabra', async () => {
+    const progress = new MemoryProgress();
+    progress.listReviews = () => Promise.reject(new Error('no debe leer el registro completo'));
+    const deps = makeDeps(progress);
+    const result = await recordWordOutcome(deps, {
+      wordId: '八',
+      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      errorsByChar: {},
+      durationMs: 4000,
+    });
+    expect(result.card?.reps).toBe(1);
+  });
 });

@@ -85,3 +85,41 @@ describe('listado de tarjetas', () => {
     store.close();
   });
 });
+
+describe('guardado atómico (HU-05, RNF-06)', () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+  });
+
+  it('guarda el repaso y la tarjeta juntos', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.recordReview(review('a', 10), card);
+    expect(await store.listReviews()).toHaveLength(1);
+    expect(await store.getCard('爱')).toEqual(card);
+    store.close();
+  });
+
+  it('si la tarjeta no se puede guardar, tampoco queda el repaso', async () => {
+    const store = await openProgressStore('memozi-test');
+    const sinClave = { ...card, wordId: undefined } as unknown as CardState;
+    await expect(store.recordReview(review('a', 10), sinClave)).rejects.toThrow();
+    expect(await store.listReviews()).toEqual([]);
+    store.close();
+  });
+
+  it('no duplica el repaso si llega dos veces', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.recordReview(review('a', 10), card);
+    await store.recordReview(review('a', 10), card);
+    expect(await store.listReviews()).toHaveLength(1);
+    store.close();
+  });
+
+  it('lista los repasos de una palabra en orden de fecha', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.appendReviews([review('b', 20), review('a', 10), { ...review('c', 15), wordId: '八' }]);
+    expect((await store.listReviewsForWord('爱')).map((r) => r.id)).toEqual(['a', 'b']);
+    store.close();
+  });
+});
+

@@ -44,6 +44,13 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     async listReviews() {
       return db.getAllFromIndex('reviews', 'by-time');
     },
+    async listReviewsForWord(wordId) {
+      return (await db.getAllFromIndex('reviews', 'by-time')).filter((r) => r.wordId === wordId);
+    },
+    async recordReview(review, card) {
+      await db.put('reviews', review);
+      await db.put('cards', card);
+    },
     async getCard(wordId) {
       return db.get('cards', wordId);
     },

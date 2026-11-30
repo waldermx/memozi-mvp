@@ -55,6 +55,13 @@ export interface ProgressRepository {
   /** Agrega repasos que no existan todavía. Devuelve cuántos se agregaron. */
   appendReviews(reviews: readonly Review[]): Promise<number>;
   listReviews(): Promise<Review[]>;
+  /** Repasos de una palabra, ordenados por fecha (para recalcular solo esa tarjeta). */
+  listReviewsForWord(wordId: string): Promise<Review[]>;
+  /**
+   * HU-05 y RNF-06: guarda el repaso y la tarjeta recalculada en una sola operación atómica.
+   * Si algo falla, no queda ninguno de los dos: un cierre forzado pierde, a lo sumo, la palabra.
+   */
+  recordReview(review: Review, card: CardState): Promise<void>;
   getCard(wordId: string): Promise<CardState | undefined>;
   listCards(): Promise<CardState[]>;
   putCard(card: CardState): Promise<void>;
