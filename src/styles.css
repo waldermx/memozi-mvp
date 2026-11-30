@@ -335,6 +335,7 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-racha .mz-icono { align-self: center; }
 .mz-racha__valor { font-family: var(--mz-font-display); font-weight: var(--mz-weight-display); font-size: calc(24px * var(--mz-escala)); }
 .mz-racha__texto { color: var(--mz-text-muted); }
+.mz-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 2.25rem)); gap: 0.35rem; margin-bottom: 0.3rem; font-size: calc(12px * var(--mz-escala)); color: var(--mz-text-muted); text-align: center; }
 .mz-actividad { display: grid; grid-template-columns: repeat(7, minmax(0, 2.25rem)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .mz-dia { height: 1.1rem; border-radius: var(--mz-radius-control); background: var(--mz-bar-empty); }
 .mz-dia--hecho { background: var(--mz-success); }

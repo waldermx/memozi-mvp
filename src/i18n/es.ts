@@ -21,7 +21,7 @@ export const es = {
     aprenderNuevas: 'Aprender caracteres nuevos',
     racha: 'Racha',
     puntos: 'Últimos 7 días: {n} con repasos',
-    ultimos: 'Últimos caracteres aprendidos',
+    ultimos: 'Últimas palabras aprendidas',
   },
   fechas: {
     hoyALas: 'hoy a las {hora}',
@@ -108,7 +108,8 @@ export const es = {
   },
   avances: {
     titulo: 'Avances',
-    porNivel: 'Caracteres aprendidos por nivel',
+    // Evaluación heurística A-01: Penpot dice «caracteres», pero se cuentan palabras (HU-09).
+    porNivel: 'Palabras aprendidas por nivel',
     nivel: 'HSK {n}',
     deTotal: '{n} de {total}',
     detalleNivel: 'Por repasar: {repasar} · Nuevas: {nuevas}',
@@ -223,7 +224,7 @@ export const es = {
     importar: 'Importar un respaldo',
     nivelTitulo: 'Tu nivel y tu meta',
     nivel: 'Nivel inicial',
-    meta: 'Meta diaria de caracteres nuevos',
+    meta: 'Meta diaria de palabras nuevas',
     sugerido: '{n} · sugerido',
     temaTitulo: 'Elige tu tema',
     tema: 'Tema',

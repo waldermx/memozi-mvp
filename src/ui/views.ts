@@ -214,6 +214,8 @@ export function avancesView(d: AvancesDatos): HTMLElement {
     { rotulo: es.avances.racha, region: true },
     h('p', { class: 'mz-racha' }, icono('flame'), h('span', { class: 'mz-racha__valor' }, plural(d.racha, es.avances.dias)), ' ', h('span', { class: 'mz-racha__texto' }, es.avances.deRacha)),
     h('p', { class: 'mz-solo-lector' }, es.avances.actividad),
+    // Evaluación heurística A-02: las iniciales de los días sobre la cuadrícula (lunes a domingo).
+    h('div', { class: 'mz-semana', 'aria-hidden': 'true' }, ...Array.from({ length: 7 }, (_, i) => h('span', {}, inicialDia.format(new Date(Date.UTC(2026, 10, 30 + i, 12))).toUpperCase()))),
     h('ol', { class: 'mz-actividad' }, ...celdas),
   );
 
