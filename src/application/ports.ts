@@ -26,6 +26,9 @@ export interface IdGenerator {
 export interface ContentWord {
   readonly id: string;
   readonly number: number;
+  /** Nivel HSK (RF-15). */
+  readonly level: 1 | 2 | 3;
+  /** Lección dentro del nivel. */
   readonly lesson: number;
   readonly simplified: string;
   readonly pinyin: string;

@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCedict } from './lib/cedict';
-import { buildPackage, type ContentPackage } from './lib/build-package';
+import { buildPackage, DEFINITION_SOURCE, type ContentPackage } from './lib/build-package';
 import { parseDictionary, parseGraphics } from './lib/makemeahanzi';
 
 const CONTENT_VERSION = '1.0.0';
@@ -82,6 +82,8 @@ async function main(): Promise<void> {
     dictionary: parseDictionary(dictionary.toString('utf8')),
     lessonSize: LESSON_SIZE,
     version: CONTENT_VERSION,
+    level: 1,
+    definitionSource: DEFINITION_SOURCE,
   });
 
   if (result.errors.length > 0) {

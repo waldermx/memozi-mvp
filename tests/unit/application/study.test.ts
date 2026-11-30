@@ -12,10 +12,10 @@ const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 const HOUR = 3_600_000;
 
 const words: ContentWord[] = [
-  { id: '爱', number: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
-  { id: '八', number: 2, lesson: 1, simplified: '八', pinyin: 'bā', characters: ['八'], definition: 'ocho' },
-  { id: '爸爸', number: 3, lesson: 1, simplified: '爸爸', pinyin: 'bà ba', characters: ['爸', '爸'], definition: 'papá' },
-  { id: '听', number: 4, lesson: 1, simplified: '听', pinyin: 'tīng', characters: ['听'], definition: 'escuchar' },
+  { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
+  { id: '八', number: 2, level: 1, lesson: 1, simplified: '八', pinyin: 'bā', characters: ['八'], definition: 'ocho' },
+  { id: '爸爸', number: 3, level: 1, lesson: 1, simplified: '爸爸', pinyin: 'bà ba', characters: ['爸', '爸'], definition: 'papá' },
+  { id: '听', number: 4, level: 1, lesson: 1, simplified: '听', pinyin: 'tīng', characters: ['听'], definition: 'escuchar' },
 ];
 
 function makeDeps(progress = new MemoryProgress()): StudyDeps & { progress: MemoryProgress } {

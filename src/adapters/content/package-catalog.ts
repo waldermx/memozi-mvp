@@ -13,11 +13,16 @@ export interface PackageWordsFile {
   }[];
 }
 
+export function catalogFromPackages(_files: readonly PackageWordsFile[]): ContentCatalog {
+  return { words: () => [] };
+}
+
 /** Adaptador del puerto ContentCatalog sobre el paquete de contenido (ADR-0006). */
 export function catalogFromPackage(file: PackageWordsFile): ContentCatalog {
   const words: ContentWord[] = file.words.map((w) => ({
     id: w.id,
     number: w.number,
+    level: 1,
     lesson: w.lesson,
     simplified: w.simplified,
     pinyin: w.pinyin,

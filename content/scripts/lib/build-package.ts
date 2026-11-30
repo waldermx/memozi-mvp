@@ -17,7 +17,15 @@ export interface BuildInput {
   readonly dictionary: ReadonlyMap<string, DictionaryEntry>;
   readonly lessonSize: number;
   readonly version: string;
+  /** Nivel HSK del paquete (RF-15). */
+  readonly level: HskLevel;
+  /** Fuente de las definiciones en español (Tabla 9, Definición). */
+  readonly definitionSource: string;
+  /** Lista de referencia del nivel: la tabla debe tener exactamente estas palabras. */
+  readonly expectedWordIds?: readonly string[];
 }
+
+export type HskLevel = 1 | 2 | 3;
 
 export interface PackageWord {
   readonly id: string;
@@ -25,7 +33,7 @@ export interface PackageWord {
   readonly lesson: number;
   readonly simplified: string;
   readonly pinyin: string;
-  readonly hsk: 1;
+  readonly hsk: HskLevel;
   readonly definitions: { readonly es: { readonly text: string; readonly source: string } };
   readonly characters: readonly string[];
 }
@@ -39,7 +47,7 @@ export interface PackageCharacter {
 export interface ContentPackage {
   readonly schema: 1;
   readonly version: string;
-  readonly level: 'HSK1';
+  readonly level: `HSK${HskLevel}`;
   readonly words: readonly PackageWord[];
   readonly lessons: readonly { readonly number: number; readonly wordIds: readonly string[] }[];
   readonly characters: Readonly<Record<string, PackageCharacter>>;

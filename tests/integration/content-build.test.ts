@@ -67,6 +67,8 @@ describe('buildPackage', () => {
       dictionary: parseDictionary(DICTIONARY),
       lessonSize: 2,
       version: '1.0.0',
+      level: 1,
+      definitionSource: 'Traducción propia',
     });
     expect(result.errors).toEqual([]);
     expect(result.words.map((w) => w.id)).toEqual(['爱', '八', '爸爸', '听']);
@@ -88,6 +90,8 @@ describe('buildPackage', () => {
       dictionary: parseDictionary(DICTIONARY),
       lessonSize: 10,
       version: '1.0.0',
+      level: 1,
+      definitionSource: 'Traducción propia',
     });
     expect(result.errors.join('\n')).toMatch(/八.*CC-CEDICT/);
   });
@@ -101,7 +105,41 @@ describe('buildPackage', () => {
       dictionary: parseDictionary(DICTIONARY),
       lessonSize: 10,
       version: '1.0.0',
+      level: 1,
+      definitionSource: 'Traducción propia',
     });
     expect(result.errors.join('\n')).toMatch(/吃.*trazos/);
   });
 });
+
+// RF-15: HSK 2 y 3 con el mismo proceso de datos. Tabla 9, Palabra y Definición: nivel HSK,
+// versión del contenido, idioma, texto y fuente.
+describe('buildPackage por nivel (RF-15)', () => {
+  const base = {
+    cedict: parseCedict(CEDICT),
+    graphics: parseGraphics(GRAPHICS),
+    dictionary: parseDictionary(DICTIONARY),
+    lessonSize: 10,
+    version: '1.1.0',
+  };
+
+  it('marca cada palabra con su nivel y la fuente de su definición', () => {
+    const result = buildPackage({ ...base, psv: '1|听|tīng|escuchar', level: 2, definitionSource: 'Borrador' });
+    expect(result.errors).toEqual([]);
+    expect(result.level).toBe('HSK2');
+    expect(result.words[0]).toMatchObject({ hsk: 2, definitions: { es: { text: 'escuchar', source: 'Borrador' } } });
+  });
+
+  it('falla si la tabla no tiene exactamente las palabras de la lista de referencia', () => {
+    const result = buildPackage({ ...base, psv: '1|听|tīng|escuchar', level: 2, definitionSource: 'B', expectedWordIds: ['听', '八'] });
+    expect(result.errors.join('\n')).toMatch(/八.*falta/);
+    const extra = buildPackage({ ...base, psv: '1|听|tīng|escuchar\n2|八|bā|ocho', level: 2, definitionSource: 'B', expectedWordIds: ['听'] });
+    expect(extra.errors.join('\n')).toMatch(/八.*no está en la lista/);
+  });
+
+  it('falla si una palabra se repite en la tabla', () => {
+    const result = buildPackage({ ...base, psv: '1|听|tīng|escuchar\n2|听|tīng|oír', level: 2, definitionSource: 'B' });
+    expect(result.errors.join('\n')).toMatch(/听.*repetida/);
+  });
+});
+
