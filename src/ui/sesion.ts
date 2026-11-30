@@ -1,0 +1,175 @@
+import type { CharacterStrokes, ContentWord } from '../application/ports';
+import { es } from '../i18n/es';
+import { format } from '../i18n/format';
+import { aviso, barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
+import { h } from './dom';
+import { miniaturaOrden } from './escritura/dibujo';
+import type { Stage } from './escritura/hanzi-writer-quiz';
+
+/**
+ * Pantallas de la sesión de estudio según Penpot («Aprendizaje 1 a 4» y «Repaso»; Figura 3).
+ * Solo construyen el DOM: el controlador monta Hanzi Writer cuando la vista ya está en la página.
+ */
+
+export interface Progreso {
+  readonly actual: number;
+  readonly total: number;
+}
+
+export interface Pasos {
+  readonly total: number;
+  readonly actual: number;
+  readonly nombre: string;
+}
+
+const ETIQUETA_ETAPA: Readonly<Record<Stage, string>> = {
+  guia: es.sesion.guia,
+  contorno: es.sesion.contorno,
+  lienzo: es.sesion.enBlanco,
+};
+
+export function etiquetaEtapa(stage: Stage, tipo: 'new' | 'review'): string {
+  return tipo === 'review' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
+}
+
+function cabecera(progreso: Progreso, onSalir: () => void): HTMLElement {
+  return barraSuperior({
+    actual: progreso.actual,
+    total: progreso.total,
+    etiquetaCerrar: es.sesion.salir,
+    etiquetaProgreso: format(es.sesion.progresoSesion, { actual: progreso.actual, total: progreso.total }),
+    onCerrar: onSalir,
+  });
+}
+
+function pasos(p: Pasos): HTMLElement {
+  return indicadorPasos({ total: p.total, actual: p.actual, etiqueta: format(es.sesion.paso, { n: p.actual, total: p.total, nombre: p.nombre }) });
+}
+
+/** Miniaturas del orden de trazos de cada carácter (Penpot «Miniatura de orden»). */
+export function ordenDeTrazos(piezas: readonly { character: string; data: CharacterStrokes }[]): HTMLElement {
+  return h(
+    'div',
+    { class: 'mz-orden' },
+    ...piezas.map(({ character, data }) =>
+      h(
+        'ol',
+        { class: 'mz-orden__fila', lang: 'zh-Hans' },
+        ...data.strokes.map((_, i) =>
+          h('li', { class: 'mz-orden__cuadro', 'aria-label': format(es.sesion.ordenMiniatura, { caracter: character, n: i + 1, total: data.strokes.length }) }, miniaturaOrden(data, i)),
+        ),
+      ),
+    ),
+  );
+}
+
+/** Penpot «Aprendizaje 1 · Presentación» (ADR-0021): el carácter, su orden y «Empezar a trazar». */
+export function presentacionView(p: {
+  palabra: ContentWord;
+  piezas: readonly { character: string; data: CharacterStrokes }[];
+  progreso: Progreso;
+  pasos: Pasos;
+  onSalir: () => void;
+  onVerTrazos: () => void;
+  onEmpezar: () => void;
+}): { view: HTMLElement; modelos: HTMLElement[] } {
+  const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
+  const view = h(
+    'section',
+    { class: 'mz-pantalla mz-sesion', 'aria-label': es.sesion.palabraNueva },
+    cabecera(p.progreso, p.onSalir),
+    h(
+      'div',
+      { class: 'mz-sesion__cuerpo' },
+      tarjeta(
+        { acento: true },
+        h(
+          'div',
+          { class: 'mz-presentacion' },
+          h('div', { class: 'mz-presentacion__modelos', role: 'img', 'aria-label': p.palabra.simplified, lang: 'zh-Hans' }, ...modelos),
+          h(
+            'div',
+            { class: 'mz-presentacion__datos' },
+            h('p', { class: 'mz-t-pinyin-de-ficha mz-pinyin' }, p.palabra.pinyin),
+            h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition),
+          ),
+        ),
+      ),
+      tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas), h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.sesion.ordenAyuda)),
+      boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
+      pasos(p.pasos),
+    ),
+    h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.sesion.empezarTrazar, variante: 'primario', onClick: p.onEmpezar })),
+  );
+  return { view, modelos };
+}
+
+export interface TrazoView {
+  readonly view: HTMLElement;
+  readonly lienzo: HTMLElement;
+  /** Muestra el aviso ámbar y la pista según el intento (HU-02). */
+  readonly estado: (p: { error: boolean; pista: boolean }) => void;
+}
+
+/** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, aviso, lienzo, pasos y herramientas. */
+export function trazoView(p: {
+  palabra: ContentWord;
+  tipo: 'new' | 'review';
+  stage: Stage;
+  indice: number;
+  progreso: Progreso;
+  pasos: Pasos;
+  onSalir: () => void;
+  onDeshacer: () => void;
+  onVerTrazos: () => void;
+}): TrazoView {
+  const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
+  const consigna =
+    p.tipo === 'new'
+      ? h(
+          'div',
+          { class: 'mz-consigna' },
+          h('span', { class: 'mz-consigna__hanzi', lang: 'zh-Hans' }, p.palabra.simplified),
+          h('div', {}, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition)),
+        )
+      : // HU-04: en el repaso se muestran el pinyin y el significado, no el carácter.
+        h('div', { class: 'mz-consigna mz-consigna--repaso' }, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition));
+  const avisoEl = aviso(es.sesion.trazoEquivocado);
+  avisoEl.hidden = true;
+  const total = p.palabra.characters.length;
+  const lienzo = h('div', { class: 'mz-lienzo', role: 'img', 'aria-label': format(es.sesion.lienzo, { n: p.indice + 1, total }) });
+  const rotulo = h('p', { class: 'mz-t-etiqueta mz-rotulo-etapa', 'aria-live': 'polite' }, p.pasos.nombre);
+  let pinyinVisible = true;
+  const botonPinyin: HTMLButtonElement = botonHerramienta({
+    icono: 'eye',
+    texto: es.sesion.pinyin,
+    presionado: true,
+    onClick: () => {
+      // ADR-0021: ocultar el pinyin es un reto opcional, no una pista.
+      pinyinVisible = !pinyinVisible;
+      pinyin.classList.toggle('mz-oculto', !pinyinVisible);
+      botonPinyin.setAttribute('aria-pressed', String(pinyinVisible));
+    },
+  });
+  const view = h(
+    'section',
+    { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
+    cabecera(p.progreso, p.onSalir),
+    h('div', { class: 'mz-sesion__cuerpo' }, consigna, avisoEl, lienzo, pasos(p.pasos), rotulo),
+    h(
+      'div',
+      { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
+      botonHerramienta({ icono: 'undo', texto: es.sesion.deshacer, onClick: p.onDeshacer }),
+      botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos }),
+      botonPinyin,
+    ),
+  );
+  return {
+    view,
+    lienzo,
+    estado: ({ error, pista }) => {
+      avisoEl.hidden = !error;
+      rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
+    },
+  };
+}

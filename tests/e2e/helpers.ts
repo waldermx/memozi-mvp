@@ -1,4 +1,4 @@
-import type { Page, Locator } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
 
 export interface MedianData {
   readonly characters: Record<string, { medians: number[][][] }>;
@@ -24,6 +24,8 @@ export function lienzoDe(page: Page): Locator {
  * deja un relleno del 6 % de su lado (src/ui/escritura/hanzi-writer-quiz.ts).
  */
 export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: number[][][], pasos = 8, desde = 0, hasta = medianas.length): Promise<void> {
+  // El cuestionario de Hanzi Writer arranca después de montar el SVG; antes se perdería el trazo.
+  await expect(lienzo).toHaveAttribute('data-listo', 'true', { timeout: 10_000 });
   const box = await lienzo.locator('.mz-lienzo__escritura svg').first().boundingBox();
   if (box === null) {
     throw new Error('El lienzo no está visible');

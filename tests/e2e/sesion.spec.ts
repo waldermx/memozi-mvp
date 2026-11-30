@@ -49,8 +49,14 @@ test('la pista aparece al tercer error del mismo trazo', async ({ page }) => {
 test('ver trazos durante el repaso cuenta como pista', async ({ page }) => {
   await empezarRepasoDe(page, '八');
   await page.getByRole('button', { name: 'Ver trazos' }).click();
-  await page.waitForTimeout(2500);
-  await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  // El cuestionario se reanuda cuando termina la animación.
+  const medianas = await medianasDe(page, '八');
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  // Con pista no es «bien»: la palabra vuelve a la cola de la sesión (Figura 3).
+  await expect(page.getByRole('progressbar', { name: 'Palabra 2 de 2' })).toBeVisible({ timeout: 15_000 });
+  // ADR-0018: tras el fallo la palabra baja a «contorno» y luego se escribe en blanco.
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await dibujarCaracter(page, lienzoDe(page), medianas);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Aciertos a la primera: 0')).toBeVisible();
 });

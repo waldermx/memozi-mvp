@@ -14,7 +14,8 @@ test('busca por pinyin sin tonos y abre la ficha de la palabra', async ({ page }
   // HU-10: pinyin, significado, orden de los trazos, próximo repaso y practicar.
   await expect(page.getByRole('heading', { name: 'bà ba' })).toBeVisible();
   await expect(page.getByText('papá')).toBeVisible();
-  await expect(page.getByRole('listitem', { name: '爸, trazo 8 de 8' })).toBeVisible();
+  // 爸爸 tiene dos caracteres iguales: hay una fila de miniaturas por carácter.
+  await expect(page.getByRole('listitem', { name: '爸, trazo 8 de 8' })).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Ver trazos' })).toBeVisible();
   await expect(page.getByText('Todavía no la estudias')).toBeVisible();
   await expect(page.getByRole('button', { name: /Practicar/ })).toBeVisible();
@@ -53,7 +54,7 @@ test('filtra por estado y la ficha muestra el próximo repaso', async ({ page })
   await page.reload();
   await abrirDiccionario(page);
 
-  await page.getByRole('button', { name: 'Aprendido' }).click();
+  await page.getByRole('button', { name: 'Aprendido', exact: true }).click();
   // Todas las palabras sembradas están en repaso; 八 vence hoy y las demás en 30 días.
   await page.getByRole('button', { name: '八 bā, Aprendido' }).click();
   await expect(page.getByText('hoy', { exact: true })).toBeVisible();
@@ -62,7 +63,7 @@ test('filtra por estado y la ficha muestra el próximo repaso', async ({ page })
   await expect(page.getByText('en 30 días')).toBeVisible();
 
   await page.getByRole('button', { name: 'Volver al diccionario' }).click();
-  await page.getByRole('button', { name: 'Aprendido' }).click();
-  await page.getByRole('button', { name: 'Nuevo' }).click();
+  await page.getByRole('button', { name: 'Aprendido', exact: true }).click();
+  await page.getByRole('button', { name: 'Nuevo', exact: true }).click();
   await expect(page.getByText('Ninguna palabra coincide con los filtros.')).toBeVisible();
 });
