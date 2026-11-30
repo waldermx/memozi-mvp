@@ -1,5 +1,6 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
 import type { CardState } from '../domain/card';
+import { endOfLocalDayMs } from '../domain/calendar';
 import { buildQueue } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerSession, DEFAULT_SETTINGS } from '../domain/settings';
@@ -26,10 +27,13 @@ export interface PreparedSession {
 export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>): Promise<PreparedSession> {
   const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
   const cards = await deps.progress.listCards();
+  const nowMs = deps.clock.nowMs();
   const queue = buildQueue({
     cards,
     newWordIds: deps.catalog.words().map((w) => w.id),
-    nowMs: deps.clock.nowMs(),
+    nowMs,
+    // RF-02 y Tabla 14: el día es el del reloj local del estudiante.
+    dayEndMs: endOfLocalDayMs(nowMs, (ms) => deps.clock.utcOffsetMinutes(ms)),
     newPerSession: newWordsPerSession(settings.pace),
   });
   return { session: startSession(queue.items), nextDueMs: queue.nextDueMs };

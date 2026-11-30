@@ -4,6 +4,24 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 
 ## [Sin publicar]
 
+## Sprint 1 · núcleo, integración continua y latencia del trazo (etiqueta `sprint-1`) - 2026-11-30
+
+### Añadido
+- **Vencimiento por día local** (RF-02, ADR-0017). Una tarjeta en repaso se presenta durante todo el día en que vence; los pasos de aprendizaje respetan la hora exacta. El reloj aporta la zona horaria (`Clock.utcOffsetMinutes`).
+- `src/domain/calendar.ts`: día local, fin del día y suma de días de calendario. Tiene pruebas de zona horaria y de cambio de horario (Tabla 14).
+- `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (Tabla 8).
+- **Marca de rendimiento** `memozi:resultado-trazo` en el lienzo. La medición de HU-14 queda documentada en `docs/mediciones/`.
+- **Documentación del proceso:** matriz de trazabilidad (`docs/trazabilidad.md`), proceso guiado por la especificación (`docs/proceso-spec-driven.md`), ADR-0017 y el informe del sprint (`docs/sprints/sprint-1.md`).
+- **CI:** falla si el paquete de contenido regenerado difiere del versionado (HU-15).
+
+### Cambiado
+- **Regla de dependencias** (ADR-0003, Figura 6). Ahora cubre todas las capas, no solo el núcleo. El lienzo de Hanzi Writer pasó a `src/ui/escritura/`, y los trazos llegan por el puerto `StrokeSource` desde `src/adapters/content/`.
+- **Avances:** «por repasar» usa la misma regla que la cola, y la actividad de 30 días sigue el calendario local.
+- **Prueba de latencia:** ahora mide desde el `pointerup` hasta el fotograma del resultado, también con la CPU frenada ×4 y ×6.
+- **ADR-0002:** pasa a aceptado, con la condición de medir en el teléfono de referencia.
+
+## Borrador (etiqueta `borrador-haiku`) - 2026-11-27
+
 ### Añadido
 - Núcleo: calificación derivada del trazo (Tabla 6), cola de sesión (HU-03), sesión con «otra vez» al final de la cola (HU-04, HU-07), fusión de repasos por identificador (ADR-0004, ADR-0007), avances (HU-09), búsqueda (HU-10) y respaldo con validación (HU-12).
 - Planificador FSRS-6 detrás de un puerto (ADR-0003, ADR-0010).

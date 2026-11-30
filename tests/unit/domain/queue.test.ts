@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from '../../../src/domain/card';
-import { buildQueue } from '../../../src/domain/queue';
+import { buildQueue, isDue } from '../../../src/domain/queue';
 
 // HU-03: primero las tarjetas vencidas, de la más atrasada a la más reciente;
 // después palabras nuevas hasta el límite que fija el ritmo.
 const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 const HOUR = 60 * 60 * 1000;
+// Fin del día local de NOW en UTC (el reloj sustituto vive en UTC).
+const DAY_END = Date.parse('2026-11-27T23:59:59.999Z');
 
 function card(wordId: string, dueMs: number): CardState {
   return {
@@ -25,7 +27,7 @@ function card(wordId: string, dueMs: number): CardState {
 describe('buildQueue', () => {
   it('pone las tarjetas vencidas primero, de la más atrasada a la más reciente', () => {
     const cards = [card('b', NOW - HOUR), card('a', NOW - 5 * HOUR), card('c', NOW - 2 * HOUR)];
-    const { items } = buildQueue({ cards, newWordIds: [], nowMs: NOW, newPerSession: 10 });
+    const { items } = buildQueue({ cards, newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 10 });
     expect(items.map((i) => i.wordId)).toEqual(['a', 'c', 'b']);
     expect(items.every((i) => i.kind === 'review')).toBe(true);
   });
@@ -36,6 +38,7 @@ describe('buildQueue', () => {
       cards,
       newWordIds: ['n1', 'n2', 'n3', 'n4'],
       nowMs: NOW,
+      dayEndMs: DAY_END,
       newPerSession: 2,
     });
     expect(items).toEqual([
@@ -47,25 +50,46 @@ describe('buildQueue', () => {
 
   it('el límite de palabras nuevas no recorta los repasos vencidos', () => {
     const cards = [card('a', NOW - 3 * HOUR), card('b', NOW - 2 * HOUR), card('c', NOW - HOUR)];
-    const { items } = buildQueue({ cards, newWordIds: ['n1'], nowMs: NOW, newPerSession: 0 });
+    const { items } = buildQueue({ cards, newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 0 });
     expect(items.map((i) => i.wordId)).toEqual(['a', 'b', 'c']);
   });
 
-  it('no incluye tarjetas que aún no vencen y devuelve el próximo vencimiento', () => {
-    const cards = [card('futura', NOW + 3 * HOUR), card('lejana', NOW + 9 * HOUR)];
-    const result = buildQueue({ cards, newWordIds: [], nowMs: NOW, newPerSession: 10 });
+  it('no incluye tarjetas que vencen otro día y devuelve el próximo vencimiento', () => {
+    const cards = [card('mañana', NOW + 14 * HOUR), card('lejana', NOW + 40 * HOUR)];
+    const result = buildQueue({ cards, newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 10 });
     expect(result.items).toEqual([]);
-    expect(result.nextDueMs).toBe(NOW + 3 * HOUR);
+    expect(result.nextDueMs).toBe(NOW + 14 * HOUR);
+  });
+
+  // RF-02: «presentar cada día las palabras vencidas». Los intervalos de FSRS en la etapa
+  // de repaso son de días: una tarjeta que vence esta tarde se presenta desde la mañana.
+  it('una tarjeta en repaso que vence más tarde hoy ya entra en la cola (cambio de día)', () => {
+    const cards = [card('esta-tarde', NOW + 5 * HOUR)];
+    const result = buildQueue({ cards, newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 10 });
+    expect(result.items).toEqual([{ wordId: 'esta-tarde', kind: 'review' }]);
+  });
+
+  it('una tarjeta en aprendizaje espera a su hora exacta: sus pasos son de minutos', () => {
+    const enAprendizaje: CardState = { ...card('paso', NOW + 10 * 60_000), stage: 'learning' };
+    const result = buildQueue({ cards: [enAprendizaje], newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 10 });
+    expect(result.items).toEqual([]);
+    expect(result.nextDueMs).toBe(NOW + 10 * 60_000);
+  });
+
+  it('isDue aplica la misma regla que la cola', () => {
+    expect(isDue(card('hoy', NOW + HOUR), NOW, DAY_END)).toBe(true);
+    expect(isDue(card('mañana', DAY_END + 1), NOW, DAY_END)).toBe(false);
+    expect(isDue({ ...card('re', NOW + HOUR), stage: 'relearning' }, NOW, DAY_END)).toBe(false);
   });
 
   it('no repite como nueva una palabra que ya tiene tarjeta', () => {
-    const cards = [card('ya', NOW + HOUR)];
-    const { items } = buildQueue({ cards, newWordIds: ['ya', 'n1'], nowMs: NOW, newPerSession: 5 });
+    const cards = [card('ya', DAY_END + HOUR)];
+    const { items } = buildQueue({ cards, newWordIds: ['ya', 'n1'], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 5 });
     expect(items).toEqual([{ wordId: 'n1', kind: 'new' }]);
   });
 
   it('sin nada pendiente ni palabras nuevas, la cola está vacía y no hay próximo repaso', () => {
-    const result = buildQueue({ cards: [], newWordIds: [], nowMs: NOW, newPerSession: 5 });
+    const result = buildQueue({ cards: [], newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerSession: 5 });
     expect(result).toEqual({ items: [], nextDueMs: null });
   });
 });

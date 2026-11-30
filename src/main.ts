@@ -1,7 +1,7 @@
 import { openProgressStore } from './adapters/storage/indexeddb-progress';
 import { createTsFsrsScheduler } from './adapters/scheduling/ts-fsrs-scheduler';
 import { catalogFromPackage, type PackageWordsFile } from './adapters/content/package-catalog';
-import { createCharacterLoader, type CharactersFile } from './adapters/writing/character-loader';
+import { createCharacterLoader, type CharactersFile } from './adapters/content/character-loader';
 import { startApp } from './ui/app';
 import { es } from './i18n/es';
 import './styles.css';
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
     startApp(root, {
       progress,
       scheduler: createTsFsrsScheduler(),
-      clock: { nowMs: () => Date.now() },
+      clock: { nowMs: () => Date.now(), utcOffsetMinutes: (ms) => -new Date(ms).getTimezoneOffset() },
       ids: { newId: () => crypto.randomUUID() },
       catalog: catalogFromPackage(words),
       characterData: loadCharacter,

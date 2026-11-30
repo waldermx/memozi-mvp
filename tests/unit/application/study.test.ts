@@ -22,7 +22,7 @@ function makeDeps(progress = new MemoryProgress()): StudyDeps & { progress: Memo
   return {
     progress,
     scheduler: createTsFsrsScheduler(),
-    clock: { nowMs: () => NOW },
+    clock: { nowMs: () => NOW, utcOffsetMinutes: () => 0 },
     ids: { newId: () => `rev-${String(++seq)}` },
     catalog: { words: () => words },
     deviceId: 'dispositivo-1',
@@ -56,6 +56,29 @@ describe('prepareSession', () => {
     await progress.saveSettings({ pace: 'relajado', theme: 'calma', dominantHand: 'derecha', textSize: 'normal' });
     const { session } = await prepareSession(makeDeps(progress));
     expect(session.queue.filter((i) => i.kind === 'new')).toHaveLength(4);
+  });
+});
+
+// Tabla 14: cambio de día y zona horaria con reloj sustituto; Tabla 15, criterio 3.
+describe('prepareSession en el cambio de día', () => {
+  const MEXICO = (): number => -360;
+  const mañana10 = Date.parse('2026-11-28T16:00:00.000Z'); // 10:00 del 28 en México
+  const card28: CardState = { ...dueCard, dueMs: mañana10 };
+
+  async function queueAt(isoUtc: string): Promise<string[]> {
+    const progress = new MemoryProgress();
+    await progress.putCard(card28);
+    const deps = { ...makeDeps(progress), clock: { nowMs: () => Date.parse(isoUtc), utcOffsetMinutes: MEXICO } };
+    const { session } = await prepareSession(deps);
+    return session.queue.filter((i) => i.kind === 'review').map((i) => i.wordId);
+  }
+
+  it('a las 23:59 del día anterior la tarjeta todavía no se presenta', async () => {
+    expect(await queueAt('2026-11-28T05:59:00.000Z')).toEqual([]);
+  });
+
+  it('a las 00:01 del día en que vence ya se presenta', async () => {
+    expect(await queueAt('2026-11-28T06:01:00.000Z')).toEqual(['听']);
   });
 });
 

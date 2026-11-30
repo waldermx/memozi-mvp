@@ -1,8 +1,9 @@
 import HanziWriter from 'hanzi-writer';
-import type { CharacterData } from './character-loader';
+import type { CharacterStrokes } from '../../application/ports';
 
 /**
- * Adaptador de Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
+ * Lienzo con Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
+ * Espec. §4.2, Figura 6: el lienzo es parte de la interfaz, no un adaptador de salida.
  * Cada etapa de aprendizaje (Figura 3) es una configuración de la misma librería.
  */
 
@@ -13,6 +14,16 @@ const STAGE_VIEW: Readonly<Record<Stage, { showCharacter: boolean; showOutline: 
   contorno: { showCharacter: false, showOutline: true },
   lienzo: { showCharacter: false, showOutline: false },
 };
+
+/**
+ * HU-14 y RNF-02: marca de rendimiento en el instante en que Hanzi Writer decide el resultado
+ * del trazo. La prueba de latencia la mide desde el pointerup; no sale del dispositivo (RNF-05).
+ */
+export const STROKE_RESULT_MARK = 'memozi:resultado-trazo';
+
+function markStrokeResult(): void {
+  performance.mark(STROKE_RESULT_MARK);
+}
 
 /** Pistas tras tres errores en el mismo trazo (HU-02). */
 export const HINT_AFTER_MISTAKES = 3;
@@ -34,7 +45,7 @@ export interface QuizHooks {
 }
 
 /** Monta un carácter en el contenedor y empieza el cuestionario de trazos. */
-export function startQuiz(container: HTMLElement, character: string, data: CharacterData, stage: Stage, hooks: QuizHooks): QuizHandle {
+export function startQuiz(container: HTMLElement, character: string, data: CharacterStrokes, stage: Stage, hooks: QuizHooks): QuizHandle {
   container.replaceChildren();
   const view = STAGE_VIEW[stage];
   const writer = HanziWriter.create(container, character, {
@@ -56,7 +67,9 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     void writer.quiz({
       showHintAfterMisses: HINT_AFTER_MISTAKES,
       highlightOnComplete: true,
+      onCorrectStroke: markStrokeResult,
       onMistake: (info) => {
+        markStrokeResult();
         if (info.mistakesOnStroke === HINT_AFTER_MISTAKES) {
           hints += 1;
         }
@@ -77,7 +90,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
 }
 
 /** Muestra un carácter estático y devuelve la función que reproduce el orden de sus trazos. */
-export function mountAnimated(container: HTMLElement, character: string, data: CharacterData): () => void {
+export function mountAnimated(container: HTMLElement, character: string, data: CharacterStrokes): () => void {
   container.replaceChildren();
   const writer = HanziWriter.create(container, character, {
     width: 160,

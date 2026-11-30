@@ -1,5 +1,7 @@
 # Bitácora del proyecto MemoZi MVP
 
+> **Nota del 2026-11-30.** Esta bitácora conserva el registro de la primera sesión, hasta la etiqueta `borrador-haiku`. Desde la auditoría por sprints, el estado vigente de cada requisito está en `docs/trazabilidad.md`, el proceso en `docs/proceso-spec-driven.md` y cada sprint en `docs/sprints/`. Donde esta bitácora diga «cumple» y la matriz diga otra cosa, manda la matriz: por ejemplo, HU-01 tiene lecciones provisionales en orden alfabético.
+
 Registro del proceso de principio a fin. Cada historia del backlog (Tabla 3 del diseño) tiene una entrada con lo que se hizo, los commits, las pruebas que la cubren, el requisito o criterio que cumple y su estado real. Los commits con `test(...)` son el paso en rojo de cada historia; el siguiente, `feat(...)` o `fix(...)`, es el paso en verde.
 
 ## Registro de sesión

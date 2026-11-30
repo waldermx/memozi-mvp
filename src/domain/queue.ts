@@ -17,6 +17,8 @@ export interface QueueInput {
   /** Palabras sin tarjeta, en orden de lección. */
   readonly newWordIds: readonly string[];
   readonly nowMs: number;
+  /** Último milisegundo del día local del estudiante (ver calendar.ts). */
+  readonly dayEndMs: number;
   /** Límite de palabras nuevas por sesión que fija el ritmo. */
   readonly newPerSession: number;
 }
@@ -27,11 +29,21 @@ export interface QueueResult {
   readonly nextDueMs: number | null;
 }
 
+/**
+ * ¿La tarjeta toca hoy? ADR-0017; Espec. RF-02: «presentar cada día las palabras vencidas». En la etapa
+ * de repaso, FSRS programa en días, así que la tarjeta vence durante todo su día local (una que
+ * vence a las 15:00 se presenta desde la mañana). En aprendizaje y reaprendizaje los pasos son
+ * de minutos y se respeta la hora exacta.
+ */
+export function isDue(card: CardState, nowMs: number, dayEndMs: number): boolean {
+  return card.stage === 'review' ? card.dueMs <= dayEndMs : card.dueMs <= nowMs;
+}
+
 export function buildQueue(input: QueueInput): QueueResult {
-  const { cards, newWordIds, nowMs, newPerSession } = input;
+  const { cards, newWordIds, nowMs, dayEndMs, newPerSession } = input;
 
   const due = cards
-    .filter((c) => c.dueMs <= nowMs)
+    .filter((c) => isDue(c, nowMs, dayEndMs))
     .sort((a, b) => a.dueMs - b.dueMs)
     .map<QueueItem>((c) => ({ wordId: c.wordId, kind: 'review' }));
 
@@ -41,7 +53,7 @@ export function buildQueue(input: QueueInput): QueueResult {
     .slice(0, Math.max(0, newPerSession))
     .map<QueueItem>((id) => ({ wordId: id, kind: 'new' }));
 
-  const futureDues = cards.map((c) => c.dueMs).filter((d) => d > nowMs);
+  const futureDues = cards.filter((c) => !isDue(c, nowMs, dayEndMs)).map((c) => c.dueMs);
   const nextDueMs = futureDues.length === 0 ? null : Math.min(...futureDues);
 
   return { items: [...due, ...newItems], nextDueMs };
