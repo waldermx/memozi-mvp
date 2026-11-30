@@ -29,4 +29,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0021](0021-ayudas-del-lienzo.md) | Ayudas del lienzo: presentación, deshacer y ver trazos | Propuesta |
 | [0022](0022-mensajes-como-toast-fijo.md) | Mensajes como toast fijo, fuera del flujo de la pantalla | Propuesta |
 | [0023](0023-calificacion-con-pista-y-diccionario.md) | Calificación en tres niveles: pocos errores o una pista dan «difícil»; varios errores o el diccionario, «otra vez» | Aceptada |
-| [0024](0024-cola-intercalada-por-etapas.md) | Cola intercalada: cada etapa es un turno | Aceptada |
+| [0024](0024-cola-intercalada-por-etapas.md) | Cola intercalada: cada etapa es un turno | Propuesta |
