@@ -26,7 +26,8 @@ export default defineConfig({
     { name: 'firefox-escritorio', use: { ...devices['Desktop Firefox'] }, retries: 1 },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port ${String(PORT)} --strictPort`,
+    // ADR-0030: la «versión nueva» del service worker para actualizacion.spec.ts.
+    command: `npm run build && node scripts/e2e/version-nueva.mjs && npx vite preview --port ${String(PORT)} --strictPort`,
     url: `http://localhost:${String(PORT)}`,
     reuseExistingServer: process.env.CI === undefined,
     timeout: 180_000,
