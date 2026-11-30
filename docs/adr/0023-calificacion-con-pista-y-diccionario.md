@@ -50,5 +50,5 @@ Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse
   - Anexo B, HU-04.
   - Anexo C, ADR-05.
 - El resumen de sesión cuenta «aciertos a la primera» solo con «bien». Una palabra con pista o con algún error no es acierto a la primera.
-- El dominio necesita los errores por carácter, no solo la suma. `word-outcome` ya los recibe por carácter.
+- `word-outcome` recibe un resultado por carácter, pero `TraceOutcome` solo guarda la suma de errores. Habrá que pasar también el máximo por posición. En 爸爸 cada 爸 cuenta aparte, aunque `errorsByChar` los sume para el registro (Tabla 9).
 - Una palabra nueva con «difícil» pasa a repaso con un intervalo corto, en vez de repetirse en la sesión. Habrá que ver con datos de uso si conviene subir o bajar el umbral.
