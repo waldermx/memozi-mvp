@@ -46,7 +46,7 @@ export const es = {
   },
   lecciones: {
     titulo: 'Lecciones',
-    leccion: 'Lección {n}',
+    leccion: 'HSK {nivel} · Lección {n}',
     volver: 'Volver al inicio',
   },
   errores: {
@@ -62,7 +62,7 @@ export const es = {
   },
   avances: {
     titulo: 'Avances',
-    total: 'Palabras en HSK 1: {n}',
+    total: 'Palabras de HSK 1 a 3: {n}',
     aprendidas: 'Aprendidas: {n}',
     porRepasar: 'Por repasar: {n}',
     nuevas: 'Nuevas: {n}',

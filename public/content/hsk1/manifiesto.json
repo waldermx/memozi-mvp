@@ -1,7 +1,7 @@
 {
   "name": "memozi-hsk1",
   "schema": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "level": "HSK1",
   "files": [
     "palabras.json",
@@ -28,6 +28,26 @@
       "name": "Make Me a Hanzi: texto de licencias (commit bddc96d)",
       "license": "Ver el texto",
       "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 1 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "957709a39fcdddd8ef02adc438f2f47113548cf31421dbe986edae165973e295"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 2 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "f9c5203307fa1553e48a316c9a7bf4c285962244148a3756c57390203c0d95d0"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 3 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "7227715922a7b7c2bcaea4b904bc4e09d7683e9ff2290fb842d75dd422563e75"
+    },
+    {
+      "name": "complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)",
+      "license": "MIT",
+      "sha256": "bc66c3799c6e6bc4c7671e6224baf00fad0ea735fe7aed429279de0a17d0d1d8"
     }
   ]
 }

@@ -2,6 +2,7 @@ import { prepareSession, recordWordOutcome, type StudyDeps } from '../applicatio
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
 import { stagesFrom, startingStage, type HelpStage } from '../domain/help-stage';
+import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
@@ -108,15 +109,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   function showDiccionario(): void {
-    const byLesson = new Map<number, ContentWord[]>();
-    for (const w of wordsById.values()) {
-      const list = byLesson.get(w.lesson) ?? [];
-      list.push(w);
-      byLesson.set(w.lesson, list);
-    }
-    const lessons = [...byLesson.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([number, words]) => ({ number, words: words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })) }));
+    // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
+    const lessons = groupByLesson([...wordsById.values()]).map((group) => ({
+      level: group.level,
+      number: group.lesson,
+      words: group.words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })),
+    }));
     screen(
       dictionaryView({
         lessons,

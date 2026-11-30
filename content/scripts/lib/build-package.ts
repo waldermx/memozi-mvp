@@ -3,12 +3,13 @@ import type { DictionaryEntry, GraphicsEntry } from './makemeahanzi';
 import { toneNumbered } from './pinyin';
 
 /**
- * Arma el paquete de contenido HSK 1 (ADR-0006). Función pura: recibe las fuentes
+ * Arma el paquete de contenido de un nivel HSK (ADR-0006, RF-15). Función pura: recibe las fuentes
  * ya leídas y devuelve el paquete más la lista de errores. Si hay errores, el
  * script de generación no escribe nada.
  */
 
 export const DEFINITION_SOURCE = 'Traducción propia a partir de CC-CEDICT (CC BY-SA 4.0)';
+export const DRAFT_DEFINITION_SOURCE = 'Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor';
 
 export interface BuildInput {
   readonly psv: string;
@@ -26,6 +27,8 @@ export interface BuildInput {
 }
 
 export type HskLevel = 1 | 2 | 3;
+
+const LEVEL_NAMES = { 1: 'HSK1', 2: 'HSK2', 3: 'HSK3' } as const;
 
 export interface PackageWord {
   readonly id: string;
@@ -89,17 +92,78 @@ function sameReading(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((syllable, i) => syllable === b[i]);
 }
 
+/** La tabla curada debe coincidir con la lista de referencia del nivel: ni faltan ni sobran palabras. */
+function checkAgainstList(rows: readonly ParsedLine[], expected: readonly string[] | undefined): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (seen.has(row.simplified)) {
+      errors.push(`${row.simplified}: palabra repetida en la tabla`);
+    }
+    seen.add(row.simplified);
+  }
+  if (expected === undefined) {
+    return errors;
+  }
+  const listed = new Set(expected);
+  for (const id of expected) {
+    if (!seen.has(id)) {
+      errors.push(`${id}: falta en la tabla (está en la lista de referencia)`);
+    }
+  }
+  for (const id of seen) {
+    if (!listed.has(id)) {
+      errors.push(`${id}: no está en la lista de referencia del nivel`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * ¿Se puede partir la frase en entradas de CC-CEDICT (de dos o más caracteres o sueltas) cuyas
+ * lecturas, en orden, dan la lectura de la tabla? Búsqueda exhaustiva: las frases son cortas.
+ */
+function readsAsPhrase(cedict: CedictIndex, chars: readonly string[], reading: readonly string[]): boolean {
+  if (chars.length < 2) {
+    return false;
+  }
+  const solve = (from: number, syllable: number, whole: boolean): boolean => {
+    if (from === chars.length) {
+      return syllable === reading.length;
+    }
+    for (let to = chars.length; to > from; to -= 1) {
+      if (whole && from === 0 && to === chars.length) {
+        continue;
+      }
+      const part = chars.slice(from, to).join('');
+      const length = to - from;
+      const expected = reading.slice(syllable, syllable + length);
+      if (cedict.get(part)?.some((entry) => sameReading(entry, expected)) === true && solve(to, syllable + length, whole)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  return solve(0, 0, true);
+}
+
 export function buildPackage(input: BuildInput): ContentPackage {
-  const { rows, errors } = parsePsv(input.psv);
+  const parsed = parsePsv(input.psv);
+  const rows = parsed.rows;
+  const errors = [...parsed.errors, ...checkAgainstList(rows, input.expectedWordIds)];
   const characters: Record<string, PackageCharacter> = {};
   const words: PackageWord[] = [];
 
   for (const row of rows) {
     const reading = toneNumbered(row.pinyin);
     const entries = input.cedict.get(row.simplified);
-    if (entries === undefined) {
+    if (entries?.some((entry) => sameReading(entry, reading)) === true) {
+      // La palabra está en CC-CEDICT con la misma lectura.
+    } else if (readsAsPhrase(input.cedict, graphemes(row.simplified), reading)) {
+      // Frase que CC-CEDICT no registra completa (打篮球): se valida por partes.
+    } else if (entries === undefined) {
       errors.push(`${row.simplified}: no está en CC-CEDICT`);
-    } else if (!entries.some((entry) => sameReading(entry, reading))) {
+    } else {
       errors.push(`${row.simplified}: el pinyin «${row.pinyin}» no coincide con CC-CEDICT`);
     }
     if (row.es === '') {
@@ -126,8 +190,9 @@ export function buildPackage(input: BuildInput): ContentPackage {
       lesson: Math.floor((row.number - 1) / input.lessonSize) + 1,
       simplified: row.simplified,
       pinyin: row.pinyin,
-      hsk: 1,
-      definitions: { es: { text: row.es, source: DEFINITION_SOURCE } },
+      hsk: input.level,
+      // Tabla 9, Definición: idioma, texto y fuente.
+      definitions: { es: { text: row.es, source: input.definitionSource } },
       characters: chars,
     });
   }
@@ -142,5 +207,5 @@ export function buildPackage(input: BuildInput): ContentPackage {
     .sort(([a], [b]) => a - b)
     .map(([number, wordIds]) => ({ number, wordIds }));
 
-  return { schema: 1, version: input.version, level: 'HSK1', words, lessons, characters, errors };
+  return { schema: 1, version: input.version, level: LEVEL_NAMES[input.level], words, lessons, characters, errors };
 }

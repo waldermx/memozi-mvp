@@ -214,7 +214,7 @@ export function bienvenidaView(p: { paso: 1 | 2 | 3; onSiguiente: () => void; on
 
 /** Diccionario: búsqueda y lecciones. Los resultados se pintan con resultadosDe(). */
 export function dictionaryView(p: {
-  lessons: readonly { number: number; words: readonly { id: string; simplified: string; pinyin: string; definition: string }[] }[];
+  lessons: readonly { level: number; number: number; words: readonly { id: string; simplified: string; pinyin: string; definition: string }[] }[];
   resultadosDe: (query: string) => HTMLElement[];
   onAbrir: (id: string) => void;
 }): HTMLElement {
@@ -228,7 +228,12 @@ export function dictionaryView(p: {
       ),
     );
   const contenidoLecciones = p.lessons.map((lesson) =>
-    h('details', { open: lesson.number === 1 }, h('summary', {}, format(es.lecciones.leccion, { n: lesson.number })), lista(lesson.words)),
+    h(
+      'details',
+      { open: lesson.level === 1 && lesson.number === 1 },
+      h('summary', {}, format(es.lecciones.leccion, { nivel: lesson.level, n: lesson.number })),
+      lista(lesson.words),
+    ),
   );
   const bloqueLecciones = h('div', { class: 'lecciones' }, ...contenidoLecciones);
   return h(

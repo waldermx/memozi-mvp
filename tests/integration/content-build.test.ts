@@ -143,3 +143,19 @@ describe('buildPackage por nivel (RF-15)', () => {
   });
 });
 
+// HSK 2 incluye frases (打篮球) que CC-CEDICT no registra completas. Se aceptan si se pueden
+// partir en entradas de CC-CEDICT cuyas lecturas, en orden, dan el pinyin de la tabla.
+describe('validación de frases contra CC-CEDICT', () => {
+  const cedict = parseCedict(['打 打 [da3] /to hit/', '篮球 篮球 [lan2 qiu2] /basketball/', '篮 篮 [lan2] /basket/'].join('\n'));
+  const graphics = parseGraphics(['打', '篮', '球'].map((c) => JSON.stringify({ character: c, strokes: ['M 1 1 Z'], medians: [[[1, 1]]] })).join('\n'));
+  const base = { cedict, graphics, dictionary: parseDictionary(''), lessonSize: 10, version: '1', level: 2 as const, definitionSource: 'B' };
+
+  it('acepta una frase formada por entradas con el mismo pinyin', () => {
+    expect(buildPackage({ ...base, psv: '1|打篮球|dǎ lán qiú|jugar baloncesto' }).errors).toEqual([]);
+  });
+
+  it('rechaza la frase si el pinyin no coincide con ninguna partición', () => {
+    expect(buildPackage({ ...base, psv: '1|打篮球|dà lán qiú|jugar baloncesto' }).errors.join('\n')).toMatch(/打篮球.*CC-CEDICT/);
+  });
+});
+
