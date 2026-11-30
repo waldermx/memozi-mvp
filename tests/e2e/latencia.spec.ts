@@ -1,42 +1,97 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { dibujarCaracter, medianasDe, sembrarUnRepaso, abrirInicio } from './helpers';
 
-// HU-14 y RNF-02: medición del retraso entre el fin de un trazo y su resultado en pantalla.
-// Se mide en el navegador de la prueba; no sustituye la medición en el teléfono de referencia.
-test('mide la latencia del trazo en el navegador de prueba', async ({ page }, testInfo) => {
-  await abrirInicio(page);
-  await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
-  await sembrarUnRepaso(page, '八');
-  await page.reload();
-  await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  await expect(page.locator('.lienzo')).toBeVisible();
+// HU-14: «Existe una medición documentada del tiempo entre el fin del trazo y su resultado».
+// RNF-02: resultado del trazo en 100 ms o menos en el teléfono de gama baja de referencia.
+//
+// Método: el lienzo marca performance.mark('memozi:resultado-trazo') cuando Hanzi Writer decide
+// si el trazo es correcto o un error. La prueba toma el timeStamp del pointerup (la hora del
+// evento de entrada) y espera el siguiente fotograma después de la marca, cuando el resultado
+// ya está listo para pintarse. En Chromium se repite con la CPU frenada 4 y 6 veces, como
+// aproximación a un teléfono de gama baja hasta medir en el dispositivo físico (Tabla 14).
 
-  await page.evaluate(() => {
-    const w = window as unknown as { __up: number | null; __lat: number[] };
-    w.__up = null;
-    w.__lat = [];
-    window.addEventListener('pointerup', () => {
-      w.__up = performance.now();
-    }, true);
-    const lienzo = document.querySelector('.lienzo');
-    if (lienzo === null) {
-      return;
-    }
-    new MutationObserver(() => {
-      if (w.__up !== null) {
-        w.__lat.push(performance.now() - w.__up);
-        w.__up = null;
+const MARCA = 'memozi:resultado-trazo';
+const CARACTER = '八';
+const RONDAS = 3;
+
+interface Medicion {
+  readonly decision: number[];
+  readonly fotograma: number[];
+}
+
+function percentil(valores: readonly number[], p: number): number {
+  const ordenados = [...valores].sort((a, b) => a - b);
+  return ordenados[Math.min(ordenados.length - 1, Math.floor(p * ordenados.length))] ?? Number.NaN;
+}
+
+async function instrumentar(page: Page): Promise<void> {
+  await page.evaluate((marca) => {
+    const w = window as unknown as { __mz: { up: number | null; decision: number[]; fotograma: number[] } };
+    w.__mz = { up: null, decision: [], fotograma: [] };
+    window.addEventListener('pointerup', (e) => { w.__mz.up = e.timeStamp; }, true);
+    new PerformanceObserver((lista) => {
+      for (const entrada of lista.getEntries()) {
+        const up = w.__mz.up;
+        if (entrada.name !== marca || up === null) {
+          continue;
+        }
+        w.__mz.up = null;
+        w.__mz.decision.push(entrada.startTime - up);
+        requestAnimationFrame(() => { w.__mz.fotograma.push(performance.now() - up); });
       }
-    }).observe(lienzo, { childList: true, subtree: true, attributes: true });
-  });
+    }).observe({ type: 'mark' });
+  }, MARCA);
+}
 
-  await dibujarCaracter(page, page.locator('.lienzo'), await medianasDe(page, '八'));
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
+async function medir(page: Page): Promise<Medicion & { trazos: number }> {
+  let trazos = 0;
+  for (let ronda = 0; ronda < RONDAS; ronda++) {
+    await abrirInicio(page);
+    const medianas = await medianasDe(page, CARACTER);
+    trazos += medianas.length;
+    await sembrarUnRepaso(page, CARACTER);
+    await page.reload();
+    await page.getByRole('button', { name: 'Empezar sesión' }).click();
+    await expect(page.locator('.lienzo svg')).toBeVisible();
+    await instrumentar(page);
+    await dibujarCaracter(page, page.locator('.lienzo'), medianas);
+    await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 30_000 });
+    const parcial = await page.evaluate(() => (window as unknown as { __mz: Medicion }).__mz);
+    acumulado.decision.push(...parcial.decision);
+    acumulado.fotograma.push(...parcial.fotograma);
+  }
+  return { ...acumulado, trazos };
+}
 
-  const latencias = await page.evaluate(() => (window as unknown as { __lat: number[] }).__lat);
-  const ordenadas = [...latencias].sort((a, b) => a - b);
-  const mediana = ordenadas[Math.floor(ordenadas.length / 2)] ?? Number.NaN;
-  testInfo.annotations.push({ type: 'latencia-mediana-ms', description: mediana.toFixed(1) });
-  console.log(`latencia del trazo (${testInfo.project.name}): mediana ${mediana.toFixed(1)} ms sobre ${String(latencias.length)} trazos`);
-  expect(latencias.length).toBeGreaterThan(0);
+let acumulado: { decision: number[]; fotograma: number[] } = { decision: [], fotograma: [] };
+
+function informar(testInfo: { project: { name: string }; annotations: { type: string; description?: string }[] }, cpu: number, m: Medicion): void {
+  const linea = `latencia del trazo · ${testInfo.project.name} · CPU ×${String(cpu)} · ${String(m.fotograma.length)} trazos · ` +
+    `decisión p50 ${percentil(m.decision, 0.5).toFixed(1)} ms, p95 ${percentil(m.decision, 0.95).toFixed(1)} ms · ` +
+    `fotograma p50 ${percentil(m.fotograma, 0.5).toFixed(1)} ms, p95 ${percentil(m.fotograma, 0.95).toFixed(1)} ms`;
+  testInfo.annotations.push({ type: 'latencia', description: linea });
+  console.log(linea);
+}
+
+test.beforeEach(() => {
+  acumulado = { decision: [], fotograma: [] };
 });
+
+test('HU-14: mide la latencia del trazo sin freno de CPU', async ({ page }, testInfo) => {
+  const m = await medir(page);
+  informar(testInfo, 1, m);
+  // Un trazo por cada línea media del carácter y ronda: cada uno produjo su resultado.
+  expect(m.fotograma.length).toBe(m.trazos);
+  expect(percentil(m.fotograma, 0.95)).toBeLessThanOrEqual(100);
+});
+
+for (const cpu of [4, 6]) {
+  test(`HU-14: mide la latencia del trazo con la CPU frenada ×${String(cpu)}`, async ({ page, browserName }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'El freno de CPU solo existe en Chromium (CDP)');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+    const m = await medir(page);
+    informar(testInfo, cpu, m);
+    expect(m.fotograma.length).toBe(m.trazos);
+  });
+}
