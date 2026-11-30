@@ -31,3 +31,8 @@ export function newWordOrder(words: readonly { readonly id: string; readonly lev
     .sort((a, b) => rank(a.w.level) - rank(b.w.level) || a.w.lesson - b.w.lesson || a.i - b.i)
     .map(({ w }) => w.id);
 }
+
+/** Esqueleto (sprint 5, rojo): ADR-0032. */
+export function prioritize(order: readonly string[], _first: readonly string[]): string[] {
+  return [...order];
+}

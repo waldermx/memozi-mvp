@@ -125,6 +125,24 @@ describe('prepareSession con el nivel y la ayuda elegidos (ADR-0028)', () => {
   });
 });
 
+// Tabla 7 y ADR-0032: una palabra agregada desde la ficha es la primera nueva de la siguiente sesión.
+describe('prepareSession con palabras agregadas (ADR-0032)', () => {
+  it('pone primero las agregadas que todavía no se empezaron', async () => {
+    const progress = new MemoryProgress();
+    await progress.setMeta('agregadas', JSON.stringify(['听', '八']));
+    await progress.putCard({ ...dueCard, wordId: '八', dueMs: NOW + 48 * HOUR });
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(session.queue.map((i) => i.wordId)).toEqual(['听', '爱', '爸爸']);
+  });
+
+  it('una lista dañada en meta se ignora', async () => {
+    const progress = new MemoryProgress();
+    await progress.setMeta('agregadas', '{no es json');
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(session.queue.map((i) => i.wordId)).toEqual(['爱', '八', '爸爸', '听']);
+  });
+});
+
 // Tabla 14: cambio de día y zona horaria con reloj sustituto; Tabla 15, criterio 3.
 describe('prepareSession en el cambio de día', () => {
   const MEXICO = (): number => -360;

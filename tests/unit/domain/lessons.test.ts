@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByLesson, newWordOrder } from '../../../src/domain/lessons';
+import { groupByLesson, newWordOrder, prioritize } from '../../../src/domain/lessons';
 
 // HU-01 y Tabla 15, criterio 2: «Muestra las palabras organizadas en lecciones» (prueba unitaria
 // de la agrupación). Las lecciones se numeran dentro de cada nivel (RF-15).
@@ -39,5 +39,16 @@ describe('orden de las palabras nuevas por nivel (ADR-0028)', () => {
 
   it('conserva el orden de lección dentro de cada nivel aunque el catálogo venga desordenado', () => {
     expect(newWordOrder([w('b2', 2, 2), w('a1', 1, 1), w('b1', 2, 1)], 2)).toEqual(['b1', 'b2', 'a1']);
+  });
+});
+
+// Tabla 7 y ADR-0032: «agregar a mi estudio» pone la palabra al frente de las nuevas.
+describe('palabras agregadas a mi estudio (ADR-0032)', () => {
+  it('pasan al frente, en el orden en que se agregaron', () => {
+    expect(prioritize(['a', 'b', 'c', 'd'], ['d', 'b'])).toEqual(['d', 'b', 'a', 'c']);
+  });
+
+  it('ignora las que ya no están entre las nuevas', () => {
+    expect(prioritize(['a', 'b'], ['x', 'b'])).toEqual(['b', 'a']);
   });
 });

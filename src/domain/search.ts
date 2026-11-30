@@ -29,3 +29,8 @@ export function matchesQuery(word: Searchable, query: string): boolean {
   const q = normalizeForSearch(trimmed);
   return normalizeForSearch(word.pinyin).includes(q) || normalizeForSearch(word.definition).includes(q);
 }
+
+/** Esqueleto (sprint 5, rojo): ADR-0032. */
+export function searchRank(_word: Searchable, _query: string): number {
+  return 0;
+}
