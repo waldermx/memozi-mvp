@@ -1,6 +1,6 @@
 import { es } from '../i18n/es';
 import { format, plural } from '../i18n/format';
-import { aviso, barraProgreso, boton, casilla, icono, tarjeta, type EstadoPalabra } from './componentes';
+import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoOpciones, icono, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -255,64 +255,187 @@ export function avancesView(d: AvancesDatos): HTMLElement {
   );
 }
 
-export function cuentaView(p: { onAjustes: () => void; onRespaldo: () => void }): HTMLElement {
-  return h(
-    'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-cuenta' },
-    h('h1', { id: 'titulo-cuenta' }, es.cuenta.titulo),
-    h('p', {}, es.cuenta.sinCuenta),
-    h('button', { type: 'button', onclick: p.onAjustes }, es.cuenta.ajustes),
-    h('button', { type: 'button', onclick: p.onRespaldo }, es.cuenta.respaldo),
-  );
-}
-
-export function ajustesView(p: {
-  ritmo: string;
-  tema: string;
-  modo: string;
-  tamano: string;
-  onCambio: (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', valor: string) => void;
-}): HTMLElement {
-  const opciones = (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', actual: string, lista: readonly [string, string][]): HTMLElement =>
-    h(
-      'fieldset',
-      {},
-      h('legend', {}, { ritmo: es.ajustes.ritmo, tema: es.ajustes.tema, modo: es.ajustes.modo, tamano: es.ajustes.tamano }[campo]),
-      ...lista.map(([valor, texto]) =>
-        h(
-          'label',
-          { class: 'opcion' },
-          h('input', { type: 'radio', name: campo, value: valor, checked: actual === valor, onchange: () => { p.onCambio(campo, valor); } }),
-          ' ',
-          texto,
-        ),
-      ),
-    );
-  return h(
-    'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-ajustes' },
-    h('h1', { id: 'titulo-ajustes' }, es.ajustes.titulo),
-    opciones('ritmo', p.ritmo, [['relajado', es.ajustes.relajado], ['estandar', es.ajustes.estandar], ['intensivo', es.ajustes.intensivo]]),
-    opciones('tema', p.tema, [['calma', es.ajustes.calma], ['pop', es.ajustes.pop], ['te', es.ajustes.te]]),
-    opciones('modo', p.modo, [['claro', es.ajustes.claro], ['oscuro', es.ajustes.oscuro], ['sistema', es.ajustes.sistema]]),
-    opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
-  );
-}
-
-export function respaldoView(p: {
-  avisoAntiguo: boolean;
+/**
+ * Penpot «Cuenta» (Figura 1: los ajustes y el respaldo están dentro de la cuenta). HU-08: sin nombre ni
+ * datos personales; la versión gratuita no tiene cuenta. El respaldo (RF-14) está en la propia pantalla.
+ */
+export function cuentaView(p: {
+  avisoRespaldo: boolean;
   onExportar: () => void;
   onImportar: (archivo: File) => void;
+  onAjustes: () => void;
+  onAcerca: () => void;
 }): HTMLElement {
+  const archivo = h('input', {
+    type: 'file',
+    accept: 'application/json,.json',
+    class: 'mz-boton-archivo__entrada',
+    onchange: (ev: Event) => {
+      const f = (ev.target as HTMLInputElement).files?.[0];
+      if (f !== undefined) {
+        p.onImportar(f);
+      }
+    },
+  });
   return h(
     'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-respaldo' },
-    h('h1', { id: 'titulo-respaldo' }, es.respaldo.titulo),
-    h('p', {}, es.respaldo.descripcion),
-    // Penpot «Aviso y banner»: el recordatorio de respaldo es permanente, no un mensaje (ADR-0022).
-    p.avisoAntiguo ? aviso(es.respaldo.aviso) : null,
-    h('button', { type: 'button', class: 'primario', onclick: p.onExportar }, es.respaldo.exportar),
-    h('label', { class: 'boton-archivo' }, es.respaldo.importar, h('input', { type: 'file', accept: 'application/json,.json', onchange: (ev: Event) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f !== undefined) { p.onImportar(f); } } })),
+    { class: 'mz-pantalla mz-cuenta', 'aria-labelledby': 'titulo-cuenta' },
+    h('h1', { id: 'titulo-cuenta', class: 'mz-t-titulo-de-panel' }, es.cuenta.titulo),
+    tarjeta(
+      { acento: true },
+      h(
+        'div',
+        { class: 'mz-perfil' },
+        h('span', { class: 'mz-perfil__avatar' }, icono('user')),
+        h('div', {}, h('p', { class: 'mz-perfil__nombre' }, es.cuenta.perfil), h('p', { class: 'mz-perfil__detalle' }, es.cuenta.perfilDetalle)),
+      ),
+    ),
+    tarjeta(
+      { rotulo: es.cuenta.respaldo, region: true },
+      h('p', { class: 'mz-t-cuerpo' }, es.cuenta.respaldoTexto),
+      // Penpot «Aviso y banner»: el recordatorio de respaldo es permanente, no un mensaje (ADR-0022).
+      p.avisoRespaldo ? aviso(es.respaldo.aviso) : null,
+      h(
+        'div',
+        { class: 'mz-acciones' },
+        boton({ texto: es.cuenta.exportar, variante: 'secundario', onClick: p.onExportar }),
+        h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.cuenta.importar, archivo),
+      ),
+    ),
+    tarjeta(
+      { rotulo: es.cuenta.plan },
+      h('p', { class: 'mz-plan' }, h('span', { class: 'mz-plan__nombre' }, es.cuenta.gratis), h('span', { class: 'mz-plan__proximo' }, es.cuenta.pro)),
+    ),
+    fila({ icono: 'set', titulo: es.cuenta.ajustes, detalle: es.cuenta.ajustesDetalle, onClick: p.onAjustes }),
+    fila({ icono: 'dict', titulo: es.cuenta.acerca, detalle: es.cuenta.acercaDetalle, onClick: p.onAcerca }),
+  );
+}
+
+export interface AjustesValores {
+  readonly theme: string;
+  readonly mode: string;
+  readonly textSize: string;
+  readonly initialHelp: string;
+  readonly newWordsLevel: number;
+  readonly pace: string;
+  readonly audio: boolean;
+  readonly reduceMotion: boolean;
+}
+
+type CampoAjuste = keyof AjustesValores;
+
+/** El carácter 永 como lo muestra cada etapa de ayuda (Penpot «Práctica · nivel de ayuda»). */
+function yong(etapa: string): HTMLElement {
+  return h('span', { class: `mz-yong mz-yong--${etapa}`, 'aria-hidden': 'true', lang: 'zh-Hans' }, etapa === 'lienzo' ? '' : '永');
+}
+
+function puntos(n: number): HTMLElement {
+  return h('span', { class: 'mz-ritmo', 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => h('span', { class: 'mz-ritmo__punto' })));
+}
+
+/**
+ * Penpot «Ajustes» (HU-11, RF-13, Tabla 7; ADR-0028): apariencia (tema, modo y tamaño del texto),
+ * nivel de ayuda, nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se
+ * guarda al instante; restablecer pide confirmación.
+ */
+export function ajustesView(p: {
+  valores: AjustesValores;
+  /** Penpot pone el ritmo en «caracteres nuevos al día»: 5, 10 y 15 (ADR-0028). */
+  porDia: Readonly<Record<string, number>>;
+  audioDisponible: boolean;
+  onCambio: (campo: CampoAjuste, valor: string | number | boolean) => void;
+  onRestablecer: () => void;
+  onVolver: () => void;
+}): HTMLElement {
+  const v = p.valores;
+  const grupo = (campo: CampoAjuste, leyenda: string, forma: 'tarjeta' | 'pildora', opciones: readonly Opcion[], oculta = false): HTMLElement =>
+    grupoOpciones({
+      leyenda,
+      leyendaOculta: oculta,
+      forma,
+      opciones,
+      elegida: String(v[campo]),
+      onCambio: (valor) => { p.onCambio(campo, campo === 'newWordsLevel' ? Number(valor) : valor); },
+    });
+  const muestra = (id: string): HTMLElement =>
+    h('span', { class: `mz-muestra mz-muestra--${id}`, 'aria-hidden': 'true' }, h('span', {}), h('span', {}), h('span', {}));
+  return h(
+    'section',
+    { class: 'mz-pantalla mz-ajustes', 'aria-labelledby': 'titulo-ajustes' },
+    barraTitulo({ titulo: es.ajustes.titulo, etiquetaVolver: es.ajustes.volver, onVolver: p.onVolver }),
+    h(
+      'div',
+      { class: 'mz-ajustes__cuerpo' },
+      tarjeta(
+        { rotulo: es.ajustes.apariencia },
+        grupo('theme', es.ajustes.tema, 'tarjeta', [
+          { valor: 'calma', texto: es.ajustes.calma, visual: muestra('calma') },
+          { valor: 'pop', texto: es.ajustes.pop, visual: muestra('pop') },
+          { valor: 'te', texto: es.ajustes.te, visual: muestra('te') },
+        ], true),
+        grupo('mode', es.ajustes.modo, 'pildora', [
+          { valor: 'claro', texto: es.ajustes.claro },
+          { valor: 'oscuro', texto: es.ajustes.oscuro },
+          { valor: 'sistema', texto: es.ajustes.sistema },
+        ], true),
+        grupo('textSize', es.ajustes.tamano, 'pildora', [
+          { valor: 'normal', texto: es.ajustes.normal },
+          { valor: 'grande', texto: es.ajustes.grande },
+          { valor: 'muy-grande', texto: es.ajustes.muyGrande },
+        ]),
+      ),
+      tarjeta(
+        { rotulo: es.ajustes.ayuda },
+        grupo('initialHelp', es.ajustes.ayuda, 'tarjeta', [
+          { valor: 'guia', texto: es.ajustes.guia, visual: yong('guia') },
+          { valor: 'contorno', texto: es.ajustes.contorno, visual: yong('contorno') },
+          { valor: 'lienzo', texto: es.ajustes.enBlanco, visual: yong('lienzo') },
+        ], true),
+      ),
+      tarjeta(
+        { rotulo: es.ajustes.nivel },
+        grupo('newWordsLevel', es.ajustes.nivel, 'tarjeta', [1, 2, 3].map((n) => ({
+          valor: String(n),
+          texto: format(es.ajustes.nivelHsk, { n }),
+          visual: h('span', { class: 'mz-numeral', 'aria-hidden': 'true' }, String(n)),
+        })), true),
+      ),
+      tarjeta(
+        { rotulo: es.ajustes.ritmo },
+        grupo('pace', es.ajustes.ritmo, 'tarjeta', [
+          { valor: 'relajado', texto: es.ajustes.relajado, detalle: format(es.ajustes.alDia, { n: p.porDia['relajado'] ?? 0 }), visual: puntos(3) },
+          { valor: 'estandar', texto: es.ajustes.sugerido, detalle: format(es.ajustes.alDia, { n: p.porDia['estandar'] ?? 0 }), visual: puntos(5) },
+          { valor: 'intensivo', texto: es.ajustes.intensivo, detalle: format(es.ajustes.alDia, { n: p.porDia['intensivo'] ?? 0 }), visual: puntos(8) },
+        ], true),
+      ),
+      // HU-18 y ADR-0029: el interruptor solo existe si hay una voz local en chino.
+      p.audioDisponible ? tarjeta({}, interruptor({ texto: es.ajustes.audio, activo: v.audio, onCambio: (a) => { p.onCambio('audio', a); } })) : null,
+      tarjeta({}, interruptor({ texto: es.ajustes.reducirMovimiento, activo: v.reduceMotion, onCambio: (a) => { p.onCambio('reduceMotion', a); } })),
+      boton({ texto: es.ajustes.restablecer, variante: 'secundario', onClick: p.onRestablecer }),
+    ),
+  );
+}
+
+/** «Acerca de y licencias» (Penpot «Cuenta»; RNF-09): la licencia del código y la atribución de los datos. */
+export function acercaView(p: { onVolver: () => void }): HTMLElement {
+  return h(
+    'section',
+    { class: 'mz-pantalla mz-acerca', 'aria-labelledby': 'titulo-acerca' },
+    barraTitulo({ titulo: es.acerca.titulo, etiquetaVolver: es.acerca.volver, onVolver: p.onVolver }),
+    h(
+      'div',
+      { class: 'mz-ajustes__cuerpo' },
+      h('p', { class: 'mz-t-cuerpo' }, es.acerca.texto),
+      tarjeta({ rotulo: es.acerca.codigo }, h('p', { class: 'mz-licencia' }, es.acerca.codigoLicencia)),
+      tarjeta(
+        { rotulo: es.acerca.datos },
+        h(
+          'dl',
+          { class: 'mz-licencias' },
+          ...es.acerca.fuentes.flatMap((f) => [h('dt', {}, f.nombre), h('dd', { class: 'mz-licencia' }, f.licencia)]),
+        ),
+      ),
+    ),
   );
 }
 

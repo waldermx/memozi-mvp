@@ -7,7 +7,7 @@ import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository,
 import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
 import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
-import { changeSetting, DEFAULT_SETTINGS, themeAttribute, type Pace, type Settings } from '../domain/settings';
+import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type Pace, type SettingField, type Settings, type SettingValues } from '../domain/settings';
 import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
@@ -26,7 +26,7 @@ import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../d
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
+import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, summaryView, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -87,6 +87,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
   const mensajes = montarMensajes();
   const voz = crearVoz();
+  const oscuroDelSistema = window.matchMedia('(prefers-color-scheme: dark)');
   /** HU-18 y ADR-0029: hay voz local en chino y el estudiante no apagó el audio (ADR-0028). */
   async function audioActivo(): Promise<boolean> {
     return voz.disponible() && ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).audio;
@@ -109,7 +110,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
             { id: 'inicio', texto: es.nav.inicio, icono: 'home', onClick: () => { void showInicio(); } },
             { id: 'diccionario', texto: es.nav.diccionario, icono: 'dict', onClick: () => { void showDiccionario(); } },
             { id: 'avances', texto: es.nav.avances, icono: 'chart', onClick: () => { void showAvances(); } },
-            { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: () => { showCuenta(); } },
+            { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: () => { void showCuenta(); } },
           ],
         }),
       );
@@ -120,11 +121,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function applyStoredSettings(): Promise<Settings> {
     const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
     // ADR-0020 y ADR-0028: el tema y el modo se aplican con data-theme en <html>.
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset['theme'] = themeAttribute(settings.theme, settings.mode, systemDark);
-    document.documentElement.dataset['tamano'] = settings.textSize;
+    const raiz = document.documentElement;
+    raiz.dataset['theme'] = themeAttribute(settings.theme, settings.mode, oscuroDelSistema.matches);
+    raiz.dataset['tamano'] = settings.textSize;
+    // ADR-0028: reducir movimiento se suma a la preferencia del sistema (styles.css).
+    if (settings.reduceMotion) {
+      raiz.dataset['movimiento'] = 'reducido';
+    } else {
+      delete raiz.dataset['movimiento'];
+    }
     return settings;
   }
+  // ADR-0028: con el modo «Sistema», el tema sigue al dispositivo sin recargar.
+  oscuroDelSistema.addEventListener('change', () => { void applyStoredSettings(); });
 
   /** Penpot «Inicio · todo al día»: «mañana a las 08:30», en el día local del estudiante (ADR-0017). */
   function cuandoConHora(ms: number | null): string | null {
@@ -274,48 +283,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  function showCuenta(): void {
-    screen(
-      cuentaView({
-        onAjustes: () => { void showAjustes(); },
-        onRespaldo: () => { void showRespaldo(); },
-      }),
-      'cuenta',
-    );
-  }
-
-  async function showAjustes(): Promise<void> {
-    const settings = await applyStoredSettings();
-    const onCambio = (campo: 'ritmo' | 'tema' | 'modo' | 'tamano', valor: string): void => {
-      void (async () => {
-        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-        const now = deps.clock.nowMs();
-        // Tabla 9: cada cambio lleva la fecha de su campo.
-        const next =
-          campo === 'ritmo' ? changeSetting(actual, 'pace', valor as Pace, now)
-          : campo === 'tema' ? changeSetting(actual, 'theme', valor as Settings['theme'], now)
-          : campo === 'modo' ? changeSetting(actual, 'mode', valor as Settings['mode'], now)
-          : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
-        await deps.progress.saveSettings(next);
-        await applyStoredSettings();
-        mensajes.mostrar(es.ajustes.guardado, { duracionMs: MENSAJE_MS });
-      })();
-    };
-    screen(
-      ajustesView({ ritmo: settings.pace, tema: settings.theme, modo: settings.mode, tamano: settings.textSize, onCambio }),
-      'cuenta',
-    );
-  }
-
-  async function showRespaldo(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
+  /** Penpot «Cuenta»: respaldo, plan, ajustes y licencias (Figura 1). */
+  async function showCuenta(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
     const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
+    // Tabla 7: el respaldo se recuerda tras 14 días sin exportar.
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
     screen(
-      respaldoView({
-        avisoAntiguo: antiguo,
+      cuentaView({
+        avisoRespaldo: antiguo,
         onExportar: () => { void exportarArchivo(); },
         onImportar: (archivo) => { void importarArchivo(archivo); },
+        onAjustes: () => { void showAjustes(); },
+        onAcerca: () => { showAcerca(); },
       }),
       'cuenta',
     );
@@ -323,6 +303,50 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       // ADR-0022: la confirmación se va a los 6 s; el error se queda hasta la siguiente acción.
       mensajes.mostrar(mensaje.texto, mensaje.error ? { aviso: true } : { duracionMs: MENSAJE_MS });
     }
+  }
+
+  function showAcerca(): void {
+    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta');
+  }
+
+  /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
+  async function showAjustes(): Promise<void> {
+    const settings = await applyStoredSettings();
+    const guardar = async (next: Settings, texto: string): Promise<void> => {
+      await deps.progress.saveSettings(next);
+      await applyStoredSettings();
+      mensajes.mostrar(texto, { duracionMs: MENSAJE_MS });
+    };
+    const onCambio = (campo: SettingField, valor: SettingValues[SettingField]): void => {
+      void (async () => {
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        // Tabla 9: cada cambio lleva la fecha de su campo.
+        await guardar(changeSetting(actual, campo, valor, deps.clock.nowMs()), es.ajustes.guardado);
+      })();
+    };
+    const onRestablecer = (): void => {
+      void (async () => {
+        if (!(await confirmar({ titulo: es.ajustes.restablecerTitulo, texto: es.ajustes.restablecerTexto, cancelar: es.ajustes.cancelar, aceptar: es.ajustes.confirmarRestablecer }))) {
+          return;
+        }
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        // ADR-0028, regla 8: con la fecha de hoy, para que un respaldo anterior no lo deshaga.
+        await guardar(resetSettings(actual, deps.clock.nowMs()), es.ajustes.restablecidos);
+        await showAjustes();
+        mensajes.mostrar(es.ajustes.restablecidos, { duracionMs: MENSAJE_MS });
+      })();
+    };
+    screen(
+      ajustesView({
+        valores: settings,
+        porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
+        audioDisponible: voz.disponible(),
+        onCambio: (campo, valor) => { onCambio(campo, valor as SettingValues[SettingField]); },
+        onRestablecer,
+        onVolver: () => { void showCuenta(); },
+      }),
+      'cuenta',
+    );
   }
 
   async function exportarArchivo(): Promise<void> {
@@ -334,15 +358,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     enlace.click();
     URL.revokeObjectURL(url);
     await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
-    await showRespaldo();
+    await showCuenta();
   }
 
   async function importarArchivo(archivo: File): Promise<void> {
     const resultado = await importBackup(deps, await archivo.text());
     if (resultado.ok) {
-      await showRespaldo({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
+      await applyStoredSettings();
+      await showCuenta({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
     } else {
-      await showRespaldo({ texto: ERRORES_RESPALDO[resultado.error], error: true });
+      await showCuenta({ texto: ERRORES_RESPALDO[resultado.error], error: true });
     }
   }
 
@@ -509,22 +534,30 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     });
   }
 
-  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
-  async function confirmarDiccionario(): Promise<boolean> {
-    let abrir = false;
+  /**
+   * Diálogo de confirmación (ADR-0025): el botón que no hace nada tiene el foco inicial y Escape
+   * cancela. Devuelve si se aceptó.
+   */
+  async function confirmar(t: { titulo: string; texto: string; cancelar: string; aceptar: string }): Promise<boolean> {
+    let aceptado = false;
     const d = dialogo(
-      { etiqueta: es.sesion.confirmarTitulo },
-      h('h2', { class: 'mz-dialogo__titulo' }, es.sesion.confirmarTitulo),
-      h('p', { class: 'mz-t-cuerpo' }, es.sesion.confirmarTexto),
+      { etiqueta: t.titulo },
+      h('h2', { class: 'mz-dialogo__titulo' }, t.titulo),
+      h('p', { class: 'mz-t-cuerpo' }, t.texto),
       h(
         'div',
         { class: 'mz-dialogo__acciones' },
-        boton({ texto: es.sesion.seguirEscribiendo, variante: 'secundario', onClick: () => { d.close(); } }),
-        boton({ texto: es.sesion.abrirDiccionario, variante: 'primario', onClick: () => { abrir = true; d.close(); } }),
+        boton({ texto: t.cancelar, variante: 'secundario', onClick: () => { d.close(); } }),
+        boton({ texto: t.aceptar, variante: 'primario', onClick: () => { aceptado = true; d.close(); } }),
       ),
     );
     await abrirDialogo(d);
-    return abrir;
+    return aceptado;
+  }
+
+  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
+  function confirmarDiccionario(): Promise<boolean> {
+    return confirmar({ titulo: es.sesion.confirmarTitulo, texto: es.sesion.confirmarTexto, cancelar: es.sesion.seguirEscribiendo, aceptar: es.sesion.abrirDiccionario });
   }
 
   /** Pedido n.º 8: la ficha se abre sobre el ejercicio, que sigue en el mismo trazo al volver. */

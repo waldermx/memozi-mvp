@@ -245,7 +245,7 @@
 }
 
 :root[data-theme='pop-oscuro'] {
-  color-scheme: light;
+  color-scheme: dark;
   --mz-backdrop: #5A1814;
   --mz-bg: #1E120C;
   --mz-surface: #33211A;
@@ -407,7 +407,7 @@
 }
 
 :root[data-theme='te-oscuro'] {
-  color-scheme: light;
+  color-scheme: dark;
   --mz-backdrop: #0F110D;
   --mz-bg: #191C16;
   --mz-surface: #262B22;
@@ -485,6 +485,24 @@
   --mz-tracking-cta: 1.92px;
   --mz-shadow-hard: 0px 0px 0px 0px #00000000;
   --mz-shadow-hard-sm: 0px 0px 0px 0px #00000000;
+}
+
+.mz-muestra--calma {
+  --mz-muestra-1: #F2EDE3;
+  --mz-muestra-2: #D9E3D8;
+  --mz-muestra-3: #A4443A;
+}
+
+.mz-muestra--pop {
+  --mz-muestra-1: #F6E7CB;
+  --mz-muestra-2: #E7A859;
+  --mz-muestra-3: #AE2F2A;
+}
+
+.mz-muestra--te {
+  --mz-muestra-1: #F4F2ED;
+  --mz-muestra-2: #536A3E;
+  --mz-muestra-3: #B03A2E;
 }
 
 /* Cuerpo */

@@ -17,7 +17,7 @@ function uiFiles(dir: string): string[] {
   });
 }
 
-type Textos = string | { readonly [clave: string]: Textos };
+type Textos = string | readonly Textos[] | { readonly [clave: string]: Textos };
 const cadenas = (v: Textos): string[] => (typeof v === 'string' ? [v] : Object.values(v).flatMap(cadenas));
 
 describe('textos de la interfaz', () => {

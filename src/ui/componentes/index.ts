@@ -159,3 +159,73 @@ export function sello(texto: string): HTMLElement {
 export function estampa(texto: string, etiqueta: string): HTMLElement {
   return h('span', { class: 'mz-estampa', role: 'img', 'aria-label': etiqueta }, h('span', { lang: 'zh-Hans', 'aria-hidden': 'true' }, texto));
 }
+
+let siguienteGrupo = 0;
+
+export interface Opcion {
+  readonly valor: string;
+  readonly texto: string;
+  /** Línea secundaria («5 al día»). */
+  readonly detalle?: string;
+  /** Lo que dibuja la tarjeta encima del texto (muestra del tema, 永, puntos del ritmo). */
+  readonly visual?: Node;
+}
+
+/**
+ * «Tarjeta de opción» y «Grupo de opciones» de Penpot como grupo de radio nativo (RNF-04): se recorre
+ * con las flechas y el lector anuncia «1 de 3». HU-11: como máximo tres opciones por ajuste.
+ */
+export function grupoOpciones(p: {
+  leyenda: string;
+  opciones: readonly Opcion[];
+  elegida: string;
+  forma: 'tarjeta' | 'pildora';
+  /** La leyenda solo para los lectores de pantalla (la tarjeta ya tiene su rótulo). */
+  leyendaOculta?: boolean;
+  onCambio: (valor: string) => void;
+}): HTMLFieldSetElement {
+  const nombre = `mz-grupo-${String(++siguienteGrupo)}`;
+  return h(
+    'fieldset',
+    { class: `mz-opciones mz-opciones--${p.forma}` },
+    h('legend', { class: p.leyendaOculta === true ? 'mz-solo-lector' : 'mz-opciones__leyenda mz-t-etiqueta' }, p.leyenda),
+    ...p.opciones.map((o) =>
+      h(
+        'label',
+        { class: `mz-opcion mz-opcion--${p.forma}` },
+        h('input', { type: 'radio', name: nombre, value: o.valor, checked: o.valor === p.elegida, class: 'mz-opcion__radio', onchange: () => { p.onCambio(o.valor); } }),
+        p.forma === 'pildora' ? icono('check') : null,
+        o.visual ?? null,
+        h('span', { class: 'mz-opcion__texto' }, o.texto),
+        o.detalle === undefined ? null : h('span', { class: 'mz-opcion__detalle' }, o.detalle),
+      ),
+    ),
+  );
+}
+
+/** Interruptor de Penpot («Audio», «Reducir movimiento») como `role="switch"` (WAI-ARIA). */
+export function interruptor(p: { texto: string; activo: boolean; onCambio: (activo: boolean) => void }): HTMLButtonElement {
+  const b = h(
+    'button',
+    { type: 'button', role: 'switch', class: 'mz-interruptor', 'aria-checked': String(p.activo) },
+    h('span', { class: 'mz-interruptor__texto' }, p.texto),
+    h('span', { class: 'mz-interruptor__pista', 'aria-hidden': 'true' }, h('span', { class: 'mz-interruptor__perilla' })),
+  );
+  b.addEventListener('click', () => {
+    const activo = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(activo));
+    p.onCambio(activo);
+  });
+  return b;
+}
+
+/** Fila de la cuenta de Penpot: ícono, título, descripción y flecha. */
+export function fila(p: { icono: IconName; titulo: string; detalle: string; onClick: Click }): HTMLButtonElement {
+  return h(
+    'button',
+    { type: 'button', class: 'mz-fila-cuenta', onclick: p.onClick },
+    icono(p.icono),
+    h('span', { class: 'mz-fila-cuenta__textos' }, h('span', { class: 'mz-fila-cuenta__titulo' }, p.titulo), h('span', { class: 'mz-fila-cuenta__detalle' }, p.detalle)),
+    icono('next'),
+  );
+}
