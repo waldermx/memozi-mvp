@@ -231,7 +231,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
-        mensajes.mostrar(es.ajustes.guardado, MENSAJE_MS);
+        mensajes.mostrar(es.ajustes.guardado, { duracionMs: MENSAJE_MS });
       })();
     };
     screen(
@@ -253,7 +253,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       'cuenta',
     );
     if (mensaje !== null) {
-      mensajes.mostrar(mensaje, MENSAJE_MS);
+      mensajes.mostrar(mensaje, { duracionMs: MENSAJE_MS });
     }
   }
 

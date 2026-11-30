@@ -9,10 +9,17 @@ const SEPARACION = 16;
  * anuncia el mensaje sin repetirlo.
  */
 export interface Mensajes {
-  /** Pone el texto del mensaje; `null` lo retira. Con `duracionMs`, se retira solo. */
-  readonly mostrar: (texto: string | null, duracionMs?: number) => void;
+  /** Pone el texto del mensaje; `null` lo retira. */
+  readonly mostrar: (texto: string | null, opciones?: OpcionesMensaje) => void;
   /** Sube los mensajes por encima de este elemento mientras dure la pantalla; `null` quita la reserva. */
   readonly apartarDe: (elemento: HTMLElement | null) => void;
+}
+
+export interface OpcionesMensaje {
+  /** Con duración, la confirmación se retira sola. */
+  readonly duracionMs?: number;
+  /** Aviso de error (HU-02): ámbar con ícono y sin duración (WCAG 2.2.1). */
+  readonly aviso?: boolean;
 }
 
 export function montarMensajes(raiz: HTMLElement = document.body): Mensajes {
@@ -47,7 +54,7 @@ export function montarMensajes(raiz: HTMLElement = document.body): Mensajes {
   };
 
   return {
-    mostrar: (texto, duracionMs) => {
+    mostrar: (texto, { duracionMs } = {}) => {
       // RNF-04: repetir el mismo texto lo anunciaría otra vez sin motivo.
       if (texto === actual) {
         return;

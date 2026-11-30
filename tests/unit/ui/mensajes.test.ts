@@ -38,15 +38,16 @@ describe('región de mensajes (ADR-0022)', () => {
   it('no vuelve a escribir el mismo texto (el lector de pantalla no lo repite)', () => {
     const { mostrar } = montarMensajes();
     mostrar('Ese trazo no coincide. Inténtalo otra vez.');
-    const nodo = region()?.firstChild;
+    const texto = (): ChildNode | null | undefined => region()?.querySelector('.mz-mensajes__texto')?.firstChild;
+    const nodo = texto();
     mostrar('Ese trazo no coincide. Inténtalo otra vez.');
-    expect(region()?.firstChild).toBe(nodo);
+    expect(texto()).toBe(nodo);
   });
 
   it('retira solo los mensajes con duración', () => {
     vi.useFakeTimers();
     const { mostrar } = montarMensajes();
-    mostrar('Respaldo importado.', 6000);
+    mostrar('Respaldo importado.', { duracionMs: 6000 });
     vi.advanceTimersByTime(5999);
     expect(region()?.textContent).toBe('Respaldo importado.');
     vi.advanceTimersByTime(1);
@@ -56,11 +57,30 @@ describe('región de mensajes (ADR-0022)', () => {
   it('un mensaje nuevo cancela la retirada del anterior', () => {
     vi.useFakeTimers();
     const { mostrar } = montarMensajes();
-    mostrar('Respaldo importado.', 6000);
+    mostrar('Respaldo importado.', { duracionMs: 6000 });
     vi.advanceTimersByTime(3000);
     mostrar('Ese trazo no coincide. Inténtalo otra vez.');
     vi.advanceTimersByTime(6000);
     expect(region()?.textContent).toBe('Ese trazo no coincide. Inténtalo otra vez.');
+  });
+
+  // HU-02 y guía de estilo: un aviso es ámbar con ícono, nunca rojo; una confirmación es neutra.
+  it('un aviso lleva tono ámbar e ícono; una confirmación no', () => {
+    const { mostrar } = montarMensajes();
+    mostrar('Ese trazo no coincide. Inténtalo otra vez.', { aviso: true });
+    expect(region()?.dataset['tono']).toBe('aviso');
+    expect(region()?.querySelector('svg.mz-icono[aria-hidden="true"]')).not.toBeNull();
+    mostrar('Cambio guardado. Se aplica a la siguiente sesión.', { duracionMs: 6000 });
+    expect(region()?.dataset['tono']).toBe('info');
+  });
+
+  // WCAG 2.2.1: un error no se va solo; se queda hasta la siguiente acción o pantalla.
+  it('un aviso no se retira con el tiempo', () => {
+    vi.useFakeTimers();
+    const { mostrar } = montarMensajes();
+    mostrar('El archivo no es un respaldo de MemoZi.', { aviso: true });
+    vi.advanceTimersByTime(60_000);
+    expect(region()?.textContent).toBe('El archivo no es un respaldo de MemoZi.');
   });
 
   // El mensaje se mide contra la fila de herramientas: arriba de ella si se ve, al borde si no.

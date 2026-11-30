@@ -37,6 +37,18 @@ test('un trazo equivocado muestra el mensaje abajo sin mover el diseño', async 
   // Una sola región role=status para los mensajes, fija: no entra en el flujo de la página.
   await expect(page.locator('.mz-mensajes')).toHaveCount(1);
   await expect(mensaje).toHaveCSS('position', 'fixed');
+  // HU-02: el aviso es ámbar (fondo y borde de error del tema) y lleva el ícono de alerta.
+  const ambar = await page.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    const probe = document.createElement('span');
+    probe.style.color = css.getPropertyValue('--mz-error-bg');
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(mensaje).toHaveCSS('background-color', ambar);
+  await expect(mensaje.locator('svg.mz-icono')).toBeVisible();
 
   const caja = await mensaje.boundingBox();
   const vista = page.viewportSize();
