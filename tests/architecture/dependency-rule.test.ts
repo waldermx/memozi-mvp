@@ -5,6 +5,8 @@ import { findViolations } from './dependency-rule';
 
 // RNF-07 y ADR-0003: el dominio y los casos de uso no dependen de la interfaz,
 // de los adaptadores ni de librerías externas. La regla se comprueba en cada prueba.
+// Espec. §4.2, Figura 6: la interfaz (con el lienzo que envuelve Hanzi Writer) depende de los
+// casos de uso; los adaptadores de salida implementan puertos. Solo src/main.ts conoce ambos lados.
 const ROOT = join(import.meta.dirname, '..', '..');
 
 function sourceFiles(dir: string): string[] {
@@ -40,8 +42,28 @@ describe('regla de dependencias', () => {
     expect(findViolations('src/application/replay.ts', "import type { Scheduler } from './ports';")).toEqual([]);
   });
 
-  it('el código real de src/domain y src/application no viola la regla', () => {
-    const files = [...sourceFiles(join(ROOT, 'src', 'domain')), ...sourceFiles(join(ROOT, 'src', 'application'))];
+  it('detecta que la interfaz importa un adaptador de salida (Figura 6)', () => {
+    const v = findViolations('src/ui/app.ts', "import { openProgressStore } from '../adapters/storage/indexeddb-progress';");
+    expect(v).toHaveLength(1);
+  });
+
+  it('detecta que un adaptador de salida importa la interfaz (Figura 6)', () => {
+    const v = findViolations('src/adapters/storage/x.ts', "import { h } from '../../ui/dom';");
+    expect(v).toHaveLength(1);
+  });
+
+  it('permite que la interfaz use casos de uso, dominio, textos y librerías de interfaz', () => {
+    const source = [
+      "import { prepareSession } from '../application/study';",
+      "import type { Review } from '../domain/review';",
+      "import { es } from '../i18n/es';",
+      "import HanziWriter from 'hanzi-writer';",
+    ].join('\n');
+    expect(findViolations('src/ui/app.ts', source)).toEqual([]);
+  });
+
+  it('el código real de src (salvo la composición en main.ts) no viola la regla', () => {
+    const files = sourceFiles(join(ROOT, 'src')).filter((f) => !f.endsWith(join('src', 'main.ts')));
     expect(files.length).toBeGreaterThan(0);
     const violations = files.flatMap((file) => {
       const rel = relative(ROOT, file);
