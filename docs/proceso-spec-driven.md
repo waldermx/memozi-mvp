@@ -39,6 +39,7 @@ Los commits siguen Conventional Commits en español, son pequeños y compilan. N
 | Primer borrador del código (etiqueta `borrador-haiku`) | Lo generó una sesión anterior con un modelo más pequeño (Claude Haiku) | Fijó las reglas y lo encargó |
 | Auditoría frente a la especificación | Comparó el código con cada tabla y figura y listó los huecos con su fuente | Fijó el alcance: Must, Should, los Could que trae el diseño, y Won't fuera |
 | Pruebas, código, ADR y documentos de sprint | Los escribió en esta sesión (Claude Opus 5.5 en Claude Code) | Revisa el incremento de cada sprint (ver sección 5) |
+| Glosas en español de HSK 2 y 3 | Las redactó a partir de CC-CEDICT como borrador; la fuente de cada definición lo declara (ADR-0019). El pinyin y los trazos los valida el generador | Revisa las glosas y, al aprobarlas, cambia la fuente |
 | Decisiones que la especificación no cubre | Las propone en un ADR con contexto y alternativas | Las acepta, las cambia o modifica la especificación |
 | Cambios a la especificación | Solo los propone (sección 6) | Decide si se incorporan al documento |
 | Push, repositorios remotos y publicación | No los hace sin preguntar | Los autoriza |
@@ -64,6 +65,7 @@ Los commits siguen Conventional Commits en español, son pequeños y compilan. N
 |---|---|---|---|---|---|---|
 | Borrador | `main` hasta `borrador-haiku` | 45 | 80 | 97,6 % | 27/27 | — |
 | 1 | `sprint-1-nucleo` | 17 (5 pares rojo y verde) | 99 | 97,9 % | 46/46 y 2 omitidas | Pendiente |
+| 2 | `sprint-2-contenido-progreso` | 15 (6 pares rojo y verde) | 144 | 98,0 % (ramas 92,2 %) | 49/49 y 2 omitidas | Pendiente |
 
 ### Cómputo
 Las corridas largas (E2E en tres navegadores y mediciones de latencia) se hacen en una PC de escritorio de casa (i5-6500), a la que se copia el árbol con `rsync`; no es un remoto de git. La laptop de desarrollo (Celeron N4500) tarda unas cinco veces más. Las cifras de cada sprint indican en qué equipo se obtuvieron.
@@ -80,3 +82,6 @@ Son huecos o contradicciones del documento encontrados al implementarlo. Ninguno
 | 4 | Tabla 4, Código | Exige que el cambio entre por una solicitud de cambios, pero el repositorio todavía no tiene remoto | Admitir, mientras no haya remoto, el merge local con `--no-ff` precedido de `npm run ci` y de las E2E en verde | Merge local con `--no-ff` y etiqueta por sprint |
 | 5 | HU-02 frente a Penpot | La especificación muestra la pista después de tres errores; la pantalla de Penpot se titula «Repaso · pista tras dos errores» | Corregir el nombre de la pantalla en Penpot | Tres errores (manda la especificación) |
 | 6 | Tabla 9, Tarjeta | Menciona la «etapa de ayuda», pero no define sus valores ni cómo se recalcula; la Tabla 6 no dice con qué ayuda se repite una palabra nueva que falló | Añadir: «Sin repasos, guía; con repasos pero sin ningún “bien”, contorno; con al menos un “bien”, lienzo en blanco» | ADR-0018 |
+| 7 | RF-01, HU-01 | Piden agrupar «por lección», pero no dicen con qué criterio. La lista oficial está en orden alfabético por pinyin | Que el autor defina las lecciones (por tema, por frecuencia o por complejidad de trazo) | Bloques de 10 en el orden de la lista, numerados por nivel (ADR-0011) |
+| 8 | RF-15 | Dice «HSK 2 y 3», pero no aclara si las palabras que se repiten entre niveles cuentan una vez | Precisar «las palabras de HSK 2 y 3 que no estén en un nivel inferior» | Listas exclusivas: 147 y 298 palabras (ADR-0019) |
+| 9 | Figura 2, Penpot | El texto ofrece tres puntos de partida y la figura, dos; Penpot pregunta HSK 1, 2 o 3. Los ritmos son 5, 10 y 20 en el ADR-0011 y 5, 10 y 15 en Penpot. Penpot tiene cuatro temas, pero las preguntas de la Figura 2 admiten como máximo tres opciones | Unificar al cerrar el sprint 5 | Pendiente (sprint 5) |

@@ -2,6 +2,23 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 2 (etiqueta `sprint-2`), 2026-11-30
+
+### Agregado
+- Contenido de HSK 2 (147 palabras) y HSK 3 (298 palabras) con el mismo proceso de datos que HSK 1 (RF-15, ADR-0019). Las glosas en español son un borrador pendiente de revisión.
+- Lista de referencia de cada nivel (complete-hsk-vocabulary, fijada por commit y SHA-256). La generación falla si falta o sobra una palabra.
+- Sesiones guardadas, con inicio, fin, palabras nuevas y repasadas (Tabla 9).
+- Etapa de ayuda de cada tarjeta, derivada de sus repasos (ADR-0018).
+- Ajustes con fecha por campo y fusión por campo (§4.4).
+
+### Cambiado
+- El repaso y la tarjeta se guardan en una sola transacción, y la tarjeta se recalcula solo con los repasos de su palabra (HU-05, RNF-06).
+- Esquema de IndexedDB v2, con migración desde v1 sin pérdida de datos.
+- El identificador del dispositivo y la fecha del último respaldo pasan de `localStorage` a IndexedDB.
+- Al importar un respaldo, los ajustes se fusionan campo por campo y solo se recalculan las palabras importadas.
+- El diccionario agrupa por nivel y lección (`groupByLesson`, en el dominio).
+- Versión del contenido: 1.1.0.
+
 ## [Sin publicar]
 
 ## Sprint 1 · núcleo, integración continua y latencia del trazo (etiqueta `sprint-1`) - 2026-11-30

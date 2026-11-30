@@ -24,3 +24,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0016](0016-respaldo-validado-por-codigos.md) | Respaldo validado antes de escribir, con códigos de error | Aceptada |
 | [0017](0017-vencimiento-por-dia-local.md) | Vencimiento por día local | Aceptada |
 | [0018](0018-etapa-de-ayuda-derivada.md) | Etapa de ayuda derivada de los repasos | Propuesta |
+| [0019](0019-contenido-hsk-2-y-3.md) | Contenido de HSK 2 y 3 con el mismo proceso y glosas en borrador | Aceptada |
