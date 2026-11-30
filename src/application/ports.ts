@@ -35,6 +35,19 @@ export interface ContentCatalog {
   words(): readonly ContentWord[];
 }
 
+/**
+ * Trazos de un carácter (Tabla 9, Carácter): contornos y líneas medias de Make Me a Hanzi.
+ * El lienzo los recibe por este puerto para no saber de dónde vienen (RNF-05: del paquete local).
+ */
+export interface CharacterStrokes {
+  readonly strokes: string[];
+  readonly medians: number[][][];
+  readonly radical?: string;
+}
+
+/** Puerto de trazos: devuelve undefined si el paquete no trae el carácter. */
+export type StrokeSource = (character: string) => CharacterStrokes | undefined;
+
 /** Puerto del progreso guardado en el dispositivo (ADR-0001, ADR-0004). */
 export interface ProgressRepository {
   /** Agrega repasos que no existan todavía. Devuelve cuántos se agregaron. */

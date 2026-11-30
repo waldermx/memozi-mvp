@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { catalogFromPackage, type PackageWordsFile } from '../../src/adapters/content/package-catalog';
-import { createCharacterLoader, type CharactersFile } from '../../src/adapters/writing/character-loader';
+import { createCharacterLoader, type CharactersFile } from '../../src/adapters/content/character-loader';
 
 // HU-01: el catálogo sale del paquete publicado, en orden de lección (Tabla 9: solo lectura).
 const DIR = join(import.meta.dirname, '..', '..', 'public', 'content', 'hsk1');

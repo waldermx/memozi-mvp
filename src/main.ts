@@ -1,7 +1,7 @@
 import { openProgressStore } from './adapters/storage/indexeddb-progress';
 import { createTsFsrsScheduler } from './adapters/scheduling/ts-fsrs-scheduler';
 import { catalogFromPackage, type PackageWordsFile } from './adapters/content/package-catalog';
-import { createCharacterLoader, type CharactersFile } from './adapters/writing/character-loader';
+import { createCharacterLoader, type CharactersFile } from './adapters/content/character-loader';
 import { startApp } from './ui/app';
 import { es } from './i18n/es';
 import './styles.css';

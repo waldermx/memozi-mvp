@@ -1,13 +1,12 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
-import type { ContentCatalog, ContentWord, ProgressRepository } from '../application/ports';
+import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
 import { DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
-import { mountAnimated, startQuiz, type QuizResult, type Stage } from '../adapters/writing/hanzi-writer-quiz';
+import { mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
-import type { CharacterData } from '../adapters/writing/character-loader';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { h } from './dom';
@@ -21,7 +20,7 @@ import { avancesView, ajustesView, bienvenidaView, cuentaView, dictionaryView, f
 export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
-  readonly characterData: (character: string) => CharacterData | undefined;
+  readonly characterData: StrokeSource;
   readonly storage: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
@@ -375,7 +374,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     item: QueueItem;
     stage: Stage;
     character: string;
-    data: CharacterData;
+    data: CharacterStrokes;
     index: number;
     progreso: string;
   }): Promise<QuizResult | 'salir'> {

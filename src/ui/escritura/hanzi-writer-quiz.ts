@@ -1,8 +1,9 @@
 import HanziWriter from 'hanzi-writer';
-import type { CharacterData } from './character-loader';
+import type { CharacterStrokes } from '../../application/ports';
 
 /**
- * Adaptador de Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
+ * Lienzo con Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
+ * Espec. §4.2, Figura 6: el lienzo es parte de la interfaz, no un adaptador de salida.
  * Cada etapa de aprendizaje (Figura 3) es una configuración de la misma librería.
  */
 
@@ -34,7 +35,7 @@ export interface QuizHooks {
 }
 
 /** Monta un carácter en el contenedor y empieza el cuestionario de trazos. */
-export function startQuiz(container: HTMLElement, character: string, data: CharacterData, stage: Stage, hooks: QuizHooks): QuizHandle {
+export function startQuiz(container: HTMLElement, character: string, data: CharacterStrokes, stage: Stage, hooks: QuizHooks): QuizHandle {
   container.replaceChildren();
   const view = STAGE_VIEW[stage];
   const writer = HanziWriter.create(container, character, {
@@ -77,7 +78,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
 }
 
 /** Muestra un carácter estático y devuelve la función que reproduce el orden de sus trazos. */
-export function mountAnimated(container: HTMLElement, character: string, data: CharacterData): () => void {
+export function mountAnimated(container: HTMLElement, character: string, data: CharacterStrokes): () => void {
   container.replaceChildren();
   const writer = HanziWriter.create(container, character, {
     width: 160,
