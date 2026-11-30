@@ -53,9 +53,9 @@ async function medir(page: Page): Promise<Medicion & { trazos: number }> {
     await sembrarUnRepaso(page, CARACTER);
     await page.reload();
     await page.getByRole('button', { name: 'Empezar sesión' }).click();
-    await expect(page.locator('.lienzo svg')).toBeVisible();
+    await expect(page.locator('.mz-lienzo__escritura svg')).toBeVisible();
     await instrumentar(page);
-    await dibujarCaracter(page, page.locator('.lienzo'), medianas);
+    await dibujarCaracter(page, page.locator('.mz-lienzo'), medianas);
     await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 30_000 });
     const parcial = await page.evaluate(() => (window as unknown as { __mz: Medicion }).__mz);
     acumulado.decision.push(...parcial.decision);

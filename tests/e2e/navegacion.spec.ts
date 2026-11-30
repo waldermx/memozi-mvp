@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dibujarCaracter, medianasDe } from './helpers';
+import { dibujarCaracter, lienzoDe, medianasDe } from './helpers';
 
 // HU-08: primer uso con bienvenida, ritmo y práctica guiada con 一 (sin cuenta).
 test('el primer uso guía al estudiante hasta una práctica con 一', async ({ page }) => {
@@ -8,12 +8,12 @@ test('el primer uso guía al estudiante hasta una práctica con 一', async ({ p
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Estándar' }).click();
   await page.getByRole('button', { name: 'Empezar a estudiar' }).click();
-  await expect(page.getByText('Etapa 1: trazos de guía')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
 
-  const lienzo = page.locator('.lienzo');
+  const lienzo = lienzoDe(page);
   const medianas = await medianasDe(page, '一');
-  for (const etapa of ['Etapa 1: trazos de guía', 'Etapa 2: solo contorno', 'Etapa 3: lienzo en blanco']) {
-    await expect(page.getByText(etapa)).toBeVisible();
+  for (const etapa of ['Trazos guía', 'Contorno', 'En blanco']) {
+    await expect(page.getByText(etapa, { exact: true })).toBeVisible();
     await dibujarCaracter(page, lienzo, medianas);
   }
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });

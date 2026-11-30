@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrirInicio } from './helpers';
+import { abrirDiccionario, abrirInicio, sembrarSoloNueva } from './helpers';
 
 // Tabla 4 (DoD, accesibilidad) y RNF-04: revisión automática WCAG 2.2 AA de cada pantalla
 // principal. axe no sustituye la revisión manual con lector de pantalla ni cubre el gesto de trazo.
@@ -32,6 +32,30 @@ for (const pantalla of PANTALLAS) {
     if (pantalla.boton !== null) {
       await page.getByRole('button', { name: pantalla.boton, exact: true }).click();
     }
+    await revisar(page);
+  });
+}
+
+// RF-17 y ADR-0020: los cuatro temas de Penpot pasan la revisión en las pantallas de este sprint
+// (diccionario, ficha, presentación y lienzo). El contraste de cada par de colores lo prueba
+// además tests/integration/design-tokens.test.ts.
+for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
+  test(`RNF-04: diccionario, ficha y sesión sin violaciones en el tema ${tema}`, async ({ page }) => {
+    await abrirInicio(page);
+    await sembrarSoloNueva(page, '八');
+    await page.reload();
+    await page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
+    await abrirDiccionario(page);
+    await page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
+    await revisar(page);
+    await page.getByRole('button', { name: '八 bā, Nuevo' }).click();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Inicio' }).click();
+    await page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
+    await page.getByRole('button', { name: 'Empezar sesión' }).click();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+    await expect(page.locator('.mz-lienzo__escritura svg')).toBeVisible();
     await revisar(page);
   });
 }

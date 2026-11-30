@@ -13,23 +13,29 @@ export async function medianasDe(page: Page, caracter: string): Promise<number[]
   }, caracter);
 }
 
+/** El lienzo de la sesión (Penpot «Lienzo»). */
+export function lienzoDe(page: Page): Locator {
+  return page.locator('.mz-lienzo').first();
+}
+
 /**
  * Dibuja un carácter siguiendo sus medianas. Hanzi Writer usa un cuadro de 1024 unidades
- * con el eje y hacia arriba y un desplazamiento de 124 unidades (CHARACTER_BOUNDS).
+ * con el eje y hacia arriba y un desplazamiento de 124 unidades (CHARACTER_BOUNDS). El lienzo
+ * deja un relleno del 6 % de su lado (src/ui/escritura/hanzi-writer-quiz.ts).
  */
-export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: number[][][], pasos = 8): Promise<void> {
-  const box = await lienzo.boundingBox();
+export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: number[][][], pasos = 8, desde = 0, hasta = medianas.length): Promise<void> {
+  const box = await lienzo.locator('.mz-lienzo__escritura svg').first().boundingBox();
   if (box === null) {
     throw new Error('El lienzo no está visible');
   }
-  const PADDING = 12;
+  const PADDING = Math.round(box.width * 0.06);
   const escala = (box.width - 2 * PADDING) / 1024;
   const aPantalla = ([x, y]: number[]): { x: number; y: number } => ({
     x: box.x + PADDING + (x ?? 0) * escala,
     y: box.y + PADDING + (900 - (y ?? 0)) * escala,
   });
 
-  for (const trazo of medianas) {
+  for (const trazo of medianas.slice(desde, hasta)) {
     const puntos = trazo.map(aPantalla);
     const inicio = puntos[0];
     if (inicio === undefined) {
@@ -147,4 +153,9 @@ export async function abrirInicio(page: Page): Promise<void> {
     await omitir.click();
   }
   await page.waitForSelector('text=Hoy');
+}
+
+/** Abre el diccionario desde la barra de navegación. */
+export async function abrirDiccionario(page: Page): Promise<void> {
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
 }
