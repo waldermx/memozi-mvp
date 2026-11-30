@@ -26,6 +26,8 @@ export interface QueueInput {
   readonly newPerDay: number;
   /** ADR-0026: palabras nuevas ya empezadas hoy; descuentan del cupo. */
   readonly newStartedToday?: number;
+  /** ADR-0028: etapa con la que empiezan las palabras nuevas (nivel de ayuda elegido). */
+  readonly newHelpStage?: HelpStage;
 }
 
 export interface QueueResult {

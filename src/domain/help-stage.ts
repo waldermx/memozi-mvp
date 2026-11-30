@@ -40,3 +40,8 @@ export function startingStage(item: QueueItem): HelpStage {
 export function nextStage(stage: HelpStage): HelpStage | null {
   return ORDER[ORDER.indexOf(stage) + 1] ?? null;
 }
+
+/** Esqueleto (sprint 5, rojo): ADR-0028, regla 3. */
+export function withHelpLimit(stage: HelpStage, _limit: HelpStage): HelpStage {
+  return stage;
+}

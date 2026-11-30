@@ -134,4 +134,16 @@ describe('límite de palabras nuevas por día (ADR-0026)', () => {
     ];
     expect(newWordsStartedOn(reviews, dia, dia(NOW))).toBe(2);
   });
+
+  // ADR-0028, regla 3: el nivel de ayuda elegido fija la etapa de las palabras nuevas.
+  it('las palabras nuevas empiezan en la etapa elegida', () => {
+    const { items } = buildQueue({ cards: [], newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3, newHelpStage: 'contorno' });
+    expect(items).toEqual([{ wordId: 'n1', kind: 'new', helpStage: 'contorno' }]);
+  });
+
+  // ADR-0028, alternativa descartada: el nivel de ayuda también en los repasos (§3.4).
+  it('el nivel de ayuda elegido no cambia los repasos, que van en blanco', () => {
+    const { items } = buildQueue({ cards: [card('a', NOW - HOUR)], newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3, newHelpStage: 'guia' });
+    expect(items).toEqual([{ wordId: 'a', kind: 'review', helpStage: 'lienzo' }]);
+  });
 });

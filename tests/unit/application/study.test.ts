@@ -99,6 +99,32 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   });
 });
 
+// ADR-0028: el punto de partida y el nivel de ayuda vienen de los ajustes.
+describe('prepareSession con el nivel y la ayuda elegidos (ADR-0028)', () => {
+  const mezcla: ContentWord[] = [
+    { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
+    { id: '吧', number: 1, level: 2, lesson: 1, simplified: '吧', pinyin: 'ba', characters: ['吧'], definition: 'partícula' },
+    { id: '啊', number: 1, level: 3, lesson: 1, simplified: '啊', pinyin: 'a', characters: ['啊'], definition: 'ah' },
+  ];
+
+  it('las nuevas salen primero del nivel elegido, con la etapa de ayuda elegida', async () => {
+    const progress = new MemoryProgress();
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 2, initialHelp: 'contorno' });
+    const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
+    const { session } = await prepareSession(deps);
+    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:contorno', '啊:contorno', '爱:contorno']);
+  });
+
+  it('los repasos vencidos entran sea cual sea el nivel elegido', async () => {
+    const progress = new MemoryProgress();
+    await progress.putCard({ ...dueCard, wordId: '爱' });
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 3 });
+    const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
+    const { session } = await prepareSession(deps);
+    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['爱:review', '啊:new', '吧:new']);
+  });
+});
+
 // Tabla 14: cambio de día y zona horaria con reloj sustituto; Tabla 15, criterio 3.
 describe('prepareSession en el cambio de día', () => {
   const MEXICO = (): number => -360;

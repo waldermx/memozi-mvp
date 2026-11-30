@@ -182,7 +182,8 @@ describe('migración del esquema v1 al actual', () => {
     expect((await store.getCard('八'))?.helpStage).toBe('contorno');
     const settings = await store.getSettings();
     expect(settings?.pace).toBe('intensivo');
-    expect(settings?.dominantHand).toBe('izquierda');
+    // ADR-0028: la mano dominante ya no es un ajuste y se descarta al leer.
+    expect(settings !== undefined && 'dominantHand' in settings).toBe(false);
     expect(settings?.updatedAtMs.pace).toBe(0);
     expect(await store.listSessions()).toEqual([]);
     expect(await store.getMeta('deviceId')).toBeUndefined();

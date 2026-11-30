@@ -18,3 +18,8 @@ export function groupByLesson<W extends { readonly level: number; readonly lesso
   }
   return [...groups.values()].sort((a, b) => a.level - b.level || a.lesson - b.lesson);
 }
+
+/** Esqueleto (sprint 5, rojo): ADR-0028, regla 2. */
+export function newWordOrder(words: readonly { readonly id: string; readonly level: number; readonly lesson: number }[], _level: number): string[] {
+  return words.map((w) => w.id);
+}
