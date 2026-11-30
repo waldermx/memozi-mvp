@@ -26,6 +26,8 @@ export interface QueueInput {
   readonly newPerDay: number;
   /** ADR-0026: palabras nuevas ya empezadas hoy; descuentan del cupo. */
   readonly newStartedToday?: number;
+  /** ADR-0028: etapa con la que empiezan las palabras nuevas (nivel de ayuda elegido). */
+  readonly newHelpStage?: HelpStage;
 }
 
 export interface QueueResult {
@@ -45,7 +47,7 @@ export function isDue(card: CardState, nowMs: number, dayEndMs: number): boolean
 }
 
 export function buildQueue(input: QueueInput): QueueResult {
-  const { cards, newWordIds, nowMs, dayEndMs, newPerDay, newStartedToday = 0 } = input;
+  const { cards, newWordIds, nowMs, dayEndMs, newPerDay, newStartedToday = 0, newHelpStage } = input;
 
   const due = cards
     .filter((c) => isDue(c, nowMs, dayEndMs))
@@ -57,7 +59,7 @@ export function buildQueue(input: QueueInput): QueueResult {
   const newItems = newWordIds
     .filter((id) => !knownIds.has(id))
     .slice(0, Math.max(0, newPerDay - newStartedToday))
-    .map<QueueItem>((id) => ({ wordId: id, kind: 'new' }));
+    .map<QueueItem>((id) => (newHelpStage === undefined ? { wordId: id, kind: 'new' } : { wordId: id, kind: 'new', helpStage: newHelpStage }));
 
   const futureDues = cards.filter((c) => !isDue(c, nowMs, dayEndMs)).map((c) => c.dueMs);
   const nextDueMs = futureDues.length === 0 ? null : Math.min(...futureDues);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildTokensCss, contrastRatio, THEMES, themeColors, type PenpotExport } from '../../scripts/design/tokens';
 
-// Diseño de Penpot como fuente de verdad: los cuatro temas (RF-17) salen de la exportación de
+// Diseño de Penpot como fuente de verdad: los temas (RF-17, ADR-0028) salen de la exportación de
 // tokens, sin valores escritos a mano. RNF-04: contraste AA en cada tema.
 const ROOT = join(import.meta.dirname, '..', '..');
 const source = JSON.parse(readFileSync(join(ROOT, 'design', 'penpot', 'tokens.json'), 'utf8')) as PenpotExport;
@@ -13,9 +13,10 @@ describe('tokens de Penpot (RF-17)', () => {
     expect(readFileSync(join(ROOT, 'src', 'ui', 'tema', 'tokens.css'), 'utf8')).toBe(buildTokensCss(source));
   });
 
-  it('genera los cuatro temas, Calma por defecto, con todas las variables mz-*', () => {
+  // ADR-0028: tema y modo por separado; Pop y Té también tienen su variante oscura (decisión del autor).
+  it('genera los seis temas (tres temas en claro y oscuro), Calma por defecto, con todas las variables mz-*', () => {
     const css = buildTokensCss(source);
-    expect(THEMES.map((t) => t.id)).toEqual(['calma', 'calma-oscuro', 'pop', 'te']);
+    expect(THEMES.map((t) => t.id)).toEqual(['calma', 'calma-oscuro', 'pop', 'pop-oscuro', 'te', 'te-oscuro']);
     expect(css).toContain(":root,\n:root[data-theme='calma'] {");
     for (const t of THEMES) {
       expect(css).toContain(`:root[data-theme='${t.id}']`);

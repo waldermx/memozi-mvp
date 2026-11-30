@@ -30,7 +30,7 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
     onSalir: () => undefined,
     onVerTrazos: () => undefined,
     onPista: () => undefined,
-    onDiccionario: () => undefined,
+    onDiccionario: () => undefined, onAudio: () => undefined,
   };
   const modo = (view: HTMLElement): string | null | undefined => view.querySelector('header .mz-modo')?.textContent;
 
@@ -46,5 +46,29 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
   it('la presentación es parte del aprendizaje', () => {
     const { view } = presentacionView({ palabra, piezas: [], progreso: { actual: 1, total: 3 }, pasos: { total: 4, actual: 1, nombre: 'Presentación' }, onSalir: () => undefined, onVerTrazos: () => undefined, onEmpezar: () => undefined });
     expect(modo(view)).toBe('Aprendizaje');
+  });
+});
+
+// Pedido del autor al cerrar el sprint 5: en el lienzo en blanco la palabra se escribe de memoria, así
+// que la consigna solo da el pinyin y el significado, como en el repaso (HU-04). Penpot muestra el
+// carácter («Aprendizaje 4 · en blanco»; propuesta n.º 24).
+describe('consigna del lienzo en blanco (pedido del autor, sprint 5)', () => {
+  const palabra = { id: '八', number: 2, simplified: '八', pinyin: 'bā', definition: 'ocho', level: 1 as const, lesson: 1, characters: ['八'] };
+  const comun = {
+    palabra, indice: 0, progreso: { actual: 1, total: 2 }, pasos: { total: 4, actual: 4, nombre: 'En blanco' }, herramientas: [],
+    onSalir: () => undefined, onVerTrazos: () => undefined, onPista: () => undefined, onDiccionario: () => undefined, onAudio: () => undefined,
+  };
+  const hanzi = (view: HTMLElement): number => view.querySelectorAll('.mz-consigna__hanzi').length;
+
+  it('una palabra nueva en blanco no muestra el carácter, pero sí el pinyin y el significado', () => {
+    const { view } = trazoView({ ...comun, tipo: 'new', stage: 'lienzo' });
+    expect(hanzi(view)).toBe(0);
+    expect(view.textContent).toContain('bā');
+    expect(view.textContent).toContain('ocho');
+  });
+
+  it('en la guía y el contorno el carácter sigue a la vista', () => {
+    expect(hanzi(trazoView({ ...comun, tipo: 'new', stage: 'guia' }).view)).toBe(1);
+    expect(hanzi(trazoView({ ...comun, tipo: 'new', stage: 'contorno' }).view)).toBe(1);
   });
 });

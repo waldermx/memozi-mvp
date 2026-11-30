@@ -231,14 +231,22 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
       onLoad({ strokes: data.strokes, medians: data.medians });
     },
   });
-  return (listo) => {
-    container.dataset['animando'] = 'true';
-    void writer.animateCharacter({
-      onComplete: () => {
-        container.dataset['animando'] = 'false';
-        listo();
-      },
-    });
+  return {
+    // Pedido del autor (sprint 5): todos los caracteres se despintan antes de dibujar el primero.
+    ocultar: () => {
+      container.dataset['oculto'] = 'true';
+      void writer.hideCharacter();
+    },
+    animar: (listo) => {
+      container.dataset['oculto'] = 'false';
+      container.dataset['animando'] = 'true';
+      void writer.animateCharacter({
+        onComplete: () => {
+          container.dataset['animando'] = 'false';
+          listo();
+        },
+      });
+    },
   };
 }
 

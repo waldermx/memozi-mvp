@@ -109,3 +109,11 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     nextDueMs,
   };
 }
+
+/**
+ * Pedido n.º 12 del autor: palabras distintas que faltan para terminar la sesión, incluida la que está en
+ * curso. Una palabra nueva ocupa varios turnos (ADR-0024), pero cuenta una vez.
+ */
+export function remainingWords(session: StudySession): number {
+  return new Set(session.queue.map((i) => i.wordId)).size;
+}

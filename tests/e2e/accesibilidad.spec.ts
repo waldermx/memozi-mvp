@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso } from './helpers';
+import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarHistorial, sembrarSoloNueva, sembrarUnRepaso } from './helpers';
 
 // Tabla 4 (DoD, accesibilidad) y RNF-04: revisión automática WCAG 2.2 AA de cada pantalla
 // principal. axe no sustituye la revisión manual con lector de pantalla ni cubre el gesto de trazo.
@@ -10,11 +10,11 @@ async function violaciones(page: Page): Promise<string[]> {
 }
 
 /**
- * Los cuatro temas se revisan en Chromium escritorio; Pixel 7 y Firefox revisan Calma. El contraste
+ * Los seis temas se revisan en Chromium escritorio; Pixel 7 y Firefox revisan Calma. El contraste
  * de los colores no depende del motor (decisión del autor, sprint 4; lo prueba también design-tokens).
  */
 function soloCalmaFueraDeEscritorio(tema: string): void {
-  test.skip(tema !== 'calma' && test.info().project.name !== 'chromium-escritorio', 'Los cuatro temas se revisan en Chromium escritorio');
+  test.skip(tema !== 'calma' && test.info().project.name !== 'chromium-escritorio', 'Los seis temas se revisan en Chromium escritorio');
 }
 
 async function revisar(page: Page): Promise<void> {
@@ -26,6 +26,9 @@ test('el revisor detecta un botón sin nombre accesible (control de la prueba)',
   await page.evaluate(() => { document.body.append(document.createElement('button')); });
   expect((await violaciones(page)).some((v) => v.startsWith('button-name'))).toBe(true);
 });
+
+// ADR-0028: tres temas en claro y en oscuro.
+const TEMAS = ['calma', 'calma-oscuro', 'pop', 'pop-oscuro', 'te', 'te-oscuro'] as const;
 
 const PANTALLAS = [
   { nombre: 'Inicio', boton: null },
@@ -47,7 +50,7 @@ for (const pantalla of PANTALLAS) {
 // RF-17 y ADR-0020: los cuatro temas de Penpot pasan la revisión en las pantallas de este sprint
 // (diccionario, ficha, presentación y lienzo). El contraste de cada par de colores lo prueba
 // además tests/integration/design-tokens.test.ts.
-for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
+for (const tema of TEMAS) {
   test(`RNF-04: diccionario, ficha y sesión sin violaciones en el tema ${tema}`, async ({ page }) => {
     soloCalmaFueraDeEscritorio(tema);
     await abrirInicio(page);
@@ -72,7 +75,7 @@ for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
 // Sprint 4: las pantallas nuevas de la sesión de repaso, en los cuatro temas: el repaso con su
 // etiqueta (pedido n.º 10), los dos diálogos del diccionario (ADR-0025), el cierre de la palabra
 // (pedido n.º 9), el resumen (HU-07) y «Todo al día» (HU-03).
-for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
+for (const tema of TEMAS) {
   test(`RNF-04: repaso, diálogos, cierre, resumen y «Todo al día» sin violaciones en el tema ${tema}`, async ({ page }) => {
     soloCalmaFueraDeEscritorio(tema);
     await abrirInicio(page);
@@ -101,6 +104,37 @@ for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
     await page.getByRole('button', { name: 'Volver al inicio' }).click();
     await tematizar();
     await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
+    await revisar(page);
+  });
+}
+
+// Sprint 5: las pantallas nuevas (Avances con datos, Cuenta, Ajustes con su confirmación y Acerca de)
+// en los seis temas (ADR-0028, ADR-0031).
+for (const tema of TEMAS) {
+  test(`RNF-04: avances, cuenta, ajustes y acerca de sin violaciones en el tema ${tema}`, async ({ page }) => {
+    soloCalmaFueraDeEscritorio(tema);
+    await abrirInicio(page);
+    await sembrarHistorial(page, [{ wordId: '爱', diasAtras: 0, grade: 'good' }, { wordId: '八', diasAtras: 1, grade: 'hard' }]);
+    await page.reload();
+    const tematizar = (): Promise<void> => page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
+    const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+    await tematizar();
+    await revisar(page);
+    await nav.getByRole('button', { name: 'Avances' }).click();
+    await tematizar();
+    await revisar(page);
+    await nav.getByRole('button', { name: 'Cuenta' }).click();
+    await tematizar();
+    await revisar(page);
+    await page.getByRole('button', { name: /^Ajustes/ }).click();
+    await tematizar();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Restablecer valores' }).click();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await nav.getByRole('button', { name: 'Cuenta' }).click();
+    await page.getByRole('button', { name: /^Acerca de/ }).click();
+    await tematizar();
     await revisar(page);
   });
 }

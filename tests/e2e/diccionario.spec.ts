@@ -78,6 +78,8 @@ test('la animación de una palabra de dos caracteres va uno por uno', async ({ p
   await page.getByRole('button', { name: 'Ver trazos' }).click();
   await expect(primero).toHaveAttribute('data-animando', 'true');
   await expect(segundo).not.toHaveAttribute('data-animando', 'true');
+  // Pedido del autor (sprint 5): mientras se dibuja el primero, el segundo ya está despintado.
+  await expect(segundo).toHaveAttribute('data-oculto', 'true');
   await expect(segundo).toHaveAttribute('data-animando', 'true', { timeout: 15_000 });
   await expect(primero).toHaveAttribute('data-animando', 'false');
 });
@@ -97,4 +99,33 @@ test('al desplazar el diccionario, la búsqueda y los filtros no se mueven', asy
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await buscar.boundingBox()).toEqual(antes);
   await expect(page.getByRole('button', { name: 'HSK 1' })).toBeInViewport();
+});
+
+// ADR-0032: la ü como v; con una búsqueda, una sola lista ordenada por relevancia.
+test('buscar «lv» encuentra 绿, y una búsqueda muestra los resultados ordenados en una lista', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  for (const n of [2, 3]) {
+    await page.getByRole('button', { name: `HSK ${String(n)}` }).click();
+  }
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('lv');
+  await expect(page.getByRole('button', { name: /^绿 lǜ/ })).toBeVisible();
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('ba');
+  await expect(page.getByRole('heading', { name: /^Resultados/ })).toBeVisible();
+  await expect(page.getByText(/^HSK 1 · Lección/)).toHaveCount(0);
+  await expect(page.locator('.mz-casilla').first()).toHaveAccessibleName(/^八 bā/);
+});
+
+// Tabla 7 y ADR-0032: «salvo que el estudiante la agregue a su estudio».
+test('«Agregar a mi estudio» hace de la palabra la primera nueva de la siguiente sesión', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('baba');
+  await page.getByRole('button', { name: '爸爸 bà ba, Nuevo' }).click();
+  await page.getByRole('button', { name: 'Agregar a mi estudio' }).click();
+  await expect(page.getByText('Está en tu estudio: sale en tu siguiente sesión.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Agregar a mi estudio' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await expect(page.getByRole('img', { name: '爸爸' })).toBeVisible();
 });

@@ -1,15 +1,17 @@
-import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
+import { addedWords, addToStudy, prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
 import type { HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
-import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
-import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
+import { advanceStage, completeItem, currentItem, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
+import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
+import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
-import { matchesQuery } from '../domain/search';
+import { matchesQuery, searchRank } from '../domain/search';
 import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
 import type { CardState } from '../domain/card';
 import { localDayKey, localDaysBetween } from '../domain/calendar';
@@ -17,13 +19,15 @@ import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/w
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
+import { crearVoz } from './voz';
+import type { Instalacion } from './instalacion';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
+import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -34,6 +38,8 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
+  /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
+  readonly instalacion: Instalacion;
 }
 
 const DAY_MS = 86_400_000;
@@ -41,6 +47,11 @@ const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
+/** Penpot «Bienvenida 1 de 3» anima 永, que no está en el paquete; 学 («estudiar») es de HSK 1. */
+const CARACTER_BIENVENIDA = '学';
+
+/** Penpot «Inicio»: cuatro casillas de últimos caracteres aprendidos. */
+const ULTIMOS_APRENDIDOS = 4;
 /** ADR-0021: el indicador de una palabra nueva marca presentación, guía, contorno y lienzo. */
 const PASOS_APRENDIZAJE = 4;
 const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
@@ -81,6 +92,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
   // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
   const mensajes = montarMensajes();
+  const voz = crearVoz();
+  const oscuroDelSistema = window.matchMedia('(prefers-color-scheme: dark)');
+  /** HU-18 y ADR-0029: hay voz local en chino y el estudiante no apagó el audio (ADR-0028). */
+  async function audioActivo(): Promise<boolean> {
+    return voz.disponible() && ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).audio;
+  }
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
@@ -99,7 +116,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
             { id: 'inicio', texto: es.nav.inicio, icono: 'home', onClick: () => { void showInicio(); } },
             { id: 'diccionario', texto: es.nav.diccionario, icono: 'dict', onClick: () => { void showDiccionario(); } },
             { id: 'avances', texto: es.nav.avances, icono: 'chart', onClick: () => { void showAvances(); } },
-            { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: () => { showCuenta(); } },
+            { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: () => { void showCuenta(); } },
           ],
         }),
       );
@@ -109,11 +126,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function applyStoredSettings(): Promise<Settings> {
     const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-    // ADR-0020: los cuatro temas de Penpot se eligen con data-theme en <html>.
-    document.documentElement.dataset['theme'] = settings.theme;
-    document.documentElement.dataset['tamano'] = settings.textSize;
+    // ADR-0020 y ADR-0028: el tema y el modo se aplican con data-theme en <html>.
+    const raiz = document.documentElement;
+    raiz.dataset['theme'] = themeAttribute(settings.theme, settings.mode, oscuroDelSistema.matches);
+    raiz.dataset['tamano'] = settings.textSize;
+    // ADR-0028: reducir movimiento se suma a la preferencia del sistema (styles.css).
+    if (settings.reduceMotion) {
+      raiz.dataset['movimiento'] = 'reducido';
+    } else {
+      delete raiz.dataset['movimiento'];
+    }
     return settings;
   }
+  // ADR-0028: con el modo «Sistema», el tema sigue al dispositivo sin recargar.
+  oscuroDelSistema.addEventListener('change', () => { void applyStoredSettings(); });
 
   /** Penpot «Inicio · todo al día»: «mañana a las 08:30», en el día local del estudiante (ADR-0017). */
   function cuandoConHora(ms: number | null): string | null {
@@ -137,12 +163,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     await applyStoredSettings();
     const { session, nextDueMs, newAvailable } = await prepareSession(deps);
+    const cards = await cardsById();
+    // HU-09 y ADR-0031: la racha y los últimos aprendidos, como en Penpot «Inicio».
+    const racha = streakOf({ reviews, nowMs: deps.clock.nowMs(), utcOffset: (at) => deps.clock.utcOffsetMinutes(at) });
+    const ultimos = recentlyLearned(reviews, ULTIMOS_APRENDIDOS).flatMap((id) => {
+      const w = wordsById.get(id);
+      return w === undefined ? [] : [{ id, hanzi: w.simplified, pinyin: w.pinyin, estado: wordStatusOf(cards.get(id)) }];
+    });
     screen(
       homeView({
         pendientes: session.queue.filter((i) => i.kind === 'review').length,
         nuevas: session.queue.filter((i) => i.kind === 'new').length,
         siguiente: cuandoConHora(nextDueMs),
         puedeAprenderMas: newAvailable,
+        racha: racha.ultimosSiete.some(Boolean) ? racha : null,
+        ultimos,
+        onAbrir: (id) => { void showFicha(id); },
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
@@ -166,11 +202,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const pintar = (): void => {
       const candidatas = busqueda.trim() === '' ? [...wordsById.values()] : [...wordsById.values()].filter((w) => matchesQuery(w, busqueda));
       const visibles = filterDictionary(candidatas, { levels: filtros.niveles, statuses: filtros.estados }, statusOf);
-      // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
-      const lecciones = groupByLesson(visibles).map((g) => ({
-        titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
-        palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
-      }));
+      // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2). ADR-0032: con
+      // una búsqueda, una sola lista ordenada por relevancia.
+      const lecciones =
+        busqueda.trim() === ''
+          ? groupByLesson(visibles).map((g) => ({
+              titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
+              palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
+            }))
+          : [{
+              titulo: format(es.diccionario.tituloResultados, { n: visibles.length }),
+              palabras: [...visibles].sort((a, b) => searchRank(a, busqueda) - searchRank(b, busqueda)).map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
+            }];
       resultados.replaceChildren(...contenidoDiccionario({ lecciones, busqueda, onAbrir: (id) => { void showFicha(id); } }));
     };
     const alternar = <T,>(lista: readonly T[], v: T): T[] => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
@@ -207,6 +250,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const cards = await cardsById();
     const card = cards.get(id);
     const piezas = piezasDe(word);
+    const audio = await audioActivo();
+    const agregada = (await addedWords(deps.progress)).includes(id);
     const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById.values()], word.simplified, word.id).slice(0, 6) : [];
     const { view, modelos } = fichaView({
       palabra: word,
@@ -218,6 +263,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onVerTrazos: () => { animar(); },
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
+      ...(audio ? { onEscuchar: () => { voz.decir(word.simplified); } } : {}),
+      // Tabla 7 y ADR-0032: solo una palabra sin empezar se agrega a mi estudio.
+      estudio: card !== undefined ? null : agregada ? 'agregada' : 'agregar',
+      onAgregar: () => { void addToStudy(deps.progress, id).then(() => showFicha(id)); },
     });
     screen(view, 'diccionario');
     // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
@@ -225,63 +274,45 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, true);
+    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, { practica: true });
     await showFicha(word.id);
   }
 
+  /** HU-09, RF-11 y ADR-0031: Penpot «Avances» y, sin repasos, «Avances · sin datos». */
   async function showAvances(): Promise<void> {
-    const overview = overviewOf({
-      words: [...wordsById.keys()],
-      cards: await deps.progress.listCards(),
-      reviews: await deps.progress.listReviews(),
-      nowMs: deps.clock.nowMs(),
-      utcOffset: (at) => deps.clock.utcOffsetMinutes(at),
-    });
-    screen(avancesView(overview), 'avances');
-  }
-
-  function showCuenta(): void {
+    const reviews = await deps.progress.listReviews();
+    if (reviews.length === 0) {
+      screen(avancesVacioView({ onEmpezar: () => { void prepareSession(deps).then((p) => runSession(p.session)); } }), 'avances');
+      return;
+    }
+    const cards = await deps.progress.listCards();
+    const reloj = { nowMs: deps.clock.nowMs(), utcOffset: (at: number) => deps.clock.utcOffsetMinutes(at) };
+    const overview = overviewOf({ words: [...wordsById.keys()], cards, reviews, ...reloj });
     screen(
-      cuentaView({
-        onAjustes: () => { void showAjustes(); },
-        onRespaldo: () => { void showRespaldo(); },
+      avancesView({
+        niveles: levelBreakdown({ words: [...wordsById.values()], cards, ...reloj }),
+        racha: streakOf({ reviews, ...reloj }).dias,
+        actividad: overview.actividad,
+        prevision: reviewForecast({ cards, ...reloj }),
+        aciertos: weeklyAccuracy({ reviews, ...reloj }),
       }),
-      'cuenta',
+      'avances',
     );
   }
 
-  async function showAjustes(): Promise<void> {
-    const settings = await applyStoredSettings();
-    const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
-      void (async () => {
-        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-        const now = deps.clock.nowMs();
-        // Tabla 9: cada cambio lleva la fecha de su campo.
-        const next =
-          campo === 'ritmo' ? changeSetting(actual, 'pace', valor as Pace, now)
-          : campo === 'tema' ? changeSetting(actual, 'theme', valor as Settings['theme'], now)
-          : campo === 'mano' ? changeSetting(actual, 'dominantHand', valor as Settings['dominantHand'], now)
-          : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
-        await deps.progress.saveSettings(next);
-        await applyStoredSettings();
-        mensajes.mostrar(es.ajustes.guardado, { duracionMs: MENSAJE_MS });
-      })();
-    };
-    screen(
-      ajustesView({ ritmo: settings.pace, tema: settings.theme, mano: settings.dominantHand, tamano: settings.textSize, onCambio }),
-      'cuenta',
-    );
-  }
-
-  async function showRespaldo(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
+  /** Penpot «Cuenta»: respaldo, plan, ajustes y licencias (Figura 1). */
+  async function showCuenta(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
     const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
+    // Tabla 7: el respaldo se recuerda tras 14 días sin exportar.
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
     screen(
-      respaldoView({
-        avisoAntiguo: antiguo,
+      cuentaView({
+        avisoRespaldo: antiguo,
         onExportar: () => { void exportarArchivo(); },
         onImportar: (archivo) => { void importarArchivo(archivo); },
+        onAjustes: () => { void showAjustes(); },
+        onAcerca: () => { showAcerca(); },
       }),
       'cuenta',
     );
@@ -289,6 +320,50 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       // ADR-0022: la confirmación se va a los 6 s; el error se queda hasta la siguiente acción.
       mensajes.mostrar(mensaje.texto, mensaje.error ? { aviso: true } : { duracionMs: MENSAJE_MS });
     }
+  }
+
+  function showAcerca(): void {
+    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta');
+  }
+
+  /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
+  async function showAjustes(): Promise<void> {
+    const settings = await applyStoredSettings();
+    const guardar = async (next: Settings, texto: string): Promise<void> => {
+      await deps.progress.saveSettings(next);
+      await applyStoredSettings();
+      mensajes.mostrar(texto, { duracionMs: MENSAJE_MS });
+    };
+    const onCambio = (campo: SettingField, valor: SettingValues[SettingField]): void => {
+      void (async () => {
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        // Tabla 9: cada cambio lleva la fecha de su campo.
+        await guardar(changeSetting(actual, campo, valor, deps.clock.nowMs()), es.ajustes.guardado);
+      })();
+    };
+    const onRestablecer = (): void => {
+      void (async () => {
+        if (!(await confirmar({ titulo: es.ajustes.restablecerTitulo, texto: es.ajustes.restablecerTexto, cancelar: es.ajustes.cancelar, aceptar: es.ajustes.confirmarRestablecer }))) {
+          return;
+        }
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        // ADR-0028, regla 8: con la fecha de hoy, para que un respaldo anterior no lo deshaga.
+        await guardar(resetSettings(actual, deps.clock.nowMs()), es.ajustes.restablecidos);
+        await showAjustes();
+        mensajes.mostrar(es.ajustes.restablecidos, { duracionMs: MENSAJE_MS });
+      })();
+    };
+    screen(
+      ajustesView({
+        valores: settings,
+        porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
+        audioDisponible: voz.disponible(),
+        onCambio: (campo, valor) => { onCambio(campo, valor as SettingValues[SettingField]); },
+        onRestablecer,
+        onVolver: () => { void showCuenta(); },
+      }),
+      'cuenta',
+    );
   }
 
   async function exportarArchivo(): Promise<void> {
@@ -300,44 +375,110 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     enlace.click();
     URL.revokeObjectURL(url);
     await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
-    await showRespaldo();
+    await showCuenta();
   }
 
   async function importarArchivo(archivo: File): Promise<void> {
     const resultado = await importBackup(deps, await archivo.text());
     if (resultado.ok) {
-      await showRespaldo({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
+      await applyStoredSettings();
+      await showCuenta({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
     } else {
-      await showRespaldo({ texto: ERRORES_RESPALDO[resultado.error], error: true });
+      await showCuenta({ texto: ERRORES_RESPALDO[resultado.error], error: true });
     }
   }
 
+  /** Lo elegido en la bienvenida; «Atrás» lo conserva y «Saltar» lo guarda (HU-08, Figura 2). */
+  let eleccion: EleccionInicial = { newWordsLevel: DEFAULT_SETTINGS.newWordsLevel, pace: DEFAULT_SETTINGS.pace, theme: DEFAULT_SETTINGS.theme, mode: DEFAULT_SETTINGS.mode };
+  let elegido = false;
+
+  /** Penpot «Bienvenida 1 a 3»: tres pantallas antes de la práctica guiada (HU-08). */
   function showBienvenida(paso: 1 | 2 | 3): void {
     document.documentElement.dataset['vista'] = 'app';
-    root.replaceChildren(
-      bienvenidaView({
-        paso,
-        onSiguiente: () => { showBienvenida(2); },
-        onOmitir: () => { void omitirBienvenida(); },
-        onRitmo: (ritmo) => { void guardarYEntrar(ritmo); },
-        onTerminar: () => { void practicaGuiada(); },
-      }),
-    );
+    const { view, modelo } = bienvenidaView({
+      paso,
+      eleccion,
+      porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
+      onElegir: (campo, valor) => {
+        eleccion = { ...eleccion, [campo]: valor };
+        elegido = true;
+        if (campo === 'theme' || campo === 'mode') {
+          // El tema se ve al elegirlo, antes de guardarlo.
+          document.documentElement.dataset['theme'] = themeAttribute(eleccion.theme as Theme, eleccion.mode as ThemeMode, oscuroDelSistema.matches);
+        }
+      },
+      onSiguiente: () => { if (paso === 3) { void empezarDesdeBienvenida(); } else { showBienvenida(paso === 1 ? 2 : 3); } },
+      onAtras: () => { showBienvenida(paso === 3 ? 2 : 1); },
+      onSaltar: () => { void guardarEleccion().then(showInicio); },
+      onImportar: (archivo) => { void importarEnBienvenida(archivo); },
+    });
+    root.replaceChildren(view);
+    if (modelo !== null) {
+      const datos = deps.characterData(CARACTER_BIENVENIDA);
+      if (datos !== undefined) {
+        // Penpot «Bienvenida 1 de 3» muestra 永, que no está en el paquete de HSK 1 a 3; se usa 学, fijo.
+        mountAnimated(modelo, CARACTER_BIENVENIDA, datos);
+      }
+    }
   }
 
-  /** Omitir el recorrido aplica los valores predeterminados y lleva al inicio (HU-08). */
-  async function omitirBienvenida(): Promise<void> {
-    await deps.progress.saveSettings(DEFAULT_SETTINGS);
+  /**
+   * HU-08: omitir aplica los valores predeterminados (Pressman, 2010, p. 315); lo que ya se eligió en la
+   * bienvenida se guarda con su fecha (Tabla 9).
+   */
+  async function guardarEleccion(): Promise<void> {
+    if (!elegido) {
+      await deps.progress.saveSettings(DEFAULT_SETTINGS);
+      return;
+    }
+    const now = deps.clock.nowMs();
+    let s = changeSetting(DEFAULT_SETTINGS, 'newWordsLevel', eleccion.newWordsLevel as HskLevel, now);
+    s = changeSetting(s, 'pace', eleccion.pace as Pace, now);
+    s = changeSetting(s, 'theme', eleccion.theme as Theme, now);
+    s = changeSetting(s, 'mode', eleccion.mode as ThemeMode, now);
+    await deps.progress.saveSettings(s);
+  }
+
+  /** Figura 2: después de las tres pantallas, la práctica guiada con 一 y la sugerencia de instalar. */
+  async function empezarDesdeBienvenida(): Promise<void> {
+    await guardarEleccion();
+    await applyStoredSettings();
+    await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]), showInstalacion);
+  }
+
+  /** I-2 del autor: con un respaldo válido se entra directo al inicio; si no, se avisa y se sigue aquí. */
+  async function importarEnBienvenida(archivo: File): Promise<void> {
+    const resultado = await importBackup(deps, await archivo.text());
+    if (!resultado.ok) {
+      mensajes.mostrar(ERRORES_RESPALDO[resultado.error], { aviso: true });
+      return;
+    }
     await showInicio();
+    mensajes.mostrar(format(es.respaldo.importado, { n: resultado.added }), { duracionMs: MENSAJE_MS });
   }
 
-  async function guardarYEntrar(ritmo: Pace): Promise<void> {
-    await deps.progress.saveSettings(changeSetting(DEFAULT_SETTINGS, 'pace', ritmo, deps.clock.nowMs()));
-    showBienvenida(3);
-  }
-
-  async function practicaGuiada(): Promise<void> {
-    await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]));
+  /**
+   * Figura 2: «sugerir instalar la PWA y pedir almacenamiento persistente». El navegador decide si lo
+   * concede; en Chromium suele concederlo a un sitio instalado o muy usado.
+   */
+  async function showInstalacion(): Promise<void> {
+    const pintar = (persistente: boolean | null): void => {
+      screen(
+        instalacionView({
+          puedeInstalar: deps.instalacion.disponible(),
+          persistente,
+          onInstalar: () => {
+            deps.instalacion.instalar();
+            pintar(persistente);
+          },
+          onInicio: () => { void showInicio(); },
+        }),
+        null,
+      );
+    };
+    pintar(null);
+    const persistente = 'storage' in navigator && typeof navigator.storage.persist === 'function' ? await navigator.storage.persist().catch(() => false) : null;
+    pintar(persistente);
   }
 
   /**
@@ -345,19 +486,34 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * y el contorno devuelven la palabra unos turnos más atrás; el lienzo en blanco se califica y se
    * registra al terminar (Tabla 6, HU-05).
    */
-  async function runSession(initial: StudySession): Promise<void> {
+  async function runSession(initial: StudySession, alTerminar?: () => Promise<void>): Promise<void> {
     let session = startSession(initial.queue);
+    // Pedido n.º 12: la X pregunta antes de salir y dice cuántas palabras faltan.
+    const confirmarSalida = (): Promise<boolean> => {
+      const n = remainingWords(session);
+      return confirmar({
+        titulo: es.sesion.salirTitulo,
+        texto: n === 1 ? es.sesion.quedan.uno : format(es.sesion.quedan.varios, { n }),
+        cancelar: es.sesion.continuarSesion,
+        aceptar: es.sesion.guardarSalir,
+      });
+    };
     const startedAtMs = deps.clock.nowMs();
+    const ayuda = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).initialHelp;
+    // ADR-0021 y ADR-0028: la palabra nueva se presenta en su primer turno, empiece en la etapa que empiece.
+    const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const result = await runTurn(word, item, sessionProgress(session));
+      const presentar = item.kind === 'new' && !presentadas.has(word.id);
+      presentadas.add(word.id);
+      const result = await runTurn(word, item, sessionProgress(session), { presentar, confirmarSalida });
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
         await closeSession(deps, session, startedAtMs);
-        await showInicio();
+        await (alTerminar ?? showInicio)();
         return;
       }
       if (item.helpStage !== 'lienzo') {
@@ -383,9 +539,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
       await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
-      session = completeItem(session, grade, recorded.card?.helpStage);
+      // ADR-0028, regla 3: sin más ayuda que la elegida.
+      session = completeItem(session, grade, recorded.card === undefined ? undefined : withHelpLimit(recorded.card.helpStage, ayuda));
     }
     await closeSession(deps, session, startedAtMs);
+    if (alTerminar !== undefined) {
+      // Figura 2: la práctica guiada del primer uso sigue con la sugerencia de instalar.
+      await alTerminar();
+      return;
+    }
     const after = await prepareSession(deps);
     const summary = summarizeSession(session, after.nextDueMs);
     screen(
@@ -405,17 +567,26 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
    * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
    */
-  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false): Promise<WordResult | 'salir'> {
+  async function runTurn(
+    word: ContentWord,
+    item: SessionItem,
+    progreso: Progreso,
+    opciones: { readonly practica?: boolean; readonly presentar?: boolean; readonly confirmarSalida?: () => Promise<boolean> } = {},
+  ): Promise<WordResult | 'salir'> {
+    const { practica = false, presentar = false } = opciones;
+    // Practicar desde la ficha no es una sesión: se sale sin preguntar (ADR-0015).
+    const salir = async (): Promise<boolean> => (opciones.confirmarSalida === undefined ? true : opciones.confirmarSalida());
     const started = performance.now();
     mensajes.mostrar(null);
     const stage = item.helpStage;
     const evaluada = stage === 'lienzo';
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
+    const audio = await audioActivo();
     let ultima: TrazoView | undefined;
-    // ADR-0021: la presentación abre el turno de guía de una palabra nueva.
-    if (item.kind === 'new' && stage === 'guia') {
-      const seguir = await presentacion(word, piezas, progreso);
+    // ADR-0021: la presentación abre el primer turno de una palabra nueva.
+    if (presentar) {
+      const seguir = await presentacion(word, piezas, progreso, salir);
       if (seguir === 'salir') {
         return 'salir';
       }
@@ -428,7 +599,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
       // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
       const pausa = !(evaluada && !practica && index === piezas.length - 1);
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir });
       if (step === 'salir') {
         return 'salir';
       }
@@ -441,7 +612,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
   }
 
-  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
+  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, salir: () => Promise<boolean>): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
       let animar = (): void => undefined;
       const { view, modelos } = presentacionView({
@@ -449,7 +620,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         piezas,
         progreso,
         pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
-        onSalir: () => { resolve('salir'); },
+        onSalir: () => { void salir().then((si) => { if (si) { resolve('salir'); } }); },
         onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
@@ -468,22 +639,30 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     });
   }
 
-  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
-  async function confirmarDiccionario(): Promise<boolean> {
-    let abrir = false;
+  /**
+   * Diálogo de confirmación (ADR-0025): el botón que no hace nada tiene el foco inicial y Escape
+   * cancela. Devuelve si se aceptó.
+   */
+  async function confirmar(t: { titulo: string; texto: string; cancelar: string; aceptar: string }): Promise<boolean> {
+    let aceptado = false;
     const d = dialogo(
-      { etiqueta: es.sesion.confirmarTitulo },
-      h('h2', { class: 'mz-dialogo__titulo' }, es.sesion.confirmarTitulo),
-      h('p', { class: 'mz-t-cuerpo' }, es.sesion.confirmarTexto),
+      { etiqueta: t.titulo },
+      h('h2', { class: 'mz-dialogo__titulo' }, t.titulo),
+      h('p', { class: 'mz-t-cuerpo' }, t.texto),
       h(
         'div',
         { class: 'mz-dialogo__acciones' },
-        boton({ texto: es.sesion.seguirEscribiendo, variante: 'secundario', onClick: () => { d.close(); } }),
-        boton({ texto: es.sesion.abrirDiccionario, variante: 'primario', onClick: () => { abrir = true; d.close(); } }),
+        boton({ texto: t.cancelar, variante: 'secundario', onClick: () => { d.close(); } }),
+        boton({ texto: t.aceptar, variante: 'primario', onClick: () => { aceptado = true; d.close(); } }),
       ),
     );
     await abrirDialogo(d);
-    return abrir;
+    return aceptado;
+  }
+
+  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
+  function confirmarDiccionario(): Promise<boolean> {
+    return confirmar({ titulo: es.sesion.confirmarTitulo, texto: es.sesion.confirmarTexto, cancelar: es.sesion.seguirEscribiendo, aceptar: es.sesion.abrirDiccionario });
   }
 
   /** Pedido n.º 8: la ficha se abre sobre el ejercicio, que sigue en el mismo trazo al volver. */
@@ -513,9 +692,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     evaluada: boolean;
     practica: boolean;
     pausa: boolean;
+    audio: boolean;
+    salir: () => Promise<boolean>;
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
-      const herramientas = canvasTools(p.stage, { practice: p.practica });
+      const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
       const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
       const pantalla = trazoView({
         palabra: p.word,
@@ -525,10 +706,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         progreso: p.progreso,
         pasos: p.pasos,
         herramientas,
-        onSalir: () => { resolve('salir'); },
+        onSalir: () => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); },
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
+        onAudio: () => { voz.decir(p.word.simplified); },
       });
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';

@@ -2,7 +2,7 @@ import type { CharacterStrokes, ContentWord } from '../application/ports';
 import type { NextReview, WordStatus } from '../domain/word-status';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
-import { barraTitulo, boton, casilla, chip, estampa, icono, tarjeta } from './componentes';
+import { barraTitulo, boton, botonIcono, casilla, chip, estampa, icono, tarjeta } from './componentes';
 import { h } from './dom';
 import { ordenDeTrazos } from './sesion';
 
@@ -110,13 +110,22 @@ export function fichaView(p: {
   onVerTrazos: () => void;
   onPracticar: () => void;
   onAbrir: (id: string) => void;
+  /** HU-18 y ADR-0029: solo si hay una voz local en chino y el audio está activado. */
+  onEscuchar?: () => void;
+  /** Tabla 7 y ADR-0032: una palabra sin empezar se puede agregar a mi estudio. */
+  estudio: 'agregar' | 'agregada' | null;
+  onAgregar: () => void;
 }): { view: HTMLElement; modelos: HTMLElement[] } {
   const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
   const trazos = p.piezas.map((x) => x.data.strokes.length).join(' + ');
   const view = h(
     'section',
     { class: 'mz-pantalla mz-ficha', 'aria-labelledby': 'titulo-ficha' },
-    barraTitulo({ titulo: es.ficha.titulo, etiquetaVolver: es.ficha.volver, onVolver: p.onVolver }),
+    barraTitulo(
+      { titulo: es.ficha.titulo, etiquetaVolver: es.ficha.volver, onVolver: p.onVolver },
+      // Penpot «Ficha del carácter»: el altavoz a la derecha de la barra.
+      p.onEscuchar === undefined ? undefined : botonIcono({ icono: 'audio', etiqueta: es.ficha.escuchar, onClick: p.onEscuchar }),
+    ),
     h(
       'div',
       { class: 'mz-ficha__cuerpo' },
@@ -160,7 +169,12 @@ export function fichaView(p: {
             ),
           )
         : null,
-      tarjeta({ rotulo: es.ficha.proximoRepaso }, h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo))),
+      tarjeta(
+        { rotulo: es.ficha.proximoRepaso },
+        h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo)),
+        p.estudio === 'agregar' ? boton({ texto: es.ficha.agregar, variante: 'secundario', onClick: p.onAgregar }) : null,
+        p.estudio === 'agregada' ? h('p', { class: 'mz-t-cuerpo', role: 'status' }, es.ficha.agregada) : null,
+      ),
       h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.ficha.noRegistra),
     ),
     h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.ficha.practicar, variante: 'primario', onClick: p.onPracticar }, ' ', h('span', { lang: 'zh-Hans' }, p.palabra.simplified))),

@@ -2,11 +2,11 @@ import type { HelpStage } from './help-stage';
 
 /**
  * Herramientas bajo el lienzo según la etapa (ADR-0025, que sustituye las reglas 3 a 5 del ADR-0021;
- * pedidos n.º 4 a 8 del autor). Audio llega con HU-18 y no aparece mientras no haya voz.
+ * pedidos n.º 4 a 8 del autor). Audio solo aparece con voz (HU-18, ADR-0029).
  */
-export type CanvasTool = { readonly tool: 'verTrazos' } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean };
+export type CanvasTool = { readonly tool: 'verTrazos' } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
 
-export function canvasTools(stage: HelpStage, context: { readonly practice: boolean }): CanvasTool[] {
+export function canvasTools(stage: HelpStage, context: { readonly practice: boolean; readonly audio?: boolean }): CanvasTool[] {
   const tools: CanvasTool[] = [];
   // Pedido n.º 5: ver la animación solo mientras el carácter está dibujado (guía y contorno).
   if (stage !== 'lienzo') {
@@ -20,6 +20,10 @@ export function canvasTools(stage: HelpStage, context: { readonly practice: bool
   if (!context.practice) {
     // ADR-0023, regla 4: solo la etapa evaluada se califica, así que solo ahí se pide confirmar.
     tools.push({ tool: 'diccionario', confirm: stage === 'lienzo' });
+  }
+  // HU-18 y ADR-0029: solo con una voz local en chino y el ajuste Audio activado.
+  if (context.audio === true) {
+    tools.push({ tool: 'audio' });
   }
   return tools;
 }

@@ -170,6 +170,8 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
   const medianas = await medianasDe(page, '八');
   for (const [i, etapa] of ['Trazos guía', 'Contorno', 'En blanco'].entries()) {
     await expect(page.getByRole('img', { name: `Paso ${String(i + 2)} de 4: ${etapa}` })).toBeVisible({ timeout: 15_000 });
+    // Pedido del autor al cerrar el sprint 5: en blanco, la consigna no muestra el carácter.
+    await expect(page.locator('.mz-consigna__hanzi')).toHaveCount(etapa === 'En blanco' ? 0 : 1);
     await dibujarCaracter(page, lienzoDe(page), medianas);
     if (i < 2) {
       // Pedido n.º 9: en la guía y el contorno el mensaje no califica y la sesión sigue sola.

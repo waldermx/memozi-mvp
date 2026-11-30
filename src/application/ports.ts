@@ -54,7 +54,8 @@ export interface CharacterStrokes {
 /** Puerto de trazos: devuelve undefined si el paquete no trae el carácter. */
 export type StrokeSource = (character: string) => CharacterStrokes | undefined;
 
-export type MetaKey = 'deviceId' | 'lastBackupMs';
+/** ADR-0032: «agregadas» es la lista de palabras agregadas a mi estudio (JSON). */
+export type MetaKey = 'deviceId' | 'lastBackupMs' | 'agregadas';
 
 /** Puerto del progreso guardado en el dispositivo (ADR-0001, ADR-0004). */
 export interface ProgressRepository {

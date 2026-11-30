@@ -4,7 +4,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  { ignores: ['dist', 'coverage', 'node_modules', 'test-results', 'playwright-report', 'public/content'] },
+  // design/penpot/exportar.js es el cuerpo de una función que ejecuta Penpot, no un módulo.
+  { ignores: ['dist', 'coverage', 'node_modules', 'test-results', 'playwright-report', 'public/content', 'design/penpot/exportar.js'] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

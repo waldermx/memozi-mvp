@@ -40,3 +40,11 @@ export function startingStage(item: QueueItem): HelpStage {
 export function nextStage(stage: HelpStage): HelpStage | null {
   return ORDER[ORDER.indexOf(stage) + 1] ?? null;
 }
+
+/**
+ * ADR-0028, regla 3: el «nivel de ayuda» de Penpot es un tope. La palabra nunca recibe más ayuda que
+ * la elegida, pero si su tarjeta ya pide menos, se respeta (ADR-0018).
+ */
+export function withHelpLimit(stage: HelpStage, limit: HelpStage): HelpStage {
+  return ORDER.indexOf(stage) >= ORDER.indexOf(limit) ? stage : limit;
+}
