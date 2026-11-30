@@ -46,7 +46,7 @@ async function main(): Promise<void> {
     startApp(root, {
       progress,
       scheduler: createTsFsrsScheduler(),
-      clock: { nowMs: () => Date.now() },
+      clock: { nowMs: () => Date.now(), utcOffsetMinutes: (ms) => -new Date(ms).getTimezoneOffset() },
       ids: { newId: () => crypto.randomUUID() },
       catalog: catalogFromPackage(words),
       characterData: loadCharacter,

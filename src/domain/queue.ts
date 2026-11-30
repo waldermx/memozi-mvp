@@ -17,6 +17,7 @@ export interface QueueInput {
   /** Palabras sin tarjeta, en orden de lección. */
   readonly newWordIds: readonly string[];
   readonly nowMs: number;
+  readonly dayEndMs: number;
   /** Límite de palabras nuevas por sesión que fija el ritmo. */
   readonly newPerSession: number;
 }
@@ -25,6 +26,10 @@ export interface QueueResult {
   readonly items: readonly QueueItem[];
   /** Próximo vencimiento futuro, o null si no queda ninguno. */
   readonly nextDueMs: number | null;
+}
+
+export function isDue(_card: CardState, _nowMs: number, _dayEndMs: number): boolean {
+  return false;
 }
 
 export function buildQueue(input: QueueInput): QueueResult {

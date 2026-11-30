@@ -12,6 +12,8 @@ export interface Scheduler {
 /** Puerto de reloj: permite probar el núcleo con tiempo controlado. */
 export interface Clock {
   nowMs(): number;
+  /** Desfase local respecto de UTC, en minutos, en el instante dado. */
+  utcOffsetMinutes(atMs: number): number;
 }
 
 /** Puerto de identificadores únicos para los repasos (UUID en producción). */

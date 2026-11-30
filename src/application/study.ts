@@ -30,6 +30,7 @@ export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' 
     cards,
     newWordIds: deps.catalog.words().map((w) => w.id),
     nowMs: deps.clock.nowMs(),
+    dayEndMs: deps.clock.nowMs(),
     newPerSession: newWordsPerSession(settings.pace),
   });
   return { session: startSession(queue.items), nextDueMs: queue.nextDueMs };
