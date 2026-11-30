@@ -30,7 +30,6 @@ export function homeView(p: {
   puedeAprenderMas: boolean;
   onEmpezar: () => void;
   onAprenderMas: () => void;
-  onDiccionario?: () => void;
 }): HTMLElement {
   const alDia = p.pendientes + p.nuevas === 0;
   const cuerpo = alDia
@@ -49,9 +48,8 @@ export function homeView(p: {
           { rotulo: es.inicio.hoy, acento: true },
           h('div', { class: 'mz-cifras' }, cifra(p.pendientes, es.inicio.repasos), cifra(p.nuevas, es.inicio.nuevas)),
         ),
-        // ADR-0023, regla 4: la regla del diccionario se explica antes de empezar la sesión.
-        h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.inicio.notaDiccionario),
-        h('button', { type: 'button', class: 'mz-enlace', onclick: () => { p.onDiccionario?.(); } }, es.inicio.verDiccionario),
+        // Revisión del autor (ADR-0025): sin nota ni enlace al diccionario; está en la barra inferior y
+        // su regla la explica el diálogo de confirmación.
       );
   return h(
     'section',

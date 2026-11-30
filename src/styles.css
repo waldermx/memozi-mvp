@@ -221,7 +221,6 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-cifras--tres .mz-cifra--destacada { background: var(--mz-accent); color: var(--mz-on-accent); border-color: var(--mz-accent-edge); }
 .mz-cifra__valor { font-family: var(--mz-font-numeral); font-weight: var(--mz-weight-display); font-size: calc(34px * var(--mz-escala)); line-height: 1.1; }
 .mz-cifra__texto { font-size: calc(14px * var(--mz-escala)); overflow-wrap: anywhere; }
-.mz-enlace { align-self: flex-start; padding: 0.5rem 0; background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 .mz-al-dia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center; padding: 2rem 0.5rem; }
 .mz-al-dia__marca { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--mz-surface); color: var(--mz-text-muted); }
 .mz-al-dia__titulo { margin: 0.5rem 0 0; font-family: var(--mz-font-display); font-size: calc(26px * var(--mz-escala)); }

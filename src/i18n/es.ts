@@ -15,8 +15,6 @@ export const es = {
     repasos: { uno: 'repaso pendiente', varios: 'repasos pendientes' },
     nuevas: { uno: 'nueva de hoy', varios: 'nuevas de hoy' },
     empezar: 'Empezar sesión',
-    notaDiccionario: 'Si abres el diccionario mientras escribes de memoria, la palabra cuenta como no sabida y se vuelve a practicar.',
-    verDiccionario: 'Ver el diccionario',
     todoAlDia: 'Todo al día',
     sinPendientes: 'No tienes repasos pendientes.',
     siguiente: 'No tienes repasos pendientes. El siguiente es {cuando}.',

@@ -146,7 +146,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
-        onDiccionario: () => { void showDiccionario(); },
       }),
       'inicio',
     );
