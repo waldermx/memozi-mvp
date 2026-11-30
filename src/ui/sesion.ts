@@ -142,6 +142,7 @@ export function trazoView(p: {
   onVerTrazos: () => void;
   onPista: () => void;
   onDiccionario: () => void;
+  onAudio: () => void;
 }): TrazoView {
   const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
   const consigna =
@@ -165,6 +166,8 @@ export function trazoView(p: {
         return botonHerramienta({ icono: 'eye', texto: es.sesion.pistaBoton, onClick: p.onPista });
       case 'diccionario':
         return botonHerramienta({ icono: 'dict', texto: es.sesion.diccionario, onClick: p.onDiccionario });
+      case 'audio':
+        return botonHerramienta({ icono: 'audio', texto: es.sesion.audio, onClick: p.onAudio });
     }
   };
   const herramientas = h(

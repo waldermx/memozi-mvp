@@ -44,6 +44,7 @@ export const es = {
     verTrazos: 'Ver trazos',
     pistaBoton: 'Pista',
     diccionario: 'Diccionario',
+    audio: 'Audio',
     confirmarTitulo: '¿Abrir el diccionario?',
     confirmarTexto: 'Estás escribiendo de memoria. Si abres el diccionario, la palabra contará como no sabida y volverá a practicarse en esta sesión.',
     seguirEscribiendo: 'Seguir escribiendo',

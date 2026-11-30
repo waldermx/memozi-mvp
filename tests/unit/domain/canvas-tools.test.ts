@@ -25,4 +25,19 @@ describe('herramientas del lienzo (ADR-0025)', () => {
     expect(todas).not.toContain('deshacer');
     expect(todas).not.toContain('pinyin');
   });
+
+  // HU-18 y ADR-0029: con una voz local en chino y el ajuste Audio activado, todas las etapas
+  // ofrecen Audio al final de la fila.
+  it('con voz, Audio aparece en todas las etapas, también al practicar', () => {
+    for (const stage of ['guia', 'contorno', 'lienzo'] as const) {
+      expect(canvasTools(stage, { practice: false, audio: true }).at(-1)).toEqual({ tool: 'audio' });
+    }
+    expect(canvasTools('lienzo', { practice: true, audio: true })).toEqual([{ tool: 'pista' }, { tool: 'audio' }]);
+  });
+
+  // ADR-0029, alternativa descartada: el botón desactivado. HU-18: «si no la tiene, el botón no aparece».
+  it('sin voz, Audio no aparece', () => {
+    const todas = (['guia', 'contorno', 'lienzo'] as const).flatMap((s) => canvasTools(s, { practice: false, audio: false }).map((t) => t.tool));
+    expect(todas).not.toContain('audio');
+  });
 });

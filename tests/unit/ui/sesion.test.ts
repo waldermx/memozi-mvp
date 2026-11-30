@@ -30,7 +30,7 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
     onSalir: () => undefined,
     onVerTrazos: () => undefined,
     onPista: () => undefined,
-    onDiccionario: () => undefined,
+    onDiccionario: () => undefined, onAudio: () => undefined,
   };
   const modo = (view: HTMLElement): string | null | undefined => view.querySelector('header .mz-modo')?.textContent;
 

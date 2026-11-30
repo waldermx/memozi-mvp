@@ -537,6 +537,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
+        onAudio: () => undefined,
       });
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
