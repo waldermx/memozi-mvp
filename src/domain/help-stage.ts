@@ -30,3 +30,7 @@ export function stagesFrom(stage: HelpStage): HelpStage[] {
 export function startingStage(item: QueueItem): HelpStage {
   return item.helpStage ?? (item.kind === 'new' ? 'guia' : 'lienzo');
 }
+
+export function nextStage(_stage: HelpStage): HelpStage | null {
+  return null;
+}
