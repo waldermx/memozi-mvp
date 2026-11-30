@@ -20,7 +20,7 @@ export const es = {
   },
   sesion: {
     progreso: '{actual} de {total}',
-    progresoSesion: 'Palabra {actual} de {total}',
+    progresoSesion: 'Ejercicio {actual} de {total}',
     palabraNueva: 'Palabra nueva',
     repaso: 'Repaso',
     salir: 'Salir de la sesión',

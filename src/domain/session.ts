@@ -1,10 +1,12 @@
 import type { Grade } from './grading';
-import type { HelpStage } from './help-stage';
+import { nextStage, stagesFrom, startingStage, type HelpStage } from './help-stage';
 import type { QueueItem } from './queue';
 
 /**
- * Sesión de estudio como máquina de estados pura (Figura 3, Tabla 6).
- * «Otra vez» devuelve la palabra al final de la cola de la sesión; «bien» la quita.
+ * Sesión de estudio como máquina de estados pura (Figura 3, Tabla 6, ADR-0024).
+ * Cada elemento de la cola es un turno: una palabra en una etapa de ayuda. Las etapas sin calificar
+ * (guía y contorno) devuelven la palabra unos turnos más atrás con la etapa siguiente; el lienzo en
+ * blanco se califica: «bien» y «difícil» la quitan, «otra vez» la devuelve al final de la cola.
  */
 
 export interface AttemptLogEntry {
@@ -13,9 +15,14 @@ export interface AttemptLogEntry {
   readonly grade: Grade;
 }
 
+/** Un turno: la palabra y la etapa en que se practica ahora. */
+export type SessionItem = QueueItem & { readonly helpStage: HelpStage };
+
 export interface StudySession {
-  readonly queue: readonly QueueItem[];
+  readonly queue: readonly SessionItem[];
   readonly log: readonly AttemptLogEntry[];
+  /** Turnos terminados, calificados o no (ADR-0024). */
+  readonly turnsDone: number;
 }
 
 export interface SessionSummary {
@@ -29,32 +36,52 @@ export interface SessionSummary {
   readonly nextDueMs: number | null;
 }
 
+/**
+ * ADR-0024 y propuesta n.º 14: tras una etapa sin calificar, la palabra vuelve después de tres turnos
+ * de otras palabras, para no escribir el mismo carácter varias veces seguidas. Decisión del autor;
+ * es una constante del dominio que se revisará con datos de uso.
+ */
+export const INTERLEAVE_GAP = 3;
+
 export function startSession(items: readonly QueueItem[]): StudySession {
-  return { queue: [...items], log: [] };
+  return { queue: items.map((item) => ({ ...item, helpStage: startingStage(item) })), log: [], turnsDone: 0 };
 }
 
-export function currentItem(session: StudySession): QueueItem | undefined {
+export function currentItem(session: StudySession): SessionItem | undefined {
   return session.queue[0];
 }
 
-export function completeItem(session: StudySession, grade: Grade, _retryStage?: HelpStage): StudySession {
+/** ADR-0024: termina un turno de guía o contorno; la palabra vuelve con la etapa siguiente. */
+export function advanceStage(session: StudySession): StudySession {
+  const [head, ...rest] = session.queue;
+  const next = head === undefined ? null : nextStage(head.helpStage);
+  if (head === undefined || next === null) {
+    return session;
+  }
+  const at = Math.min(INTERLEAVE_GAP, rest.length);
+  const queue = [...rest.slice(0, at), { ...head, helpStage: next }, ...rest.slice(at)];
+  return { ...session, queue, turnsDone: session.turnsDone + 1 };
+}
+
+/**
+ * Termina el turno calificado. Tabla 6: «otra vez» devuelve la palabra al final de la cola de la
+ * sesión, con la etapa de su tarjeta recalculada (ADR-0018); «bien» y «difícil» la quitan (ADR-0023).
+ */
+export function completeItem(session: StudySession, grade: Grade, retryStage?: HelpStage): StudySession {
   const [head, ...rest] = session.queue;
   if (head === undefined) {
     return session;
   }
   const log = [...session.log, { wordId: head.wordId, kind: head.kind, grade }];
-  const queue = grade === 'again' ? [...rest, head] : rest;
-  return { queue, log };
+  const retry: SessionItem = { ...head, helpStage: retryStage ?? (head.kind === 'new' ? 'contorno' : 'lienzo') };
+  const queue = grade === 'again' ? [...rest, retry] : rest;
+  return { queue, log, turnsDone: session.turnsDone + 1 };
 }
 
-export const INTERLEAVE_GAP = 3;
-
-export function advanceStage(session: StudySession): StudySession {
-  return session;
-}
-
-export function sessionProgress(_session: StudySession): { actual: number; total: number } {
-  return { actual: 0, total: 0 };
+/** Barra superior de la sesión: el turno actual y los que faltan según la etapa de cada palabra. */
+export function sessionProgress(session: StudySession): { actual: number; total: number } {
+  const pending = session.queue.reduce((sum, item) => sum + stagesFrom(item.helpStage).length, 0);
+  return { actual: session.turnsDone + 1, total: session.turnsDone + pending };
 }
 
 export function summarizeSession(session: StudySession, nextDueMs: number | null): SessionSummary {

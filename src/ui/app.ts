@@ -1,12 +1,11 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
-import { stagesFrom, startingStage, type HelpStage } from '../domain/help-stage';
+import type { HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
-import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
-import type { QueueItem } from '../domain/queue';
+import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
@@ -38,6 +37,9 @@ const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
+/** ADR-0021: el indicador de una palabra nueva marca presentación, guía, contorno y lienzo. */
+const PASOS_APRENDIZAJE = 4;
+const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -192,7 +194,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runWord(word, { wordId: word.id, kind: 'review' }, ['lienzo'], { actual: 1, total: 1 });
+    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 });
     await showFicha(word.id);
   }
 
@@ -307,27 +309,29 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]));
   }
 
-  /** Recorre la cola: cada palabra pasa por sus etapas y se registra al terminar (Figura 3). */
+  /**
+   * Recorre la cola por turnos (Figura 3, ADR-0024): cada turno es una palabra en una etapa. La guía
+   * y el contorno devuelven la palabra unos turnos más atrás; el lienzo en blanco se califica y se
+   * registra al terminar (Tabla 6, HU-05).
+   */
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
     const startedAtMs = deps.clock.nowMs();
-    // Etapa de cada palabra según su tarjeta recién recalculada (ADR-0018).
-    const stageNow = new Map<string, HelpStage>();
-    while (currentItem(session) !== undefined) {
-      const item = currentItem(session) as QueueItem;
+    for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const stages = stagesFrom(stageNow.get(word.id) ?? startingStage(item));
-      const progreso = { actual: session.log.length + 1, total: session.log.length + session.queue.length };
-
-      const result = await runWord(word, item, stages, progreso);
+      const result = await runTurn(word, item, sessionProgress(session));
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
         await closeSession(deps, session, startedAtMs);
         await showInicio();
         return;
+      }
+      if (item.helpStage !== 'lienzo') {
+        session = advanceStage(session);
+        continue;
       }
       const recorded = await recordWordOutcome(deps, {
         wordId: word.id,
@@ -335,10 +339,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
-      if (recorded.card !== undefined) {
-        stageNow.set(word.id, recorded.card.helpStage);
-      }
-      session = completeItem(session, recorded.grade ?? 'good');
+      // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
+      session = completeItem(session, recorded.grade ?? 'good', recorded.card?.helpStage);
     }
     await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
@@ -355,52 +357,47 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa evaluada, o «salir». */
-  async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: Progreso): Promise<WordResult | 'salir'> {
+  /**
+   * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
+   * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
+   */
+  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso): Promise<WordResult | 'salir'> {
     const started = performance.now();
     mensajes.mostrar(null);
-    // Tabla 6: solo cuenta la etapa evaluada (la última); Figura 3, nota: la palabra se califica al
-    // terminar su último carácter.
-    const evaluated: CharacterResult[] = [];
-    const finalStage = stages[stages.length - 1];
+    const stage = item.helpStage;
+    const evaluada = stage === 'lienzo';
+    const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
-    // ADR-0021: la presentación abre la primera práctica de una palabra nueva.
-    const conPresentacion = item.kind === 'new' && stages[0] === 'guia';
-    const totalPasos = (conPresentacion ? 1 : 0) + stages.length;
-
-    if (conPresentacion) {
-      const seguir = await presentacion(word, piezas, progreso, totalPasos);
+    // ADR-0021: la presentación abre el turno de guía de una palabra nueva.
+    if (item.kind === 'new' && stage === 'guia') {
+      const seguir = await presentacion(word, piezas, progreso);
       if (seguir === 'salir') {
         return 'salir';
       }
     }
-    for (const [s, stage] of stages.entries()) {
-      for (const [index, pieza] of piezas.entries()) {
-        // HU-04: el repaso cuenta los caracteres de la palabra; el aprendizaje, sus etapas.
-        const pasos =
-          item.kind === 'review'
-            ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
-            : { total: totalPasos, actual: (conPresentacion ? 2 : 1) + s, nombre: etiquetaEtapa(stage, 'new') };
-        const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada: stage === finalStage });
-        if (step === 'salir') {
-          return 'salir';
-        }
-        if (stage === finalStage) {
-          evaluated.push(step);
-        }
+    for (const [index, pieza] of piezas.entries()) {
+      // HU-04: el repaso cuenta los caracteres de la palabra; el aprendizaje, sus etapas (ADR-0021).
+      const pasos =
+        item.kind === 'review'
+          ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
+          : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada });
+      if (step === 'salir') {
+        return 'salir';
       }
+      resultados.push(step);
     }
-    return { result: wordOutcome(item.kind, word.characters, evaluated), durationMs: Math.round(performance.now() - started) };
+    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started) };
   }
 
-  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, totalPasos: number): Promise<'seguir' | 'salir'> {
+  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
       const animaciones: (() => void)[] = [];
       const { view, modelos } = presentacionView({
         palabra: word,
         piezas,
         progreso,
-        pasos: { total: totalPasos, actual: 1, nombre: es.sesion.presentacion },
+        pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
         onSalir: () => { resolve('salir'); },
         onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
         onEmpezar: () => { resolve('seguir'); },
@@ -413,7 +410,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   function quizStep(p: {
     word: ContentWord;
-    item: QueueItem;
+    item: SessionItem;
     stage: Stage;
     pieza: { character: string; data: CharacterStrokes };
     index: number;

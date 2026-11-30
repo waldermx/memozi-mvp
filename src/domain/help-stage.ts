@@ -31,6 +31,7 @@ export function startingStage(item: QueueItem): HelpStage {
   return item.helpStage ?? (item.kind === 'new' ? 'guia' : 'lienzo');
 }
 
-export function nextStage(_stage: HelpStage): HelpStage | null {
-  return null;
+/** ADR-0024: la etapa que sigue en el turno siguiente de la palabra; el lienzo en blanco es la última. */
+export function nextStage(stage: HelpStage): HelpStage | null {
+  return ORDER[ORDER.indexOf(stage) + 1] ?? null;
 }

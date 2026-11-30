@@ -21,3 +21,9 @@ Pedidos del autor que todavía no entran en un sprint. Cada uno se mueve al `doc
 Los puntos 4 a 8 cambian las herramientas del lienzo de Penpot (Deshacer, Ver trazos, Pinyin y Audio) por: Ver trazos solo con el carácter dibujado, Pista, Diccionario y Audio, que sigue pendiente de HU-18. Se registran en un ADR que sustituye las reglas 3 a 5 del ADR-0021 y cambia la Tabla 6 (pista o pocos errores → «difícil»; tres errores o el diccionario → «otra vez»), y la propuesta n.º 12 se actualiza al implementarlos. La calificación ya está decidida en el ADR-0023 (propuesta n.º 13).
 
 Todo esto entra en el sprint 4 («Una sesión de repaso completa»), junto con HU-03, HU-04, HU-07 y la verificación de HU-06.
+
+## Ideas del autor (sin sprint asignado)
+
+| # | Idea | Fuente afectada | Qué implica |
+|---|---|---|---|
+| I-1 (2026-11-30) | Soporte para **HSK 2.0** (el actual) y **HSK 3.0 versión 2026**, a elegir | RF-15; ADR-0019; alcance de la tesis («HSK 1-3»); Avances; punto de partida de Penpot | El usuario elige un estándar en la configuración. El catálogo, las lecciones y los niveles salen de ese estándar. El estado de FSRS es **por palabra**, no por estándar, así que cambiar de estándar no pierde avances: una palabra ya aprendida sigue aprendida aunque cambie de nivel. Hay tres listas en juego: HSK 2.0 (150/150/300 palabras), el estándar de 2021 (GF0025-2021, 500/772/973) y el **programa de 2026** (publicado por el CLEC el 15-nov-2025, primer examen 13-dic-2026; HSK 1 ≈ 300 y HSK 3 ≈ 1 000 acumuladas según fuentes secundarias, HSK 2 sin cifra confiable). **Falta:** conseguir la lista oficial de 2026 y una copia con licencia abierta que se pueda fijar por hash (ADR-0013); revisar si complete-hsk-vocabulary ya la trae. Requiere un ADR que revise el ADR-0019 y decidir con la asesora si el alcance de la tesis cambia o si 3.0 queda como trabajo futuro |

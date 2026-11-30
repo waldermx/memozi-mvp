@@ -30,3 +30,7 @@ La etapa de ayuda es parte de la tarjeta y se calcula con sus repasos, igual que
 - Una palabra nueva que falla en el lienzo se repite con contorno y lienzo, en la misma sesión y en las siguientes, hasta el primer acierto de memoria.
 - El nivel de ayuda que Penpot muestra en Ajustes (trazos guía, contorno o en blanco) es una preferencia general, distinta de esta etapa por palabra. Se decide en el sprint de ajustes.
 - Se propone a la especificación definir el campo (ver «Cambios propuestos a la especificación», n.º 6).
+
+## Revisión del sprint 4 (2026-11-30)
+- **ADR-0023:** «difícil» cuenta como escribir la palabra de memoria. La tabla queda: sin repasos, guía; todos «otra vez», contorno; al menos un «bien» o un «difícil», lienzo en blanco.
+- **ADR-0024:** las etapas ya no se recorren seguidas. Cada una es un turno de la cola y la palabra vuelve tres turnos más atrás.
