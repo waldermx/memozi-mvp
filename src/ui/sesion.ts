@@ -35,14 +35,21 @@ export function etiquetaEtapa(stage: Stage, tipo: 'new' | 'review'): string {
   return tipo === 'review' && stage === 'lienzo' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
 }
 
-function cabecera(progreso: Progreso, onSalir: () => void): HTMLElement {
-  return barraSuperior({
-    actual: progreso.actual,
-    total: progreso.total,
-    etiquetaCerrar: es.sesion.salir,
-    etiquetaProgreso: format(es.sesion.progresoSesion, { actual: progreso.actual, total: progreso.total }),
-    onCerrar: onSalir,
-  });
+/**
+ * Pedido n.º 10: una misma sesión mezcla palabras en aprendizaje y en repaso (Figura 3). La barra
+ * superior lo dice con texto, no solo con el color ni con el rótulo de la etapa (RNF-04).
+ */
+function cabecera(progreso: Progreso, tipo: 'new' | 'review', onSalir: () => void): HTMLElement {
+  return barraSuperior(
+    {
+      actual: progreso.actual,
+      total: progreso.total,
+      etiquetaCerrar: es.sesion.salir,
+      etiquetaProgreso: format(es.sesion.progresoSesion, { actual: progreso.actual, total: progreso.total }),
+      onCerrar: onSalir,
+    },
+    h('span', { class: 'mz-modo mz-t-etiqueta', 'data-modo': tipo }, tipo === 'new' ? es.sesion.aprendizaje : es.sesion.repaso),
+  );
 }
 
 function pasos(p: Pasos): HTMLElement {
@@ -80,7 +87,7 @@ export function presentacionView(p: {
   const view = h(
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': es.sesion.palabraNueva },
-    cabecera(p.progreso, p.onSalir),
+    cabecera(p.progreso, 'new', p.onSalir),
     h(
       'div',
       { class: 'mz-sesion__cuerpo' },
@@ -168,7 +175,7 @@ export function trazoView(p: {
   const view = h(
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
-    cabecera(p.progreso, p.onSalir),
+    cabecera(p.progreso, p.tipo, p.onSalir),
     h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos), rotulo),
     herramientas,
   );

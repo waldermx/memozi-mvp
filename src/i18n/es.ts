@@ -24,6 +24,7 @@ export const es = {
     progresoSesion: 'Ejercicio {actual} de {total}',
     palabraNueva: 'Palabra nueva',
     repaso: 'Repaso',
+    aprendizaje: 'Aprendizaje',
     salir: 'Salir de la sesión',
     paso: 'Paso {n} de {total}: {nombre}',
     presentacion: 'Presentación',

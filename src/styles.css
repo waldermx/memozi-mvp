@@ -99,6 +99,13 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 }
 .mz-barra-superior--titulo h1 { margin: 0; flex: 1; font-family: var(--mz-font-display); }
 .mz-barra-superior__cuenta { min-width: 3.5rem; font-weight: 600; color: var(--mz-text-muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: 0.5rem; }
+/* Pedido n.º 10: aprendizaje o repaso, con texto; el borde punteado distingue sin depender del color. */
+.mz-modo {
+  flex: none; padding: 0.2rem 0.6rem; margin-right: 0.25rem; border-radius: var(--mz-radius-control);
+  font-size: calc(13px * var(--mz-escala)); font-weight: var(--mz-weight-label); text-transform: var(--mz-case-label); letter-spacing: var(--mz-tracking-label);
+}
+.mz-modo[data-modo='new'] { color: var(--mz-on-accent); background: var(--mz-accent); border: 1px dashed var(--mz-accent-edge); }
+.mz-modo[data-modo='review'] { color: var(--mz-text); background: var(--mz-surface); border: 1px solid var(--mz-control); }
 .mz-progreso { flex: 1; height: var(--mz-bar-h); background: var(--mz-bar-empty); border-radius: var(--mz-radius-control); overflow: hidden; }
 .mz-progreso__relleno { display: block; height: 100%; background: var(--mz-success); border-radius: inherit; }
 
