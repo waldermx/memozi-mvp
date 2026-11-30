@@ -89,7 +89,7 @@ describe('recordWordOutcome', () => {
     const deps = makeDeps();
     const result = await recordWordOutcome(deps, {
       wordId: '爱',
-      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      outcome: { kind: 'new', completed: true, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false },
       errorsByChar: {},
       durationMs: 9000,
     });
@@ -102,7 +102,7 @@ describe('recordWordOutcome', () => {
     const deps = makeDeps();
     const result = await recordWordOutcome(deps, {
       wordId: '爱',
-      outcome: { kind: 'new', completed: false, errors: 0, hints: 0 },
+      outcome: { kind: 'new', completed: false, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false },
       errorsByChar: {},
       durationMs: 1000,
     });
@@ -111,18 +111,30 @@ describe('recordWordOutcome', () => {
     expect(deps.progress.cards.size).toBe(0);
   });
 
-  it('un error registra «otra vez» con los errores por carácter', async () => {
+  it('ADR-0023: dos errores en el carácter registran «difícil» con los errores por carácter', async () => {
     const deps = makeDeps();
     const result = await recordWordOutcome(deps, {
       wordId: '八',
-      outcome: { kind: 'review', completed: true, errors: 2, hints: 0 },
+      outcome: { kind: 'review', completed: true, errors: 2, maxErrorsPerChar: 2, hints: 0, dictionaryOpened: false },
       errorsByChar: { 八: 2 },
       durationMs: 5000,
     });
-    expect(result.grade).toBe('again');
+    expect(result.grade).toBe('hard');
     const [stored] = [...deps.progress.reviews.values()];
     expect(stored?.errorsByChar).toEqual({ 八: 2 });
-    expect(stored?.grade).toBe('again');
+    expect(stored?.grade).toBe('hard');
+  });
+
+  it('ADR-0023: tres errores en el carácter registran «otra vez»', async () => {
+    const deps = makeDeps();
+    const result = await recordWordOutcome(deps, {
+      wordId: '八',
+      outcome: { kind: 'review', completed: true, errors: 3, maxErrorsPerChar: 3, hints: 1, dictionaryOpened: false },
+      errorsByChar: { 八: 3 },
+      durationMs: 5000,
+    });
+    expect(result.grade).toBe('again');
+    expect([...deps.progress.reviews.values()][0]?.grade).toBe('again');
   });
 
   // HU-05: «Un cierre forzado pierde, a lo sumo, la palabra en curso». RNF-06.
@@ -130,7 +142,7 @@ describe('recordWordOutcome', () => {
     const deps = makeDeps();
     await recordWordOutcome(deps, {
       wordId: '爱',
-      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      outcome: { kind: 'new', completed: true, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false },
       errorsByChar: {},
       durationMs: 9000,
     });
@@ -145,7 +157,7 @@ describe('recordWordOutcome', () => {
     const deps = makeDeps(progress);
     const result = await recordWordOutcome(deps, {
       wordId: '八',
-      outcome: { kind: 'new', completed: true, errors: 0, hints: 0 },
+      outcome: { kind: 'new', completed: true, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false },
       errorsByChar: {},
       durationMs: 4000,
     });

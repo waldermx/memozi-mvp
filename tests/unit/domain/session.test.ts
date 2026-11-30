@@ -25,6 +25,15 @@ describe('sesión de estudio', () => {
     expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c', 'a']);
   });
 
+  it('ADR-0023: «difícil» quita la palabra de la cola, pero no es un acierto a la primera', () => {
+    let s = startSession(items);
+    s = completeItem(s, 'hard');
+    expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c']);
+    s = completeItem(s, 'good');
+    s = completeItem(s, 'good');
+    expect(summarizeSession(s, null)).toMatchObject({ reviewed: 3, firstTryCorrect: 2, done: true });
+  });
+
   it('una palabra que se repite no suma aciertos a la primera', () => {
     let s = startSession(items);
     s = completeItem(s, 'again'); // a: falla

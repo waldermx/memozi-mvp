@@ -10,26 +10,35 @@ describe('wordOutcome (Tabla 14: palabras de varios caracteres)', () => {
     expect(r.outcome.completed).toBe(false);
   });
 
-  it('suma errores y pistas de todos los caracteres', () => {
+  it('suma errores y pistas de todos los caracteres y guarda el máximo por carácter (ADR-0023)', () => {
     const r = wordOutcome('review', ['朋', '友'], [
-      { mistakes: 0, hints: 0 },
+      { mistakes: 1, hints: 0 },
       { mistakes: 2, hints: 1 },
     ]);
-    expect(r.outcome).toEqual({ kind: 'review', completed: true, errors: 2, hints: 1 });
-    expect(r.errorsByChar).toEqual({ 朋: 0, 友: 2 });
+    expect(r.outcome).toEqual({ kind: 'review', completed: true, errors: 3, maxErrorsPerChar: 2, hints: 1, dictionaryOpened: false });
+    expect(r.errorsByChar).toEqual({ 朋: 1, 友: 2 });
   });
 
-  it('un carácter repetido acumula los errores de ambas posiciones', () => {
+  it('ADR-0023: un carácter repetido suma sus errores en el registro, pero cada posición cuenta aparte para calificar', () => {
     const r = wordOutcome('new', ['爸', '爸'], [
-      { mistakes: 1, hints: 0 },
-      { mistakes: 1, hints: 0 },
+      { mistakes: 2, hints: 0 },
+      { mistakes: 2, hints: 0 },
     ]);
-    expect(r.errorsByChar).toEqual({ 爸: 2 });
-    expect(r.outcome.errors).toBe(2);
+    expect(r.errorsByChar).toEqual({ 爸: 4 });
+    expect(r.outcome.errors).toBe(4);
+    expect(r.outcome.maxErrorsPerChar).toBe(2);
+  });
+
+  it('ADR-0023: abrir el diccionario en cualquier carácter marca la palabra entera', () => {
+    const r = wordOutcome('review', ['朋', '友'], [
+      { mistakes: 0, hints: 0 },
+      { mistakes: 0, hints: 0, dictionaryOpened: true },
+    ]);
+    expect(r.outcome.dictionaryOpened).toBe(true);
   });
 
   it('sin errores en ningún carácter, la palabra completa queda sin errores ni pistas', () => {
     const r = wordOutcome('new', ['一'], [{ mistakes: 0, hints: 0 }]);
-    expect(r.outcome).toEqual({ kind: 'new', completed: true, errors: 0, hints: 0 });
+    expect(r.outcome).toEqual({ kind: 'new', completed: true, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false });
   });
 });

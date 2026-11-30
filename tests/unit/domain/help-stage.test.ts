@@ -16,6 +16,10 @@ describe('etapa de ayuda (RF-04, Tabla 9, ADR-0018)', () => {
     expect(helpStageOf([{ grade: 'again' }, { grade: 'good' }, { grade: 'again' }])).toBe('lienzo');
   });
 
+  it('ADR-0023: «difícil» también es escribir de memoria, así que pasa al lienzo en blanco', () => {
+    expect(helpStageOf([{ grade: 'again' }, { grade: 'hard' }])).toBe('lienzo');
+  });
+
   it('las etapas se recorren desde la de la tarjeta hasta el lienzo en blanco', () => {
     expect(stagesFrom('guia')).toEqual(['guia', 'contorno', 'lienzo']);
     expect(stagesFrom('contorno')).toEqual(['contorno', 'lienzo']);

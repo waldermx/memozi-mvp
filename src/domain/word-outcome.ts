@@ -10,6 +10,7 @@ import type { TraceOutcome } from './grading';
 export interface CharacterResult {
   readonly mistakes: number;
   readonly hints: number;
+  readonly dictionaryOpened?: boolean;
 }
 
 export interface WordOutcome {
@@ -31,7 +32,7 @@ export function wordOutcome(kind: TraceOutcome['kind'], characters: readonly str
     hints += result.hints;
   });
   return {
-    outcome: { kind, completed: results.length >= characters.length, errors, hints },
+    outcome: { kind, completed: results.length >= characters.length, errors, maxErrorsPerChar: errors, hints, dictionaryOpened: false },
     errorsByChar,
   };
 }

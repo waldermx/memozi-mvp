@@ -4,7 +4,9 @@
  * traduce «otra vez» y «bien» a sus calificaciones.
  */
 
-export type Grade = 'again' | 'good';
+export type Grade = 'again' | 'hard' | 'good';
+
+export const AGAIN_AFTER_MISTAKES = 3;
 
 export interface TraceOutcome {
   /** review: palabra ya aprendida. new: palabra nueva (se evalúa el lienzo en blanco). */
@@ -13,8 +15,12 @@ export interface TraceOutcome {
   readonly completed: boolean;
   /** Trazos equivocados en la etapa evaluada, sumados sobre todos los caracteres. */
   readonly errors: number;
+  /** Máximo de errores en una sola posición de carácter. */
+  readonly maxErrorsPerChar: number;
   /** Pistas mostradas en la etapa evaluada. */
   readonly hints: number;
+  /** Si se abrió el diccionario en la etapa evaluada. */
+  readonly dictionaryOpened: boolean;
 }
 
 export function gradeFromTrace(outcome: TraceOutcome): Grade | null {

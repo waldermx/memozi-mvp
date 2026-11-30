@@ -25,6 +25,22 @@ describe('TsFsrsScheduler (adaptador del puerto Scheduler)', () => {
     expect(good.stability).toBeGreaterThan(0);
   });
 
+  it('ADR-0023: «difícil» (Rating.Hard) programa entre «otra vez» y «bien»', () => {
+    const scheduler = createTsFsrsScheduler();
+    let state = scheduler.initialState('w-hao', T0);
+    state = scheduler.schedule(state, 'good', T0);
+    state = scheduler.schedule(state, 'good', state.dueMs);
+    const now = state.dueMs;
+    const again = scheduler.schedule(state, 'again', now);
+    const hard = scheduler.schedule(state, 'hard', now);
+    const good = scheduler.schedule(state, 'good', now);
+    expect(hard.dueMs).toBeGreaterThan(again.dueMs);
+    expect(good.dueMs).toBeGreaterThan(hard.dueMs);
+    // «Difícil» no es un olvido: la tarjeta no suma un lapso.
+    expect(hard.lapses).toBe(state.lapses);
+    expect(again.lapses).toBe(state.lapses + 1);
+  });
+
   it('el siguiente intervalo crece tras repasos «bien» sucesivos', () => {
     const scheduler = createTsFsrsScheduler();
     let state = scheduler.initialState('w-hao', T0);
