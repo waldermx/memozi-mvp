@@ -18,6 +18,8 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
   await expect(page.getByText('bā', { exact: true })).toBeVisible();
   await expect(page.locator('.mz-consigna__hanzi')).toHaveCount(0);
   await expect(page.getByText('De memoria', { exact: true })).toBeVisible();
+  // Pedido n.º 10: la barra superior dice con texto que es un repaso.
+  await expect(page.locator('.mz-barra-superior').getByText('Repaso', { exact: true })).toBeVisible();
 
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
   // Pedido n.º 9 y HU-04: la calificación y la fecha del próximo repaso, hasta pulsar «Continuar».
@@ -158,6 +160,7 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
 
   await expect(page.getByRole('img', { name: 'Paso 1 de 4: Presentación' })).toBeVisible();
+  await expect(page.locator('.mz-barra-superior').getByText('Aprendizaje', { exact: true })).toBeVisible();
   await expect(page.getByRole('listitem', { name: '八, trazo 2 de 2' })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
 

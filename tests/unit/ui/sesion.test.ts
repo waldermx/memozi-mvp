@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { etiquetaEtapa } from '../../../src/ui/sesion';
+import { etiquetaEtapa, presentacionView, trazoView } from '../../../src/ui/sesion';
 
 // ADR-0018 y ADR-0021: el repaso solo se escribe «de memoria» en el lienzo en blanco.
 describe('rótulo de la etapa (ADR-0018)', () => {
@@ -14,5 +14,37 @@ describe('rótulo de la etapa (ADR-0018)', () => {
     expect(etiquetaEtapa('lienzo', 'review')).toBe('De memoria');
     // Reaprendizaje tras un fallo: la etapa conserva su nombre para no confundirse con la evaluada.
     expect(etiquetaEtapa('contorno', 'review')).toBe('Contorno');
+  });
+});
+
+// Pedido n.º 10: la barra superior dice con texto si la palabra está en aprendizaje o en repaso;
+// una misma sesión tiene las dos (Figura 3), y el color solo no basta (RNF-04).
+describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
+  const palabra = { id: '八', number: 2, simplified: '八', pinyin: 'bā', definition: 'ocho', level: 1 as const, lesson: 1, characters: ['八'] };
+  const comun = {
+    palabra,
+    indice: 0,
+    progreso: { actual: 1, total: 2 },
+    pasos: { total: 1, actual: 1, nombre: 'De memoria' },
+    herramientas: [],
+    onSalir: () => undefined,
+    onVerTrazos: () => undefined,
+    onPista: () => undefined,
+    onDiccionario: () => undefined,
+  };
+  const modo = (view: HTMLElement): string | null | undefined => view.querySelector('header .mz-modo')?.textContent;
+
+  it('una palabra nueva dice «Aprendizaje»', () => {
+    expect(modo(trazoView({ ...comun, tipo: 'new', stage: 'contorno' }).view)).toBe('Aprendizaje');
+  });
+
+  it('un repaso dice «Repaso», también si se reaprende en el contorno', () => {
+    expect(modo(trazoView({ ...comun, tipo: 'review', stage: 'lienzo' }).view)).toBe('Repaso');
+    expect(modo(trazoView({ ...comun, tipo: 'review', stage: 'contorno' }).view)).toBe('Repaso');
+  });
+
+  it('la presentación es parte del aprendizaje', () => {
+    const { view } = presentacionView({ palabra, piezas: [], progreso: { actual: 1, total: 3 }, pasos: { total: 4, actual: 1, nombre: 'Presentación' }, onSalir: () => undefined, onVerTrazos: () => undefined, onEmpezar: () => undefined });
+    expect(modo(view)).toBe('Aprendizaje');
   });
 });
