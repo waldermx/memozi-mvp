@@ -15,6 +15,16 @@ const STAGE_VIEW: Readonly<Record<Stage, { showCharacter: boolean; showOutline: 
   lienzo: { showCharacter: false, showOutline: false },
 };
 
+/**
+ * HU-14 y RNF-02: marca de rendimiento en el instante en que Hanzi Writer decide el resultado
+ * del trazo. La prueba de latencia la mide desde el pointerup; no sale del dispositivo (RNF-05).
+ */
+export const STROKE_RESULT_MARK = 'memozi:resultado-trazo';
+
+function markStrokeResult(): void {
+  performance.mark(STROKE_RESULT_MARK);
+}
+
 /** Pistas tras tres errores en el mismo trazo (HU-02). */
 export const HINT_AFTER_MISTAKES = 3;
 
@@ -57,7 +67,9 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     void writer.quiz({
       showHintAfterMisses: HINT_AFTER_MISTAKES,
       highlightOnComplete: true,
+      onCorrectStroke: markStrokeResult,
       onMistake: (info) => {
+        markStrokeResult();
         if (info.mistakesOnStroke === HINT_AFTER_MISTAKES) {
           hints += 1;
         }
