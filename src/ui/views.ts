@@ -30,7 +30,7 @@ export function homeView(p: {
   puedeAprenderMas: boolean;
   onEmpezar: () => void;
   onAprenderMas: () => void;
-  onDiccionario: () => void;
+  onDiccionario?: () => void;
 }): HTMLElement {
   const alDia = p.pendientes + p.nuevas === 0;
   const cuerpo = alDia
@@ -51,7 +51,7 @@ export function homeView(p: {
         ),
         // ADR-0023, regla 4: la regla del diccionario se explica antes de empezar la sesión.
         h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.inicio.notaDiccionario),
-        h('button', { type: 'button', class: 'mz-enlace', onclick: p.onDiccionario }, es.inicio.verDiccionario),
+        h('button', { type: 'button', class: 'mz-enlace', onclick: () => { p.onDiccionario?.(); } }, es.inicio.verDiccionario),
       );
   return h(
     'section',
