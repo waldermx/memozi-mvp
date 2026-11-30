@@ -56,6 +56,8 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 | 13 | Actualizar la PWA sin cortar una sesión | `actualizacion.spec.ts`, en los tres perfiles | `autoUpdate` no corta la sesión; se mantiene (ADR-0030) |
 | 14 | Firefox no instala PWAs en computadora | `docs/mediciones/hu-06-instalacion.md` | Propuesta n.º 21 para RNF-08 |
 | 15 | Evidencia de instalabilidad sin Lighthouse | `docs/mediciones/hu-06-instalacion.md` | E2E de criterios de Chromium y aviso propio; la captura de DevTools y el Lighthouse quedan como pasos manuales |
+| Cierre 1 | En el lienzo en blanco de una palabra nueva, no mostrar el carácter junto a la definición | `sesion.test.ts`, `sesion.spec.ts` | La consigna conserva el pinyin y el significado en el mismo lugar, para que el lienzo no se mueva. Penpot sí lo muestra («Aprendizaje 4 · en blanco»; propuesta n.º 24) |
+| Cierre 2 | En las palabras de varios caracteres, «Ver trazos» despinta todos y después los dibuja uno por uno, de izquierda a derecha | `cadena.test.ts` (también la alternativa descartada), `diccionario.spec.ts` | Cada animación tiene dos partes, despintar y dibujar; la cadena despinta todos antes de empezar. Vale para la ficha, la presentación y la ficha en la sesión |
 | I-2 | Importar desde la bienvenida | `primer-uso.spec.ts` (respaldo válido entra a Inicio; dañado avisa y sigue) | Implementado. Importar desde otras apps sigue como idea |
 
 ## Definición de terminado (Tabla 4)
@@ -63,7 +65,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 | Aspecto | Resultado |
 |---|---|
 | Código | `npm run ci` en verde (tipos estrictos, lint, pruebas, cobertura y licencias). Merge local con `--no-ff` (propuesta n.º 4). `vite serve` también probado, porque cambió `main.ts` |
-| Pruebas | 395 pruebas unitarias, de integración y de arquitectura. Cobertura del núcleo: líneas 97,81 %, sentencias 98,05 %, funciones 99,30 % y ramas 94,20 % |
+| Pruebas | 398 pruebas unitarias, de integración y de arquitectura. Cobertura del núcleo: líneas 97,81 %, sentencias 98,05 %, funciones 99,30 % y ramas 94,20 % |
 | Sin conexión | `actualizacion.spec.ts` abre sin red con la versión nueva; `sin-conexion.spec.ts` sigue en verde |
 | Accesibilidad | axe sin violaciones en Inicio, Avances (con y sin datos), Cuenta, Ajustes con su diálogo y Acerca de, en los seis temas. Controles de 48 px en los nueve tamaños, incluidas las tarjetas de opción. Opciones como radios nativos y los interruptores como `role="switch"`. Cada gráfica tiene texto para lectores de pantalla |
 | Privacidad | Solo voces locales (ADR-0029); el registro de peticiones de las E2E sigue sin salidas del origen |
@@ -86,6 +88,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 - **Pronunciación** con la voz local del sistema en la ficha y en el lienzo (HU-18, ADR-0029).
 - **Diccionario:** la ü se busca como `v` o `u:`, el español coincide al inicio de una palabra, los resultados de una búsqueda se ordenan por relevancia y la ficha permite «Agregar a mi estudio» (ADR-0032).
 - **Salir a media sesión** pide confirmación y dice cuántas palabras faltan.
+- **En el lienzo en blanco** de una palabra nueva, la consigna ya no muestra el carácter. **«Ver trazos»** despinta todos los caracteres de la palabra antes de dibujarlos uno por uno (pedidos del autor al cerrar el sprint).
 
 ## Decisiones
 - **ADR-0028** (aceptado en lo esencial por el autor): ajustes de Penpot y punto de partida por nivel; revisa el ADR-0011 y el I-2.
@@ -93,7 +96,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 - **ADR-0030** (propuesta): `autoUpdate` sin cortar la sesión; completa el ADR-0014.
 - **ADR-0031** (propuesta): avances por nivel, racha, previsión y aciertos.
 - **ADR-0032** (propuesta): búsqueda con ü y relevancia, y «agregar a mi estudio».
-- Propuesta n.º 9 resuelta, y propuestas nuevas n.º 16 a 23 (`docs/proceso-spec-driven.md`, §6).
+- Propuesta n.º 9 resuelta, y propuestas nuevas n.º 16 a 24 (`docs/proceso-spec-driven.md`, §6).
 
 ## Desviaciones
 1. **El archivo de Penpot del autor cambió.** El asistente creó los conjuntos de tokens «Pop oscuro» y «Té oscuro» y sus temas por la API de plugins (`design/penpot/exportar.js` repite la exportación). Los colores los derivó el asistente con el criterio de Calma oscuro y los validó con la prueba de contraste. El autor debe revisarlos en Penpot (propuesta n.º 17).
@@ -132,7 +135,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 - **Para el siguiente sprint (6):**
   - Prueba de humo en el teléfono con la PWA y el APK, oír la voz, medir la latencia y RNF-03, Firefox para Android y TalkBack. Instalar el SDK de Android.
   - Casos de la Tabla 7 para el respaldo (HU-12): aviso de 14 días en Inicio, compartir y falta de espacio.
-  - Que el autor haga su pasada heurística, la prueba con tres personas y los pasos manuales de HU-06, y revise los ADR-0024, 0025 y 0027 a 0032 y las propuestas n.º 12 a 23.
+  - Que el autor haga su pasada heurística, la prueba con tres personas y los pasos manuales de HU-06, y revise los ADR-0024, 0025 y 0027 a 0032 y las propuestas n.º 12 a 24.
   - Agregar Nielsen (1994) a la bibliografía de la tesis si se cita la evaluación heurística.
 
 ## Commits
@@ -149,4 +152,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 | `c703cbe` / `0da0e8e` | rojo / verde | Primer uso, instalación, importar y confirmar al salir (HU-08, pedido n.º 12) |
 | `7632a7d` / `6ff9f0d` | rojo / verde | Búsqueda con ü, relevancia y «agregar a mi estudio» (HU-10, ADR-0032) |
 | `5f34aad` / `ab82eec` | rojo / verde | Evaluación heurística: «palabras» y días de la semana (A-01, A-02) |
-| cierre | documentos | Informe del sprint, trazabilidad, CHANGELOG, proceso y pendientes |
+| `e047a01` | documentos | Informe del sprint, trazabilidad, CHANGELOG, proceso y pendientes |
+| `b386ea4` / `b7eca69` | rojo / verde | Sin el carácter en el lienzo en blanco de una palabra nueva (pedido del autor al cierre) |
+| `1da4d72` / `4ec21a4` | rojo / verde | «Ver trazos» despinta todos y dibuja uno por uno (pedido del autor al cierre) |
+| cierre | documentos | Los dos pedidos del cierre en el informe, la trazabilidad, el CHANGELOG y el proceso |

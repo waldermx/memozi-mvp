@@ -24,6 +24,8 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 - El nivel de ayuda fija la etapa con la que empiezan las palabras nuevas, y la palabra se presenta en su primer turno, empiece donde empiece.
 - La búsqueda acepta la ü como `v` o `u:`, busca el español por inicio de palabra y, con una consulta, ordena los resultados por relevancia en una sola lista (ADR-0032).
 - «Palabras» en lugar de «caracteres» donde la app cuenta palabras (evaluación heurística A-01).
+- En el lienzo en blanco de una palabra nueva, la consigna ya no muestra el carácter (pedido del autor).
+- «Ver trazos» despinta todos los caracteres de la palabra y después los dibuja de izquierda a derecha (pedido del autor).
 
 ### Quitado
 - El ajuste de mano dominante, que no tenía ningún efecto (ADR-0028).
