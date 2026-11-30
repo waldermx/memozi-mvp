@@ -5,7 +5,7 @@ async function empezarRepasoDe(page: Page, palabra: string): Promise<void> {
   await abrirInicio(page);
   await sembrarUnRepaso(page, palabra);
   await page.reload();
-  await expect(page.getByText('Repasos pendientes: 1')).toBeVisible();
+  await expect(page.getByText('1 repaso pendiente', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
   await expect(page.locator('.mz-lienzo__escritura svg')).toBeVisible();
 }
@@ -28,9 +28,12 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
   await expect(page.getByText(/^Próximo repaso: hoy a las \d{1,2}:\d{2}/)).toBeVisible();
   await expect(page.getByRole('group', { name: 'Herramientas del lienzo' })).toHaveCount(0);
   await continuar(page);
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Palabras repasadas: 1')).toBeVisible();
-  await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();
+  // HU-07 y Penpot «Resumen de sesión»: repasadas y nuevas por separado, aciertos y próximo repaso.
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('1 repasada', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 nuevas', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 acierto a la primera', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button')).toHaveText(['Volver al inicio']);
 });
 
 // HU-02 y ADR-0022: un trazo equivocado sale como mensaje fijo abajo al centro, sin mover el lienzo.
@@ -96,8 +99,8 @@ test('pedir una pista califica «difícil» y la palabra no se repite', async ({
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
   await expect(page.getByRole('status')).toHaveText('Con pista · valorado como «Difícil»', { timeout: 15_000 });
   await continuar(page);
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Aciertos a la primera: 0')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('0 aciertos a la primera', { exact: true })).toBeVisible();
 });
 
 // ADR-0023, regla 4, y pedido n.º 8: el diccionario en la etapa evaluada pide confirmación, se abre
@@ -156,7 +159,7 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
   await abrirInicio(page);
   await sembrarSoloNueva(page, '八');
   await page.reload();
-  await expect(page.getByText('Palabras nuevas disponibles: 1')).toBeVisible();
+  await expect(page.getByText('1 nueva de hoy', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
 
   await expect(page.getByRole('img', { name: 'Paso 1 de 4: Presentación' })).toBeVisible();
@@ -175,7 +178,10 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
   }
   await expect(page.getByRole('status')).toHaveText('Sin errores · valorado como «Bien»', { timeout: 15_000 });
   await continuar(page);
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('Palabras nuevas: 1')).toBeVisible();
-  await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('0 repasadas', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 nueva', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 acierto a la primera', { exact: true })).toBeVisible();
+  // Penpot: «Caracteres nuevos de hoy» con la palabra aprendida.
+  await expect(page.getByRole('list', { name: 'Palabras nuevas de hoy' }).getByText('八')).toBeVisible();
 });

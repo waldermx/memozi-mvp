@@ -93,6 +93,6 @@ export function normalizeSettings(stored: unknown): Settings {
 /** Valores provisionales de los ritmos; ver ADR-0011. */
 const NEW_WORDS: Readonly<Record<Pace, number>> = { relajado: 5, estandar: 10, intensivo: 20 };
 
-export function newWordsPerSession(pace: Pace): number {
+export function newWordsPerDay(pace: Pace): number {
   return NEW_WORDS[pace];
 }

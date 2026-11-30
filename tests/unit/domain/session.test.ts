@@ -36,7 +36,7 @@ describe('sesión de estudio', () => {
     expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c']);
     s = completeItem(s, 'good');
     s = completeItem(s, 'good');
-    expect(summarizeSession(s, null)).toMatchObject({ reviewed: 3, firstTryCorrect: 2, done: true });
+    expect(summarizeSession(s, null)).toMatchObject({ reviewed: 2, newWords: 1, firstTryCorrect: 2, done: true });
   });
 
   it('una palabra que se repite no suma aciertos a la primera', () => {
@@ -45,9 +45,11 @@ describe('sesión de estudio', () => {
     s = completeItem(s, 'good'); // b: acierta a la primera
     s = completeItem(s, 'good'); // c: acierta a la primera
     s = completeItem(s, 'good'); // a (segundo intento): no cuenta como acierto a la primera
+    // HU-07: las repasadas y las nuevas se cuentan por separado.
     expect(summarizeSession(s, null)).toMatchObject({
-      reviewed: 3,
+      reviewed: 2,
       newWords: 1,
+      newWordIds: ['b'],
       firstTryCorrect: 2,
       done: true,
     });
@@ -58,6 +60,7 @@ describe('sesión de estudio', () => {
     expect(summarizeSession(s, 123_456)).toEqual({
       reviewed: 1,
       newWords: 0,
+      newWordIds: [],
       firstTryCorrect: 1,
       done: true,
       nextDueMs: 123_456,

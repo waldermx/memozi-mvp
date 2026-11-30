@@ -22,8 +22,8 @@ export interface QueueInput {
   readonly nowMs: number;
   /** Último milisegundo del día local del estudiante (ver calendar.ts). */
   readonly dayEndMs: number;
-  /** Límite de palabras nuevas por sesión que fija el ritmo. */
-  readonly newPerSession: number;
+  readonly newPerDay: number;
+  readonly newStartedToday?: number;
 }
 
 export interface QueueResult {
@@ -43,7 +43,7 @@ export function isDue(card: CardState, nowMs: number, dayEndMs: number): boolean
 }
 
 export function buildQueue(input: QueueInput): QueueResult {
-  const { cards, newWordIds, nowMs, dayEndMs, newPerSession } = input;
+  const { cards, newWordIds, nowMs, dayEndMs, newPerDay } = input;
 
   const due = cards
     .filter((c) => isDue(c, nowMs, dayEndMs))
@@ -53,11 +53,15 @@ export function buildQueue(input: QueueInput): QueueResult {
   const knownIds = new Set(cards.map((c) => c.wordId));
   const newItems = newWordIds
     .filter((id) => !knownIds.has(id))
-    .slice(0, Math.max(0, newPerSession))
+    .slice(0, Math.max(0, newPerDay))
     .map<QueueItem>((id) => ({ wordId: id, kind: 'new' }));
 
   const futureDues = cards.filter((c) => !isDue(c, nowMs, dayEndMs)).map((c) => c.dueMs);
   const nextDueMs = futureDues.length === 0 ? null : Math.min(...futureDues);
 
   return { items: [...due, ...newItems], nextDueMs };
+}
+
+export function newWordsStartedOn(_reviews: readonly { readonly wordId: string; readonly atMs: number }[], _dayKey: (ms: number) => string, _today: string): number {
+  return 0;
 }

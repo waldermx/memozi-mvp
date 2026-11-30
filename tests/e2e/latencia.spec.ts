@@ -57,7 +57,7 @@ async function medir(page: Page): Promise<Medicion & { trazos: number }> {
     await instrumentar(page);
     await dibujarCaracter(page, page.locator('.mz-lienzo'), medianas);
     await continuar(page);
-    await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 30_000 });
     const parcial = await page.evaluate(() => (window as unknown as { __mz: Medicion }).__mz);
     acumulado.decision.push(...parcial.decision);
     acumulado.fotograma.push(...parcial.fotograma);

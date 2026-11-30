@@ -14,7 +14,7 @@ test('la aplicación funciona sin conexión después de la primera carga', async
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Lecciones' }).click();
+  await page.getByRole('button', { name: 'Ver el diccionario' }).click();
   await expect(page.getByText('HSK 1 · Lección 15')).toBeVisible();
   expect(page.url().startsWith(baseURL ?? '')).toBe(true);
 });
@@ -31,7 +31,7 @@ test('ninguna petición de red sale del propio origen (privacidad)', async ({ pa
 
   await abrirInicio(page);
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
-  await page.getByRole('button', { name: 'Lecciones' }).click();
+  await page.getByRole('button', { name: 'Ver el diccionario' }).click();
   await expect(page.getByText('HSK 1 · Lección 1', { exact: true })).toBeVisible();
 
   expect(externas).toEqual([]);

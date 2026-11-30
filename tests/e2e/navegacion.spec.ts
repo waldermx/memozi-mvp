@@ -17,7 +17,7 @@ test('el primer uso guía al estudiante hasta una práctica con 一', async ({ p
     await dibujarCaracter(page, lienzo, medianas);
   }
   await continuar(page);
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 20_000 });
 });
 
 // Navegación de la Figura 1, ajustes que persisten (RF-13, HU-11) y respaldo con archivo dañado (RF-14).

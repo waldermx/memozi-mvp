@@ -3,7 +3,7 @@ import type { CardState } from '../domain/card';
 import { endOfLocalDayMs } from '../domain/calendar';
 import { buildQueue } from '../domain/queue';
 import type { Review } from '../domain/review';
-import { newWordsPerSession, DEFAULT_SETTINGS } from '../domain/settings';
+import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
 import { startSession, type StudySession } from '../domain/session';
 import type { Clock, ContentCatalog, IdGenerator, ProgressRepository, Scheduler } from './ports';
 import { replayCard } from './replay';
@@ -21,10 +21,12 @@ export interface StudyDeps {
 export interface PreparedSession {
   readonly session: StudySession;
   readonly nextDueMs: number | null;
+  readonly newLeftToday: number;
+  readonly newAvailable: boolean;
 }
 
 /** Arma la cola de la sesión: repasos vencidos y palabras nuevas según el ritmo (HU-03). */
-export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>): Promise<PreparedSession> {
+export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>, _options: { readonly extraNew?: boolean } = {}): Promise<PreparedSession> {
   const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
   const cards = await deps.progress.listCards();
   const nowMs = deps.clock.nowMs();
@@ -34,9 +36,9 @@ export async function prepareSession(deps: Pick<StudyDeps, 'progress' | 'clock' 
     nowMs,
     // RF-02 y Tabla 14: el día es el del reloj local del estudiante.
     dayEndMs: endOfLocalDayMs(nowMs, (ms) => deps.clock.utcOffsetMinutes(ms)),
-    newPerSession: newWordsPerSession(settings.pace),
+    newPerDay: newWordsPerDay(settings.pace),
   });
-  return { session: startSession(queue.items), nextDueMs: queue.nextDueMs };
+  return { session: startSession(queue.items), nextDueMs: queue.nextDueMs, newLeftToday: 0, newAvailable: false };
 }
 
 export interface WordOutcomeInput {

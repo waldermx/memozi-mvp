@@ -30,6 +30,7 @@ export interface SessionSummary {
   readonly reviewed: number;
   /** Palabras distintas nuevas trabajadas en la sesión. */
   readonly newWords: number;
+  readonly newWordIds: readonly string[];
   /** Palabras cuyo primer intento fue «bien». */
   readonly firstTryCorrect: number;
   readonly done: boolean;
@@ -98,6 +99,7 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
   return {
     reviewed: firstAttempt.size,
     newWords,
+    newWordIds: [],
     firstTryCorrect,
     done: session.queue.length === 0,
     nextDueMs,
