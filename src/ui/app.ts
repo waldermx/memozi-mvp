@@ -1,5 +1,6 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
+import { closeSession } from '../application/session-use-cases';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
@@ -23,12 +24,10 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
-  readonly storage: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
 const DAY_MS = 86_400_000;
 const BACKUP_REMINDER_DAYS = 14;
-const LAST_BACKUP_KEY = 'memozi.ultimoRespaldo';
 const GUIDED_WORD = '一';
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -233,7 +232,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   async function showRespaldo(mensaje: string | null = null): Promise<void> {
-    const ultimo = Number(deps.storage.getItem(LAST_BACKUP_KEY) ?? '0');
+    const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
     screen(
@@ -255,7 +254,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     enlace.download = `memozi-respaldo-${dayKey(deps.clock.nowMs())}.json`;
     enlace.click();
     URL.revokeObjectURL(url);
-    deps.storage.setItem(LAST_BACKUP_KEY, String(deps.clock.nowMs()));
+    await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
     await showRespaldo();
   }
 
@@ -298,6 +297,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Recorre la cola: cada palabra pasa por sus etapas y se registra al terminar (Figura 3). */
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
+    const startedAtMs = deps.clock.nowMs();
     const learned = new Set<string>();
     while (currentItem(session) !== undefined) {
       const item = currentItem(session) as QueueItem;
@@ -310,6 +310,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
       const result = await runWord(word, item, stages, progreso);
       if (result === 'salir') {
+        // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
+        await closeSession(deps, session, startedAtMs);
         await showInicio();
         return;
       }
@@ -324,6 +326,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       });
       session = completeItem(session, recorded.grade ?? 'good');
     }
+    await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
     const summary = summarizeSession(session, after.nextDueMs);
     screen(

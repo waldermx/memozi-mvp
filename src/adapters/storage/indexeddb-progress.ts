@@ -1,7 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { ProgressRepository } from '../../application/ports';
+import type { MetaKey, ProgressRepository } from '../../application/ports';
 import type { CardState } from '../../domain/card';
 import type { Review } from '../../domain/review';
+import type { SessionRecord } from '../../domain/session-record';
 import type { Settings } from '../../domain/settings';
 
 /** Adaptador IndexedDB del puerto ProgressRepository (ADR-0001). */
@@ -10,11 +11,13 @@ interface MemozDB extends DBSchema {
   reviews: { key: string; value: Review; indexes: { 'by-time': number; 'by-word': string } };
   cards: { key: string; value: CardState };
   settings: { key: string; value: Settings };
+  sessions: { key: string; value: SessionRecord; indexes: { 'by-start': number } };
+  meta: { key: MetaKey; value: string };
 }
 
 const SETTINGS_KEY = 'ajustes';
 
-/** Versión del esquema. v1: borrador. v2: índice de repasos por palabra. */
+/** Versión del esquema. v1: borrador. v2: índice de repasos por palabra, sesiones y meta. */
 export const SCHEMA_VERSION = 2;
 
 export interface ProgressStore extends ProgressRepository {
@@ -35,6 +38,9 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       if (oldVersion < 2) {
         // Espec. §4.3: recalcular una tarjeta solo con sus repasos.
         tx.objectStore('reviews').createIndex('by-word', 'wordId');
+        // Tabla 9: la Sesión se persiste; meta guarda el dispositivo y el último respaldo.
+        database.createObjectStore('sessions', { keyPath: 'id' }).createIndex('by-start', 'startedAtMs');
+        database.createObjectStore('meta');
       }
     },
   });
@@ -86,17 +92,17 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     async putCard(card) {
       await db.put('cards', card);
     },
-    async saveSession() {
-      // sin implementar
+    async saveSession(record) {
+      await db.put('sessions', record);
     },
-    listSessions() {
-      return Promise.resolve([]);
+    async listSessions() {
+      return db.getAllFromIndex('sessions', 'by-start');
     },
-    getMeta() {
-      return Promise.resolve(undefined);
+    async getMeta(key) {
+      return db.get('meta', key);
     },
-    async setMeta() {
-      // sin implementar
+    async setMeta(key, value) {
+      await db.put('meta', value, key);
     },
     async getSettings() {
       return db.get('settings', SETTINGS_KEY);
