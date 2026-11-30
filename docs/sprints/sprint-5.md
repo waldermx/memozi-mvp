@@ -71,7 +71,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
 | Privacidad | Solo voces locales (ADR-0029); el registro de peticiones de las E2E sigue sin salidas del origen |
 | Idioma | Textos nuevos en `es.ts`; `strings.test.ts` admite listas |
 | Licencias | Sin dependencias nuevas. «Acerca de y licencias» atribuye los datos y las fuentes (RNF-09) |
-| Navegadores | 184 E2E en verde, 1 inestable (el «Page crashed» de Firefox durante axe, que pasa al reintentar) y 37 omitidas a propósito, en la PC de casa (4,5 min) |
+| Navegadores | Corrida final antes del merge: 185 E2E en verde y 37 omitidas a propósito, en la PC de casa (4,4 min). En dos de las cuatro corridas completas, Firefox cerró la página durante axe («Page crashed»); en una, también en el reintento. Solo, el archivo de accesibilidad pasa 3 de 3 en Firefox. Es la inestabilidad del sprint 4, que la suite en paralelo empeora: hay que vigilarla en el sprint 6 |
 
 ## Incremento
 - **Primer uso** con las tres pantallas de Penpot:
