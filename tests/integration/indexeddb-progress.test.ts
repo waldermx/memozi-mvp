@@ -123,3 +123,29 @@ describe('guardado atómico (HU-05, RNF-06)', () => {
   });
 });
 
+describe('sesiones y datos del dispositivo (Tabla 9)', () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+  });
+
+  it('guarda las sesiones y las devuelve por fecha de inicio', async () => {
+    const store = await openProgressStore('memozi-test');
+    const base = { endedAtMs: 0, newWordIds: [], reviewedWordIds: ['a'], attempts: 1, firstTryCorrect: 1 };
+    await store.saveSession({ ...base, id: 's2', startedAtMs: 20 });
+    await store.saveSession({ ...base, id: 's1', startedAtMs: 10 });
+    expect((await store.listSessions()).map((s) => s.id)).toEqual(['s1', 's2']);
+    store.close();
+  });
+
+  it('guarda el identificador del dispositivo y la fecha del último respaldo', async () => {
+    const first = await openProgressStore('memozi-test');
+    await first.setMeta('deviceId', 'disp-1');
+    await first.setMeta('lastBackupMs', '1700000000000');
+    first.close();
+    const second = await openProgressStore('memozi-test');
+    expect(await second.getMeta('deviceId')).toBe('disp-1');
+    expect(await second.getMeta('lastBackupMs')).toBe('1700000000000');
+    second.close();
+  });
+});
+

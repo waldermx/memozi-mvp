@@ -86,6 +86,18 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     async putCard(card) {
       await db.put('cards', card);
     },
+    async saveSession() {
+      // sin implementar
+    },
+    listSessions() {
+      return Promise.resolve([]);
+    },
+    getMeta() {
+      return Promise.resolve(undefined);
+    },
+    async setMeta() {
+      // sin implementar
+    },
     async getSettings() {
       return db.get('settings', SETTINGS_KEY);
     },
