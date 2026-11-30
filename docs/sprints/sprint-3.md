@@ -42,7 +42,7 @@ Al cerrar el sprint 2 la interfaz seguía siendo la del borrador (ADR-0012: esti
 | Privacidad | Ninguna petición sale del origen: las fuentes dejaron de depender del sistema y no se usa ningún CDN |
 | Idioma | Textos nuevos en `es.ts`. `strings.test.ts` recorre ahora también las subcarpetas de `src/ui` |
 | Licencias | Licencia OFL de las cinco fuentes en `public/licencias/fuentes/` |
-| Navegadores | Ver la sección 5 de `docs/proceso-spec-driven.md` |
+| Navegadores | 82 E2E en verde y 2 omitidas, en los tres perfiles, en la PC de casa (3,5 min) |
 
 ## Incremento
 - Los cuatro temas salen de los tokens de Penpot con un generador (`npm run design:tokens`), y una prueba exige que el CSS publicado coincida con la exportación.
