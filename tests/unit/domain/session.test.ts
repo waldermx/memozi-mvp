@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceStage, completeItem, currentItem, INTERLEAVE_GAP, sessionProgress, startSession, summarizeSession } from '../../../src/domain/session';
+import { advanceStage, completeItem, currentItem, INTERLEAVE_GAP, remainingWords, sessionProgress, startSession, summarizeSession } from '../../../src/domain/session';
 import type { QueueItem } from '../../../src/domain/queue';
 
 // Tabla 6 y HU-07: «otra vez» devuelve la palabra al final de la cola de la sesión;
@@ -130,5 +130,22 @@ describe('cola intercalada (ADR-0024)', () => {
     s = completeItem(s, 'again');
     // «Otra vez» agrega el lienzo en blanco de b otra vez.
     expect(sessionProgress(s)).toEqual({ actual: 3, total: 5 });
+  });
+});
+
+// Pedido n.º 12 del autor: al salir se avisa cuántas palabras faltan para terminar la sesión.
+describe('palabras que faltan (pedido n.º 12)', () => {
+  it('cuenta las palabras distintas que quedan, incluida la que está en curso', () => {
+    const s = advanceStage(startSession([{ wordId: 'n', kind: 'new' }, { wordId: 'a', kind: 'review' }]));
+    // La palabra nueva vuelve con el contorno: aparece dos veces en los turnos, pero es una palabra.
+    expect(remainingWords(s)).toBe(2);
+  });
+
+  it('una palabra que sale «bien» ya no cuenta', () => {
+    expect(remainingWords(completeItem(startSession(items), 'good'))).toBe(2);
+  });
+
+  it('sin palabras en la cola, no falta ninguna', () => {
+    expect(remainingWords(startSession([]))).toBe(0);
   });
 });

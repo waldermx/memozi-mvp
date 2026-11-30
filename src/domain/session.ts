@@ -109,3 +109,8 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     nextDueMs,
   };
 }
+
+/** Esqueleto (sprint 5, rojo): pedido n.º 12. */
+export function remainingWords(_session: StudySession): number {
+  return -1;
+}

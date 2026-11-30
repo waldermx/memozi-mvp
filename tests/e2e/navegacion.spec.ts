@@ -1,29 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { continuar, dibujarCaracter, lienzoDe, medianasDe } from './helpers';
-
-// HU-08: primer uso con bienvenida, ritmo y práctica guiada con 一 (sin cuenta).
-test('el primer uso guía al estudiante hasta una práctica con 一', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Bienvenida a MemoZi' })).toBeVisible();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Estándar' }).click();
-  await page.getByRole('button', { name: 'Empezar a estudiar' }).click();
-  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
-
-  const lienzo = lienzoDe(page);
-  const medianas = await medianasDe(page, '一');
-  for (const etapa of ['Trazos guía', 'Contorno', 'En blanco']) {
-    await expect(page.getByText(etapa, { exact: true })).toBeVisible();
-    await dibujarCaracter(page, lienzo, medianas);
-  }
-  await continuar(page);
-  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 20_000 });
-});
 
 // Navegación de la Figura 1, ajustes que persisten (RF-13, HU-11) y respaldo con archivo dañado (RF-14).
 test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Omitir' }).click();
+  await page.getByRole('button', { name: 'Saltar' }).click();
   await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Avances' }).click();

@@ -151,10 +151,10 @@ export async function trazarMal(page: Page, lienzo: Locator): Promise<void> {
   await page.mouse.up();
 }
 
-/** Abre la aplicación y, si aparece la bienvenida del primer uso, la omite. */
+/** Abre la aplicación y, si aparece la bienvenida del primer uso, la salta (Penpot «Saltar»). */
 export async function abrirInicio(page: Page): Promise<void> {
   await page.goto('/');
-  const omitir = page.getByRole('button', { name: 'Omitir' });
+  const omitir = page.getByRole('button', { name: 'Saltar' });
   const aparece = await omitir.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
   if (aparece) {
     await omitir.click();
