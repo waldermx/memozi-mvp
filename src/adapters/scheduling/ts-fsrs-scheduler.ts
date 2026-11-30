@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- API heredada de ts-fsrs que fija FSRS-6 de forma explícita; ver ADR-0010. */
-import { createEmptyCard, fsrs, Rating, State, type Card } from 'ts-fsrs';
+import { createEmptyCard, fsrs, Rating, State, type Card, type Grade as FsrsGrade } from 'ts-fsrs';
 import type { Scheduler } from '../../application/ports';
 import type { CardStage, ScheduleState } from '../../domain/card';
 import type { Grade } from '../../domain/grading';
@@ -21,6 +21,13 @@ const FSRS_FROM_STAGE: Record<CardStage, State> = {
   learning: State.Learning,
   review: State.Review,
   relearning: State.Relearning,
+};
+
+/** ADR-0023: «fácil» no se usa; el estudiante no se autoevalúa. */
+const RATING: Record<Grade, FsrsGrade> = {
+  again: Rating.Again,
+  hard: Rating.Hard,
+  good: Rating.Good,
 };
 
 function toScheduleState(wordId: string, card: Card): ScheduleState {
@@ -59,8 +66,7 @@ export function createTsFsrsScheduler(): Scheduler {
       return toScheduleState(wordId, createEmptyCard(new Date(nowMs)));
     },
     schedule(state, grade: Grade, nowMs) {
-      const rating = grade === 'again' ? Rating.Again : Rating.Good;
-      const item = scheduler.next(toFsrsCard(state), new Date(nowMs), rating);
+      const item = scheduler.next(toFsrsCard(state), new Date(nowMs), RATING[grade]);
       return toScheduleState(state.wordId, item.card);
     },
   };
