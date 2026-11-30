@@ -18,6 +18,7 @@ import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/w
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
+import { crearVoz } from './voz';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
@@ -82,6 +83,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
   // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
   const mensajes = montarMensajes();
+  const voz = crearVoz();
+  /** HU-18 y ADR-0029: hay voz local en chino y el estudiante no apagó el audio (ADR-0028). */
+  async function audioActivo(): Promise<boolean> {
+    return voz.disponible() && ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).audio;
+  }
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
@@ -209,6 +215,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const cards = await cardsById();
     const card = cards.get(id);
     const piezas = piezasDe(word);
+    const audio = await audioActivo();
     const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById.values()], word.simplified, word.id).slice(0, 6) : [];
     const { view, modelos } = fichaView({
       palabra: word,
@@ -220,6 +227,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onVerTrazos: () => { animar(); },
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
+      ...(audio ? { onEscuchar: () => { voz.decir(word.simplified); } } : {}),
     });
     screen(view, 'diccionario');
     // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
@@ -420,6 +428,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const evaluada = stage === 'lienzo';
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
+    const audio = await audioActivo();
     let ultima: TrazoView | undefined;
     // ADR-0021: la presentación abre el primer turno de una palabra nueva.
     if (presentar) {
@@ -436,7 +445,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
       // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
       const pausa = !(evaluada && !practica && index === piezas.length - 1);
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio });
       if (step === 'salir') {
         return 'salir';
       }
@@ -521,9 +530,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     evaluada: boolean;
     practica: boolean;
     pausa: boolean;
+    audio: boolean;
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
-      const herramientas = canvasTools(p.stage, { practice: p.practica });
+      const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
       const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
       const pantalla = trazoView({
         palabra: p.word,
@@ -537,7 +547,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
-        onAudio: () => undefined,
+        onAudio: () => { voz.decir(p.word.simplified); },
       });
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';

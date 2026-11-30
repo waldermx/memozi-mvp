@@ -185,6 +185,7 @@ export const es = {
     nueva: 'Palabra nueva',
     estampa: '新字',
     practicar: 'Practicar',
+    escuchar: 'Escuchar la pronunciación',
     noRegistra: 'Practicar no cambia tu programación de repasos.',
   },
   comun: {
