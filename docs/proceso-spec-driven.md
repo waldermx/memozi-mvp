@@ -1,0 +1,78 @@
+# Proceso de desarrollo guiado por la especificación
+
+Este documento describe cómo se construyó MemoZi a partir de su especificación, qué hizo un asistente de IA, qué decidió o revisó el autor y qué controles impiden que el código se aleje del documento. Sirve de evidencia para los apartados 3.2 (metodología) y 3.3 (herramientas) de la tesis. Las cifras se actualizan al cerrar cada sprint.
+
+## 1. Fuentes de verdad
+
+| Fuente | Qué fija | Dónde |
+|---|---|---|
+| Especificación | Requisitos (Tablas 1 y 2), backlog y criterios (Tabla 3), definición de terminado (Tabla 4), sprints (Tabla 5), flujos (Figuras 1 a 3, Tabla 7), datos (Tabla 9), decisiones (Tabla 12), pruebas (Tablas 14 y 15) | «Diseño de la app - bosquejo (2026-11-27).docx», en el vault de la tesis |
+| Diseño visual | Tokens `mz-*`, cuatro temas (Calma, Calma oscuro, Pop y Té), componentes y pantallas de teléfono, tableta y escritorio | Archivo de Penpot del proyecto |
+| Guía de estilo | Reglas de color (ámbar para el error y nunca rojo), 48 px, tipografías, movimiento | `~/Desarrollo/memozi/design/temas/GUIA-DE-ESTILO.md` (solo lectura) |
+
+**Regla de precedencia.** Si el código y la especificación no coinciden, se corrige el código. Si la especificación tiene un error o un hueco, no se corrige en silencio: se registra en un ADR y en la sección 6 de este documento, para que el autor decida si cambia el documento.
+
+## 2. Ciclo de trabajo
+
+Cada sprint de la Tabla 5 sigue los mismos pasos:
+
+1. **Rama.** Se crea `sprint-N-<tema>` desde `main`.
+2. **Auditoría.** Las historias del sprint se comparan con sus criterios de aceptación y con la definición de terminado. Cada hueco se anota con su fuente (por ejemplo, «Tabla 14: faltan casos de cambio de día»).
+3. **Prueba en rojo.** El criterio se escribe primero como prueba. Su `describe` o `it` cita la clave de la especificación (HU, RF, RNF, tabla o figura). La prueba se registra en un commit `test(...)` que compila pero falla. Si la prueba necesita una función nueva, se agrega su firma como esqueleto para que el commit compile.
+4. **Verde.** El commit siguiente (`feat`, `fix` o `refactor`) pone la prueba en verde sin romper las demás.
+5. **Refactorización.** Solo con todas las pruebas en verde.
+6. **Comentarios en los puntos de decisión.** Usan un formato fijo y van seguidos de una frase de porqué. Por ejemplo:
+   - `// Espec. RF-02 y ADR-0017: …`
+   - `// Tabla 6: …`
+   - `// HU-14 y RNF-02: …`
+7. **Trazabilidad.** `docs/trazabilidad.md` relaciona cada requisito con su código, sus pruebas, sus commits y su estado.
+8. **Cierre.** Se escribe `docs/sprints/sprint-N.md` con el objetivo, las historias, la verificación de cada criterio, el incremento, las desviaciones y la retrospectiva. Después se hace el merge a `main` con `--no-ff`, se pone la etiqueta `sprint-N` y se agrega la entrada en `CHANGELOG.md`.
+
+Los commits siguen Conventional Commits en español, son pequeños y compilan. No llevan líneas de coautoría ni menciones de IA, por regla del autor para el repositorio; el uso de IA se documenta aquí y no en el historial.
+
+## 3. Reparto del trabajo
+
+| Actividad | Asistente de IA | Autor |
+|---|---|---|
+| Especificación, prioridades MoSCoW y criterios de aceptación | — | Los escribió (docx del 2026-11-27) |
+| Diseño visual en Penpot | Lo leyó por la API de Penpot: tokens, componentes y capturas de las pantallas | Lo diseñó |
+| Primer borrador del código (etiqueta `borrador-haiku`) | Lo generó una sesión anterior con un modelo más pequeño (Claude Haiku) | Fijó las reglas y lo encargó |
+| Auditoría frente a la especificación | Comparó el código con cada tabla y figura y listó los huecos con su fuente | Fijó el alcance: Must, Should, los Could que trae el diseño, y Won't fuera |
+| Pruebas, código, ADR y documentos de sprint | Los escribió en esta sesión (Claude Opus 5.5 en Claude Code) | Revisa el incremento de cada sprint (ver sección 5) |
+| Decisiones que la especificación no cubre | Las propone en un ADR con contexto y alternativas | Las acepta, las cambia o modifica la especificación |
+| Cambios a la especificación | Solo los propone (sección 6) | Decide si se incorporan al documento |
+| Push, repositorios remotos y publicación | No los hace sin preguntar | Los autoriza |
+
+## 4. Controles
+
+| Control | Qué detecta | Dónde corre |
+|---|---|---|
+| Tipos estrictos (`strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`) | Errores de tipos y accesos sin comprobar | `npm run ci`, CI |
+| ESLint `strictTypeChecked` | Estilo y errores frecuentes | `npm run ci`, CI |
+| Prueba de la regla de dependencias (`tests/architecture`) | Que el dominio importe algo de fuera, o que la interfaz importe un adaptador de salida (Figura 6, ADR-0003) | Vitest, CI |
+| Cobertura del núcleo ≥ 90 % (`vitest.config.ts`) | Lógica del dominio o de la aplicación sin pruebas (RNF-07) | `npm run ci`, CI |
+| Revisión de licencias | Dependencias incompatibles con AGPLv3 (RNF-09) | `npm run licencias`, CI |
+| Paquete de contenido reproducible | Que el contenido versionado no salga igual de las fuentes fijadas (HU-15) | CI (`git diff --exit-code -- public/content`) |
+| E2E sin red y con registro de peticiones | Funciones que necesitan red (RNF-01) o peticiones a terceros (RNF-05) | Playwright, CI |
+| Prueba de cadenas | Textos fuera del archivo de traducción (RNF-10) | Vitest, CI |
+| Matriz de trazabilidad | Un Must o un Should sin implementación ni prueba | Revisión al cerrar cada sprint |
+| Definición de terminado (Tabla 4) | Incrementos incompletos | Lista en cada `docs/sprints/sprint-N.md` |
+
+## 5. Registro por sprint
+
+| Sprint | Rama | Commits | Pruebas (unitarias e integración) | Cobertura de líneas del núcleo | E2E | Revisión del autor |
+|---|---|---|---|---|---|---|
+| Borrador | `main` hasta `borrador-haiku` | 45 | 80 | 97,6 % | 27/27 | — |
+| 1 | `sprint-1-nucleo` | ver `docs/sprints/sprint-1.md` | 99 | 97,9 % | ver el sprint | Pendiente |
+
+## 6. Cambios propuestos a la especificación
+
+Son huecos o contradicciones del documento encontrados al implementarlo. Ninguno se corrigió en silencio: el código sigue una interpretación explícita, registrada en el ADR que se indica, hasta que el autor decida.
+
+| # | Dónde | Problema | Propuesta | Interpretación vigente |
+|---|---|---|---|---|
+| 1 | RF-02; Tabla 14 | No define cuándo empieza «cada día» ni cómo se tratan la zona horaria y los pasos de aprendizaje de minutos | Añadir: «Una tarjeta en repaso vence durante todo su día local; los pasos de aprendizaje respetan la hora exacta» | ADR-0017 |
+| 2 | RNF-02 y Tabla 13 | «Resultado del trazo» puede leerse como el momento en que la librería decide o como el momento en que el resultado se ve. Con la CPU frenada, la diferencia supera los 50 ms | Definirlo como el tiempo del fin del trazo (`pointerup`) al siguiente fotograma con el resultado | `docs/mediciones/hu-14-latencia-del-trazo.md` mide ambos y usa el fotograma para el umbral |
+| 3 | RNF-02 frente a la Tabla 14 | El RNF-02 sitúa la medición en los sprints 1 y 6, y la Tabla 14 pone la prueba en el dispositivo físico en los sprints 1, 4 y 6 | Unificar en «sprints 1, 4 y 6» | Se mide en el sprint 1 con aproximación sintética y en el teléfono cuando esté disponible |
+| 4 | Tabla 4, Código | Exige que el cambio entre por una solicitud de cambios, pero el repositorio todavía no tiene remoto | Admitir, mientras no haya remoto, el merge local con `--no-ff` precedido de `npm run ci` y de las E2E en verde | Merge local con `--no-ff` y etiqueta por sprint |
+| 5 | HU-02 frente a Penpot | La especificación muestra la pista después de tres errores; la pantalla de Penpot se titula «Repaso · pista tras dos errores» | Corregir el nombre de la pantalla en Penpot | Tres errores (manda la especificación) |
