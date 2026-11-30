@@ -232,9 +232,13 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
     },
   });
   return {
-    // Esqueleto (sprint 5, rojo): pedido del autor de despintar todos antes de dibujar.
-    ocultar: () => undefined,
+    // Pedido del autor (sprint 5): todos los caracteres se despintan antes de dibujar el primero.
+    ocultar: () => {
+      container.dataset['oculto'] = 'true';
+      void writer.hideCharacter();
+    },
     animar: (listo) => {
+      container.dataset['oculto'] = 'false';
       container.dataset['animando'] = 'true';
       void writer.animateCharacter({
         onComplete: () => {
