@@ -25,8 +25,8 @@ const PANTALLAS: readonly Pantalla[] = [
   { nombre: 'Escritorio FHD', width: 1920, height: 1080 },
 ];
 
-// Los dos temas que ofrecen los ajustes; alternarlos basta para que cada vuelta muestre el mensaje.
-const TEMAS = ['Calma', 'Calma oscuro'] as const;
+// Dos de los temas de los ajustes (ADR-0028); alternarlos basta para que cada vuelta muestre el mensaje.
+const TEMAS = ['Calma', 'Pop'] as const;
 
 interface Medida {
   readonly x: number;
@@ -81,7 +81,7 @@ test('el mensaje de los ajustes cabe y no tapa la barra en los tamaños típicos
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
-  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
   await page.getByLabel(TEMAS[0], { exact: true }).check();
 
   for (const [i, pantalla] of PANTALLAS.entries()) {
@@ -137,7 +137,7 @@ async function revisarEnTodosLosTamanos(page: Page, nombre: string): Promise<voi
     await cambiarPantalla(page, pantalla);
     const r = await page.evaluate(() => {
       const ancho = document.documentElement.clientWidth;
-      const visibles = [...document.querySelectorAll<HTMLElement>('button, input[type="search"], .mz-lienzo')].filter((el) => {
+      const visibles = [...document.querySelectorAll<HTMLElement>('button, input[type="search"], .mz-opcion, .mz-lienzo')].filter((el) => {
         const caja = el.getBoundingClientRect();
         return caja.width > 0 && caja.height > 0 && getComputedStyle(el).visibility !== 'hidden';
       });
@@ -146,7 +146,7 @@ async function revisarEnTodosLosTamanos(page: Page, nombre: string): Promise<voi
         desborde: document.documentElement.scrollWidth - ancho,
         fuera: visibles.filter((el) => { const c = el.getBoundingClientRect(); return c.left < -1 || c.right > ancho + 1; }).map(nombreDe),
         pequenos: visibles
-          .filter((el) => el.matches('button, input'))
+          .filter((el) => el.matches('button, input, .mz-opcion'))
           .filter((el) => { const c = el.getBoundingClientRect(); return c.width < 47.5 || c.height < 47.5; })
           .map(nombreDe),
       };
@@ -203,8 +203,14 @@ test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y c
   await revisarEnTodosLosTamanos(page, 'Avances');
   await nav.getByRole('button', { name: 'Cuenta' }).click();
   await revisarEnTodosLosTamanos(page, 'Cuenta');
-  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
   await revisarEnTodosLosTamanos(page, 'Ajustes');
+  await page.getByRole('button', { name: 'Restablecer valores' }).click();
+  await revisarEnTodosLosTamanos(page, 'Confirmación de restablecer');
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await nav.getByRole('button', { name: 'Cuenta' }).click();
+  await page.getByRole('button', { name: /^Acerca de/ }).click();
+  await revisarEnTodosLosTamanos(page, 'Acerca de y licencias');
 });
 
 test('pedido n.º 2: la presentación y la guía de una palabra nueva caben en los nueve tamaños', async ({ page }) => {

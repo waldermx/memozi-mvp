@@ -1,0 +1,104 @@
+import { expect, test, type Page } from '@playwright/test';
+import { abrirInicio, sembrarUnRepaso } from './helpers';
+
+// HU-11, RF-13 y Tabla 7: ajustes que se guardan al instante, persisten y no borran el progreso.
+// ADR-0028: pantalla «Ajustes» de Penpot (tema y modo, nivel de ayuda, ritmo, audio y reducir
+// movimiento) más el nivel de las palabras nuevas, el tamaño del texto y restablecer.
+
+async function abrirAjustes(page: Page): Promise<void> {
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
+}
+
+test('tema y modo por separado: Pop en oscuro persiste, y «Sistema» sigue al dispositivo', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirAjustes(page);
+  // HU-11: cada ajuste ofrece como máximo tres opciones.
+  await expect(page.getByRole('group', { name: 'Tema' }).getByRole('radio')).toHaveCount(3);
+  await expect(page.getByRole('group', { name: 'Modo' }).getByRole('radio')).toHaveCount(3);
+  await page.getByRole('radio', { name: 'Pop' }).check();
+  await page.getByRole('radio', { name: 'Oscuro' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'pop-oscuro');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'pop-oscuro');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await abrirAjustes(page);
+  await page.getByRole('radio', { name: 'Té' }).check();
+  await page.getByRole('radio', { name: 'Sistema' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'te-oscuro');
+  // ADR-0028: «Sistema» sigue el cambio del dispositivo sin recargar.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'te');
+});
+
+test('el nivel de las nuevas, el nivel de ayuda y el ritmo cambian la siguiente sesión', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirAjustes(page);
+  await page.getByRole('radio', { name: /^HSK 2/ }).check();
+  await page.getByRole('radio', { name: 'En blanco' }).check();
+  await page.getByRole('radio', { name: /^Relajado/ }).check();
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
+  // ADR-0028: ritmo relajado, 5 palabras nuevas por día.
+  await expect(page.getByText('5 nuevas de hoy')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  // HSK 2 empieza por 吧 (orden de la lista oficial); se presenta y se escribe en blanco.
+  await expect(page.getByRole('img', { name: '吧' })).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  await expect(page.getByText('En blanco', { exact: true })).toBeVisible();
+});
+
+test('la mano dominante y los recordatorios no son ajustes (ADR-0028)', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirAjustes(page);
+  await expect(page.getByText('Mano dominante')).toHaveCount(0);
+  await expect(page.getByText('Recordatorios')).toHaveCount(0);
+});
+
+test('reducir movimiento se aplica a toda la interfaz', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirAjustes(page);
+  const interruptor = page.getByRole('switch', { name: 'Reducir movimiento' });
+  await expect(interruptor).toHaveAttribute('aria-checked', 'false');
+  await interruptor.click();
+  await expect(interruptor).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-movimiento', 'reducido');
+});
+
+// Tabla 7: «restablecer valores»; «ninguna opción borra el progreso». ADR-0028, regla 8.
+test('restablecer pide confirmación, vuelve a los predeterminados y conserva el progreso', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarUnRepaso(page, '八');
+  await abrirAjustes(page);
+  await page.getByRole('radio', { name: 'Té' }).check();
+  await page.getByRole('radio', { name: /^Intensivo/ }).check();
+
+  await page.getByRole('button', { name: 'Restablecer valores' }).click();
+  const dialogo = page.getByRole('dialog', { name: '¿Restablecer los ajustes?' });
+  await expect(dialogo).toBeVisible();
+  await expect(dialogo.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+  await dialogo.getByRole('button', { name: 'Restablecer' }).click();
+
+  await expect(page.getByRole('radio', { name: 'Calma' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /^Estándar/ })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'calma');
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
+  await expect(page.getByText('1 repaso pendiente', { exact: true })).toBeVisible();
+});
+
+// Penpot «Cuenta»: el respaldo vive en la cuenta, sin datos personales (HU-08), y «Acerca de y
+// licencias» atribuye los datos y las fuentes (RNF-09).
+test('la cuenta no pide datos personales, tiene el respaldo y las licencias', async ({ page }) => {
+  await abrirInicio(page);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Exportar datos' })).toBeVisible();
+  await expect(page.getByText('Importar datos')).toBeVisible();
+  await page.getByRole('button', { name: /^Acerca de y licencias/ }).click();
+  await expect(page.getByRole('heading', { name: 'Acerca de y licencias', level: 1 })).toBeVisible();
+  await expect(page.getByText('CC BY-SA 4.0').first()).toBeVisible();
+  await expect(page.getByText('Arphic Public License')).toBeVisible();
+  await expect(page.getByText('SIL Open Font License 1.1')).toBeVisible();
+  await expect(page.getByText('AGPLv3').first()).toBeVisible();
+});

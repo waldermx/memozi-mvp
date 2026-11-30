@@ -70,3 +70,26 @@ test('sin voz en chino, ni la ficha ni el repaso muestran el audio', async ({ pa
   await expect(page.getByRole('button', { name: 'Pista' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Audio' })).toHaveCount(0);
 });
+
+// ADR-0028 y ADR-0029: el interruptor Audio solo aparece con voz; apagado, el botón desaparece.
+test('el ajuste Audio aparece solo con voz y, apagado, quita el botón de la ficha', async ({ page }) => {
+  await conVoces(page, [{ lang: 'zh-CN', localService: true }]);
+  await abrirInicio(page);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
+  await page.getByRole('switch', { name: 'Audio' }).click();
+  await expect(page.getByRole('switch', { name: 'Audio' })).toHaveAttribute('aria-checked', 'false');
+  await abrirDiccionario(page);
+  await page.getByRole('button', { name: '爱 ài, Nuevo' }).click();
+  await expect(page.getByRole('heading', { name: 'ài' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escuchar la pronunciación' })).toHaveCount(0);
+});
+
+test('sin voz, Ajustes no muestra el interruptor Audio', async ({ page }) => {
+  await conVoces(page, []);
+  await abrirInicio(page);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
+  await expect(page.getByRole('switch', { name: 'Reducir movimiento' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Audio' })).toHaveCount(0);
+});

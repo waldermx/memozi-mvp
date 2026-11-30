@@ -30,8 +30,8 @@ test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async 
   await expect(page.getByRole('heading', { name: 'Aún no hay datos' })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
-  await page.getByRole('button', { name: 'Ajustes' }).click();
-  await page.getByLabel('Calma oscuro').check();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
+  await page.getByRole('radio', { name: 'Oscuro' }).check();
   // ADR-0022: la confirmación llega como mensaje fijo, no como texto que empuja los ajustes.
   const mensaje = page.locator('.mz-mensajes');
   await expect(mensaje).toHaveText('Cambio guardado. Se aplica a la siguiente sesión.');
@@ -39,8 +39,8 @@ test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'calma-oscuro');
 
+  // Penpot «Cuenta»: el respaldo está en la propia cuenta.
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
-  await page.getByRole('button', { name: 'Respaldo' }).click();
   await page.locator('input[type=file]').setInputFiles({ name: 'roto.json', mimeType: 'application/json', buffer: Buffer.from('{"formato": ') });
   await expect(page.getByText('El archivo no es un respaldo de MemoZi o está dañado. No se cambió nada.')).toBeVisible();
   // El mensaje queda pegado a la barra inferior, sin taparla.
