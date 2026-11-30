@@ -26,6 +26,7 @@ Los temas no solo cambian colores: Té cambia radios, familias y mayúsculas, y 
 4. **Lienzo y Hanzi Writer.** La librería necesita colores literales, así que el lienzo lee los valores calculados de las variables del tema al montarse, en lugar de usar los hexadecimales fijos del borrador.
 
 ## Alternativas descartadas
+- **Ionic.** Se planteó al inicio (ADR-0002 lo dejaba opcional). Trae su propia biblioteca de componentes con aspecto móvil, que compite con la de Penpot: habría que rehacer o sobrescribir cada componente para que se pareciera al diseño, y la app cargaría código que no usa. Capacitor no depende de Ionic, así que el APK sigue saliendo del mismo código (decisión del autor, 2026-11-30).
 - **Preact con JSX.** Agrega una dependencia pequeña (MIT, unos 4 KB) y una forma más cómoda de escribir vistas con estado. A cambio, obliga a reescribir las vistas que ya funcionan y agrega una librería de pruebas de componentes. Las pantallas del MVP se resuelven con funciones que devuelven nodos. Se reconsidera si la sincronización (Won't) trae pantallas con mucho estado compartido.
 - **Web Components.** Encapsulan el estilo con Shadow DOM, pero ese encapsulamiento impide que las variables del tema y las clases de tipografía lleguen a los componentes sin repetirlas.
 - **Copiar los valores de Penpot a mano.** Es lo que hacía la propuesta de `~/Desarrollo/memozi/design/temas/`. Los valores se desincronizan al primer ajuste en Penpot.
