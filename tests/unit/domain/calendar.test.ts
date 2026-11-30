@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endOfLocalDayMs, localDayKey, type UtcOffset } from '../../../src/domain/calendar';
+import { endOfLocalDayMs, localDayKey, localDaysBetween, type UtcOffset } from '../../../src/domain/calendar';
 
 // Tabla 14: casos de borde de cambio de día y zona horaria. El día del estudiante es el
 // de su reloj local; el desfase se inyecta para que el dominio no dependa del sistema.
@@ -37,5 +37,18 @@ describe('endOfLocalDayMs (Tabla 14: cambio de día)', () => {
     const mediodia = Date.parse('2026-11-01T18:00:00.000Z'); // 12:00 local (UTC-6)
     expect(endOfLocalDayMs(mediodia, conCambio)).toBe(Date.parse('2026-11-02T05:59:59.999Z'));
     expect(localDayKey(mediodia, conCambio)).toBe('2026-11-01');
+  });
+});
+
+// HU-03 y Penpot «Inicio · todo al día» («El siguiente es mañana a las 08:30»): días de calendario
+// local entre dos instantes, no bloques de 24 horas.
+describe('localDaysBetween', () => {
+  const MEXICO = (): number => -360;
+  it('de las 23:00 a la 01:00 del día siguiente es un día', () => {
+    expect(localDaysBetween(Date.parse('2026-11-28T05:00:00.000Z'), Date.parse('2026-11-28T07:00:00.000Z'), MEXICO)).toBe(1);
+  });
+  it('el mismo día local es cero, y el pasado también', () => {
+    expect(localDaysBetween(Date.parse('2026-11-28T07:00:00.000Z'), Date.parse('2026-11-29T05:00:00.000Z'), MEXICO)).toBe(0);
+    expect(localDaysBetween(Date.parse('2026-11-28T07:00:00.000Z'), Date.parse('2026-11-20T07:00:00.000Z'), MEXICO)).toBe(0);
   });
 });

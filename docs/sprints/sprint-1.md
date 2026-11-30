@@ -12,7 +12,7 @@ El borrador ya traía el núcleo con FSRS-6 tras un puerto, IndexedDB, CI, licen
 |---|---|---|
 | 1 | Figura 6, ADR-0003 | La prueba de dependencias solo vigilaba el núcleo. La interfaz importaba el envoltorio de Hanzi Writer desde `src/adapters/writing`, aunque en la Figura 6 el lienzo es parte de la interfaz |
 | 2 | RF-02, Tabla 14 | No había casos de cambio de día ni de zona horaria. La cola comparaba con el instante exacto, así que una tarjeta que vencía a las 15:00 no aparecía en la sesión de la mañana de ese día |
-| 3 | Tabla 14, Tabla 8 | La suma de errores de las palabras de varios caracteres vivía en la interfaz y no tenía pruebas |
+| 3 | Tabla 14, Figura 3 (nota) | La suma de errores de las palabras de varios caracteres vivía en la interfaz y no tenía pruebas |
 | 4 | HU-14 | La latencia se medía con un `MutationObserver` (la primera mutación del DOM, no el resultado), en una sola ronda y sin aproximación a la gama baja. ADR-0002 seguía como propuesta |
 | 5 | HU-15 | La CI regeneraba el contenido, pero no comprobaba que coincidiera con el versionado |
 
@@ -22,7 +22,7 @@ El borrador ya traía el núcleo con FSRS-6 tras un puerto, IndexedDB, CI, licen
 |---|---|---|---|
 | Núcleo con FSRS tras un puerto | Regla de dependencias en CI (RNF-07) | `tests/architecture/dependency-rule.test.ts`: 9 casos, incluidos interfaz→adaptador y adaptador→interfaz, y el código real de `src` | Cumple |
 | Núcleo: RF-02 | Vencidas «cada día» con casos de cambio de día y zona horaria (Tabla 14) | `calendar.test.ts` (México, Shanghái, cambio de horario), `queue.test.ts` (vence más tarde hoy; aprendizaje por hora exacta), `study.test.ts` (23:59 frente a 00:01) | Cumple |
-| Núcleo: palabras de varios caracteres | Se califican al terminar el último (Tabla 8) | `word-outcome.test.ts` (incompleta, suma de errores, carácter repetido 爸爸) | Cumple |
+| Núcleo: palabras de varios caracteres | Se califican al terminar el último (nota de la Figura 3) | `word-outcome.test.ts` (incompleta, suma de errores, carácter repetido 爸爸) | Cumple |
 | Núcleo: avances coherentes con la cola | «Por repasar» = cola; 30 días de calendario | `progress-overview.test.ts` | Cumple |
 | HU-14 | Medición documentada del fin del trazo a su resultado | `tests/e2e/latencia.spec.ts`; `docs/mediciones/hu-14-latencia-del-trazo.md` | Cumple |
 | HU-14 | Decisión en el ADR-02 | `docs/adr/0002-…`: aceptada con condición | Cumple |

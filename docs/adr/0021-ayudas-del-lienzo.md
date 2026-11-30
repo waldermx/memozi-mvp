@@ -1,10 +1,10 @@
 # ADR-0021. Ayudas del lienzo: presentación, deshacer y ver trazos
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Propuesta (espera la revisión del autor). Las reglas 3, 4 y 5 las sustituye el ADR-0025 (sprint 4)
 - **Fecha:** 2026-11-30 (sprint 3)
 
 ## Contexto
-HU-02 define tres etapas (guía, contorno y lienzo en blanco), la pista al tercer error y la animación del orden de los trazos. La Tabla 8 califica «otra vez» si hubo «un error o una pista».
+HU-02 define tres etapas (guía, contorno y lienzo en blanco), la pista al tercer error y la animación del orden de los trazos. La Tabla 6 califica «otra vez» si hubo «un error o una pista».
 
 El diseño de Penpot agrega tres elementos que la especificación no menciona:
 - **Una pantalla de presentación** antes de la guía («Aprendizaje 1 · Presentación»). Muestra el carácter con su orden de trazos en miniaturas y el botón «Empezar a trazar». El indicador de pasos tiene cuatro segmentos.
@@ -34,5 +34,5 @@ Las reglas 2 a 4 viven en `src/domain/character-attempt.ts`, que se prueba sin e
 - **Que Deshacer borre el último error.** Convierte cualquier palabra en «bien» con suficientes intentos.
 
 ## Consecuencias
-- Se agrega a la sección 6 del proceso el cambio propuesto n.º 10: definir en HU-02 y la Tabla 8 qué cuenta como pista y qué hace Deshacer.
+- Se agrega a la sección 6 del proceso el cambio propuesto n.º 10: definir en HU-02 y la Tabla 6 qué cuenta como pista y qué hace Deshacer.
 - La presentación alarga la primera práctica de cada palabra en una pantalla. HU-08 limita las pantallas antes de la primera práctica, no dentro de ella.

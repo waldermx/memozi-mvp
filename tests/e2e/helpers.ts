@@ -101,7 +101,12 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
 
 /** Deja pendiente solo una palabra nueva: todas las demás están programadas a futuro. */
 export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void> {
-  await page.evaluate(async (palabra) => {
+  await sembrarSoloNuevas(page, [nueva]);
+}
+
+/** Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año. */
+export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): Promise<void> {
+  await page.evaluate(async (palabras) => {
     // RF-15: el catálogo incluye HSK 1, 2 y 3.
     const words = { words: [] as { id: string }[] };
     for (const nivel of [1, 2, 3]) {
@@ -116,12 +121,12 @@ export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void>
         const tx = db.transaction('cards', 'readwrite');
         const now = Date.now();
         for (const w of words.words) {
-          if (w.id === palabra) {
+          if (palabras.includes(w.id)) {
             continue;
           }
           tx.objectStore('cards').put({
             wordId: w.id, stage: 'review', stability: 3, difficulty: 5,
-            dueMs: now + 30 * 86_400_000, lastReviewMs: now - 86_400_000,
+            dueMs: now + 365 * 86_400_000, lastReviewMs: now - 86_400_000,
             reps: 2, lapses: 0, scheduledDays: 1, learningSteps: 0,
           });
         }
@@ -129,7 +134,7 @@ export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void>
         tx.onerror = () => { reject(tx.error ?? new Error('tx')); };
       };
     });
-  }, nueva);
+  }, nuevas);
 }
 
 /** Un trazo recto que no corresponde a ningún trazo de 八 (provoca un error). */
@@ -154,10 +159,18 @@ export async function abrirInicio(page: Page): Promise<void> {
   if (aparece) {
     await omitir.click();
   }
-  await page.waitForSelector('text=Hoy');
+  await page.getByRole('heading', { name: 'Hola de nuevo' }).waitFor();
 }
 
 /** Abre el diccionario desde la barra de navegación. */
 export async function abrirDiccionario(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
+}
+
+/**
+ * Pedido n.º 9 y HU-04: al terminar la palabra, la sesión espera en «Continuar» con la calificación
+ * y la fecha del próximo repaso (decisión del autor; sin límite de tiempo, RNF-04).
+ */
+export async function continuar(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Continuar' }).click({ timeout: 15_000 });
 }

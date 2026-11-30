@@ -1,4 +1,5 @@
 import type { CharacterStrokes, ContentWord } from '../application/ports';
+import type { CanvasTool } from '../domain/canvas-tools';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
@@ -28,20 +29,27 @@ const ETIQUETA_ETAPA: Readonly<Record<Stage, string>> = {
   lienzo: es.sesion.enBlanco,
 };
 
-// ADR-0018: en el repaso solo el lienzo en blanco se escribe «de memoria»; el contorno es reaprendizaje
-// y conserva su nombre para no confundirlo con la etapa evaluada.
+// ADR-0018: en el repaso el lienzo en blanco se rotula «De memoria». Desde el sprint 4 un repaso ya no
+// pasa por el contorno (§3.4); si alguna vez lo hiciera, conservaría su nombre.
 export function etiquetaEtapa(stage: Stage, tipo: 'new' | 'review'): string {
   return tipo === 'review' && stage === 'lienzo' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
 }
 
-function cabecera(progreso: Progreso, onSalir: () => void): HTMLElement {
-  return barraSuperior({
-    actual: progreso.actual,
-    total: progreso.total,
-    etiquetaCerrar: es.sesion.salir,
-    etiquetaProgreso: format(es.sesion.progresoSesion, { actual: progreso.actual, total: progreso.total }),
-    onCerrar: onSalir,
-  });
+/**
+ * Pedido n.º 10: una misma sesión mezcla palabras en aprendizaje y en repaso (Figura 3). La barra
+ * superior lo dice con texto, no solo con el color ni con el rótulo de la etapa (RNF-04).
+ */
+function cabecera(progreso: Progreso, tipo: 'new' | 'review', onSalir: () => void): HTMLElement {
+  return barraSuperior(
+    {
+      actual: progreso.actual,
+      total: progreso.total,
+      etiquetaCerrar: es.sesion.salir,
+      etiquetaProgreso: format(es.sesion.progresoSesion, { actual: progreso.actual, total: progreso.total }),
+      onCerrar: onSalir,
+    },
+    h('span', { class: 'mz-modo mz-t-etiqueta', 'data-modo': tipo }, tipo === 'new' ? es.sesion.aprendizaje : es.sesion.repaso),
+  );
 }
 
 function pasos(p: Pasos): HTMLElement {
@@ -79,7 +87,7 @@ export function presentacionView(p: {
   const view = h(
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': es.sesion.palabraNueva },
-    cabecera(p.progreso, p.onSalir),
+    cabecera(p.progreso, 'new', p.onSalir),
     h(
       'div',
       { class: 'mz-sesion__cuerpo' },
@@ -113,6 +121,11 @@ export interface TrazoView {
   readonly herramientas: HTMLElement;
   /** Rótulo bajo el lienzo: la etapa o la pista (ADR-0021). */
   readonly rotulo: (p: { pista: boolean }) => void;
+  /**
+   * Pedido n.º 9 y HU-04 (Penpot «Repaso · carácter terminado»): al terminar la palabra, el pie deja
+   * las herramientas y muestra el próximo repaso con «Continuar». Se resuelve al pulsarlo.
+   */
+  readonly cerrar: (detalle: string) => Promise<void>;
 }
 
 /** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, lienzo, pasos y herramientas. */
@@ -123,9 +136,12 @@ export function trazoView(p: {
   indice: number;
   progreso: Progreso;
   pasos: Pasos;
+  /** ADR-0025: las herramientas que tocan en la etapa (canvasTools). */
+  herramientas: readonly CanvasTool[];
   onSalir: () => void;
-  onDeshacer: () => void;
   onVerTrazos: () => void;
+  onPista: () => void;
+  onDiccionario: () => void;
 }): TrazoView {
   const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
   const consigna =
@@ -141,29 +157,25 @@ export function trazoView(p: {
   const total = p.palabra.characters.length;
   const lienzo = h('div', { class: 'mz-lienzo', role: 'img', 'aria-label': format(es.sesion.lienzo, { n: p.indice + 1, total }) });
   const rotulo = h('p', { class: 'mz-t-etiqueta mz-rotulo-etapa', 'aria-live': 'polite' }, p.pasos.nombre);
-  let pinyinVisible = true;
-  const botonPinyin: HTMLButtonElement = botonHerramienta({
-    icono: 'eye',
-    texto: es.sesion.pinyin,
-    presionado: true,
-    onClick: () => {
-      // ADR-0021: ocultar el pinyin es un reto opcional, no una pista.
-      pinyinVisible = !pinyinVisible;
-      pinyin.classList.toggle('mz-oculto', !pinyinVisible);
-      botonPinyin.setAttribute('aria-pressed', String(pinyinVisible));
-    },
-  });
+  const herramienta = (t: CanvasTool): HTMLButtonElement => {
+    switch (t.tool) {
+      case 'verTrazos':
+        return botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos });
+      case 'pista':
+        return botonHerramienta({ icono: 'eye', texto: es.sesion.pistaBoton, onClick: p.onPista });
+      case 'diccionario':
+        return botonHerramienta({ icono: 'dict', texto: es.sesion.diccionario, onClick: p.onDiccionario });
+    }
+  };
   const herramientas = h(
     'div',
     { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
-    botonHerramienta({ icono: 'undo', texto: es.sesion.deshacer, onClick: p.onDeshacer }),
-    botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos }),
-    botonPinyin,
+    ...p.herramientas.map(herramienta),
   );
   const view = h(
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
-    cabecera(p.progreso, p.onSalir),
+    cabecera(p.progreso, p.tipo, p.onSalir),
     h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos), rotulo),
     herramientas,
   );
@@ -174,5 +186,15 @@ export function trazoView(p: {
     rotulo: ({ pista }) => {
       rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
     },
+    cerrar: (detalle) =>
+      new Promise((resolve) => {
+        const continuar = boton({ texto: es.sesion.continuar, variante: 'primario', onClick: () => { resolve(); } });
+        herramientas.removeAttribute('role');
+        herramientas.removeAttribute('aria-label');
+        herramientas.className = 'mz-sesion__pie mz-cierre';
+        herramientas.replaceChildren(h('p', { class: 'mz-t-cuerpo mz-cierre__detalle' }, detalle), continuar);
+        // RNF-04: el foco pasa a la única acción; sin límite de tiempo (WCAG 2.2.1).
+        continuar.focus();
+      }),
   };
 }

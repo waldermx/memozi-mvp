@@ -24,6 +24,11 @@ describe('registro de la sesión (Tabla 9)', () => {
     });
   });
 
+  it('ADR-0023: una palabra «difícil» a la primera no cuenta como acierto a la primera', () => {
+    const s = completeItem(startSession([{ wordId: 'a', kind: 'review' }]), 'hard');
+    expect(sessionRecordOf(s, { id: 's', startedAtMs: 1, endedAtMs: 2 })).toMatchObject({ reviewedWordIds: ['a'], firstTryCorrect: 0 });
+  });
+
   it('una sesión sin palabras terminadas no produce registro', () => {
     expect(sessionRecordOf(startSession([{ wordId: 'a', kind: 'review' }]), { id: 's', startedAtMs: 1, endedAtMs: 2 })).toBeNull();
   });

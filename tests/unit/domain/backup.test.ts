@@ -40,6 +40,23 @@ describe('respaldo', () => {
     expect(parseBackup({ ...backup, version: 99 })).toEqual({ ok: false, error: 'version-no-soportada' });
   });
 
+  it('ADR-0023: el formato 2 admite la calificación «difícil»', () => {
+    const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'hard' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(BACKUP_VERSION).toBe(2);
+    expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
+  });
+
+  it('ADR-0023: un respaldo de formato 1 (solo «otra vez» y «bien») se sigue leyendo', () => {
+    const backup = createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    const parsed = parseBackup({ ...backup, version: 1 });
+    expect(parsed).toEqual({ ok: true, backup });
+  });
+
+  it('ADR-0023: un respaldo de formato 1 no puede traer «difícil»', () => {
+    const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'hard' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(parseBackup({ ...backup, version: 1 })).toEqual({ ok: false, error: 'repaso-invalido' });
+  });
+
   it('rechaza un repaso mal formado aunque el resto del archivo parezca correcto', () => {
     const backup = createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
     const roto = { ...backup, reviews: [{ id: 'x', wordId: '爱', atMs: 'ayer', grade: 'good' }] };

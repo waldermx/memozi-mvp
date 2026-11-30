@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dibujarCaracter, lienzoDe, medianasDe } from './helpers';
+import { continuar, dibujarCaracter, lienzoDe, medianasDe } from './helpers';
 
 // HU-08: primer uso con bienvenida, ritmo y práctica guiada con 一 (sin cuenta).
 test('el primer uso guía al estudiante hasta una práctica con 一', async ({ page }) => {
@@ -16,7 +16,8 @@ test('el primer uso guía al estudiante hasta una práctica con 一', async ({ p
     await expect(page.getByText(etapa, { exact: true })).toBeVisible();
     await dibujarCaracter(page, lienzo, medianas);
   }
-  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });
+  await continuar(page);
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 20_000 });
 });
 
 // Navegación de la Figura 1, ajustes que persisten (RF-13, HU-11) y respaldo con archivo dañado (RF-14).

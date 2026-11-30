@@ -1,42 +1,102 @@
 import { es } from '../i18n/es';
-import { format } from '../i18n/format';
-import { aviso } from './componentes';
+import { format, plural } from '../i18n/format';
+import { aviso, boton, icono, tarjeta } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
 
-export function homeView(p: {
-  pendientes: number;
-  nuevas: number;
-  proximoRepaso: string | null;
-  onEmpezar: () => void;
-  onLecciones: () => void;
-  puedeEmpezar: boolean;
-}): HTMLElement {
+/** Una cifra de Penpot: el número grande y su etiqueta, leídos juntos («12 repasos pendientes»). */
+function cifra(n: number, forma: { readonly uno: string; readonly varios: string }, destacada = false): HTMLElement {
+  const [numero = '', ...resto] = plural(n, forma).split(' ');
   return h(
-    'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-inicio' },
-    h('h1', { id: 'titulo-inicio' }, es.inicio.titulo),
-    h('p', {}, format(es.inicio.pendientes, { n: p.pendientes })),
-    h('p', {}, format(es.inicio.nuevas, { n: p.nuevas })),
-    p.puedeEmpezar
-      ? h('button', { type: 'button', class: 'primario', onclick: p.onEmpezar }, es.inicio.empezar)
-      : h('p', {}, es.inicio.sinPendientes),
-    p.proximoRepaso !== null ? h('p', {}, format(es.inicio.proximoRepaso, { fecha: p.proximoRepaso })) : null,
-    h('button', { type: 'button', onclick: p.onLecciones }, es.inicio.lecciones),
+    'p',
+    { class: destacada ? 'mz-cifra mz-cifra--destacada' : 'mz-cifra' },
+    h('span', { class: 'mz-cifra__valor' }, numero),
+    ' ',
+    h('span', { class: 'mz-cifra__texto' }, resto.join(' ')),
   );
 }
 
-export function summaryView(p: { reviewed: number; newWords: number; firstTryCorrect: number; nextDueText: string | null; onVolver: () => void }): HTMLElement {
+/**
+ * Penpot «Inicio» y «Inicio · todo al día» (HU-03). Con algo pendiente: el resumen de hoy y
+ * «Empezar sesión». Sin nada: cuándo vence el siguiente repaso y, si quedan palabras sin empezar,
+ * «Aprender caracteres nuevos» (ADR-0026). La racha y los últimos aprendidos llegan con HU-09.
+ */
+export function homeView(p: {
+  pendientes: number;
+  nuevas: number;
+  /** «mañana a las 08:30», o null si no hay nada programado. */
+  siguiente: string | null;
+  puedeAprenderMas: boolean;
+  onEmpezar: () => void;
+  onAprenderMas: () => void;
+}): HTMLElement {
+  const alDia = p.pendientes + p.nuevas === 0;
+  const cuerpo = alDia
+    ? h(
+        'div',
+        { class: 'mz-al-dia' },
+        h('span', { class: 'mz-al-dia__marca' }, icono('check')),
+        h('h2', { class: 'mz-al-dia__titulo' }, es.inicio.todoAlDia),
+        h('p', { class: 'mz-t-cuerpo mz-ayuda' }, p.siguiente === null ? es.inicio.sinPendientes : format(es.inicio.siguiente, { cuando: p.siguiente })),
+        p.puedeAprenderMas ? boton({ texto: es.inicio.aprenderNuevas, variante: 'secundario', onClick: p.onAprenderMas }) : null,
+      )
+    : h(
+        'div',
+        { class: 'mz-inicio__cuerpo' },
+        tarjeta(
+          { rotulo: es.inicio.hoy, acento: true },
+          h('div', { class: 'mz-cifras' }, cifra(p.pendientes, es.inicio.repasos), cifra(p.nuevas, es.inicio.nuevas)),
+        ),
+        // Revisión del autor (ADR-0025): sin nota ni enlace al diccionario; está en la barra inferior y
+        // su regla la explica el diálogo de confirmación.
+      );
   return h(
     'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-resumen' },
-    h('h1', { id: 'titulo-resumen' }, es.resumen.titulo),
-    h('p', {}, format(es.resumen.repasadas, { n: p.reviewed })),
-    h('p', {}, format(es.resumen.nuevas, { n: p.newWords })),
-    h('p', {}, format(es.resumen.aciertos, { n: p.firstTryCorrect })),
-    p.nextDueText !== null ? h('p', {}, format(es.resumen.proximo, { fecha: p.nextDueText })) : h('p', {}, es.resumen.sinProximo),
-    h('button', { type: 'button', class: 'primario', onclick: p.onVolver }, es.resumen.volver),
+    { class: 'mz-pantalla mz-inicio', 'aria-labelledby': 'titulo-inicio' },
+    h('h1', { id: 'titulo-inicio', class: 'mz-t-titulo-de-panel' }, es.inicio.titulo),
+    cuerpo,
+    alDia ? null : h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.inicio.empezar, variante: 'primario', onClick: p.onEmpezar })),
+  );
+}
+
+/**
+ * Penpot «Resumen de sesión» (HU-07, §3.5): lo logrado, sin culpa ni comparaciones, y una sola
+ * acción. Las repasadas y las nuevas van por separado.
+ */
+export function summaryView(p: {
+  reviewed: number;
+  newWords: number;
+  firstTryCorrect: number;
+  nuevas: readonly { readonly simplified: string; readonly pinyin: string }[];
+  /** «mañana a las 08:30», o null si no hay nada programado. */
+  proximo: string | null;
+  onVolver: () => void;
+}): HTMLElement {
+  return h(
+    'section',
+    { class: 'mz-pantalla mz-resumen', 'aria-labelledby': 'titulo-resumen' },
+    h('h1', { id: 'titulo-resumen', class: 'mz-t-titulo-de-panel' }, es.resumen.titulo),
+    h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.resumen.animo),
+    h(
+      'div',
+      { class: 'mz-cifras mz-cifras--tres', role: 'group', 'aria-label': es.resumen.cifras },
+      cifra(p.reviewed, es.resumen.repasadas),
+      cifra(p.firstTryCorrect, es.resumen.aciertos, true),
+      cifra(p.newWords, es.resumen.nuevas),
+    ),
+    p.nuevas.length > 0
+      ? tarjeta(
+          { rotulo: es.resumen.nuevasDeHoy },
+          h(
+            'ul',
+            { class: 'mz-nuevas', 'aria-label': es.resumen.nuevasDeHoy },
+            ...p.nuevas.map((w) => h('li', { class: 'mz-nuevas__palabra' }, h('span', { class: 'mz-nuevas__hanzi', lang: 'zh-Hans' }, w.simplified), h('span', { class: 'mz-nuevas__pinyin' }, w.pinyin))),
+          ),
+        )
+      : null,
+    tarjeta({ rotulo: es.resumen.proximo }, h('p', { class: 'mz-t-valor-destacado mz-proximo' }, p.proximo ?? es.resumen.sinProximo)),
+    h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.resumen.volver, variante: 'primario', onClick: p.onVolver })),
   );
 }
 

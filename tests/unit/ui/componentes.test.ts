@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { aviso, barraSuperior, boton, botonHerramienta, botonIcono, casilla, chip, icono, indicadorPasos, navegacion, sello, tarjeta } from '../../../src/ui/componentes';
+import { aviso, barraSuperior, boton, dialogo, botonHerramienta, botonIcono, casilla, chip, icono, indicadorPasos, navegacion, sello, tarjeta } from '../../../src/ui/componentes';
 import { ICON_PATHS } from '../../../src/ui/componentes/iconos-datos';
 
 // ADR-0020: cada componente de Penpot es una función con su clase mz-*; RNF-04: nombre accesible
@@ -12,6 +12,14 @@ describe('componentes de Penpot (ADR-0020, RNF-04)', () => {
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
     expect(svg.querySelectorAll('path')).toHaveLength(ICON_PATHS.undo.length);
+  });
+
+  it('dialogo: <dialog> nativo con nombre accesible (ADR-0025)', () => {
+    const d = dialogo({ etiqueta: '¿Abrir el diccionario?' }, 'Texto');
+    expect(d.tagName).toBe('DIALOG');
+    expect(d.className).toBe('mz-dialogo');
+    expect(d.getAttribute('aria-label')).toBe('¿Abrir el diccionario?');
+    expect(d.textContent).toBe('Texto');
   });
 
   it('boton: primario y secundario con su texto y acción', () => {

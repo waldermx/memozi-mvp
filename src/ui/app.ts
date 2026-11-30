@@ -1,25 +1,28 @@
 import { prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
-import { stagesFrom, startingStage, type HelpStage } from '../domain/help-stage';
+import type { HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
-import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
-import type { QueueItem } from '../domain/queue';
+import { advanceStage, completeItem, currentItem, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
+import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
 import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
 import type { CardState } from '../domain/card';
-import { localDayKey } from '../domain/calendar';
+import { localDayKey, localDaysBetween } from '../domain/calendar';
 import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/word-outcome';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
-import { navegacion } from './componentes';
-import { contenidoDiccionario, diccionarioView, fichaView, type Filtros } from './diccionario';
+import { boton, dialogo, navegacion } from './componentes';
+import { h } from './dom';
+import { canvasTools } from '../domain/canvas-tools';
+import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
+import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
-import { etiquetaEtapa, presentacionView, trazoView, type Progreso } from './sesion';
+import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
 import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
 
 /**
@@ -38,12 +41,13 @@ const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
+/** ADR-0021: el indicador de una palabra nueva marca presentación, guía, contorno y lienzo. */
+const PASOS_APRENDIZAJE = 4;
+const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
 
-const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
+const horaFormat = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
 
-function formatDate(ms: number | null): string | null {
-  return ms === null ? null : dateFormat.format(new Date(ms));
-}
 
 
 const ERRORES_RESPALDO = {
@@ -55,6 +59,22 @@ const ERRORES_RESPALDO = {
 interface WordResult {
   readonly result: WordOutcome;
   readonly durationMs: number;
+  /** La pantalla del último carácter, donde se cierra la palabra (pedido n.º 9). */
+  readonly pantalla: TrazoView;
+}
+
+/**
+ * Pedido n.º 9: entre caracteres, la sesión sigue sola después de la animación del carácter
+ * terminado. Al terminar la palabra espera «Continuar» (decisión del autor; WCAG 2.2.1).
+ */
+const PAUSA_CARACTER_MS = 1500;
+
+/** Pedido n.º 9 y Penpot «Repaso · carácter terminado»: «Sin errores · valorado como “Bien”». */
+function mensajeDe(outcome: TraceOutcome, grade: Grade | null): string {
+  const { reason, errors } = gradeReason(outcome);
+  const motivo =
+    reason !== 'errores' ? es.sesion.motivo[reason] : errors === 1 ? es.sesion.motivo.unError : format(es.sesion.motivo.errores, { n: errors });
+  return grade === null ? motivo : format(es.sesion.valorado, { motivo, nota: es.sesion.nota[grade] });
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
@@ -95,6 +115,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return settings;
   }
 
+  /** Penpot «Inicio · todo al día»: «mañana a las 08:30», en el día local del estudiante (ADR-0017). */
+  function cuandoConHora(ms: number | null): string | null {
+    if (ms === null) {
+      return null;
+    }
+    const hora = horaFormat.format(new Date(ms));
+    const dias = localDaysBetween(deps.clock.nowMs(), ms, (at) => deps.clock.utcOffsetMinutes(at));
+    if (dias === 0) {
+      return format(es.fechas.hoyALas, { hora });
+    }
+    return dias === 1 ? format(es.fechas.mananaALas, { hora }) : format(es.fechas.elDiaALas, { fecha: fechaCorta.format(new Date(ms)), hora });
+  }
+
   async function showInicio(): Promise<void> {
     const stored = await deps.progress.getSettings();
     const reviews = await deps.progress.listReviews();
@@ -103,17 +136,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       return;
     }
     await applyStoredSettings();
-    const { session, nextDueMs } = await prepareSession(deps);
-    const pendientes = session.queue.filter((i) => i.kind === 'review').length;
-    const nuevas = session.queue.filter((i) => i.kind === 'new').length;
+    const { session, nextDueMs, newAvailable } = await prepareSession(deps);
     screen(
       homeView({
-        pendientes,
-        nuevas,
-        proximoRepaso: formatDate(nextDueMs),
-        puedeEmpezar: session.queue.length > 0,
+        pendientes: session.queue.filter((i) => i.kind === 'review').length,
+        nuevas: session.queue.filter((i) => i.kind === 'new').length,
+        siguiente: cuandoConHora(nextDueMs),
+        puedeAprenderMas: newAvailable,
         onEmpezar: () => { void runSession(session); },
-        onLecciones: () => { void showDiccionario(); },
+        // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
+        onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
       }),
       'inicio',
     );
@@ -183,16 +215,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       proximo: nextReviewOf(card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at)),
       relacionadas,
       onVolver: () => { void showDiccionario(); },
-      onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+      onVerTrazos: () => { animar(); },
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
     });
     screen(view, 'diccionario');
-    const animaciones = piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data));
+    // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
+    const animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runWord(word, { wordId: word.id, kind: 'review' }, ['lienzo'], { actual: 1, total: 1 });
+    await runTurn(word, { wordId: word.id, kind: 'review', helpStage: 'lienzo' }, { actual: 1, total: 1 }, true);
     await showFicha(word.id);
   }
 
@@ -307,27 +340,29 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     await runSession(startSession([{ wordId: GUIDED_WORD, kind: 'new' }]));
   }
 
-  /** Recorre la cola: cada palabra pasa por sus etapas y se registra al terminar (Figura 3). */
+  /**
+   * Recorre la cola por turnos (Figura 3, ADR-0024): cada turno es una palabra en una etapa. La guía
+   * y el contorno devuelven la palabra unos turnos más atrás; el lienzo en blanco se califica y se
+   * registra al terminar (Tabla 6, HU-05).
+   */
   async function runSession(initial: StudySession): Promise<void> {
     let session = startSession(initial.queue);
     const startedAtMs = deps.clock.nowMs();
-    // Etapa de cada palabra según su tarjeta recién recalculada (ADR-0018).
-    const stageNow = new Map<string, HelpStage>();
-    while (currentItem(session) !== undefined) {
-      const item = currentItem(session) as QueueItem;
+    for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
-      const stages = stagesFrom(stageNow.get(word.id) ?? startingStage(item));
-      const progreso = { actual: session.log.length + 1, total: session.log.length + session.queue.length };
-
-      const result = await runWord(word, item, stages, progreso);
+      const result = await runTurn(word, item, sessionProgress(session));
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
         await closeSession(deps, session, startedAtMs);
         await showInicio();
         return;
+      }
+      if (item.helpStage !== 'lienzo') {
+        session = advanceStage(session);
+        continue;
       }
       const recorded = await recordWordOutcome(deps, {
         wordId: word.id,
@@ -335,10 +370,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         errorsByChar: result.result.errorsByChar,
         durationMs: result.durationMs,
       });
-      if (recorded.card !== undefined) {
-        stageNow.set(word.id, recorded.card.helpStage);
-      }
-      session = completeItem(session, recorded.grade ?? 'good');
+      const grade = recorded.grade ?? 'good';
+      // Pedido n.º 9, HU-04 y RF-05: la calificación y la fecha del próximo repaso, hasta «Continuar».
+      const proximo = nextReviewOf(recorded.card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at));
+      const detalle =
+        grade === 'again'
+          ? es.sesion.vuelve
+          : proximo.kind === 'dias' && proximo.dias === 0 && recorded.card !== undefined
+            ? format(es.sesion.proximoHoy, { hora: horaFormat.format(new Date(recorded.card.dueMs)) })
+            : format(es.sesion.proximo, { cuando: proximoTexto(proximo) });
+      const continuar = result.pantalla.cerrar(detalle);
+      mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
+      await continuar;
+      // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
+      session = completeItem(session, grade, recorded.card?.helpStage);
     }
     await closeSession(deps, session, startedAtMs);
     const after = await prepareSession(deps);
@@ -348,81 +393,130 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         reviewed: summary.reviewed,
         newWords: summary.newWords,
         firstTryCorrect: summary.firstTryCorrect,
-        nextDueText: formatDate(summary.nextDueMs),
+        nuevas: summary.newWordIds.flatMap((id) => wordsById.get(id) ?? []),
+        proximo: cuandoConHora(summary.nextDueMs),
         onVolver: () => { void showInicio(); },
       }),
       null,
     );
   }
 
-  /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa evaluada, o «salir». */
-  async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: Progreso): Promise<WordResult | 'salir'> {
+  /**
+   * Un turno: la palabra en una etapa, carácter por carácter. Devuelve el resultado de sus
+   * caracteres (solo cuenta si la etapa es el lienzo en blanco, Tabla 6), o «salir».
+   */
+  async function runTurn(word: ContentWord, item: SessionItem, progreso: Progreso, practica = false): Promise<WordResult | 'salir'> {
     const started = performance.now();
     mensajes.mostrar(null);
-    // Tabla 6: solo cuenta la etapa evaluada (la última); Tabla 8: la palabra se califica al
-    // terminar su último carácter.
-    const evaluated: CharacterResult[] = [];
-    const finalStage = stages[stages.length - 1];
+    const stage = item.helpStage;
+    const evaluada = stage === 'lienzo';
+    const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
-    // ADR-0021: la presentación abre la primera práctica de una palabra nueva.
-    const conPresentacion = item.kind === 'new' && stages[0] === 'guia';
-    const totalPasos = (conPresentacion ? 1 : 0) + stages.length;
-
-    if (conPresentacion) {
-      const seguir = await presentacion(word, piezas, progreso, totalPasos);
+    let ultima: TrazoView | undefined;
+    // ADR-0021: la presentación abre el turno de guía de una palabra nueva.
+    if (item.kind === 'new' && stage === 'guia') {
+      const seguir = await presentacion(word, piezas, progreso);
       if (seguir === 'salir') {
         return 'salir';
       }
     }
-    for (const [s, stage] of stages.entries()) {
-      for (const [index, pieza] of piezas.entries()) {
-        // HU-04: el repaso cuenta los caracteres de la palabra; el aprendizaje, sus etapas.
-        const pasos =
-          item.kind === 'review'
-            ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
-            : { total: totalPasos, actual: (conPresentacion ? 2 : 1) + s, nombre: etiquetaEtapa(stage, 'new') };
-        const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada: stage === finalStage });
-        if (step === 'salir') {
-          return 'salir';
-        }
-        if (stage === finalStage) {
-          evaluated.push(step);
-        }
+    for (const [index, pieza] of piezas.entries()) {
+      // HU-04: el repaso cuenta los caracteres de la palabra; el aprendizaje, sus etapas (ADR-0021).
+      const pasos =
+        item.kind === 'review'
+          ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
+          : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
+      // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
+      const pausa = !(evaluada && !practica && index === piezas.length - 1);
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa });
+      if (step === 'salir') {
+        return 'salir';
       }
+      resultados.push(step.result);
+      ultima = step.pantalla;
     }
-    return { result: wordOutcome(item.kind, word.characters, evaluated), durationMs: Math.round(performance.now() - started) };
+    if (ultima === undefined) {
+      throw new Error(format(es.errores.palabraInexistente, { id: word.id }));
+    }
+    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
   }
 
-  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, totalPasos: number): Promise<'seguir' | 'salir'> {
+  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
-      const animaciones: (() => void)[] = [];
+      let animar = (): void => undefined;
       const { view, modelos } = presentacionView({
         palabra: word,
         piezas,
         progreso,
-        pasos: { total: totalPasos, actual: 1, nombre: es.sesion.presentacion },
+        pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
         onSalir: () => { resolve('salir'); },
-        onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+        onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
       root.replaceChildren(view);
       document.documentElement.dataset['vista'] = 'sesion';
-      piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
+      animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
     });
+  }
+
+  /** Muestra un diálogo modal y espera a que se cierre (con un botón o con Escape). */
+  function abrirDialogo(d: HTMLDialogElement): Promise<void> {
+    return new Promise((resolve) => {
+      document.body.append(d);
+      d.addEventListener('close', () => { d.remove(); resolve(); }, { once: true });
+      d.showModal();
+    });
+  }
+
+  /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
+  async function confirmarDiccionario(): Promise<boolean> {
+    let abrir = false;
+    const d = dialogo(
+      { etiqueta: es.sesion.confirmarTitulo },
+      h('h2', { class: 'mz-dialogo__titulo' }, es.sesion.confirmarTitulo),
+      h('p', { class: 'mz-t-cuerpo' }, es.sesion.confirmarTexto),
+      h(
+        'div',
+        { class: 'mz-dialogo__acciones' },
+        boton({ texto: es.sesion.seguirEscribiendo, variante: 'secundario', onClick: () => { d.close(); } }),
+        boton({ texto: es.sesion.abrirDiccionario, variante: 'primario', onClick: () => { abrir = true; d.close(); } }),
+      ),
+    );
+    await abrirDialogo(d);
+    return abrir;
+  }
+
+  /** Pedido n.º 8: la ficha se abre sobre el ejercicio, que sigue en el mismo trazo al volver. */
+  async function fichaEnSesion(word: ContentWord): Promise<void> {
+    const piezas = piezasDe(word);
+    let animar = (): void => undefined;
+    const { view, modelos } = fichaSesionView({
+      palabra: word,
+      piezas,
+      onVerTrazos: () => { animar(); },
+      onVolver: () => { d.close(); },
+    });
+    const d = dialogo({ etiqueta: format(es.sesion.fichaDe, { palabra: word.simplified }) }, view);
+    const cerrada = abrirDialogo(d);
+    animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
+    await cerrada;
   }
 
   function quizStep(p: {
     word: ContentWord;
-    item: QueueItem;
+    item: SessionItem;
     stage: Stage;
     pieza: { character: string; data: CharacterStrokes };
     index: number;
     progreso: Progreso;
     pasos: { total: number; actual: number; nombre: string };
     evaluada: boolean;
-  }): Promise<QuizResult | 'salir'> {
+    practica: boolean;
+    pausa: boolean;
+  }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
-      const acciones = { deshacer: (): void => undefined, verTrazos: (): void => undefined };
+      const herramientas = canvasTools(p.stage, { practice: p.practica });
+      const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
       const pantalla = trazoView({
         palabra: p.word,
         tipo: p.item.kind,
@@ -430,9 +524,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         indice: p.index,
         progreso: p.progreso,
         pasos: p.pasos,
+        herramientas,
         onSalir: () => { resolve('salir'); },
-        onDeshacer: () => { acciones.deshacer(); },
         onVerTrazos: () => { acciones.verTrazos(); },
+        onPista: () => { acciones.pista(); },
+        onDiccionario: () => { acciones.diccionario(); },
       });
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
@@ -449,16 +545,37 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           // HU-02: el mensaje aparece con el trazo equivocado y se va con el siguiente acierto.
           if (event === 'mistake') {
             error = true;
-          } else if (event === 'correct' || event === 'undo') {
+          } else if (event === 'correct') {
             error = false;
           }
           mensajes.mostrar(error ? es.sesion.trazoEquivocado : null, { aviso: true });
           pantalla.rotulo({ pista: hintVisible(attempt) });
         },
       });
-      acciones.deshacer = () => { handle.undo(); };
+      const confirmar = herramientas.some((t) => t.tool === 'diccionario' && t.confirm);
       acciones.verTrazos = () => { handle.animateOrder(); };
-      void handle.done.then((r) => { resolve(r); });
+      acciones.pista = () => { handle.hint(); };
+      acciones.diccionario = () => {
+        void (async () => {
+          if (confirmar && !(await confirmarDiccionario())) {
+            return;
+          }
+          // ADR-0023, regla 4: abrirlo ya cuenta, aunque después se escriba sin errores.
+          handle.dictionary();
+          await fichaEnSesion(p.word);
+        })();
+      };
+      void handle.done.then(async (r) => {
+        if (p.pausa) {
+          // Pedido n.º 9: durante la animación del carácter terminado se dice cómo salió. En la
+          // guía y el contorno no se califica, así que solo se nombra el motivo.
+          const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;
+          const grade = p.evaluada && !p.practica ? gradeFromTrace(unCaracter) : null;
+          mensajes.mostrar(mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
+          await new Promise((espera) => setTimeout(espera, PAUSA_CARACTER_MS));
+        }
+        resolve({ result: r, pantalla });
+      });
     });
   }
 

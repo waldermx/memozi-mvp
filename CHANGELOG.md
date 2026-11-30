@@ -2,6 +2,31 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 4 (etiqueta `sprint-4`), 2026-11-30
+
+### Agregado
+- Calificación en tres niveles: «difícil» con uno o dos errores en un carácter o con una pista, «otra vez» con tres errores en un carácter o con el diccionario (ADR-0023). El respaldo pasa al formato 2 y sigue leyendo el 1.
+- Botón Pista, que marca el siguiente trazo, y botón Diccionario, que abre la ficha en un diálogo sobre el ejercicio. En la etapa evaluada pide confirmación (ADR-0025).
+- Mensaje al terminar cada carácter con su calificación, y cierre de la palabra con el próximo repaso y «Continuar» (HU-04, RF-05).
+- Etiqueta «Aprendizaje» o «Repaso» en la barra superior de la sesión.
+- Inicio con el diseño de Penpot: tarjeta «Hoy» y, sin nada pendiente, «Todo al día» con la fecha del siguiente repaso y «Aprender caracteres nuevos» (HU-03).
+- Resumen con el diseño de Penpot: repasadas, aciertos a la primera, nuevas y las palabras nuevas de hoy (HU-07).
+- Política de seguridad de contenido sin terceros (RNF-11, ADR-0027).
+- E2E con historial de varios días (Tabla 15, criterio 3), recorrido completo sin red, criterios de instalación de la PWA y nueve tamaños de pantalla en 13 pantallas.
+
+### Cambiado
+- La sesión intercala las etapas: tras la guía o el contorno, la palabra vuelve tres turnos más atrás (ADR-0024). La barra superior cuenta ejercicios.
+- El ritmo fija las palabras nuevas por día local, no por sesión (ADR-0026).
+- Ver trazos solo aparece en la guía y el contorno. Las animaciones de las palabras de varios caracteres van una por una.
+- En el diccionario solo se desplaza la lista.
+- Los repasos se escriben siempre en blanco, sin contorno, también cuando vuelven por «otra vez» (§3.4; revisión del ADR-0018).
+- El servidor de desarrollo admite los estilos en línea de Vite; la compilación conserva la política estricta (ADR-0027).
+- Las E2E corren en paralelo, un worker por núcleo, y la medición de latencia se corre a pedido (`npm run medir:latencia`): 6,6 → 2,9 min.
+
+### Quitado
+- Los botones Deshacer y Pinyin del lienzo (ADR-0025).
+- La nota del diccionario y el enlace «Ver el diccionario» de Inicio.
+
 ## Sprint 3 (etiqueta `sprint-3`), 2026-11-30
 
 ### Agregado
@@ -42,7 +67,7 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 ### Añadido
 - **Vencimiento por día local** (RF-02, ADR-0017). Una tarjeta en repaso se presenta durante todo el día en que vence; los pasos de aprendizaje respetan la hora exacta. El reloj aporta la zona horaria (`Clock.utcOffsetMinutes`).
 - `src/domain/calendar.ts`: día local, fin del día y suma de días de calendario. Tiene pruebas de zona horaria y de cambio de horario (Tabla 14).
-- `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (Tabla 8).
+- `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (nota de la Figura 3).
 - **Marca de rendimiento** `memozi:resultado-trazo` en el lienzo. La medición de HU-14 queda documentada en `docs/mediciones/`.
 - **Documentación del proceso:** matriz de trazabilidad (`docs/trazabilidad.md`), proceso guiado por la especificación (`docs/proceso-spec-driven.md`), ADR-0017 y el informe del sprint (`docs/sprints/sprint-1.md`).
 - **CI:** falla si el paquete de contenido regenerado difiere del versionado (HU-15).

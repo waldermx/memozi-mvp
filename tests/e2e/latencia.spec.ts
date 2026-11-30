@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { dibujarCaracter, medianasDe, sembrarUnRepaso, abrirInicio } from './helpers';
+import { continuar, dibujarCaracter, medianasDe, sembrarUnRepaso, abrirInicio } from './helpers';
 
 // HU-14: «Existe una medición documentada del tiempo entre el fin del trazo y su resultado».
 // RNF-02: resultado del trazo en 100 ms o menos en el teléfono de gama baja de referencia.
@@ -56,7 +56,8 @@ async function medir(page: Page): Promise<Medicion & { trazos: number }> {
     await expect(page.locator('.mz-lienzo__escritura svg')).toBeVisible();
     await instrumentar(page);
     await dibujarCaracter(page, page.locator('.mz-lienzo'), medianas);
-    await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 30_000 });
+    await continuar(page);
+    await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 30_000 });
     const parcial = await page.evaluate(() => (window as unknown as { __mz: Medicion }).__mz);
     acumulado.decision.push(...parcial.decision);
     acumulado.fotograma.push(...parcial.fotograma);

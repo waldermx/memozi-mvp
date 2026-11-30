@@ -1,9 +1,12 @@
 import type { Grade } from './grading';
+import { nextStage, stagesFrom, startingStage, type HelpStage } from './help-stage';
 import type { QueueItem } from './queue';
 
 /**
- * Sesión de estudio como máquina de estados pura (Figura 3, Tabla 6).
- * «Otra vez» devuelve la palabra al final de la cola de la sesión; «bien» la quita.
+ * Sesión de estudio como máquina de estados pura (Figura 3, Tabla 6, ADR-0024).
+ * Cada elemento de la cola es un turno: una palabra en una etapa de ayuda. Las etapas sin calificar
+ * (guía y contorno) devuelven la palabra unos turnos más atrás con la etapa siguiente; el lienzo en
+ * blanco se califica: «bien» y «difícil» la quitan, «otra vez» la devuelve al final de la cola.
  */
 
 export interface AttemptLogEntry {
@@ -12,38 +15,77 @@ export interface AttemptLogEntry {
   readonly grade: Grade;
 }
 
+/** Un turno: la palabra y la etapa en que se practica ahora. */
+export type SessionItem = QueueItem & { readonly helpStage: HelpStage };
+
 export interface StudySession {
-  readonly queue: readonly QueueItem[];
+  readonly queue: readonly SessionItem[];
   readonly log: readonly AttemptLogEntry[];
+  /** Turnos terminados, calificados o no (ADR-0024). */
+  readonly turnsDone: number;
 }
 
 export interface SessionSummary {
-  /** Palabras distintas trabajadas en la sesión. */
+  /** HU-07: palabras distintas repasadas (las que ya se estudiaban). */
   readonly reviewed: number;
-  /** Palabras distintas nuevas trabajadas en la sesión. */
+  /** HU-07: palabras distintas nuevas trabajadas en la sesión. */
   readonly newWords: number;
+  /** Penpot «Resumen de sesión»: las palabras nuevas de hoy, en el orden en que se terminaron. */
+  readonly newWordIds: readonly string[];
   /** Palabras cuyo primer intento fue «bien». */
   readonly firstTryCorrect: number;
   readonly done: boolean;
   readonly nextDueMs: number | null;
 }
 
+/**
+ * ADR-0024 y propuesta n.º 14: tras una etapa sin calificar, la palabra vuelve después de tres turnos
+ * de otras palabras, para no escribir el mismo carácter varias veces seguidas. Decisión del autor;
+ * es una constante del dominio que se revisará con datos de uso.
+ */
+export const INTERLEAVE_GAP = 3;
+
 export function startSession(items: readonly QueueItem[]): StudySession {
-  return { queue: [...items], log: [] };
+  return { queue: items.map((item) => ({ ...item, helpStage: startingStage(item) })), log: [], turnsDone: 0 };
 }
 
-export function currentItem(session: StudySession): QueueItem | undefined {
+export function currentItem(session: StudySession): SessionItem | undefined {
   return session.queue[0];
 }
 
-export function completeItem(session: StudySession, grade: Grade): StudySession {
+/** ADR-0024: termina un turno de guía o contorno; la palabra vuelve con la etapa siguiente. */
+export function advanceStage(session: StudySession): StudySession {
+  const [head, ...rest] = session.queue;
+  const next = head === undefined ? null : nextStage(head.helpStage);
+  if (head === undefined || next === null) {
+    return session;
+  }
+  const at = Math.min(INTERLEAVE_GAP, rest.length);
+  const queue = [...rest.slice(0, at), { ...head, helpStage: next }, ...rest.slice(at)];
+  return { ...session, queue, turnsDone: session.turnsDone + 1 };
+}
+
+/**
+ * Termina el turno calificado. Tabla 6: «otra vez» devuelve la palabra al final de la cola de la
+ * sesión; una nueva, con la etapa de su tarjeta recalculada (ADR-0018), y un repaso, en blanco
+ * (§3.4). «Bien» y «difícil» la quitan (ADR-0023).
+ */
+export function completeItem(session: StudySession, grade: Grade, retryStage?: HelpStage): StudySession {
   const [head, ...rest] = session.queue;
   if (head === undefined) {
     return session;
   }
   const log = [...session.log, { wordId: head.wordId, kind: head.kind, grade }];
-  const queue = grade === 'again' ? [...rest, head] : rest;
-  return { queue, log };
+  // §3.4: un repaso vuelve en blanco; una palabra nueva, con la etapa de su tarjeta (ADR-0018).
+  const retry: SessionItem = { ...head, helpStage: head.kind === 'review' ? 'lienzo' : (retryStage ?? 'contorno') };
+  const queue = grade === 'again' ? [...rest, retry] : rest;
+  return { queue, log, turnsDone: session.turnsDone + 1 };
+}
+
+/** Barra superior de la sesión: el turno actual y los que faltan según la etapa de cada palabra. */
+export function sessionProgress(session: StudySession): { actual: number; total: number } {
+  const pending = session.queue.reduce((sum, item) => sum + stagesFrom(item.helpStage).length, 0);
+  return { actual: session.turnsDone + 1, total: session.turnsDone + pending };
 }
 
 export function summarizeSession(session: StudySession, nextDueMs: number | null): SessionSummary {
@@ -55,11 +97,13 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     }
     kinds.set(entry.wordId, entry.kind);
   }
-  const newWords = [...kinds.values()].filter((kind) => kind === 'new').length;
+  const newWordIds = [...kinds].filter(([, kind]) => kind === 'new').map(([id]) => id);
   const firstTryCorrect = [...firstAttempt.values()].filter((e) => e.grade === 'good').length;
   return {
-    reviewed: firstAttempt.size,
-    newWords,
+    // HU-07: repasadas y nuevas por separado; antes las repasadas incluían las nuevas.
+    reviewed: kinds.size - newWordIds.length,
+    newWords: newWordIds.length,
+    newWordIds,
     firstTryCorrect,
     done: session.queue.length === 0,
     nextDueMs,

@@ -62,7 +62,8 @@ export function diccionarioView(p: {
   onFiltroEstado: (estado: WordStatus) => void;
   onBuscar: (texto: string) => void;
 }): { view: HTMLElement; resultados: HTMLElement } {
-  const resultados = h('div', { class: 'mz-diccionario__resultados' });
+  // Pedido n.º 3: la lista es el único contenedor con desplazamiento.
+  const resultados = h('div', { class: 'mz-diccionario__resultados mz-diccionario__lista' });
   const input = h('input', {
     type: 'search',
     name: 'buscar',
@@ -88,7 +89,7 @@ export function diccionarioView(p: {
   return { view, resultados };
 }
 
-function proximoTexto(proximo: NextReview): string {
+export function proximoTexto(proximo: NextReview): string {
   if (proximo.kind === 'sin-estudiar') {
     return es.ficha.sinEstudiar;
   }
@@ -163,6 +164,42 @@ export function fichaView(p: {
       h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.ficha.noRegistra),
     ),
     h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.ficha.practicar, variante: 'primario', onClick: p.onPracticar }, ' ', h('span', { lang: 'zh-Hans' }, p.palabra.simplified))),
+  );
+  return { view, modelos };
+}
+
+/**
+ * Ficha dentro de la sesión (pedido n.º 8, ADR-0025): se abre en un diálogo sobre el ejercicio, que
+ * queda intacto en el mismo trazo. Solo muestra lo que ayuda a escribir: el carácter con su orden,
+ * el pinyin y la definición; sin navegación a otras palabras ni «Practicar».
+ */
+export function fichaSesionView(p: {
+  palabra: ContentWord;
+  piezas: readonly { character: string; data: CharacterStrokes }[];
+  onVerTrazos: () => void;
+  onVolver: () => void;
+}): { view: HTMLElement; modelos: HTMLElement[] } {
+  const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
+  const view = h(
+    'div',
+    { class: 'mz-ficha mz-ficha--sesion' },
+    tarjeta(
+      { acento: true },
+      h(
+        'div',
+        { class: 'mz-presentacion' },
+        h('div', { class: 'mz-presentacion__modelos', role: 'img', 'aria-label': p.palabra.simplified, lang: 'zh-Hans' }, ...modelos),
+        h(
+          'div',
+          { class: 'mz-presentacion__datos' },
+          h('p', { class: 'mz-t-pinyin-de-ficha mz-pinyin' }, p.palabra.pinyin),
+          h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition),
+        ),
+      ),
+    ),
+    tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas)),
+    boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
+    boton({ texto: es.sesion.volverEjercicio, variante: 'primario', onClick: p.onVolver }),
   );
   return { view, modelos };
 }

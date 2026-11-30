@@ -3,7 +3,7 @@
  * Todo sale de la tarjeta recalculada (ADR-0004): no se guarda nada aparte.
  */
 import type { CardState } from './card';
-import { localDayKey, type UtcOffset } from './calendar';
+import { localDaysBetween, type UtcOffset } from './calendar';
 
 export type WordStatus = 'nuevo' | 'aprendiendo' | 'aprendido';
 
@@ -33,15 +33,13 @@ export function filterDictionary<W extends { readonly id: string; readonly level
 
 export type NextReview = { readonly kind: 'sin-estudiar' } | { readonly kind: 'dias'; readonly dias: number };
 
-const DAY_MS = 86_400_000;
 
 /** HU-10: el próximo repaso en días de calendario local (ADR-0017). Lo atrasado toca hoy. */
 export function nextReviewOf(card: CardState | undefined, nowMs: number, offset: UtcOffset): NextReview {
   if (card === undefined) {
     return { kind: 'sin-estudiar' };
   }
-  const days = (Date.parse(localDayKey(card.dueMs, offset)) - Date.parse(localDayKey(nowMs, offset))) / DAY_MS;
-  return { kind: 'dias', dias: Math.max(0, Math.round(days)) };
+  return { kind: 'dias', dias: localDaysBetween(nowMs, card.dueMs, offset) };
 }
 
 /** Otras palabras del catálogo que contienen el carácter, en su orden. */

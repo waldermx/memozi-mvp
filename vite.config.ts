@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { cspDeDesarrollo } from './scripts/vite/csp-desarrollo';
 
 /**
  * PWA local primero (RF-07, HU-06): el service worker precachea la aplicación y el
@@ -9,6 +10,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   build: { target: 'es2022', sourcemap: true },
   plugins: [
+    // ADR-0027: solo en `vite serve`; la compilación conserva la política estricta.
+    cspDeDesarrollo(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icono.svg'],

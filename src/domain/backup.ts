@@ -7,7 +7,13 @@ import { normalizeSettings, type Settings } from './settings';
  */
 
 export const BACKUP_FORMAT = 'memozi-respaldo';
-export const BACKUP_VERSION = 1;
+/** ADR-0023: el formato 2 admite «difícil». El 1 solo traía «otra vez» y «bien» y se sigue leyendo. */
+export const BACKUP_VERSION = 2;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2];
+const GRADES_BY_VERSION: Readonly<Record<number, readonly unknown[]>> = {
+  1: ['again', 'good'],
+  2: ['again', 'hard', 'good'],
+};
 
 export interface Backup {
   readonly format: typeof BACKUP_FORMAT;
@@ -34,7 +40,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isReview(value: unknown): value is Review {
+function isReview(value: unknown, grades: readonly unknown[]): value is Review {
   if (!isObject(value)) {
     return false;
   }
@@ -43,7 +49,7 @@ function isReview(value: unknown): value is Review {
     typeof value.wordId === 'string' &&
     typeof value.atMs === 'number' &&
     Number.isFinite(value.atMs) &&
-    (value.grade === 'again' || value.grade === 'good') &&
+    grades.includes(value.grade) &&
     isObject(value.errorsByChar) &&
     typeof value.hints === 'number' &&
     typeof value.durationMs === 'number' &&
@@ -65,13 +71,14 @@ export function parseBackup(input: unknown): ParseResult {
   if (!isObject(value) || value.format !== BACKUP_FORMAT || !isObject(value.settings)) {
     return { ok: false, error: 'formato-invalido' };
   }
-  if (value.version !== BACKUP_VERSION) {
+  if (!READABLE_VERSIONS.includes(value.version)) {
     return { ok: false, error: 'version-no-soportada' };
   }
+  const grades = GRADES_BY_VERSION[value.version as number] ?? [];
   if (!Array.isArray(value.reviews) || typeof value.exportedAtMs !== 'number') {
     return { ok: false, error: 'formato-invalido' };
   }
-  if (!value.reviews.every(isReview)) {
+  if (!value.reviews.every((r) => isReview(r, grades))) {
     return { ok: false, error: 'repaso-invalido' };
   }
   return {

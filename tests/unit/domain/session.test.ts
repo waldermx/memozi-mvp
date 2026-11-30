@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeItem, currentItem, startSession, summarizeSession } from '../../../src/domain/session';
+import { advanceStage, completeItem, currentItem, INTERLEAVE_GAP, sessionProgress, startSession, summarizeSession } from '../../../src/domain/session';
 import type { QueueItem } from '../../../src/domain/queue';
 
 // Tabla 6 y HU-07: «otra vez» devuelve la palabra al final de la cola de la sesión;
@@ -12,7 +12,7 @@ const items: QueueItem[] = [
 
 describe('sesión de estudio', () => {
   it('empieza en el primer elemento de la cola', () => {
-    expect(currentItem(startSession(items))).toEqual(items[0]);
+    expect(currentItem(startSession(items))).toEqual({ ...items[0], helpStage: 'lienzo' });
   });
 
   it('una calificación «bien» quita la palabra de la cola', () => {
@@ -25,15 +25,36 @@ describe('sesión de estudio', () => {
     expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c', 'a']);
   });
 
+  it('§3.4: un repaso con «otra vez» vuelve en blanco, nunca con el contorno', () => {
+    const s = completeItem(startSession([{ wordId: 'a', kind: 'review' }]), 'again', 'contorno');
+    expect(currentItem(s)).toEqual({ wordId: 'a', kind: 'review', helpStage: 'lienzo' });
+  });
+
+  it('ADR-0018: una palabra nueva con «otra vez» vuelve con la etapa de su tarjeta recalculada', () => {
+    const s = completeItem(startSession([{ wordId: 'a', kind: 'new', helpStage: 'lienzo' }]), 'again', 'contorno');
+    expect(currentItem(s)).toEqual({ wordId: 'a', kind: 'new', helpStage: 'contorno' });
+  });
+
+  it('ADR-0023: «difícil» quita la palabra de la cola, pero no es un acierto a la primera', () => {
+    let s = startSession(items);
+    s = completeItem(s, 'hard');
+    expect(s.queue.map((i) => i.wordId)).toEqual(['b', 'c']);
+    s = completeItem(s, 'good');
+    s = completeItem(s, 'good');
+    expect(summarizeSession(s, null)).toMatchObject({ reviewed: 2, newWords: 1, firstTryCorrect: 2, done: true });
+  });
+
   it('una palabra que se repite no suma aciertos a la primera', () => {
     let s = startSession(items);
     s = completeItem(s, 'again'); // a: falla
     s = completeItem(s, 'good'); // b: acierta a la primera
     s = completeItem(s, 'good'); // c: acierta a la primera
     s = completeItem(s, 'good'); // a (segundo intento): no cuenta como acierto a la primera
+    // HU-07: las repasadas y las nuevas se cuentan por separado.
     expect(summarizeSession(s, null)).toMatchObject({
-      reviewed: 3,
+      reviewed: 2,
       newWords: 1,
+      newWordIds: ['b'],
       firstTryCorrect: 2,
       done: true,
     });
@@ -44,6 +65,7 @@ describe('sesión de estudio', () => {
     expect(summarizeSession(s, 123_456)).toEqual({
       reviewed: 1,
       newWords: 0,
+      newWordIds: [],
       firstTryCorrect: 1,
       done: true,
       nextDueMs: 123_456,
@@ -54,5 +76,59 @@ describe('sesión de estudio', () => {
     const s = startSession([]);
     expect(currentItem(s)).toBeUndefined();
     expect(summarizeSession(s, null).done).toBe(true);
+  });
+});
+
+// Propuesta n.º 14 y ADR-0024: cada etapa es un turno; la palabra vuelve detrás de otras para no
+// escribir el mismo carácter tres o cuatro veces seguidas.
+describe('cola intercalada (ADR-0024)', () => {
+  const palabras = (ids: string): QueueItem[] => ids.split('').map((id) => ({ wordId: id, kind: 'new' }));
+
+  it('cada elemento de la cola lleva la etapa con la que empieza', () => {
+    const s = startSession([{ wordId: 'a', kind: 'new' }, { wordId: 'b', kind: 'review' }, { wordId: 'c', kind: 'review', helpStage: 'contorno' }]);
+    // §3.4: un repaso empieza siempre en blanco, aunque su tarjeta guarde otra etapa.
+    expect(s.queue.map((i) => i.helpStage)).toEqual(['guia', 'lienzo', 'lienzo']);
+  });
+
+  it('al terminar la guía, la palabra vuelve con el contorno tres turnos más atrás', () => {
+    expect(INTERLEAVE_GAP).toBe(3);
+    const s = advanceStage(startSession(palabras('abcde')));
+    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['b:guia', 'c:guia', 'd:guia', 'a:contorno', 'e:guia']);
+  });
+
+  it('si quedan menos de tres palabras, la etapa siguiente va al final', () => {
+    const s = advanceStage(startSession(palabras('ab')));
+    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['b:guia', 'a:contorno']);
+  });
+
+  it('con una sola palabra en la sesión, sus etapas se repiten seguidas', () => {
+    let s = advanceStage(startSession(palabras('a')));
+    expect(currentItem(s)?.helpStage).toBe('contorno');
+    s = advanceStage(s);
+    expect(currentItem(s)?.helpStage).toBe('lienzo');
+  });
+
+  it('las etapas sin calificar no dejan registro; solo el lienzo en blanco se califica', () => {
+    let s = startSession(palabras('a'));
+    s = advanceStage(advanceStage(s));
+    expect(s.log).toEqual([]);
+    s = completeItem(s, 'good');
+    expect(s.log).toEqual([{ wordId: 'a', kind: 'new', grade: 'good' }]);
+    expect(s.queue).toEqual([]);
+  });
+
+  it('el lienzo en blanco no tiene etapa siguiente: avanzar no cambia la sesión', () => {
+    const s = startSession([{ wordId: 'a', kind: 'review' }]);
+    expect(advanceStage(s)).toBe(s);
+  });
+
+  it('el progreso cuenta turnos: los hechos y los que faltan según la etapa de cada palabra', () => {
+    let s = startSession([{ wordId: 'a', kind: 'new' }, { wordId: 'b', kind: 'review' }]);
+    expect(sessionProgress(s)).toEqual({ actual: 1, total: 4 });
+    s = advanceStage(s);
+    expect(sessionProgress(s)).toEqual({ actual: 2, total: 4 });
+    s = completeItem(s, 'again');
+    // «Otra vez» agrega el lienzo en blanco de b otra vez.
+    expect(sessionProgress(s)).toEqual({ actual: 3, total: 5 });
   });
 });

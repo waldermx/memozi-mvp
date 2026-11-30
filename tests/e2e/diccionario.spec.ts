@@ -67,3 +67,34 @@ test('filtra por estado y la ficha muestra el próximo repaso', async ({ page })
   await page.getByRole('button', { name: 'Nuevo', exact: true }).click();
   await expect(page.getByText('Ninguna palabra coincide con los filtros.')).toBeVisible();
 });
+
+// Pedido n.º 1: en 爸爸 la animación muestra un carácter y después el otro, no los dos a la vez.
+test('la animación de una palabra de dos caracteres va uno por uno', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('baba');
+  await page.getByRole('button', { name: '爸爸 bà ba, Nuevo' }).click();
+  const [primero, segundo] = [page.locator('.mz-lienzo--modelo').nth(0), page.locator('.mz-lienzo--modelo').nth(1)];
+  await page.getByRole('button', { name: 'Ver trazos' }).click();
+  await expect(primero).toHaveAttribute('data-animando', 'true');
+  await expect(segundo).not.toHaveAttribute('data-animando', 'true');
+  await expect(segundo).toHaveAttribute('data-animando', 'true', { timeout: 15_000 });
+  await expect(primero).toHaveAttribute('data-animando', 'false');
+});
+
+// Pedido n.º 3: en el diccionario solo se desplaza la lista; el título, la búsqueda y los filtros
+// se quedan fijos.
+test('al desplazar el diccionario, la búsqueda y los filtros no se mueven', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  const buscar = page.getByRole('searchbox', { name: BUSCAR });
+  const antes = await buscar.boundingBox();
+  const lista = page.locator('.mz-diccionario__lista');
+  await lista.hover();
+  await page.mouse.wheel(0, 1500);
+  await expect.poll(() => lista.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await buscar.boundingBox()).toEqual(antes);
+  await expect(page.getByRole('button', { name: 'HSK 1' })).toBeInViewport();
+});
