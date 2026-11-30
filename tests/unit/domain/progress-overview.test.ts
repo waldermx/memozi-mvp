@@ -20,6 +20,7 @@ const card = (wordId: string, stage: CardState['stage'], dueMs: number): CardSta
   lapses: 0,
   scheduledDays: 1,
   learningSteps: 0,
+  helpStage: 'lienzo',
 });
 
 const rev = (id: string, atMs: number): Review => ({

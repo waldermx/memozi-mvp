@@ -1,4 +1,5 @@
 import type { CardState } from './card';
+import type { HelpStage } from './help-stage';
 
 /**
  * Armado de la cola de una sesión de estudio (HU-03, Figura 3).
@@ -10,6 +11,8 @@ import type { CardState } from './card';
 export interface QueueItem {
   readonly wordId: string;
   readonly kind: 'review' | 'new';
+  /** Etapa de ayuda con la que empieza (Tabla 9); si falta, la decide startingStage. */
+  readonly helpStage?: HelpStage;
 }
 
 export interface QueueInput {

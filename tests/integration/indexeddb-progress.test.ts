@@ -31,6 +31,7 @@ const card: CardState = {
   lapses: 0,
   scheduledDays: 4,
   learningSteps: 0,
+  helpStage: 'lienzo',
 };
 
 describe('almacenamiento IndexedDB del progreso', () => {
@@ -164,8 +165,12 @@ describe('migración del esquema v1 al actual', () => {
       },
     });
     await v1.put('reviews', review('a', 10));
-    await v1.put('reviews', { ...review('b', 5), wordId: '八' });
-    await v1.put('cards', card);
+    await v1.put('reviews', { ...review('b', 5), wordId: '八', grade: 'again' });
+    // El borrador no guardaba la etapa de ayuda.
+    const cardV1: Omit<CardState, 'helpStage'> & { helpStage?: unknown } = { ...card };
+    delete cardV1.helpStage;
+    await v1.put('cards', cardV1);
+    await v1.put('cards', { ...cardV1, wordId: '八', reps: 1 });
     await v1.put('settings', { pace: 'intensivo', theme: 'calma', dominantHand: 'izquierda', textSize: 'normal' }, 'ajustes');
     v1.close();
 
@@ -173,6 +178,8 @@ describe('migración del esquema v1 al actual', () => {
     expect((await store.listReviews()).map((r) => r.id)).toEqual(['b', 'a']);
     expect((await store.listReviewsForWord('爱')).map((r) => r.id)).toEqual(['a']);
     expect(await store.getCard('爱')).toEqual(card);
+    // Tabla 9 y ADR-0018: la migración calcula la etapa de ayuda desde los repasos.
+    expect((await store.getCard('八'))?.helpStage).toBe('contorno');
     const settings = await store.getSettings();
     expect(settings?.pace).toBe('intensivo');
     expect(settings?.dominantHand).toBe('izquierda');

@@ -1,4 +1,4 @@
-import type { CardState } from '../domain/card';
+import type { CardState, ScheduleState } from '../domain/card';
 import type { Grade } from '../domain/grading';
 import type { Review } from '../domain/review';
 import type { SessionRecord } from '../domain/session-record';
@@ -6,8 +6,8 @@ import type { Settings } from '../domain/settings';
 
 /** Puerto del planificador (FSRS). El adaptador vive en src/adapters. */
 export interface Scheduler {
-  initialState(wordId: string, nowMs: number): CardState;
-  schedule(state: CardState, grade: Grade, nowMs: number): CardState;
+  initialState(wordId: string, nowMs: number): ScheduleState;
+  schedule(state: ScheduleState, grade: Grade, nowMs: number): ScheduleState;
 }
 
 /** Puerto de reloj: permite probar el núcleo con tiempo controlado. */

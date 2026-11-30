@@ -1,4 +1,4 @@
-import type { CardState } from '../domain/card';
+import type { CardState, ScheduleState } from '../domain/card';
 import type { Review } from '../domain/review';
 import type { Scheduler } from './ports';
 
@@ -14,8 +14,9 @@ export function replayCard(scheduler: Scheduler, wordId: string, reviews: readon
   if (first === undefined) {
     return null;
   }
-  return ordered.reduce<CardState>(
-    (state, review) => scheduler.schedule(state, review.grade, review.atMs),
+  const state = ordered.reduce<ScheduleState>(
+    (acc, review) => scheduler.schedule(acc, review.grade, review.atMs),
     scheduler.initialState(wordId, first.atMs),
   );
+  return { ...state, helpStage: 'lienzo' };
 }

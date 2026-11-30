@@ -42,6 +42,7 @@ const dueCard: CardState = {
   lapses: 0,
   scheduledDays: 1,
   learningSteps: 0,
+  helpStage: 'lienzo',
 };
 
 describe('prepareSession', () => {

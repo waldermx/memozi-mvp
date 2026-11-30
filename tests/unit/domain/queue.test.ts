@@ -21,6 +21,7 @@ function card(wordId: string, dueMs: number): CardState {
     lapses: 0,
     scheduledDays: 1,
     learningSteps: 0,
+    helpStage: 'lienzo',
   };
 }
 

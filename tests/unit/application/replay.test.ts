@@ -59,4 +59,10 @@ describe('replayCard', () => {
     expect(left).toEqual(right);
     expect(left).toMatchObject({ reps: 3, lapses: 1 } satisfies Partial<CardState>);
   });
+
+  // Tabla 9 y ADR-0018: la etapa de ayuda se recalcula con la tarjeta.
+  it('recalcula la etapa de ayuda junto con la tarjeta', () => {
+    expect(replayCard(fakeScheduler, 'w-hao', [rev('1', 1000, 'again')])?.helpStage).toBe('contorno');
+    expect(replayCard(fakeScheduler, 'w-hao', [rev('1', 1000, 'again'), rev('2', 2000, 'good')])?.helpStage).toBe('lienzo');
+  });
 });
