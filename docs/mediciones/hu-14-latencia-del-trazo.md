@@ -14,7 +14,7 @@
 - **Freno de CPU.** En Chromium se repite con la CPU frenada ×4 y ×6 (`Emulation.setCPUThrottlingRate`). Esto aproxima un teléfono de gama baja, pero no lo sustituye. Firefox no admite el freno.
 
 ## Resultados del 2026-11-30
-Equipo: Fedora 44, Intel (ver `lscpu`). Node 24, Playwright 1.65, Chromium y Firefox sin interfaz gráfica, compilación de producción servida con `vite preview`.
+Equipo: Fedora 44 en un Intel Celeron N4500 a 1,1 GHz (2 núcleos), un procesador de portátil de gama baja. Por eso el freno ×4 o ×6 sobre él es más severo que un teléfono de gama baja actual. Node 24, Playwright 1.65, Chromium y Firefox sin interfaz gráfica, compilación de producción servida con `vite preview`.
 
 | Perfil | CPU | Decisión p50 | Decisión p95 | Fotograma p50 | Fotograma p95 |
 |---|---|---|---|---|---|
