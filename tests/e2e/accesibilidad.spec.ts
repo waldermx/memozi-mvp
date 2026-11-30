@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { abrirDiccionario, abrirInicio, sembrarSoloNueva } from './helpers';
+import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso } from './helpers';
 
 // Tabla 4 (DoD, accesibilidad) y RNF-04: revisión automática WCAG 2.2 AA de cada pantalla
 // principal. axe no sustituye la revisión manual con lector de pantalla ni cubre el gesto de trazo.
@@ -56,6 +56,41 @@ for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
     await revisar(page);
     await page.getByRole('button', { name: 'Empezar a trazar' }).click();
     await expect(page.locator('.mz-lienzo__escritura svg')).toBeVisible();
+    await revisar(page);
+  });
+}
+
+// Sprint 4: las pantallas nuevas de la sesión de repaso, en los cuatro temas: el repaso con su
+// etiqueta (pedido n.º 10), los dos diálogos del diccionario (ADR-0025), el cierre de la palabra
+// (pedido n.º 9), el resumen (HU-07) y «Todo al día» (HU-03).
+for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
+  test(`RNF-04: repaso, diálogos, cierre, resumen y «Todo al día» sin violaciones en el tema ${tema}`, async ({ page }) => {
+    await abrirInicio(page);
+    await sembrarUnRepaso(page, '八');
+    await page.reload();
+    const tematizar = (): Promise<void> => page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
+    await tematizar();
+    await page.getByRole('button', { name: 'Empezar sesión' }).click();
+    await expect(lienzoDe(page)).toHaveAttribute('data-listo', 'true');
+    await revisar(page);
+    await page.getByRole('button', { name: 'Diccionario' }).click();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Abrir el diccionario' }).click();
+    await revisar(page);
+    await page.getByRole('button', { name: 'Volver al ejercicio' }).click();
+    const medianas = await medianasDe(page, '八');
+    await dibujarCaracter(page, lienzoDe(page), medianas);
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible({ timeout: 15_000 });
+    await revisar(page);
+    await continuar(page);
+    await dibujarCaracter(page, lienzoDe(page), medianas);
+    await dibujarCaracter(page, lienzoDe(page), medianas);
+    await continuar(page);
+    await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });
+    await revisar(page);
+    await page.getByRole('button', { name: 'Volver al inicio' }).click();
+    await tematizar();
+    await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
     await revisar(page);
   });
 }

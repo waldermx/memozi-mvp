@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirInicio, lienzoDe, sembrarUnRepaso, trazarMal } from './helpers';
+import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal } from './helpers';
 
 /**
  * ADR-0022: el mensaje es fijo y opaco, así que tiene que caber y no tapar la navegación en los
@@ -115,4 +115,95 @@ test('el mensaje del lienzo cabe y no tapa las herramientas en los tamaños típ
   }
   // Un solo mensaje: el trazo equivocado no se acumula al cambiar de tamaño.
   await expect(page.locator('.mz-mensajes')).toHaveCount(1);
+});
+
+/**
+ * Pedido n.º 2 y RNF-04: la interfaz se adapta a cualquier tamaño. En cada pantalla y en los nueve
+ * tamaños: nada desborda a lo ancho, ningún control queda fuera del ancho visible y todos miden al
+ * menos 48 px (guía de estilo; WCAG 2.5.8 pide 24).
+ */
+async function revisarEnTodosLosTamanos(page: Page, nombre: string): Promise<void> {
+  for (const pantalla of PANTALLAS) {
+    await cambiarPantalla(page, pantalla);
+    const r = await page.evaluate(() => {
+      const ancho = document.documentElement.clientWidth;
+      const visibles = [...document.querySelectorAll<HTMLElement>('button, input[type="search"], .mz-lienzo')].filter((el) => {
+        const caja = el.getBoundingClientRect();
+        return caja.width > 0 && caja.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+      });
+      const nombreDe = (el: HTMLElement): string => (el.getAttribute('aria-label') ?? el.textContent).trim().slice(0, 40);
+      return {
+        desborde: document.documentElement.scrollWidth - ancho,
+        fuera: visibles.filter((el) => { const c = el.getBoundingClientRect(); return c.left < -1 || c.right > ancho + 1; }).map(nombreDe),
+        pequenos: visibles
+          .filter((el) => el.matches('button, input'))
+          .filter((el) => { const c = el.getBoundingClientRect(); return c.width < 47.5 || c.height < 47.5; })
+          .map(nombreDe),
+      };
+    });
+    expect(r.desborde, `${nombre} desborda a lo ancho en ${pantalla.nombre}`).toBeLessThanOrEqual(1);
+    expect(r.fuera, `${nombre}: controles fuera del ancho en ${pantalla.nombre}`).toEqual([]);
+    expect(r.pequenos, `${nombre}: controles de menos de 48 px en ${pantalla.nombre}`).toEqual([]);
+  }
+  await cambiarPantalla(page, { nombre: 'iPhone 14/15', width: 390, height: 844 });
+}
+
+test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y cuenta caben en los nueve tamaños', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirInicio(page);
+  await sembrarUnRepaso(page, '八');
+  await page.reload();
+  await revisarEnTodosLosTamanos(page, 'Inicio');
+
+  await abrirDiccionario(page);
+  await revisarEnTodosLosTamanos(page, 'Diccionario');
+  await page.getByRole('searchbox', { name: 'Buscar por carácter, pinyin o significado' }).fill('baba');
+  await page.getByRole('button', { name: '爸爸 bà ba, Nuevo' }).click();
+  await revisarEnTodosLosTamanos(page, 'Ficha');
+
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await expect(lienzoDe(page)).toHaveAttribute('data-listo', 'true');
+  await revisarEnTodosLosTamanos(page, 'Repaso');
+  await page.getByRole('button', { name: 'Diccionario' }).click();
+  await revisarEnTodosLosTamanos(page, 'Confirmación del diccionario');
+  await page.getByRole('button', { name: 'Abrir el diccionario' }).click();
+  await revisarEnTodosLosTamanos(page, 'Ficha en la sesión');
+  await page.getByRole('button', { name: 'Volver al ejercicio' }).click();
+
+  const medianas = await medianasDe(page, '八');
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible({ timeout: 15_000 });
+  await revisarEnTodosLosTamanos(page, 'Cierre de la palabra');
+  await continuar(page);
+  // «Otra vez» por el diccionario: la palabra vuelve en el contorno y luego en blanco.
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await continuar(page);
+  await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });
+  await revisarEnTodosLosTamanos(page, 'Resumen');
+  await page.getByRole('button', { name: 'Volver al inicio' }).click();
+  await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
+  await revisarEnTodosLosTamanos(page, 'Todo al día');
+
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+  await nav.getByRole('button', { name: 'Avances' }).click();
+  await revisarEnTodosLosTamanos(page, 'Avances');
+  await nav.getByRole('button', { name: 'Cuenta' }).click();
+  await revisarEnTodosLosTamanos(page, 'Cuenta');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await revisarEnTodosLosTamanos(page, 'Ajustes');
+});
+
+test('pedido n.º 2: la presentación y la guía de una palabra nueva caben en los nueve tamaños', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirInicio(page);
+  await sembrarSoloNueva(page, '爸爸');
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await revisarEnTodosLosTamanos(page, 'Presentación');
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  await expect(lienzoDe(page)).toHaveAttribute('data-listo', 'true');
+  await revisarEnTodosLosTamanos(page, 'Guía');
 });
