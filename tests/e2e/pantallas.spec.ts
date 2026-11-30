@@ -62,6 +62,14 @@ async function medirMensaje(page: Page, pantalla: Pantalla): Promise<Medida> {
   return medida;
 }
 
+/**
+ * Estas pruebas fijan su propio viewport, así que en el perfil Pixel 7 repetirían lo mismo que
+ * Chromium escritorio. Firefox sí las corre: su motor de maquetación es otro (decisión del autor).
+ */
+function sinPixel7(): void {
+  test.skip(test.info().project.name === 'chromium-android', 'Las pruebas fijan su propio viewport; Chromium escritorio ya las cubre');
+}
+
 /** Cambia de pantalla como un giro real: deja pasar un cuadro para que la interfaz se recoloque. */
 async function cambiarPantalla(page: Page, pantalla: Pantalla): Promise<void> {
   await page.setViewportSize({ width: pantalla.width, height: pantalla.height });
@@ -69,6 +77,7 @@ async function cambiarPantalla(page: Page, pantalla: Pantalla): Promise<void> {
 }
 
 test('el mensaje de los ajustes cabe y no tapa la barra en los tamaños típicos', async ({ page }) => {
+  sinPixel7();
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
@@ -91,6 +100,7 @@ test('el mensaje de los ajustes cabe y no tapa la barra en los tamaños típicos
 });
 
 test('el mensaje del lienzo cabe y no tapa las herramientas en los tamaños típicos', async ({ page }) => {
+  sinPixel7();
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
   await sembrarUnRepaso(page, '八');
@@ -149,6 +159,7 @@ async function revisarEnTodosLosTamanos(page: Page, nombre: string): Promise<voi
 }
 
 test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y cuenta caben en los nueve tamaños', async ({ page }) => {
+  sinPixel7();
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
@@ -197,6 +208,7 @@ test('pedido n.º 2: Inicio, diccionario, ficha, sesión, diálogos, resumen y c
 });
 
 test('pedido n.º 2: la presentación y la guía de una palabra nueva caben en los nueve tamaños', async ({ page }) => {
+  sinPixel7();
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
   await sembrarSoloNueva(page, '爸爸');

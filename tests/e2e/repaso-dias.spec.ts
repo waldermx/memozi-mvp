@@ -52,6 +52,8 @@ async function irA(page: Page, ms: number): Promise<void> {
 }
 
 test('con historial de varios días, la cola trae las vencidas de la más atrasada a la más reciente', async ({ page }) => {
+  // Prueba la lógica de la cola con el reloj sustituto, no el navegador: basta un perfil (decisión del autor).
+  test.skip(test.info().project.name !== 'chromium-escritorio', 'Prueba de lógica; basta Chromium escritorio');
   test.setTimeout(180_000);
   await page.clock.setFixedTime(DIA0);
   await abrirInicio(page);

@@ -9,6 +9,14 @@ async function violaciones(page: Page): Promise<string[]> {
   return resultado.violations.map((v) => `${v.id} (${v.impact ?? 'sin impacto'}): ${String(v.nodes.length)} nodos`);
 }
 
+/**
+ * Los cuatro temas se revisan en Chromium escritorio; Pixel 7 y Firefox revisan Calma. El contraste
+ * de los colores no depende del motor (decisión del autor, sprint 4; lo prueba también design-tokens).
+ */
+function soloCalmaFueraDeEscritorio(tema: string): void {
+  test.skip(tema !== 'calma' && test.info().project.name !== 'chromium-escritorio', 'Los cuatro temas se revisan en Chromium escritorio');
+}
+
 async function revisar(page: Page): Promise<void> {
   expect(await violaciones(page)).toEqual([]);
 }
@@ -41,6 +49,7 @@ for (const pantalla of PANTALLAS) {
 // además tests/integration/design-tokens.test.ts.
 for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
   test(`RNF-04: diccionario, ficha y sesión sin violaciones en el tema ${tema}`, async ({ page }) => {
+    soloCalmaFueraDeEscritorio(tema);
     await abrirInicio(page);
     await sembrarSoloNueva(page, '八');
     await page.reload();
@@ -65,6 +74,7 @@ for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
 // (pedido n.º 9), el resumen (HU-07) y «Todo al día» (HU-03).
 for (const tema of ['calma', 'calma-oscuro', 'pop', 'te']) {
   test(`RNF-04: repaso, diálogos, cierre, resumen y «Todo al día» sin violaciones en el tema ${tema}`, async ({ page }) => {
+    soloCalmaFueraDeEscritorio(tema);
     await abrirInicio(page);
     await sembrarUnRepaso(page, '八');
     await page.reload();

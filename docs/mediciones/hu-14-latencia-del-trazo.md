@@ -4,6 +4,7 @@
 **Umbral (RNF-02, Tabla 13):** resultado del trazo en 100 ms o menos en el teléfono Android de gama baja de referencia.
 
 ## Método
+- **Cómo se corre.** Desde el sprint 4 la medición no entra en la corrida normal de las E2E: se corre a pedido con `npm run medir:latencia` (decisión del autor, para acortar la suite).
 - **Marca del resultado.** El lienzo (`src/ui/escritura/hanzi-writer-quiz.ts`) llama a `performance.mark('memozi:resultado-trazo')` en `onCorrectStroke` y `onMistake`, que Hanzi Writer invoca en cuanto decide el resultado del trazo.
 - **Instrumentación de la prueba** (`tests/e2e/latencia.spec.ts`):
   - Guarda el `timeStamp` del `pointerup`, que es la hora del evento de entrada.
