@@ -174,3 +174,35 @@ export async function abrirDiccionario(page: Page): Promise<void> {
 export async function continuar(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Continuar' }).click({ timeout: 15_000 });
 }
+
+/**
+ * HU-09: siembra repasos de días anteriores (a mediodía local) y la tarjeta de cada palabra, que
+ * queda en repaso y vence en tres días.
+ */
+export async function sembrarHistorial(page: Page, repasos: readonly { wordId: string; diasAtras: number; grade: 'good' | 'hard' | 'again' }[]): Promise<void> {
+  await page.evaluate(async (lista) => {
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('memozi');
+      req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction(['reviews', 'cards'], 'readwrite');
+        const hoy = new Date();
+        hoy.setHours(12, 0, 0, 0);
+        for (const [i, r] of lista.entries()) {
+          const atMs = hoy.getTime() - r.diasAtras * 86_400_000 + i;
+          tx.objectStore('reviews').put({
+            id: `semilla-${String(i)}`, wordId: r.wordId, atMs, grade: r.grade, errorsByChar: {}, hints: 0,
+            durationMs: 1000, deviceId: 'semilla', schedulerVersion: 'fsrs-6',
+          });
+          tx.objectStore('cards').put({
+            wordId: r.wordId, stage: 'review', stability: 3, difficulty: 5, dueMs: Date.now() + 3 * 86_400_000,
+            lastReviewMs: atMs, reps: 1, lapses: 0, scheduledDays: 3, learningSteps: 0, helpStage: 'lienzo',
+          });
+        }
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { reject(tx.error ?? new Error('tx')); };
+      };
+    });
+  }, repasos);
+}
