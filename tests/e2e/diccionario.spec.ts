@@ -78,6 +78,8 @@ test('la animación de una palabra de dos caracteres va uno por uno', async ({ p
   await page.getByRole('button', { name: 'Ver trazos' }).click();
   await expect(primero).toHaveAttribute('data-animando', 'true');
   await expect(segundo).not.toHaveAttribute('data-animando', 'true');
+  // Pedido del autor (sprint 5): mientras se dibuja el primero, el segundo ya está despintado.
+  await expect(segundo).toHaveAttribute('data-oculto', 'true');
   await expect(segundo).toHaveAttribute('data-animando', 'true', { timeout: 15_000 });
   await expect(primero).toHaveAttribute('data-animando', 'false');
 });

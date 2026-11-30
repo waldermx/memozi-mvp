@@ -231,14 +231,18 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
       onLoad({ strokes: data.strokes, medians: data.medians });
     },
   });
-  return (listo) => {
-    container.dataset['animando'] = 'true';
-    void writer.animateCharacter({
-      onComplete: () => {
-        container.dataset['animando'] = 'false';
-        listo();
-      },
-    });
+  return {
+    // Esqueleto (sprint 5, rojo): pedido del autor de despintar todos antes de dibujar.
+    ocultar: () => undefined,
+    animar: (listo) => {
+      container.dataset['animando'] = 'true';
+      void writer.animateCharacter({
+        onComplete: () => {
+          container.dataset['animando'] = 'false';
+          listo();
+        },
+      });
+    },
   };
 }
 
