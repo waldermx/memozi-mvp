@@ -27,3 +27,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0019](0019-contenido-hsk-2-y-3.md) | Contenido de HSK 2 y 3 con el mismo proceso y glosas en borrador | Aceptada |
 | [0020](0020-componentes-de-penpot-en-dom-nativo.md) | Componentes de Penpot en DOM nativo con tokens generados | Aceptada |
 | [0021](0021-ayudas-del-lienzo.md) | Ayudas del lienzo: presentación, deshacer y ver trazos | Propuesta |
+| [0022](0022-mensajes-como-toast-fijo.md) | Mensajes como toast fijo, fuera del flujo de la pantalla | Propuesta |

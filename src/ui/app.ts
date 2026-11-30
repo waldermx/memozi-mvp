@@ -18,6 +18,7 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { navegacion } from './componentes';
 import { contenidoDiccionario, diccionarioView, fichaView, type Filtros } from './diccionario';
+import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso } from './sesion';
 import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
 
@@ -34,6 +35,8 @@ export interface AppDeps extends StudyDeps {
 
 const DAY_MS = 86_400_000;
 const BACKUP_REMINDER_DAYS = 14;
+/** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
+const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -56,11 +59,15 @@ interface WordResult {
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
+  // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
+  const mensajes = montarMensajes();
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
   /** Pinta una pantalla con la barra inferior (Figura 1). */
   function screen(content: HTMLElement, tab: Tab | null): void {
+    mensajes.mostrar(null);
+    document.documentElement.dataset['vista'] = 'app';
     const nodes: HTMLElement[] = [content];
     if (tab !== null) {
       nodes.push(
@@ -211,12 +218,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function showAjustes(): Promise<void> {
     const settings = await applyStoredSettings();
-    const estado = (texto: string): void => {
-      const el = root.querySelector('.estado');
-      if (el !== null) {
-        el.textContent = texto;
-      }
-    };
     const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
       void (async () => {
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
@@ -229,7 +230,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
-        estado(es.ajustes.guardado);
+        mensajes.mostrar(es.ajustes.guardado, MENSAJE_MS);
       })();
     };
     screen(
@@ -245,12 +246,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     screen(
       respaldoView({
         avisoAntiguo: antiguo,
-        mensaje,
         onExportar: () => { void exportarArchivo(); },
         onImportar: (archivo) => { void importarArchivo(archivo); },
       }),
       'cuenta',
     );
+    if (mensaje !== null) {
+      mensajes.mostrar(mensaje, MENSAJE_MS);
+    }
   }
 
   async function exportarArchivo(): Promise<void> {
@@ -275,6 +278,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   function showBienvenida(paso: 1 | 2 | 3): void {
+    document.documentElement.dataset['vista'] = 'app';
     root.replaceChildren(
       bienvenidaView({
         paso,
@@ -352,6 +356,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa evaluada, o «salir». */
   async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: Progreso): Promise<WordResult | 'salir'> {
     const started = performance.now();
+    mensajes.mostrar(null);
     // Tabla 6: solo cuenta la etapa evaluada (la última); Tabla 8: la palabra se califica al
     // terminar su último carácter.
     const evaluated: CharacterResult[] = [];
@@ -399,6 +404,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onEmpezar: () => { resolve('seguir'); },
       });
       root.replaceChildren(view);
+      document.documentElement.dataset['vista'] = 'sesion';
       piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
     });
   }
@@ -427,6 +433,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVerTrazos: () => { acciones.verTrazos(); },
       });
       root.replaceChildren(pantalla.view);
+      document.documentElement.dataset['vista'] = 'sesion';
+      mensajes.mostrar(null);
       let error = false;
       const handle = startQuiz(pantalla.lienzo, p.pieza.character, p.pieza.data, {
         stage: p.stage,
@@ -434,13 +442,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         // Penpot: cuadrícula 田 al aprender y de nueve casillas al escribir de memoria.
         grid: p.item.kind === 'review' ? 'nueve' : 'tian',
         onChange: (attempt, event) => {
-          // HU-02: el aviso aparece con el trazo equivocado y se va con el siguiente acierto.
+          // HU-02: el mensaje aparece con el trazo equivocado y se va con el siguiente acierto.
           if (event === 'mistake') {
             error = true;
           } else if (event === 'correct' || event === 'undo') {
             error = false;
           }
-          pantalla.estado({ error, pista: hintVisible(attempt) });
+          mensajes.mostrar(error ? es.sesion.trazoEquivocado : null);
+          pantalla.rotulo({ pista: hintVisible(attempt) });
         },
       });
       acciones.deshacer = () => { handle.undo(); };

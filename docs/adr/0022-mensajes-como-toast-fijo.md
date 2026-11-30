@@ -1,0 +1,42 @@
+# ADR-0022. Mensajes como toast fijo, fuera del flujo de la pantalla
+
+- **Estado:** Propuesta (espera la revisión del autor)
+- **Fecha:** 2026-11-30 (sprint 3)
+
+## Contexto
+Penpot resuelve los avisos con el componente «Aviso y banner»: una franja en línea dentro de la pantalla, con ícono de alerta. Sirve para el recordatorio de respaldo, que es permanente, pero no para los mensajes que aparecen por un instante.
+
+Los tres mensajes que el producto necesita hasta ahora se pintaban en línea y cada uno a su manera:
+- «Ese trazo no coincide. Inténtalo otra vez.» bajo el lienzo (`mz-aviso`), entre la consigna y el lienzo.
+- «Cambio guardado. Se aplica a la siguiente sesión.» en un `<p class="estado" role="status">` al final de Ajustes.
+- Los mensajes de respaldo («Respaldo exportado», «El archivo no es un respaldo de MemoZi o está dañado…») en un `<p role="status">` al final de Respaldo, más un `<p class="aviso-ambar">` con el emoji ⚠.
+
+Tres consecuencias malas:
+1. **Mueven el diseño.** El aviso del lienzo empuja la cuadrícula hacia abajo justo cuando el dedo está trazando, y el botón «Ver trazos» cambia de sitio en el momento en que más se necesita.
+2. **Hay varias regiones vivas.** Con dos `role="status"` en la misma pantalla el lector de pantalla puede anunciar dos veces o perder el mensaje, y no hay un lugar predecible donde oírlo (RNF-04).
+3. **Se duplican estilos.** Emoji, ámbar y bordes distintos para el mismo tipo de mensaje.
+
+El autor pidió mensajes como *toast*: fijos abajo al centro, opacos, sin mover el diseño.
+
+## Decisión
+1. **Una sola región** `role="status"`, creada una vez al arrancar (`montarMensajes` en `src/ui/mensajes.ts`), como hermana de `#app` y no dentro: `#app` se repinta entero en cada pantalla y la región sobreviviría mal. Los mensajes **solo cambian su texto**; nunca se crea ni se quita la región.
+2. **Fija abajo al centro**, opaca (`--mz-surface` con borde `--mz-control`), sin ícono y con `pointer-events: none` para que no bloquee un toque aunque pase por encima de un control. Su posición cambia según el tipo de pantalla (`data-vista`): por encima de la barra inferior en las pantallas con barra y por encima de las herramientas del lienzo en la sesión.
+3. **Vacía no se dibuja** (`:empty { display: none }`): en el árbol de accesibilidad no existe hasta que hay algo que anunciar.
+4. **Ciclo de vida del texto:**
+   - Los avisos que dependen de un estado (el trazo equivocado) duran mientras dure ese estado: aparecen con el error y se retiran con el siguiente acierto o al deshacer.
+   - Las confirmaciones («Cambio guardado», mensajes de respaldo) viven 6 s.
+   - Cada pantalla nueva lo limpia al pintarse.
+5. **No se repite el mismo texto.** Escribir dos veces la misma cadena lo anunciaría dos veces sin motivo; la región lo ignora.
+6. **El recordatorio de respaldo sigue en línea**, como pide Penpot: es un aviso permanente, no un mensaje. Se pinta con el componente `aviso()` (ícono de alerta en vez del emoji ⚠).
+
+## Alternativas descartadas
+- **Mantener los avisos en línea (Penpot).** Es la causa del problema 1: el diseño se mueve al aparecer y desaparecer el mensaje, en mitad de un trazo.
+- **Crear una región `role="status"` por mensaje y destruirla después.** El lector de pantalla solo anuncia cambios en una región que ya estaba viva; una región nueva con texto suele pasar en silencio, y deja varias regiones a la vez.
+- **Toast translúcido o con `backdrop-filter`.** El lienzo se lee a través del mensaje y el contraste del texto depende de lo que haya debajo.
+- **Toast con temporizador también para el trazo equivocado.** El error se va antes de que el estudiante lo lea si vuelve a trazar rápido; atado al estado, dura lo que dura el error.
+
+## Consecuencias
+- Se aparta de la Penpot, que no tiene componente de mensaje: hay que agregarlo al archivo de diseño (registrado como cambio propuesto, junto a los del sprint 3).
+- Las tres pantallas con mensajes comparten una sola implementación y una sola prueba unitaria; el aviso ámbar en línea queda solo para el recordatorio de respaldo.
+- `trazoView` deja de pintar el aviso y su callback pasa a ser `rotulo({ pista })`; `ajustesView` y `respaldoView` dejan de tener su propio `role="status"`.
+- Las E2E comprueban que hay una sola región `role="status"` para mensajes, que es `position: fixed`, que no tapa la barra inferior y que el lienzo no se mueve al aparecer.

@@ -114,6 +114,20 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 }
 .mz-aviso .mz-icono { color: var(--mz-error); }
 
+/* ---------- Mensajes (ADR-0022) ---------- */
+/* Una sola región fija abajo al centro: opaca, por encima de la barra y de las herramientas para no
+   tapar nada, y fuera del flujo para no mover el diseño al aparecer. */
+.mz-mensajes {
+  position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 20; box-sizing: border-box; width: max-content; max-width: min(calc(100vw - 2rem), 24rem);
+  padding: 0.7rem 1.1rem; text-align: center; font-weight: 600; pointer-events: none;
+  color: var(--mz-text); background: var(--mz-surface);
+  border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius);
+}
+/* En la sesión no hay barra inferior: el mensaje sube por encima de las herramientas del lienzo. */
+:root[data-vista='sesion'] .mz-mensajes { bottom: calc(11.5rem + env(safe-area-inset-bottom)); }
+.mz-mensajes:empty { display: none; }
+
 /* ---------- Tarjeta ---------- */
 .mz-tarjeta { margin: 0 0 0.75rem; padding: 0.9rem 1rem; background: var(--mz-surface); border-radius: var(--mz-radius-lg); }
 .mz-tarjeta--acento { background: var(--mz-accent); color: var(--mz-on-accent); }
@@ -247,7 +261,6 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .pinyin, .info-caracter, .progreso-bienvenida { color: var(--mz-text-muted); }
 .datos dt { font-weight: 600; margin-top: 0.5rem; }
 .datos dd { margin-left: 0; }
-.aviso-ambar { display: flex; gap: 0.5rem; padding: 0.6rem 0.9rem; color: var(--mz-text); background: var(--mz-error-bg); border: var(--mz-border) solid var(--mz-error); border-radius: var(--mz-radius); }
 .acciones { display: flex; flex-wrap: wrap; }
 fieldset { border: 0; padding: 0; margin: 1rem 0; }
 legend { font-weight: 600; margin-bottom: 0.25rem; }

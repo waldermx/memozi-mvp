@@ -25,13 +25,28 @@ test('repasa una palabra vencida, la califica desde los trazos y muestra el resu
   await expect(page.getByText('Aciertos a la primera: 1')).toBeVisible();
 });
 
-// HU-02: un trazo equivocado muestra el aviso ámbar con ícono y texto.
-test('un trazo equivocado muestra el aviso ámbar con ícono', async ({ page }) => {
+// HU-02 y ADR-0022: un trazo equivocado sale como mensaje fijo abajo al centro, sin mover el lienzo.
+test('un trazo equivocado muestra el mensaje abajo sin mover el diseño', async ({ page }) => {
   await empezarRepasoDe(page, '八');
-  await trazarMal(page, lienzoDe(page));
-  const aviso = page.getByRole('status').filter({ hasText: 'Ese trazo no coincide. Inténtalo otra vez.' });
-  await expect(aviso).toBeVisible();
-  await expect(aviso.locator('svg')).toHaveCount(1);
+  const lienzo = lienzoDe(page);
+  const antes = await lienzo.boundingBox();
+  await trazarMal(page, lienzo);
+
+  const mensaje = page.getByRole('status').filter({ hasText: 'Ese trazo no coincide. Inténtalo otra vez.' });
+  await expect(mensaje).toBeVisible();
+  // Una sola región role=status para los mensajes, fija: no entra en el flujo de la página.
+  await expect(page.locator('.mz-mensajes')).toHaveCount(1);
+  await expect(mensaje).toHaveCSS('position', 'fixed');
+
+  const caja = await mensaje.boundingBox();
+  const vista = page.viewportSize();
+  expect(caja).not.toBeNull();
+  expect(vista).not.toBeNull();
+  if (caja !== null && vista !== null) {
+    expect(Math.abs(caja.x + caja.width / 2 - vista.width / 2)).toBeLessThan(2);
+    expect(caja.y).toBeGreaterThan(vista.height / 2);
+  }
+  expect(await lienzo.boundingBox()).toEqual(antes);
 });
 
 // HU-02: la pista aparece después de tres errores, no antes (la especificación manda sobre Penpot).
@@ -55,7 +70,9 @@ test('ver trazos durante el repaso cuenta como pista', async ({ page }) => {
   // Con pista no es «bien»: la palabra vuelve a la cola de la sesión (Figura 3).
   await expect(page.getByRole('progressbar', { name: 'Palabra 2 de 2' })).toBeVisible({ timeout: 15_000 });
   // ADR-0018: tras el fallo la palabra baja a «contorno» y luego se escribe en blanco.
+  await expect(page.getByRole('img', { name: 'Paso 1 de 1: Contorno' })).toBeVisible();
   await dibujarCaracter(page, lienzoDe(page), medianas);
+  await expect(page.getByRole('img', { name: 'Paso 1 de 1: De memoria' })).toBeVisible();
   await dibujarCaracter(page, lienzoDe(page), medianas);
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Aciertos a la primera: 0')).toBeVisible();

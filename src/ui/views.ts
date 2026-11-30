@@ -1,5 +1,6 @@
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
+import { aviso } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -118,13 +119,11 @@ export function ajustesView(p: {
     opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro]]),
     opciones('mano', p.mano, [['derecha', es.ajustes.derecha], ['izquierda', es.ajustes.izquierda]]),
     opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
-    h('p', { class: 'estado', role: 'status' }),
   );
 }
 
 export function respaldoView(p: {
   avisoAntiguo: boolean;
-  mensaje: string | null;
   onExportar: () => void;
   onImportar: (archivo: File) => void;
 }): HTMLElement {
@@ -133,10 +132,10 @@ export function respaldoView(p: {
     { class: 'pantalla', 'aria-labelledby': 'titulo-respaldo' },
     h('h1', { id: 'titulo-respaldo' }, es.respaldo.titulo),
     h('p', {}, es.respaldo.descripcion),
-    p.avisoAntiguo ? h('p', { class: 'aviso-ambar', role: 'status' }, `⚠ ${es.respaldo.aviso}`) : null,
+    // Penpot «Aviso y banner»: el recordatorio de respaldo es permanente, no un mensaje (ADR-0022).
+    p.avisoAntiguo ? aviso(es.respaldo.aviso) : null,
     h('button', { type: 'button', class: 'primario', onclick: p.onExportar }, es.respaldo.exportar),
     h('label', { class: 'boton-archivo' }, es.respaldo.importar, h('input', { type: 'file', accept: 'application/json,.json', onchange: (ev: Event) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f !== undefined) { p.onImportar(f); } } })),
-    p.mensaje !== null ? h('p', { role: 'status' }, p.mensaje) : null,
   );
 }
 

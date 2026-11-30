@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { montarMensajes } from '../../../src/ui/mensajes';
+
+// ADR-0022: una sola región fija role=status; los mensajes solo cambian su texto.
+describe('región de mensajes (ADR-0022)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  const region = (): HTMLElement | null => document.body.querySelector<HTMLElement>('.mz-mensajes');
+
+  it('monta una sola región role=status, vacía y fuera de #app', () => {
+    const app = document.createElement('div');
+    document.body.append(app);
+    montarMensajes();
+    const mensajes = document.body.querySelectorAll('[role="status"]');
+    expect(mensajes).toHaveLength(1);
+    expect(region()?.getAttribute('role')).toBe('status');
+    expect(app.querySelector('.mz-mensajes')).toBeNull();
+    expect(region()?.textContent).toBe('');
+  });
+
+  it('cambia el texto sobre la misma región y lo retira con null', () => {
+    const { mostrar } = montarMensajes();
+    const original = region();
+    mostrar('Cambio guardado. Se aplica a la siguiente sesión.');
+    expect(region()).toBe(original);
+    expect(original?.textContent).toBe('Cambio guardado. Se aplica a la siguiente sesión.');
+    mostrar('Ese trazo no coincide. Inténtalo otra vez.');
+    expect(original?.textContent).toBe('Ese trazo no coincide. Inténtalo otra vez.');
+    mostrar(null);
+    expect(original?.textContent).toBe('');
+    expect(document.body.querySelectorAll('[role="status"]')).toHaveLength(1);
+  });
+
+  it('no vuelve a escribir el mismo texto (el lector de pantalla no lo repite)', () => {
+    const { mostrar } = montarMensajes();
+    mostrar('Ese trazo no coincide. Inténtalo otra vez.');
+    const nodo = region()?.firstChild;
+    mostrar('Ese trazo no coincide. Inténtalo otra vez.');
+    expect(region()?.firstChild).toBe(nodo);
+  });
+
+  it('retira solo los mensajes con duración', () => {
+    vi.useFakeTimers();
+    const { mostrar } = montarMensajes();
+    mostrar('Respaldo importado.', 6000);
+    vi.advanceTimersByTime(5999);
+    expect(region()?.textContent).toBe('Respaldo importado.');
+    vi.advanceTimersByTime(1);
+    expect(region()?.textContent).toBe('');
+  });
+
+  it('un mensaje nuevo cancela la retirada del anterior', () => {
+    vi.useFakeTimers();
+    const { mostrar } = montarMensajes();
+    mostrar('Respaldo importado.', 6000);
+    vi.advanceTimersByTime(3000);
+    mostrar('Ese trazo no coincide. Inténtalo otra vez.');
+    vi.advanceTimersByTime(6000);
+    expect(region()?.textContent).toBe('Ese trazo no coincide. Inténtalo otra vez.');
+  });
+});

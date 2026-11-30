@@ -1,7 +1,7 @@
 import type { CharacterStrokes, ContentWord } from '../application/ports';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
-import { aviso, barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
+import { barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
 import { h } from './dom';
 import { miniaturaOrden } from './escritura/dibujo';
 import type { Stage } from './escritura/hanzi-writer-quiz';
@@ -28,8 +28,10 @@ const ETIQUETA_ETAPA: Readonly<Record<Stage, string>> = {
   lienzo: es.sesion.enBlanco,
 };
 
+// ADR-0018: en el repaso solo el lienzo en blanco se escribe «de memoria»; el contorno es reaprendizaje
+// y conserva su nombre para no confundirlo con la etapa evaluada.
 export function etiquetaEtapa(stage: Stage, tipo: 'new' | 'review'): string {
-  return tipo === 'review' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
+  return tipo === 'review' && stage === 'lienzo' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
 }
 
 function cabecera(progreso: Progreso, onSalir: () => void): HTMLElement {
@@ -107,11 +109,11 @@ export function presentacionView(p: {
 export interface TrazoView {
   readonly view: HTMLElement;
   readonly lienzo: HTMLElement;
-  /** Muestra el aviso ámbar y la pista según el intento (HU-02). */
-  readonly estado: (p: { error: boolean; pista: boolean }) => void;
+  /** Rótulo bajo el lienzo: la etapa o la pista (ADR-0021). */
+  readonly rotulo: (p: { pista: boolean }) => void;
 }
 
-/** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, aviso, lienzo, pasos y herramientas. */
+/** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, lienzo, pasos y herramientas. */
 export function trazoView(p: {
   palabra: ContentWord;
   tipo: 'new' | 'review';
@@ -134,8 +136,6 @@ export function trazoView(p: {
         )
       : // HU-04: en el repaso se muestran el pinyin y el significado, no el carácter.
         h('div', { class: 'mz-consigna mz-consigna--repaso' }, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition));
-  const avisoEl = aviso(es.sesion.trazoEquivocado);
-  avisoEl.hidden = true;
   const total = p.palabra.characters.length;
   const lienzo = h('div', { class: 'mz-lienzo', role: 'img', 'aria-label': format(es.sesion.lienzo, { n: p.indice + 1, total }) });
   const rotulo = h('p', { class: 'mz-t-etiqueta mz-rotulo-etapa', 'aria-live': 'polite' }, p.pasos.nombre);
@@ -155,7 +155,7 @@ export function trazoView(p: {
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
     cabecera(p.progreso, p.onSalir),
-    h('div', { class: 'mz-sesion__cuerpo' }, consigna, avisoEl, lienzo, pasos(p.pasos), rotulo),
+    h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos), rotulo),
     h(
       'div',
       { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
@@ -167,8 +167,7 @@ export function trazoView(p: {
   return {
     view,
     lienzo,
-    estado: ({ error, pista }) => {
-      avisoEl.hidden = !error;
+    rotulo: ({ pista }) => {
       rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
     },
   };
