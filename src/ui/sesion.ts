@@ -29,8 +29,8 @@ const ETIQUETA_ETAPA: Readonly<Record<Stage, string>> = {
   lienzo: es.sesion.enBlanco,
 };
 
-// ADR-0018: en el repaso solo el lienzo en blanco se escribe «de memoria»; el contorno es reaprendizaje
-// y conserva su nombre para no confundirlo con la etapa evaluada.
+// ADR-0018: en el repaso el lienzo en blanco se rotula «De memoria». Desde el sprint 4 un repaso ya no
+// pasa por el contorno (§3.4); si alguna vez lo hiciera, conservaría su nombre.
 export function etiquetaEtapa(stage: Stage, tipo: 'new' | 'review'): string {
   return tipo === 'review' && stage === 'lienzo' ? es.sesion.memoria : ETIQUETA_ETAPA[stage];
 }

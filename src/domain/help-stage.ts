@@ -26,9 +26,14 @@ export function stagesFrom(stage: HelpStage): HelpStage[] {
   return ORDER.slice(ORDER.indexOf(stage));
 }
 
-/** Etapa con la que empieza un elemento de la cola. */
+/**
+ * Etapa con la que empieza un elemento de la cola. Espec. §3.4: «para un repaso se muestran el pinyin
+ * y el significado, y el estudiante escribe el carácter de memoria». Un repaso empieza siempre en
+ * blanco, aunque la tarjeta nunca se haya escrito bien (revisión del autor, sprint 4); el contorno
+ * es solo para el aprendizaje.
+ */
 export function startingStage(item: QueueItem): HelpStage {
-  return item.helpStage ?? (item.kind === 'new' ? 'guia' : 'lienzo');
+  return item.kind === 'review' ? 'lienzo' : (item.helpStage ?? 'guia');
 }
 
 /** ADR-0024: la etapa que sigue en el turno siguiente de la palabra; el lienzo en blanco es la última. */

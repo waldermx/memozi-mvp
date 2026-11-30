@@ -67,7 +67,8 @@ export function advanceStage(session: StudySession): StudySession {
 
 /**
  * Termina el turno calificado. Tabla 6: «otra vez» devuelve la palabra al final de la cola de la
- * sesión, con la etapa de su tarjeta recalculada (ADR-0018); «bien» y «difícil» la quitan (ADR-0023).
+ * sesión; una nueva, con la etapa de su tarjeta recalculada (ADR-0018), y un repaso, en blanco
+ * (§3.4). «Bien» y «difícil» la quitan (ADR-0023).
  */
 export function completeItem(session: StudySession, grade: Grade, retryStage?: HelpStage): StudySession {
   const [head, ...rest] = session.queue;
@@ -75,7 +76,8 @@ export function completeItem(session: StudySession, grade: Grade, retryStage?: H
     return session;
   }
   const log = [...session.log, { wordId: head.wordId, kind: head.kind, grade }];
-  const retry: SessionItem = { ...head, helpStage: retryStage ?? (head.kind === 'new' ? 'contorno' : 'lienzo') };
+  // §3.4: un repaso vuelve en blanco; una palabra nueva, con la etapa de su tarjeta (ADR-0018).
+  const retry: SessionItem = { ...head, helpStage: head.kind === 'review' ? 'lienzo' : (retryStage ?? 'contorno') };
   const queue = grade === 'again' ? [...rest, retry] : rest;
   return { queue, log, turnsDone: session.turnsDone + 1 };
 }
