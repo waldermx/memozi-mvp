@@ -109,6 +109,8 @@ export function presentacionView(p: {
 export interface TrazoView {
   readonly view: HTMLElement;
   readonly lienzo: HTMLElement;
+  /** Fila de herramientas; el mensaje se aparta de ella (ADR-0022). */
+  readonly herramientas: HTMLElement;
   /** Rótulo bajo el lienzo: la etapa o la pista (ADR-0021). */
   readonly rotulo: (p: { pista: boolean }) => void;
 }
@@ -151,22 +153,24 @@ export function trazoView(p: {
       botonPinyin.setAttribute('aria-pressed', String(pinyinVisible));
     },
   });
+  const herramientas = h(
+    'div',
+    { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
+    botonHerramienta({ icono: 'undo', texto: es.sesion.deshacer, onClick: p.onDeshacer }),
+    botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos }),
+    botonPinyin,
+  );
   const view = h(
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
     cabecera(p.progreso, p.onSalir),
     h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos), rotulo),
-    h(
-      'div',
-      { class: 'mz-sesion__pie mz-herramientas', role: 'group', 'aria-label': es.sesion.herramientas },
-      botonHerramienta({ icono: 'undo', texto: es.sesion.deshacer, onClick: p.onDeshacer }),
-      botonHerramienta({ icono: 'play', texto: es.sesion.verTrazos, onClick: p.onVerTrazos }),
-      botonPinyin,
-    ),
+    herramientas,
   );
   return {
     view,
     lienzo,
+    herramientas,
     rotulo: ({ pista }) => {
       rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
     },

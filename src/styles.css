@@ -124,8 +124,9 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
   color: var(--mz-text); background: var(--mz-surface);
   border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius);
 }
-/* En la sesión no hay barra inferior: el mensaje sube por encima de las herramientas del lienzo. */
-:root[data-vista='sesion'] .mz-mensajes { bottom: calc(11.5rem + env(safe-area-inset-bottom)); }
+/* En la sesión no hay barra inferior: el mensaje se mide en pantalla (src/ui/mensajes.ts) para
+   quedar por encima de las herramientas del lienzo, o al borde si éstas quedan bajo el pliegue. */
+:root[data-vista='sesion'] .mz-mensajes { bottom: calc(var(--mz-mensajes-abajo, 13.5rem) + env(safe-area-inset-bottom)); }
 .mz-mensajes:empty { display: none; }
 
 /* ---------- Tarjeta ---------- */

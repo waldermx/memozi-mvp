@@ -67,6 +67,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** Pinta una pantalla con la barra inferior (Figura 1). */
   function screen(content: HTMLElement, tab: Tab | null): void {
     mensajes.mostrar(null);
+    mensajes.apartarDe(null);
     document.documentElement.dataset['vista'] = 'app';
     const nodes: HTMLElement[] = [content];
     if (tab !== null) {
@@ -435,6 +436,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       root.replaceChildren(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
       mensajes.mostrar(null);
+      // ADR-0022: el mensaje se aparta de las herramientas del lienzo.
+      mensajes.apartarDe(pantalla.herramientas);
       let error = false;
       const handle = startQuiz(pantalla.lienzo, p.pieza.character, p.pieza.data, {
         stage: p.stage,

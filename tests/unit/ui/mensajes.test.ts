@@ -62,4 +62,34 @@ describe('región de mensajes (ADR-0022)', () => {
     vi.advanceTimersByTime(6000);
     expect(region()?.textContent).toBe('Ese trazo no coincide. Inténtalo otra vez.');
   });
+
+  // El mensaje se mide contra la fila de herramientas: arriba de ella si se ve, al borde si no.
+  const apartado = (): string => document.documentElement.style.getPropertyValue('--mz-mensajes-abajo');
+  const elementoEn = (top: number): HTMLElement => {
+    const el = document.createElement('div');
+    el.getBoundingClientRect = () => ({ top, bottom: top + 94, height: 94, left: 0, right: 320, width: 320, x: 0, y: top, toJSON: () => ({}) });
+    document.body.append(el);
+    return el;
+  };
+
+  it('deja el mensaje arriba del elemento que no debe tapar', () => {
+    const { apartarDe } = montarMensajes();
+    const alto = window.innerHeight;
+    apartarDe(elementoEn(alto - 200));
+    expect(apartado()).toBe(`${String(200 + 16)}px`);
+  });
+
+  it('baja el mensaje al borde si el elemento queda bajo el pliegue', () => {
+    const { apartarDe } = montarMensajes();
+    apartarDe(elementoEn(window.innerHeight + 40));
+    expect(apartado()).toBe('16px');
+  });
+
+  it('quita la reserva al salir de la pantalla de la sesión', () => {
+    const { apartarDe } = montarMensajes();
+    apartarDe(elementoEn(200));
+    expect(apartado()).not.toBe('');
+    apartarDe(null);
+    expect(apartado()).toBe('');
+  });
 });
