@@ -14,12 +14,15 @@ export interface PenpotExport {
   readonly tipografias: readonly Record<string, string>[];
 }
 
-// Espec. RF-17 y Penpot: Calma es el tema por defecto; los otros tres se eligen en Ajustes.
+// Espec. RF-17 y Penpot: Calma es el tema por defecto. ADR-0028: tema y modo se eligen por separado en
+// Ajustes, así que cada tema tiene su variante oscura (data-theme="<tema>-oscuro").
 export const THEMES: readonly { readonly id: string; readonly name: string }[] = [
   { id: 'calma', name: 'Calma' },
   { id: 'calma-oscuro', name: 'Calma oscuro' },
   { id: 'pop', name: 'Pop' },
+  { id: 'pop-oscuro', name: 'Pop oscuro' },
   { id: 'te', name: 'Té' },
+  { id: 'te-oscuro', name: 'Té oscuro' },
 ];
 
 // Las familias se sirven desde la app (RNF-05: sin CDN); el respaldo solo cubre el instante de carga.
