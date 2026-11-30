@@ -61,7 +61,7 @@ Ningún Must ni Should queda sin fila.
 | RNF-01 Sin conexión | Recorrido completo en modo avión | `sin-conexion.spec.ts` | borrador | Parcial | El recorrido completo (estudiar, resumen y avances) sin red; prueba manual en el teléfono. Sprints 4 y 6 |
 | RNF-02 Respuesta del trazo | ≤ 100 ms en el teléfono de referencia | `latencia.spec.ts`; `docs/mediciones/hu-14-latencia-del-trazo.md` | S1: `34433ed`, `649edd8` | Parcial | Medición en el teléfono físico (sprint 6; al final, con el SDK instalado) |
 | RNF-03 Respuesta de la interfaz | ≤ 400 ms; arranque en frío ≤ 3 s | — | — | Parcial | Medición en el teléfono. Sprint 6 |
-| RNF-04 Accesibilidad | Contraste AA, 48 px, 200 %, sin solo color, sin límites de tiempo | Revisión manual | borrador | Parcial | axe en las E2E y contraste de los 4 temas. Sprints 3 a 5 |
+| RNF-04 Accesibilidad | Contraste AA, 48 px, 200 %, sin solo color, sin límites de tiempo | `accesibilidad.spec.ts` (axe, WCAG 2.2 AA, 4 pantallas) | S1: `2312328`, `5d3b0b3` | Parcial | axe en la sesión y en el primer uso; contraste de los 4 temas; revisión con lector de pantalla. Sprints 3 a 5 |
 | RNF-05 Privacidad | Sin peticiones a terceros | `sin-conexion.spec.ts` (registro de red) | borrador | Cumple | Extender el registro a todas las E2E y autoalojar las fuentes (sprint 3) |
 | RNF-06 Integridad | Se pierde a lo sumo la palabra en curso; ida y vuelta del respaldo | `indexeddb-progress.test.ts`, `backup-use-cases.test.ts` | borrador | Parcial | Guardado atómico de repaso y tarjeta. Sprint 2 |
 | RNF-07 Mantenibilidad | Regla de dependencias en CI; cobertura del núcleo ≥ 90 %; tipos estrictos | `tests/architecture/dependency-rule.test.ts`; `vitest.config.ts` (umbral) | S1: `636ff20`, `27932f1` | Cumple | — |
@@ -89,7 +89,7 @@ Ningún Must ni Should queda sin fila.
 | HU-13 | Should | APK firmado con Capacitor y prueba de humo en el teléfono | — | Pendiente | Sprint 6, con el SDK de Android instalado al final |
 | HU-14 | Must | Medición documentada del fin del trazo al resultado → `latencia.spec.ts`, `docs/mediciones/hu-14-latencia-del-trazo.md`; decisión en ADR-02 → `docs/adr/0002-…` | S1: `34433ed`, `649edd8`, `a4a0771` | Cumple | Confirmar en el teléfono (condición del ADR-0002) |
 | HU-15 | Must | Cada carácter de HSK 1 con trazos y CI falla si falta alguno → `content-build.test.ts`, `content-package.test.ts`; paquete con licencias; reproducible → CI (`git diff --exit-code`) | S1: `717b451` | Parcial | HSK 2 y 3 (RF-15). Sprint 2 |
-| HU-16 | Should | README, guía de contribución y ADR; pruebas en < 2 min en cada solicitud de cambios → `npm run ci`, `.github/workflows/ci.yml` | borrador | Parcial | Medir el tiempo y dejar documentado cómo se corren las pruebas. Sprint 6 |
+| HU-16 | Should | README, guía de contribución y ADR → existen; pruebas en < 2 min en cada solicitud de cambios → `npm run ci` (unitarias en segundos), E2E en 1,7 min en un i5 y 9 min en el Celeron (sprint 1) | borrador | Parcial | Ejecutar el flujo en GitHub (requiere remoto) y documentar los tiempos. Sprint 6 |
 | HU-17 | Should | Sitio sin terceros, enlaces y política de privacidad | — | Pendiente | Sprint 7 |
 | HU-18 | Could | Botón de audio solo si hay voz en chino | — | Pendiente | Sprint 5 |
 | ÉP-01 | Won't | El formato de los datos admite la sincronización → `review.test.ts` (`mergeReviews`) | — | Fuera | — |

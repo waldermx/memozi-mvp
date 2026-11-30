@@ -63,7 +63,10 @@ Los commits siguen Conventional Commits en español, son pequeños y compilan. N
 | Sprint | Rama | Commits | Pruebas (unitarias e integración) | Cobertura de líneas del núcleo | E2E | Revisión del autor |
 |---|---|---|---|---|---|---|
 | Borrador | `main` hasta `borrador-haiku` | 45 | 80 | 97,6 % | 27/27 | — |
-| 1 | `sprint-1-nucleo` | ver `docs/sprints/sprint-1.md` | 99 | 97,9 % | ver el sprint | Pendiente |
+| 1 | `sprint-1-nucleo` | 17 (5 pares rojo y verde) | 99 | 97,9 % | 46/46 y 2 omitidas | Pendiente |
+
+### Cómputo
+Las corridas largas (E2E en tres navegadores y mediciones de latencia) se hacen en una PC de escritorio de casa (i5-6500), a la que se copia el árbol con `rsync`; no es un remoto de git. La laptop de desarrollo (Celeron N4500) tarda unas cinco veces más. Las cifras de cada sprint indican en qué equipo se obtuvieron.
 
 ## 6. Cambios propuestos a la especificación
 
