@@ -101,7 +101,8 @@ function typographyRule(t: Record<string, string>): string {
   const lines = [
     `  font-family: ${familyVar ? `var(${familyVar})` : `'${family}'`};`,
     `  font-weight: ${weight};`,
-    `  font-size: ${t.fontSize ?? '16'}px;`,
+    // RF-13: el tamaño de texto elegido en Ajustes escala todas las tipografías.
+    `  font-size: calc(${t.fontSize ?? '16'}px * var(--mz-escala, 1));`,
     `  line-height: ${t.lineHeight ?? '1.2'};`,
   ];
   if (isLabel) {

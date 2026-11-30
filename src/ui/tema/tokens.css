@@ -329,7 +329,7 @@
 .mz-t-cuerpo {
   font-family: var(--mz-font-ui);
   font-weight: 400;
-  font-size: 15px;
+  font-size: calc(15px * var(--mz-escala, 1));
   line-height: 1.45;
 }
 
@@ -337,7 +337,7 @@
 .mz-t-definicion {
   font-family: var(--mz-font-serif);
   font-weight: 400;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--mz-escala, 1));
   line-height: 1.45;
 }
 
@@ -345,7 +345,7 @@
 .mz-t-etiqueta {
   font-family: var(--mz-font-ui);
   font-weight: var(--mz-weight-label);
-  font-size: 13px;
+  font-size: calc(13px * var(--mz-escala, 1));
   line-height: 1.3;
   text-transform: var(--mz-case-label);
   letter-spacing: var(--mz-tracking-label);
@@ -355,7 +355,7 @@
 .mz-t-logo {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 25px;
+  font-size: calc(25px * var(--mz-escala, 1));
   line-height: 1.2;
 }
 
@@ -363,7 +363,7 @@
 .mz-t-pinyin-de-ficha {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 40px;
+  font-size: calc(40px * var(--mz-escala, 1));
   line-height: 1.1;
 }
 
@@ -371,7 +371,7 @@
 .mz-t-pinyin-de-practica {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 34px;
+  font-size: calc(34px * var(--mz-escala, 1));
   line-height: 1.1;
 }
 
@@ -379,7 +379,7 @@
 .mz-t-pinyin-grande {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 72px;
+  font-size: calc(72px * var(--mz-escala, 1));
   line-height: 1;
 }
 
@@ -387,7 +387,7 @@
 .mz-t-rotulo {
   font-family: var(--mz-font-ui);
   font-weight: var(--mz-weight-label);
-  font-size: 13px;
+  font-size: calc(13px * var(--mz-escala, 1));
   line-height: 1.3;
   text-transform: var(--mz-case-label);
   letter-spacing: var(--mz-tracking-label);
@@ -397,7 +397,7 @@
 .mz-t-significado {
   font-family: var(--mz-font-serif);
   font-weight: 500;
-  font-size: 17px;
+  font-size: calc(17px * var(--mz-escala, 1));
   line-height: 1.3;
 }
 
@@ -405,7 +405,7 @@
 .mz-t-titulo-de-barra {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 21px;
+  font-size: calc(21px * var(--mz-escala, 1));
   line-height: 1.2;
 }
 
@@ -413,7 +413,7 @@
 .mz-t-titulo-de-panel {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 26px;
+  font-size: calc(26px * var(--mz-escala, 1));
   line-height: 1.2;
 }
 
@@ -421,6 +421,6 @@
 .mz-t-valor-destacado {
   font-family: var(--mz-font-display);
   font-weight: var(--mz-weight-display);
-  font-size: 24px;
+  font-size: calc(24px * var(--mz-escala, 1));
   line-height: 1.2;
 }

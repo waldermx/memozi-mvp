@@ -26,8 +26,8 @@ describe('tokens de Penpot (RF-17)', () => {
     expect(css).toMatch(/--mz-font-display: 'DM Serif Display', /);
   });
 
-  it('las tipografías usan la familia del tema, no una fija', () => {
-    expect(buildTokensCss(source)).toMatch(/\.mz-t-pinyin-grande \{[^}]*font-family: var\(--mz-font-display\);[^}]*font-size: 72px;/);
+  it('las tipografías usan la familia del tema y escalan con el tamaño de texto (RF-13)', () => {
+    expect(buildTokensCss(source)).toMatch(/\.mz-t-pinyin-grande \{[^}]*font-family: var\(--mz-font-display\);[^}]*font-size: calc\(72px \* var\(--mz-escala, 1\)\);/);
   });
 });
 
