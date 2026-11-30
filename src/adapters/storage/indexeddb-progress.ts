@@ -7,24 +7,35 @@ import type { Settings } from '../../domain/settings';
 /** Adaptador IndexedDB del puerto ProgressRepository (ADR-0001). */
 
 interface MemozDB extends DBSchema {
-  reviews: { key: string; value: Review; indexes: { 'by-time': number } };
+  reviews: { key: string; value: Review; indexes: { 'by-time': number; 'by-word': string } };
   cards: { key: string; value: CardState };
   settings: { key: string; value: Settings };
 }
 
 const SETTINGS_KEY = 'ajustes';
 
+/** Versión del esquema. v1: borrador. v2: índice de repasos por palabra. */
+export const SCHEMA_VERSION = 2;
+
 export interface ProgressStore extends ProgressRepository {
   close(): void;
 }
 
 export async function openProgressStore(name = 'memozi'): Promise<ProgressStore> {
-  const db: IDBPDatabase<MemozDB> = await openDB<MemozDB>(name, 1, {
-    upgrade(database) {
-      const reviews = database.createObjectStore('reviews', { keyPath: 'id' });
-      reviews.createIndex('by-time', 'atMs');
-      database.createObjectStore('cards', { keyPath: 'wordId' });
-      database.createObjectStore('settings');
+  const db: IDBPDatabase<MemozDB> = await openDB<MemozDB>(name, SCHEMA_VERSION, {
+    upgrade(database, oldVersion, _newVersion, tx) {
+      // Migraciones acumulativas: cada paso lleva el esquema de la versión anterior a la
+      // siguiente sin tocar los datos existentes.
+      if (oldVersion < 1) {
+        const reviews = database.createObjectStore('reviews', { keyPath: 'id' });
+        reviews.createIndex('by-time', 'atMs');
+        database.createObjectStore('cards', { keyPath: 'wordId' });
+        database.createObjectStore('settings');
+      }
+      if (oldVersion < 2) {
+        // Espec. §4.3: recalcular una tarjeta solo con sus repasos.
+        tx.objectStore('reviews').createIndex('by-word', 'wordId');
+      }
     },
   });
 
@@ -45,11 +56,26 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       return db.getAllFromIndex('reviews', 'by-time');
     },
     async listReviewsForWord(wordId) {
-      return (await db.getAllFromIndex('reviews', 'by-time')).filter((r) => r.wordId === wordId);
+      const reviews = await db.getAllFromIndex('reviews', 'by-word', wordId);
+      return reviews.sort((a, b) => a.atMs - b.atMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     },
     async recordReview(review, card) {
-      await db.put('reviews', review);
-      await db.put('cards', card);
+      // HU-05 y RNF-06: una sola transacción sobre los dos almacenes. Si la tarjeta falla, la
+      // transacción se aborta y el repaso tampoco queda.
+      const tx = db.transaction(['reviews', 'cards'], 'readwrite');
+      const reviews = tx.objectStore('reviews');
+      const cards = tx.objectStore('cards');
+      try {
+        if ((await reviews.get(review.id)) === undefined) {
+          await reviews.put(review);
+        }
+        await cards.put(card);
+      } catch (error: unknown) {
+        tx.abort();
+        await tx.done.catch(() => undefined);
+        throw error;
+      }
+      await tx.done;
     },
     async getCard(wordId) {
       return db.get('cards', wordId);
