@@ -17,7 +17,7 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0009](0009-sin-analitica-ni-rastreo.md) | Sin analítica ni rastreo | Aceptada |
 | [0010](0010-version-fsrs-6.md) | Versión del algoritmo: FSRS-6 mediante la API heredada de ts-fsrs | Aceptada |
 | [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (provisionales) | Propuesta |
-| [0012](0012-interfaz-sin-framework.md) | Interfaz en TypeScript con DOM nativo, sin framework | Aceptada (provisional) |
+| [0012](0012-interfaz-sin-framework.md) | Interfaz en TypeScript con DOM nativo, sin framework | Sustituida por la 0020 |
 | [0013](0013-fuentes-del-contenido-fijadas.md) | Fuentes del contenido fijadas por commit y SHA-256 | Aceptada |
 | [0014](0014-pwa-con-paquete-precacheado.md) | PWA con el paquete completo precacheado | Aceptada |
 | [0015](0015-practica-sin-registro.md) | Practicar desde el diccionario no registra repasos | Aceptada |
@@ -25,3 +25,6 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0017](0017-vencimiento-por-dia-local.md) | Vencimiento por día local | Aceptada |
 | [0018](0018-etapa-de-ayuda-derivada.md) | Etapa de ayuda derivada de los repasos | Propuesta |
 | [0019](0019-contenido-hsk-2-y-3.md) | Contenido de HSK 2 y 3 con el mismo proceso y glosas en borrador | Aceptada |
+| [0020](0020-componentes-de-penpot-en-dom-nativo.md) | Componentes de Penpot en DOM nativo con tokens generados | Aceptada |
+| [0021](0021-ayudas-del-lienzo.md) | Ayudas del lienzo: presentación, deshacer y ver trazos | Propuesta |
+| [0022](0022-mensajes-como-toast-fijo.md) | Mensajes como toast fijo, fuera del flujo de la pantalla | Propuesta |

@@ -1,0 +1,46 @@
+/*
+ * Fuentes de la interfaz, servidas desde la app (ADR-0020, RNF-05). Recortadas con
+ * scripts/design/build_fonts.py desde google/fonts fijado por commit (design/fuentes/fuentes.json).
+ * Licencias: public/licencias/fuentes/ (SIL OFL 1.1).
+ */
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fuentes/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Serif Display';
+  src: url('./fuentes/dm-serif-display.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./fuentes/source-serif-4.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Sello de Calma y Pop: solo los caracteres de selloTexto. */
+@font-face {
+  font-family: 'ZCOOL QingKe HuangYou';
+  src: url('./fuentes/zcool-qingke-huangyou.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Sello cuadrado del tema Té. */
+@font-face {
+  font-family: 'Noto Serif SC';
+  src: url('./fuentes/noto-serif-sc.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

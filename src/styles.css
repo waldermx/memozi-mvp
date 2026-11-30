@@ -1,71 +1,282 @@
-/* Estilos base provisionales: el diseño visual definitivo sale de Penpot (pendiente). */
+/*
+ * Estilos de MemoZi (ADR-0020). Solo usan variables --mz-* de src/ui/tema/tokens.css, generadas
+ * desde Penpot: cambiar de tema es cambiar data-theme en <html>. Medidas de Penpot, pantalla de
+ * teléfono de 390 px; los objetivos táctiles miden al menos 48 px (RNF-04).
+ */
+
+/* ---------- Base ---------- */
 :root {
-  --fondo: #f7f6f1;
-  --texto: #1f2937;
-  --primario: #2f6f5e;
-  --primario-texto: #ffffff;
-  --ambar: #92400e;
-  --ambar-fondo: #fef3c7;
-  --borde: #6b7280;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 18px;
-  color: var(--texto);
-  background: var(--fondo);
+  --mz-escala: 1;
+  --mz-font-hanzi: 'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+  --mz-ancho: 30rem;
+  --mz-foco: 3px solid var(--mz-accent-edge);
 }
-body { margin: 0; }
+[data-tamano='grande'] { --mz-escala: 1.15; }
+[data-tamano='muy-grande'] { --mz-escala: 1.3; }
+
+html { background: var(--mz-backdrop); color: var(--mz-text); }
+body {
+  margin: 0;
+  font-family: var(--mz-font-ui);
+  font-size: calc(15px * var(--mz-escala));
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  position: relative;
+  max-width: var(--mz-ancho);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem 1rem 6rem;
+  box-sizing: border-box;
+  background: var(--mz-bg);
+}
+#app:focus { outline: none; }
+@media (min-width: 40rem) {
+  #app { min-height: calc(100dvh - 3rem); margin: 1.5rem auto; border-radius: var(--mz-radius-frame); border: var(--mz-border) solid var(--mz-frame-border); box-shadow: var(--mz-shadow-hard); }
+}
+[lang='zh-Hans'] { font-family: var(--mz-font-hanzi); }
+h1, h2, h3 { margin: 0; font-weight: var(--mz-weight-display); }
+h1 { font-family: var(--mz-font-display); font-size: calc(26px * var(--mz-escala)); line-height: 1.2; margin-bottom: 0.75rem; }
+p { margin: 0.25rem 0; }
 .saltar { position: absolute; left: -9999px; }
-.saltar:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.5rem; }
-#app { max-width: 36rem; margin: 0 auto; padding: 1rem; min-height: 100vh; box-sizing: border-box; }
+.saltar:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--mz-surface); color: var(--mz-text); padding: 0.5rem 1rem; border-radius: var(--mz-radius-xs); }
+.mz-oculto { visibility: hidden; }
+[hidden] { display: none !important; }
+
+/* Foco visible en todo control (WCAG 2.4.7). */
+:where(button, a, input, summary, label):focus-visible { outline: var(--mz-foco); outline-offset: 2px; }
+
+/* Controles genéricos de las pantallas que aún no se rehacen (sprints 4 y 5). */
 button {
-  min-height: 48px; min-width: 48px; padding: 0.5rem 1rem; margin: 0.25rem 0.25rem 0.25rem 0;
-  font: inherit; border: 2px solid var(--borde); border-radius: 0.5rem; background: #fff; color: var(--texto);
+  min-height: 48px; min-width: 48px; padding: 0.5rem 1.1rem; margin: 0.25rem 0.25rem 0.25rem 0;
+  font: inherit; font-weight: 600; color: var(--mz-text); background: var(--mz-canvas);
+  border: var(--mz-border) solid var(--mz-control); border-radius: var(--mz-radius-control); cursor: pointer;
 }
-button.primario { background: var(--primario); border-color: var(--primario); color: var(--primario-texto); }
-button:focus-visible, summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-/* RNF-04 y guía de estilo: todo objetivo táctil mide 48 px, también el título de cada lección. */
-summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; }
-.pantalla h1 { font-size: 1.6rem; }
+button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border: var(--mz-border-cta) solid var(--mz-ink); box-shadow: var(--mz-shadow-hard-sm); }
+.icono { width: 24px; height: 24px; }
+
+/* ---------- Íconos ---------- */
+.mz-icono { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme='pop'] .mz-icono { stroke-width: 2; }
+:root[data-theme='te'] .mz-icono { stroke-width: 1.5; }
+
+/* ---------- Botón ---------- */
+.mz-boton {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  width: 100%; min-height: 52px; margin: 0; padding: 0.75rem 1.25rem;
+  font-family: var(--mz-font-ui); font-size: calc(16px * var(--mz-escala)); font-weight: 600;
+  text-transform: var(--mz-case-cta); letter-spacing: var(--mz-tracking-cta);
+  border-radius: var(--mz-radius-control);
+}
+.mz-boton--primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border: var(--mz-border-cta) solid var(--mz-ink); box-shadow: var(--mz-shadow-hard); }
+.mz-boton--secundario { background: transparent; color: var(--mz-text); border: var(--mz-border-strong) solid var(--mz-control); }
+.mz-boton:active { transform: translateY(1px); }
+
+/* ---------- Botón de ícono ---------- */
+.mz-boton-icono {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; min-width: 48px; margin: 0; padding: 0;
+  color: var(--mz-text); background: transparent; border: 0; border-radius: var(--mz-radius-control);
+}
+
+/* ---------- Botón de herramienta ---------- */
+.mz-herramienta {
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+  min-width: 72px; margin: 0; padding: 0.25rem; background: transparent; border: 0; color: var(--mz-text);
+}
+.mz-herramienta__circulo {
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius-control); background: var(--mz-canvas);
+}
+.mz-herramienta__texto { font-size: calc(13px * var(--mz-escala)); font-weight: var(--mz-weight-label); color: var(--mz-tool-label); text-transform: var(--mz-case-label); letter-spacing: var(--mz-tracking-label); }
+.mz-herramienta[aria-pressed='false'] .mz-herramienta__circulo { background: var(--mz-surface); border-style: dashed; }
+
+/* ---------- Barra superior y barra de progreso ---------- */
+.mz-barra-superior {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 64px;
+  margin: -1rem -1rem 1rem; padding: 0 0.5rem; border-bottom: 1px solid var(--mz-header-rule);
+}
+.mz-barra-superior--titulo h1 { margin: 0; flex: 1; font-family: var(--mz-font-display); }
+.mz-barra-superior__cuenta { min-width: 3.5rem; font-weight: 600; color: var(--mz-text-muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: 0.5rem; }
+.mz-progreso { flex: 1; height: var(--mz-bar-h); background: var(--mz-bar-empty); border-radius: var(--mz-radius-control); overflow: hidden; }
+.mz-progreso__relleno { display: block; height: 100%; background: var(--mz-success); border-radius: inherit; }
+
+/* ---------- Indicador de pasos ---------- */
+.mz-pasos { display: flex; justify-content: center; gap: 8px; margin: 0.75rem auto 0.25rem; }
+.mz-pasos__segmento { width: 34px; height: 6px; border-radius: var(--mz-radius-control); background: var(--mz-bar-empty); }
+.mz-pasos__segmento--hecho { background: var(--mz-success); }
+
+/* ---------- Aviso y banner (ámbar con ícono, nunca rojo) ---------- */
+.mz-aviso {
+  display: flex; align-items: center; gap: 0.75rem; margin: 0.75rem 1.5rem; padding: 0.7rem 1rem;
+  color: var(--mz-text); background: var(--mz-error-bg); border: var(--mz-border) solid var(--mz-error); border-radius: var(--mz-radius);
+}
+.mz-aviso .mz-icono { color: var(--mz-error); }
+
+/* ---------- Mensajes (ADR-0022) ---------- */
+/* Una sola región fija abajo al centro: opaca, por encima de la barra y de las herramientas para no
+   tapar nada, y fuera del flujo para no mover el diseño al aparecer. */
+.mz-mensajes {
+  position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 20; box-sizing: border-box; width: max-content; max-width: min(calc(100vw - 2rem), 24rem);
+  padding: 0.7rem 1.1rem; text-align: center; font-weight: 600; pointer-events: none;
+  display: flex; align-items: center; gap: 0.6rem;
+  color: var(--mz-text); background: var(--mz-surface);
+  border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius);
+}
+/* HU-02 y guía de estilo: el aviso es ámbar con ícono, nunca rojo; la confirmación queda neutra. */
+.mz-mensajes[data-tono='aviso'] { background: var(--mz-error-bg); border-color: var(--mz-error); }
+.mz-mensajes .mz-icono { flex: none; color: var(--mz-error); }
+.mz-mensajes[data-tono='info'] .mz-icono { display: none; }
+/* En la sesión no hay barra inferior: el mensaje se mide en pantalla (src/ui/mensajes.ts) para
+   quedar por encima de las herramientas del lienzo, o al borde si éstas quedan bajo el pliegue. */
+:root[data-vista='sesion'] .mz-mensajes { bottom: calc(var(--mz-mensajes-abajo, 13.5rem) + env(safe-area-inset-bottom)); }
+.mz-mensajes:has(> .mz-mensajes__texto:empty) { display: none; }
+
+/* ---------- Tarjeta ---------- */
+.mz-tarjeta { margin: 0 0 0.75rem; padding: 0.9rem 1rem; background: var(--mz-surface); border-radius: var(--mz-radius-lg); }
+.mz-tarjeta--acento { background: var(--mz-accent); color: var(--mz-on-accent); }
+.mz-tarjeta__rotulo { margin-bottom: 0.5rem; color: var(--mz-text-muted); }
+.mz-t-rotulo, .mz-t-etiqueta { color: inherit; }
+
+/* ---------- Sello y estampa ---------- */
+.mz-sello {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  font-family: var(--mz-font-seal); font-weight: var(--mz-weight-seal); font-size: 24px;
+  color: var(--mz-on-brand); background: var(--mz-brand); border-radius: var(--mz-radius-seal);
+}
+.mz-estampa {
+  display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex: none; align-self: flex-start;
+  color: var(--mz-stamp-fg); background: var(--mz-stamp-bg); border: 2px solid var(--mz-stamp-fg); border-radius: var(--mz-radius-stamp);
+  transform: rotate(var(--mz-stamp-tilt));
+}
+.mz-estampa span { font-family: var(--mz-font-seal); font-weight: var(--mz-weight-seal); font-size: 15px; line-height: 1; }
+
+/* ---------- Navegación (Figura 1) ---------- */
+.mz-navegacion {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  display: flex; width: 100%; max-width: var(--mz-ancho); box-sizing: border-box; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+  background: var(--mz-bg); border-top: 1px solid var(--mz-header-rule);
+}
+.mz-navegacion__destino {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.35rem 0;
+  font-size: calc(13px * var(--mz-escala)); font-weight: 500; color: var(--mz-text-muted); background: transparent; border: 0;
+}
+.mz-navegacion__destino[aria-current='page'] { color: var(--mz-on-accent); font-weight: 700; background: var(--mz-accent); border: var(--mz-border-selected) solid var(--mz-accent-edge); }
+
+/* ---------- Pantallas ---------- */
+.mz-pantalla { display: flex; flex-direction: column; }
+.mz-ayuda { color: var(--mz-text-muted); }
+.mz-vacio { color: var(--mz-text-muted); padding: 1rem 0; }
+
+/* Sesión: cuerpo que crece y pie fijo con el botón o las herramientas. */
+.mz-sesion { min-height: calc(100dvh - 7rem); }
+.mz-sesion__cuerpo { flex: 1; }
+.mz-sesion__pie { margin-top: 1rem; padding-top: 0.75rem; }
+.mz-herramientas { display: flex; justify-content: space-around; border-top: 1px solid var(--mz-header-rule); }
+.mz-sesion .mz-boton--secundario { margin: 0.25rem 0 0.5rem; }
+
+/* Consigna: palabra nueva con su carácter; repaso solo con pinyin y significado (HU-04). */
+.mz-consigna { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.75rem; }
+.mz-consigna__hanzi {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 72px; height: 72px;
+  font-size: 46px; color: var(--mz-on-accent); background: var(--mz-accent); border-radius: var(--mz-radius);
+}
+.mz-consigna--repaso { flex-direction: column; gap: 0; margin: 1.5rem 0 0.5rem; text-align: center; }
+.mz-pinyin { margin: 0; color: var(--mz-text); }
+.mz-significado { margin: 0; color: var(--mz-text-muted); }
+.mz-tarjeta--acento .mz-pinyin { color: var(--mz-on-accent); }
+.mz-tarjeta--acento .mz-significado { color: var(--mz-on-accent-muted); }
+.mz-rotulo-etapa { margin: 0.25rem 0 0; text-align: center; color: var(--mz-text-muted); }
+
+/* ---------- Lienzo ---------- */
+.mz-lienzo {
+  position: relative; width: 100%; max-width: 350px; aspect-ratio: 1; margin: 0 auto; box-sizing: border-box;
+  background: var(--mz-canvas); border: var(--mz-border-strong) solid var(--mz-frame-border); border-radius: var(--mz-radius-lg);
+  overflow: hidden; touch-action: none; user-select: none;
+}
+.mz-lienzo__escritura { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.mz-cuadricula { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mz-cuadricula line { stroke: var(--mz-guide); stroke-width: 1.2; stroke-dasharray: 6 6; opacity: var(--mz-guide-opacity); }
+.mz-lienzo--modelo { width: 120px; height: 120px; max-width: none; border-width: var(--mz-border); border-radius: var(--mz-radius); flex: none; }
+
+/* Presentación y cabecera de la ficha. */
+.mz-presentacion { display: flex; align-items: center; gap: 1rem; }
+.mz-presentacion__modelos { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mz-presentacion__datos { flex: 1; min-width: 0; }
+.mz-dato { margin-top: 0.35rem; color: var(--mz-on-accent-muted); }
+.mz-dato b { color: var(--mz-on-accent); }
+
+/* Miniaturas del orden de trazos. */
+.mz-orden { display: flex; flex-direction: column; gap: 0.5rem; }
+.mz-orden__fila { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mz-orden__cuadro { width: 56px; height: 56px; background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-cell-border); border-radius: var(--mz-radius-xs); }
+.mz-miniatura { width: 100%; height: 100%; }
+.mz-miniatura__hecho { fill: var(--mz-text-muted); }
+.mz-miniatura__actual { fill: var(--mz-brand); }
+.mz-miniatura__fantasma { fill: var(--mz-ghost); opacity: var(--mz-ghost-opacity); }
+
+/* ---------- Diccionario ---------- */
+.mz-buscador {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0 1rem; margin-bottom: 0.75rem;
+  color: var(--mz-text-muted); background: var(--mz-canvas); border: var(--mz-border-strong) solid var(--mz-control); border-radius: var(--mz-radius-control);
+}
+.mz-buscador:focus-within { outline: var(--mz-foco); outline-offset: 2px; }
+.mz-buscador input { flex: 1; min-height: 46px; border: 0; background: transparent; color: var(--mz-text); font: inherit; outline: none; }
+.mz-buscador input::placeholder { color: var(--mz-text-muted); }
+.mz-filtros { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.mz-chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; min-height: 48px; padding: 0 1.1rem;
+  font-size: calc(14px * var(--mz-escala)); font-weight: 600; text-transform: var(--mz-case-label); letter-spacing: var(--mz-tracking-label);
+  background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-control); border-radius: var(--mz-radius-control);
+}
+.mz-chip[aria-pressed='true'] { background: var(--mz-accent); color: var(--mz-on-accent); border: var(--mz-border-selected) solid var(--mz-accent-edge); }
+.mz-chip .mz-icono { width: 18px; height: 18px; }
+.mz-leccion { margin-bottom: 1rem; }
+.mz-leccion__titulo { margin-bottom: 0.5rem; color: var(--mz-text-muted); }
+.mz-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mz-rejilla__celda--ancha { grid-column: span 2; }
+.mz-casilla {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
+  width: 100%; min-height: 96px; margin: 0; padding: 0.4rem 0.25rem;
+  color: var(--mz-text); background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-cell-border); border-radius: var(--mz-radius);
+}
+.mz-casilla__hanzi { font-size: 34px; line-height: 1.1; font-weight: 400; }
+.mz-casilla__pinyin { font-family: var(--mz-font-serif); font-size: calc(14px * var(--mz-escala)); font-weight: 400; color: var(--mz-text-muted); }
+.mz-casilla .mz-icono { width: 16px; height: 16px; color: var(--mz-success); }
+.mz-casilla--nuevo .mz-icono { color: var(--mz-text-muted); }
+.mz-casilla--aprendido { background: var(--mz-surface); border-color: var(--mz-accent-edge); }
+
+/* ---------- Ficha ---------- */
+.mz-ficha__cuerpo { flex: 1; }
+.mz-filas { margin: 0; padding: 0; list-style: none; }
+.mz-fila {
+  display: flex; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 48px; margin: 0; padding: 0.25rem 0;
+  font-weight: 400; text-align: left; background: transparent; border: 0; border-radius: var(--mz-radius-xs);
+}
+.mz-fila__hanzi { font-size: 26px; }
+.mz-fila__pinyin { font-family: var(--mz-font-serif); color: var(--mz-text-muted); }
+.mz-fila__significado { margin-left: auto; font-family: var(--mz-font-serif); font-weight: 500; text-align: right; }
+.mz-proximo { margin: 0; }
+
+/* ---------- Pantallas anteriores (sprints 4 y 5 las rehacen con Penpot) ---------- */
+.pantalla h1 { font-size: calc(26px * var(--mz-escala)); }
 .palabras { padding-left: 1.2rem; }
 .forma { font-size: 1.3rem; }
-.pinyin { color: #374151; }
-.cabecera-sesion { display: flex; justify-content: space-between; color: #374151; }
-.forma-grande { font-size: 4rem; text-align: center; margin: 0.5rem 0; }
+.pinyin, .info-caracter, .progreso-bienvenida { color: var(--mz-text-muted); }
 .datos dt { font-weight: 600; margin-top: 0.5rem; }
 .datos dd { margin-left: 0; }
-.info-caracter { color: #374151; }
-.aviso-ambar { background: var(--ambar-fondo); color: var(--ambar); border-left: 6px solid #d97706; padding: 0.5rem 0.75rem; border-radius: 0.25rem; }
-.aviso-ambar[hidden] { display: none; }
-.lienzo-wrap { display: flex; justify-content: center; }
-.lienzo { width: 260px; height: 260px; border: 2px dashed var(--borde); border-radius: 0.5rem; background: #fff; touch-action: none; }
 .acciones { display: flex; flex-wrap: wrap; }
-
-/* Barra inferior de cuatro destinos (Figura 1). */
-#app { padding-bottom: 6rem; }
-.barra { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #ffffff; border-top: 2px solid var(--borde); }
-.barra button { flex: 1; margin: 0; border: 0; border-radius: 0; }
-.barra button[aria-current="page"] { background: var(--primario); color: var(--primario-texto); }
-
-/* Temas y tamaño del texto (RF-13). */
-[data-tamano="grande"] { font-size: 22px; }
-[data-tamano="muy-grande"] { font-size: 26px; }
-[data-tema="calma-oscuro"] { --fondo: #111827; --texto: #f9fafb; --borde: #9ca3af; --primario: #3b8f7b; color-scheme: dark; }
-[data-tema="calma-oscuro"] button { background: #1f2937; color: #f9fafb; }
-
-/* Ajustes, respaldo y avances. */
 fieldset { border: 0; padding: 0; margin: 1rem 0; }
 legend { font-weight: 600; margin-bottom: 0.25rem; }
 .opcion { display: block; min-height: 48px; line-height: 48px; }
-.boton-archivo { position: relative; display: inline-block; min-height: 48px; line-height: 48px; padding: 0 1rem; border: 2px solid var(--borde); border-radius: 0.5rem; cursor: pointer; background: #fff; }
+.boton-archivo { position: relative; display: inline-block; min-height: 48px; line-height: 48px; padding: 0 1rem; border: var(--mz-border) solid var(--mz-control); border-radius: var(--mz-radius-control); cursor: pointer; background: var(--mz-canvas); }
 .boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.boton-archivo:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.boton-archivo:focus-within { outline: var(--mz-foco); outline-offset: 2px; }
 .actividad { padding-left: 1.2rem; }
-.barra-actividad { display: inline-block; height: 0.6rem; background: var(--primario); vertical-align: middle; min-width: 2px; }
-.progreso-bienvenida { color: #374151; }
+.barra-actividad { display: inline-block; height: 0.6rem; background: var(--mz-success); vertical-align: middle; min-width: 2px; }
 
-/* Diccionario, búsqueda y ficha (HU-10). */
-.buscador { display: block; margin: 0.5rem 0 1rem; }
-.buscador span { display: block; font-weight: 600; margin-bottom: 0.25rem; }
-.buscador input { width: 100%; min-height: 48px; box-sizing: border-box; font: inherit; padding: 0.5rem 0.75rem; border: 2px solid var(--borde); border-radius: 0.5rem; background: #fff; color: var(--texto); }
-.enlace-palabra { min-height: 48px; text-align: left; background: transparent; border: 0; padding: 0.25rem 0; }
-.trazos-ficha { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
-.trazo-ficha-caracter { width: 160px; height: 160px; border: 2px dashed var(--borde); border-radius: 0.5rem; background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

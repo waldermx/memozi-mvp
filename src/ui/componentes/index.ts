@@ -1,0 +1,145 @@
+/**
+ * Componentes de la biblioteca de Penpot (ADR-0020). Cada función devuelve el elemento con la
+ * clase `mz-*` del componente; el aspecto lo ponen `componentes.css` y las variables del tema.
+ * Ningún componente lleva texto propio: los textos llegan desde src/i18n (RNF-10).
+ */
+import { h } from '../dom';
+import { ICON_PATHS, type IconName } from './iconos-datos';
+
+type Click = () => void;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Ícono de trazo de Penpot. Es decorativo: el nombre accesible lo da el control que lo contiene. */
+export function icono(name: IconName): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.setAttribute('class', 'mz-icono');
+  for (const d of ICON_PATHS[name]) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/** «Botón»: primario (tinta) o secundario (contorno), ancho completo. */
+export function boton(p: { texto: string; variante: 'primario' | 'secundario'; onClick: Click }, ...extra: (Node | string)[]): HTMLButtonElement {
+  return h('button', { type: 'button', class: `mz-boton mz-boton--${p.variante}`, onclick: p.onClick }, p.texto, ...extra);
+}
+
+/** «Botón de ícono»: 48 × 48 px, solo ícono. */
+export function botonIcono(p: { icono: IconName; etiqueta: string; onClick: Click }): HTMLButtonElement {
+  return h('button', { type: 'button', class: 'mz-boton-icono', 'aria-label': p.etiqueta, onclick: p.onClick }, icono(p.icono));
+}
+
+/** «Botón de herramienta»: círculo con ícono y rótulo debajo (bajo el lienzo). */
+export function botonHerramienta(p: { icono: IconName; texto: string; presionado?: boolean; onClick: Click }): HTMLButtonElement {
+  const attrs: Record<string, string | Click> = { type: 'button', class: 'mz-herramienta', onclick: p.onClick };
+  if (p.presionado !== undefined) {
+    attrs['aria-pressed'] = String(p.presionado);
+  }
+  return h('button', attrs, h('span', { class: 'mz-herramienta__circulo' }, icono(p.icono)), h('span', { class: 'mz-herramienta__texto' }, p.texto));
+}
+
+/** «Barra de progreso»: pista y relleno con el avance de la sesión. */
+export function barraProgreso(p: { actual: number; total: number; etiqueta: string }): HTMLElement {
+  const pct = p.total > 0 ? Math.min(100, (100 * p.actual) / p.total) : 0;
+  const relleno = h('span', { class: 'mz-progreso__relleno' });
+  relleno.style.width = `${String(pct)}%`;
+  return h(
+    'div',
+    { class: 'mz-progreso', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(p.total), 'aria-valuenow': String(p.actual), 'aria-label': p.etiqueta },
+    relleno,
+  );
+}
+
+/** «Barra superior» de la sesión: cerrar, progreso, contador y, opcionalmente, un control a la derecha. */
+export function barraSuperior(p: { actual: number; total: number; etiquetaCerrar: string; etiquetaProgreso: string; onCerrar: Click }, derecha?: HTMLElement): HTMLElement {
+  return h(
+    'header',
+    { class: 'mz-barra-superior' },
+    botonIcono({ icono: 'x', etiqueta: p.etiquetaCerrar, onClick: p.onCerrar }),
+    barraProgreso({ actual: p.actual, total: p.total, etiqueta: p.etiquetaProgreso }),
+    h('span', { class: 'mz-barra-superior__cuenta', 'aria-hidden': 'true' }, `${String(p.actual)} / ${String(p.total)}`),
+    derecha ?? null,
+  );
+}
+
+/** «Barra de título» de una pantalla secundaria: volver, título y una acción opcional. */
+export function barraTitulo(p: { titulo: string; etiquetaVolver: string; onVolver: Click }, derecha?: HTMLElement): HTMLElement {
+  return h(
+    'header',
+    { class: 'mz-barra-superior mz-barra-superior--titulo' },
+    botonIcono({ icono: 'back', etiqueta: p.etiquetaVolver, onClick: p.onVolver }),
+    h('h1', { class: 'mz-t-titulo-de-barra' }, p.titulo),
+    derecha ?? null,
+  );
+}
+
+/** «Indicador de pasos»: segmentos para presentación, guía, contorno y lienzo (ADR-0021). */
+export function indicadorPasos(p: { total: number; actual: number; etiqueta: string }): HTMLElement {
+  const segmentos = Array.from({ length: p.total }, (_, i) =>
+    h('span', { class: i < p.actual ? 'mz-pasos__segmento mz-pasos__segmento--hecho' : 'mz-pasos__segmento' }),
+  );
+  return h('div', { class: 'mz-pasos', role: 'img', 'aria-label': p.etiqueta }, ...segmentos);
+}
+
+/** «Aviso y banner»: ámbar con ícono y texto, nunca rojo (guía de estilo; HU-02). */
+export function aviso(texto: string): HTMLElement {
+  return h('p', { class: 'mz-aviso', role: 'status' }, icono('alert'), h('span', {}, texto));
+}
+
+export type EstadoPalabra = 'nuevo' | 'aprendiendo' | 'aprendido';
+
+/** «Casilla del diccionario»: carácter, pinyin y estado; el estado también se dice con texto. */
+export function casilla(p: { hanzi: string; pinyin: string; estado: EstadoPalabra; etiquetaEstado: string; onClick: Click }): HTMLButtonElement {
+  return h(
+    'button',
+    { type: 'button', class: `mz-casilla mz-casilla--${p.estado}`, 'aria-label': `${p.hanzi} ${p.pinyin}, ${p.etiquetaEstado}`, onclick: p.onClick },
+    h('span', { class: 'mz-casilla__hanzi', lang: 'zh-Hans' }, p.hanzi),
+    h('span', { class: 'mz-casilla__pinyin' }, p.pinyin),
+    icono(p.estado),
+  );
+}
+
+/** Filtro del diccionario («Grupo de opciones» en forma de píldora). */
+export function chip(p: { texto: string; elegido: boolean; onClick: Click }): HTMLButtonElement {
+  return h('button', { type: 'button', class: 'mz-chip', 'aria-pressed': String(p.elegido), onclick: p.onClick }, p.elegido ? icono('check') : null, p.texto);
+}
+
+/** «Tarjeta»: superficie con rótulo opcional; la variante de acento es la cabecera de la ficha. */
+export function tarjeta(p: { rotulo?: string; acento?: boolean }, ...hijos: (Node | string | null)[]): HTMLElement {
+  return h(
+    'section',
+    { class: p.acento === true ? 'mz-tarjeta mz-tarjeta--acento' : 'mz-tarjeta' },
+    p.rotulo !== undefined ? h('h2', { class: 'mz-tarjeta__rotulo mz-t-rotulo' }, p.rotulo) : null,
+    ...hijos,
+  );
+}
+
+/** «Navegación»: barra inferior de cuatro destinos (Figura 1). */
+export function navegacion(p: { etiqueta: string; activa: string; destinos: readonly { id: string; texto: string; icono: IconName; onClick: Click }[] }): HTMLElement {
+  return h(
+    'nav',
+    { class: 'mz-navegacion', 'aria-label': p.etiqueta },
+    ...p.destinos.map((d) => {
+      const attrs: Record<string, string | Click> = { type: 'button', class: 'mz-navegacion__destino', onclick: d.onClick };
+      if (d.id === p.activa) {
+        attrs['aria-current'] = 'page';
+      }
+      return h('button', attrs, h('span', { class: 'mz-navegacion__icono' }, icono(d.icono)), h('span', {}, d.texto));
+    }),
+  );
+}
+
+/** «Sello»: carácter en tinta de sello (logo y marcas). */
+export function sello(texto: string): HTMLElement {
+  return h('span', { class: 'mz-sello', lang: 'zh-Hans' }, texto);
+}
+
+/** «Estampa»: sello circular inclinado, p. ej. 新字 en la ficha de una palabra nueva. */
+export function estampa(texto: string, etiqueta: string): HTMLElement {
+  return h('span', { class: 'mz-estampa', role: 'img', 'aria-label': etiqueta }, h('span', { lang: 'zh-Hans', 'aria-hidden': 'true' }, texto));
+}

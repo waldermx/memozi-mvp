@@ -1,6 +1,6 @@
 # ADR-0012. Interfaz en TypeScript con DOM nativo, sin framework
 
-- **Estado:** Aceptada (provisional hasta conectar el diseño de Penpot)
+- **Estado:** Sustituida por el [ADR-0020](0020-componentes-de-penpot-en-dom-nativo.md) (sprint 3)
 - **Fecha:** 2026-11-27
 
 ## Contexto

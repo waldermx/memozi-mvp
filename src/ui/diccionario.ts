@@ -1,0 +1,168 @@
+import type { CharacterStrokes, ContentWord } from '../application/ports';
+import type { NextReview, WordStatus } from '../domain/word-status';
+import { es } from '../i18n/es';
+import { format } from '../i18n/format';
+import { barraTitulo, boton, casilla, chip, estampa, icono, tarjeta } from './componentes';
+import { h } from './dom';
+import { ordenDeTrazos } from './sesion';
+
+/**
+ * Diccionario y ficha según Penpot («Diccionario» y «Ficha del carácter»).
+ * HU-01: la pantalla de lecciones es el diccionario agrupado por nivel y lección, con filtros.
+ */
+
+export const ESTADOS: readonly WordStatus[] = ['nuevo', 'aprendiendo', 'aprendido'];
+export const NIVELES: readonly number[] = [1, 2, 3];
+
+export const ETIQUETA_ESTADO: Readonly<Record<WordStatus, string>> = {
+  nuevo: es.estados.nuevo,
+  aprendiendo: es.estados.aprendiendo,
+  aprendido: es.estados.aprendido,
+};
+
+export interface Filtros {
+  readonly niveles: readonly number[];
+  readonly estados: readonly WordStatus[];
+}
+
+export interface LeccionVista {
+  readonly titulo: string;
+  readonly palabras: readonly { readonly palabra: ContentWord; readonly estado: WordStatus }[];
+}
+
+function rejilla(palabras: LeccionVista['palabras'], onAbrir: (id: string) => void): HTMLElement {
+  return h(
+    'ul',
+    { class: 'mz-rejilla' },
+    ...palabras.map(({ palabra, estado }) =>
+      h(
+        'li',
+        { class: palabra.characters.length > 1 ? 'mz-rejilla__celda mz-rejilla__celda--ancha' : 'mz-rejilla__celda' },
+        casilla({ hanzi: palabra.simplified, pinyin: palabra.pinyin, estado, etiquetaEstado: ETIQUETA_ESTADO[estado], onClick: () => { onAbrir(palabra.id); } }),
+      ),
+    ),
+  );
+}
+
+/** Lista de lecciones (o de resultados) que el controlador vuelve a pintar al filtrar o buscar. */
+export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; busqueda: string; onAbrir: (id: string) => void }): HTMLElement[] {
+  const conPalabras = p.lecciones.filter((l) => l.palabras.length > 0);
+  if (conPalabras.length === 0) {
+    return [h('p', { class: 'mz-t-cuerpo mz-vacio', role: 'status' }, p.busqueda.trim() === '' ? es.diccionario.sinPalabras : es.diccionario.sinResultados)];
+  }
+  return conPalabras.map((l) =>
+    h('section', { class: 'mz-leccion' }, h('h2', { class: 'mz-t-rotulo mz-leccion__titulo' }, l.titulo), rejilla(l.palabras, p.onAbrir)),
+  );
+}
+
+export function diccionarioView(p: {
+  filtros: Filtros;
+  busqueda: string;
+  onFiltroNivel: (nivel: number) => void;
+  onFiltroEstado: (estado: WordStatus) => void;
+  onBuscar: (texto: string) => void;
+}): { view: HTMLElement; resultados: HTMLElement } {
+  const resultados = h('div', { class: 'mz-diccionario__resultados' });
+  const input = h('input', {
+    type: 'search',
+    name: 'buscar',
+    autocomplete: 'off',
+    placeholder: es.diccionario.buscarEjemplo,
+    'aria-label': es.diccionario.buscar,
+    oninput: (ev: Event) => { p.onBuscar((ev.target as HTMLInputElement).value); },
+  });
+  input.value = p.busqueda;
+  const view = h(
+    'section',
+    { class: 'mz-pantalla mz-diccionario', 'aria-labelledby': 'titulo-diccionario' },
+    h('h1', { id: 'titulo-diccionario', class: 'mz-t-titulo-de-panel' }, es.diccionario.titulo),
+    h('label', { class: 'mz-buscador' }, icono('search'), input),
+    h(
+      'div',
+      { class: 'mz-filtros', role: 'group', 'aria-label': es.diccionario.filtros },
+      ...NIVELES.map((n) => chip({ texto: format(es.diccionario.nivel, { n }), elegido: p.filtros.niveles.includes(n), onClick: () => { p.onFiltroNivel(n); } })),
+      ...ESTADOS.map((e) => chip({ texto: ETIQUETA_ESTADO[e], elegido: p.filtros.estados.includes(e), onClick: () => { p.onFiltroEstado(e); } })),
+    ),
+    resultados,
+  );
+  return { view, resultados };
+}
+
+function proximoTexto(proximo: NextReview): string {
+  if (proximo.kind === 'sin-estudiar') {
+    return es.ficha.sinEstudiar;
+  }
+  if (proximo.dias === 0) {
+    return es.ficha.hoy;
+  }
+  return proximo.dias === 1 ? es.ficha.manana : format(es.ficha.enDias, { n: proximo.dias });
+}
+
+/** Penpot «Ficha del carácter», para una palabra de uno o varios caracteres (HU-10). */
+export function fichaView(p: {
+  palabra: ContentWord;
+  piezas: readonly { character: string; data: CharacterStrokes }[];
+  estado: WordStatus;
+  proximo: NextReview;
+  relacionadas: readonly ContentWord[];
+  onVolver: () => void;
+  onVerTrazos: () => void;
+  onPracticar: () => void;
+  onAbrir: (id: string) => void;
+}): { view: HTMLElement; modelos: HTMLElement[] } {
+  const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
+  const trazos = p.piezas.map((x) => x.data.strokes.length).join(' + ');
+  const view = h(
+    'section',
+    { class: 'mz-pantalla mz-ficha', 'aria-labelledby': 'titulo-ficha' },
+    barraTitulo({ titulo: es.ficha.titulo, etiquetaVolver: es.ficha.volver, onVolver: p.onVolver }),
+    h(
+      'div',
+      { class: 'mz-ficha__cuerpo' },
+      tarjeta(
+        { acento: true },
+        h(
+          'div',
+          { class: 'mz-presentacion' },
+          h('div', { class: 'mz-presentacion__modelos', role: 'img', 'aria-label': p.palabra.simplified, lang: 'zh-Hans' }, ...modelos),
+          h(
+            'div',
+            { class: 'mz-presentacion__datos' },
+            h('h2', { id: 'titulo-ficha', class: 'mz-t-pinyin-de-ficha mz-pinyin' }, p.palabra.pinyin),
+            h('p', { class: 'mz-t-etiqueta mz-dato' }, h('span', { class: 'mz-dato__clave' }, es.ficha.trazos), ' ', h('b', {}, trazos)),
+          ),
+          p.estado === 'nuevo' ? estampa(es.ficha.estampa, es.ficha.nueva) : null,
+        ),
+      ),
+      tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas)),
+      boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
+      tarjeta({ rotulo: es.ficha.definicion }, h('p', { class: 'mz-t-definicion' }, p.palabra.definition)),
+      p.relacionadas.length > 0
+        ? tarjeta(
+            { rotulo: es.ficha.palabras },
+            h(
+              'ul',
+              { class: 'mz-filas' },
+              ...p.relacionadas.map((w) =>
+                h(
+                  'li',
+                  {},
+                  h(
+                    'button',
+                    { type: 'button', class: 'mz-fila', onclick: () => { p.onAbrir(w.id); } },
+                    h('span', { class: 'mz-fila__hanzi', lang: 'zh-Hans' }, w.simplified),
+                    h('span', { class: 'mz-fila__pinyin' }, w.pinyin),
+                    h('span', { class: 'mz-fila__significado' }, w.definition),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : null,
+      tarjeta({ rotulo: es.ficha.proximoRepaso }, h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo))),
+      h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.ficha.noRegistra),
+    ),
+    h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.ficha.practicar, variante: 'primario', onClick: p.onPracticar }, ' ', h('span', { lang: 'zh-Hans' }, p.palabra.simplified))),
+  );
+  return { view, modelos };
+}

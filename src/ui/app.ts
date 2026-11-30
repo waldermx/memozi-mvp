@@ -8,14 +8,19 @@ import { overviewOf } from '../domain/progress-overview';
 import { completeItem, currentItem, startSession, summarizeSession, type StudySession } from '../domain/session';
 import type { QueueItem } from '../domain/queue';
 import { changeSetting, DEFAULT_SETTINGS, type Pace, type Settings } from '../domain/settings';
-import { mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
+import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery } from '../domain/search';
+import { filterDictionary, nextReviewOf, wordStatusOf, wordsContaining, type WordStatus } from '../domain/word-status';
+import type { CardState } from '../domain/card';
 import { localDayKey } from '../domain/calendar';
 import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/word-outcome';
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
-import { h } from './dom';
-import { avancesView, ajustesView, bienvenidaView, cuentaView, dictionaryView, fichaView, homeView, navBar, respaldoView, sessionView, summaryView, type Tab } from './views';
+import { navegacion } from './componentes';
+import { contenidoDiccionario, diccionarioView, fichaView, type Filtros } from './diccionario';
+import { montarMensajes } from './mensajes';
+import { etiquetaEtapa, presentacionView, trazoView, type Progreso } from './sesion';
+import { avancesView, ajustesView, bienvenidaView, cuentaView, homeView, respaldoView, summaryView, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -30,6 +35,8 @@ export interface AppDeps extends StudyDeps {
 
 const DAY_MS = 86_400_000;
 const BACKUP_REMINDER_DAYS = 14;
+/** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
+const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
@@ -38,12 +45,6 @@ function formatDate(ms: number | null): string | null {
   return ms === null ? null : dateFormat.format(new Date(ms));
 }
 
-
-const ETAPAS: Readonly<Record<Stage, string>> = {
-  guia: es.sesion.etapaGuia,
-  contorno: es.sesion.etapaContorno,
-  lienzo: es.sesion.etapaLienzo,
-};
 
 const ERRORES_RESPALDO = {
   'formato-invalido': es.respaldo.errorFormato,
@@ -58,19 +59,28 @@ interface WordResult {
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
   const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
+  // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
+  const mensajes = montarMensajes();
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
   /** Pinta una pantalla con la barra inferior (Figura 1). */
   function screen(content: HTMLElement, tab: Tab | null): void {
+    mensajes.mostrar(null);
+    mensajes.apartarDe(null);
+    document.documentElement.dataset['vista'] = 'app';
     const nodes: HTMLElement[] = [content];
     if (tab !== null) {
       nodes.push(
-        navBar(tab, {
-          inicio: () => { void showInicio(); },
-          diccionario: () => { showDiccionario(); },
-          avances: () => { void showAvances(); },
-          cuenta: () => { showCuenta(); },
+        navegacion({
+          etiqueta: es.nav.principal,
+          activa: tab,
+          destinos: [
+            { id: 'inicio', texto: es.nav.inicio, icono: 'home', onClick: () => { void showInicio(); } },
+            { id: 'diccionario', texto: es.nav.diccionario, icono: 'dict', onClick: () => { void showDiccionario(); } },
+            { id: 'avances', texto: es.nav.avances, icono: 'chart', onClick: () => { void showAvances(); } },
+            { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: () => { showCuenta(); } },
+          ],
         }),
       );
     }
@@ -79,7 +89,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function applyStoredSettings(): Promise<Settings> {
     const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-    document.documentElement.dataset['tema'] = settings.theme;
+    // ADR-0020: los cuatro temas de Penpot se eligen con data-theme en <html>.
+    document.documentElement.dataset['theme'] = settings.theme;
     document.documentElement.dataset['tamano'] = settings.textSize;
     return settings;
   }
@@ -102,82 +113,87 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         proximoRepaso: formatDate(nextDueMs),
         puedeEmpezar: session.queue.length > 0,
         onEmpezar: () => { void runSession(session); },
-        onLecciones: () => { showDiccionario(); },
+        onLecciones: () => { void showDiccionario(); },
       }),
       'inicio',
     );
   }
 
-  function showDiccionario(): void {
-    // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
-    const lessons = groupByLesson([...wordsById.values()]).map((group) => ({
-      level: group.level,
-      number: group.lesson,
-      words: group.words.map((w) => ({ id: w.id, simplified: w.simplified, pinyin: w.pinyin, definition: w.definition })),
-    }));
-    screen(
-      dictionaryView({
-        lessons,
-        resultadosDe: (query) => resultadosDe(query),
-        onAbrir: (id) => { showFicha(id); },
-      }),
-      'diccionario',
-    );
+  // Penpot, Diccionario: HSK 1 elegido al entrar; los filtros se conservan al volver de la ficha.
+  let filtros: Filtros = { niveles: [1], estados: [] };
+  let busqueda = '';
+
+  async function cardsById(): Promise<Map<string, CardState>> {
+    return new Map((await deps.progress.listCards()).map((c) => [c.wordId, c]));
   }
 
-  /** Resultados de búsqueda: coincidencias o un mensaje sin resultados (HU-10). */
-  function resultadosDe(query: string): HTMLElement[] {
-    if (query.trim() === '') {
-      return [];
-    }
-    const hits = [...wordsById.values()].filter((w) => matchesQuery(w, query));
-    if (hits.length === 0) {
-      return [h('p', { role: 'status' }, es.diccionario.sinResultados)];
-    }
-    return [
-      h(
-        'ul',
-        { class: 'palabras' },
-        ...hits.map((w) =>
-          h('li', {}, h('button', { type: 'button', class: 'enlace-palabra', onclick: () => { showFicha(w.id); } }, h('span', { class: 'forma' }, w.simplified), ' ', h('span', { class: 'pinyin' }, w.pinyin), ' — ', w.definition)),
-        ),
-      ),
-    ];
+  /** HU-01: lecciones por nivel con el estado de cada palabra; HU-10: búsqueda. */
+  async function showDiccionario(): Promise<void> {
+    const cards = await cardsById();
+    const statusOf = (id: string): WordStatus => wordStatusOf(cards.get(id));
+    const pintar = (): void => {
+      const candidatas = busqueda.trim() === '' ? [...wordsById.values()] : [...wordsById.values()].filter((w) => matchesQuery(w, busqueda));
+      const visibles = filterDictionary(candidatas, { levels: filtros.niveles, statuses: filtros.estados }, statusOf);
+      // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2).
+      const lecciones = groupByLesson(visibles).map((g) => ({
+        titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
+        palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
+      }));
+      resultados.replaceChildren(...contenidoDiccionario({ lecciones, busqueda, onAbrir: (id) => { void showFicha(id); } }));
+    };
+    const alternar = <T,>(lista: readonly T[], v: T): T[] => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+    const repintarTodo = (): void => {
+      void showDiccionario();
+    };
+    const { view, resultados } = diccionarioView({
+      filtros,
+      busqueda,
+      onFiltroNivel: (n) => { filtros = { ...filtros, niveles: alternar(filtros.niveles, n) }; repintarTodo(); },
+      onFiltroEstado: (e) => { filtros = { ...filtros, estados: alternar(filtros.estados, e) }; repintarTodo(); },
+      onBuscar: (texto) => { busqueda = texto; pintar(); },
+    });
+    pintar();
+    screen(view, 'diccionario');
   }
 
-  /** Ficha de una palabra con la animación del orden de sus trazos. Practicar no registra repasos. */
-  function showFicha(id: string): void {
+  function piezasDe(word: ContentWord): { character: string; data: CharacterStrokes }[] {
+    return word.characters.map((character) => {
+      const data = deps.characterData(character);
+      if (data === undefined) {
+        throw new Error(format(es.errores.sinTrazos, { caracter: character }));
+      }
+      return { character, data };
+    });
+  }
+
+  /** Ficha de una palabra (HU-10). Practicar no registra repasos (ADR-0015). */
+  async function showFicha(id: string): Promise<void> {
     const word = wordsById.get(id);
     if (word === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id }));
     }
-    const canvases = word.characters.map(() => h('div', { class: 'trazo-ficha-caracter' }));
-    const piezas = word.characters.map((character, i) => {
-      const data = deps.characterData(character);
-      const canvas = canvases[i];
-      if (data === undefined || canvas === undefined) {
-        throw new Error(format(es.errores.sinTrazos, { caracter: character }));
-      }
-      return { canvas, data, character };
+    const cards = await cardsById();
+    const card = cards.get(id);
+    const piezas = piezasDe(word);
+    const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById.values()], word.simplified, word.id).slice(0, 6) : [];
+    const { view, modelos } = fichaView({
+      palabra: word,
+      piezas,
+      estado: wordStatusOf(card),
+      proximo: nextReviewOf(card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at)),
+      relacionadas,
+      onVolver: () => { void showDiccionario(); },
+      onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+      onPracticar: () => { void practicar(word); },
+      onAbrir: (otra) => { void showFicha(otra); },
     });
-    screen(
-      fichaView({
-        simplificado: word.simplified,
-        pinyin: word.pinyin,
-        significado: word.definition,
-        canvases,
-        onVerOrden: () => { for (const animar of animaciones) { animar(); } },
-        onPracticar: () => { void practicar(word); },
-        onVolver: () => { showDiccionario(); },
-      }),
-      'diccionario',
-    );
-    const animaciones = piezas.map((p) => mountAnimated(p.canvas, p.character, p.data));
+    screen(view, 'diccionario');
+    const animaciones = piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data));
   }
 
   async function practicar(word: ContentWord): Promise<void> {
-    await runWord(word, { wordId: word.id, kind: 'review' }, ['lienzo'], '');
-    showFicha(word.id);
+    await runWord(word, { wordId: word.id, kind: 'review' }, ['lienzo'], { actual: 1, total: 1 });
+    await showFicha(word.id);
   }
 
   async function showAvances(): Promise<void> {
@@ -203,12 +219,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   async function showAjustes(): Promise<void> {
     const settings = await applyStoredSettings();
-    const estado = (texto: string): void => {
-      const el = root.querySelector('.estado');
-      if (el !== null) {
-        el.textContent = texto;
-      }
-    };
     const onCambio = (campo: 'ritmo' | 'tema' | 'mano' | 'tamano', valor: string): void => {
       void (async () => {
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
@@ -221,7 +231,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : changeSetting(actual, 'textSize', valor as Settings['textSize'], now);
         await deps.progress.saveSettings(next);
         await applyStoredSettings();
-        estado(es.ajustes.guardado);
+        mensajes.mostrar(es.ajustes.guardado, { duracionMs: MENSAJE_MS });
       })();
     };
     screen(
@@ -230,19 +240,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  async function showRespaldo(mensaje: string | null = null): Promise<void> {
+  async function showRespaldo(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
     const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
     const reviews = await deps.progress.listReviews();
     const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
     screen(
       respaldoView({
         avisoAntiguo: antiguo,
-        mensaje,
         onExportar: () => { void exportarArchivo(); },
         onImportar: (archivo) => { void importarArchivo(archivo); },
       }),
       'cuenta',
     );
+    if (mensaje !== null) {
+      // ADR-0022: la confirmación se va a los 6 s; el error se queda hasta la siguiente acción.
+      mensajes.mostrar(mensaje.texto, mensaje.error ? { aviso: true } : { duracionMs: MENSAJE_MS });
+    }
   }
 
   async function exportarArchivo(): Promise<void> {
@@ -260,13 +273,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   async function importarArchivo(archivo: File): Promise<void> {
     const resultado = await importBackup(deps, await archivo.text());
     if (resultado.ok) {
-      await showRespaldo(format(es.respaldo.importado, { n: resultado.added }));
+      await showRespaldo({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
     } else {
-      await showRespaldo(ERRORES_RESPALDO[resultado.error]);
+      await showRespaldo({ texto: ERRORES_RESPALDO[resultado.error], error: true });
     }
   }
 
   function showBienvenida(paso: 1 | 2 | 3): void {
+    document.documentElement.dataset['vista'] = 'app';
     root.replaceChildren(
       bienvenidaView({
         paso,
@@ -306,7 +320,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
       const stages = stagesFrom(stageNow.get(word.id) ?? startingStage(item));
-      const progreso = format(es.sesion.progreso, { actual: session.log.length, total: session.log.length + session.queue.length });
+      const progreso = { actual: session.log.length + 1, total: session.log.length + session.queue.length };
 
       const result = await runWord(word, item, stages, progreso);
       if (result === 'salir') {
@@ -341,21 +355,33 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa de lienzo, o «salir». */
-  async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: string): Promise<WordResult | 'salir'> {
+  /** Muestra la palabra en sus etapas. Devuelve el resultado de la etapa evaluada, o «salir». */
+  async function runWord(word: ContentWord, item: QueueItem, stages: readonly Stage[], progreso: Progreso): Promise<WordResult | 'salir'> {
     const started = performance.now();
+    mensajes.mostrar(null);
     // Tabla 6: solo cuenta la etapa evaluada (la última); Tabla 8: la palabra se califica al
     // terminar su último carácter.
     const evaluated: CharacterResult[] = [];
     const finalStage = stages[stages.length - 1];
+    const piezas = piezasDe(word);
+    // ADR-0021: la presentación abre la primera práctica de una palabra nueva.
+    const conPresentacion = item.kind === 'new' && stages[0] === 'guia';
+    const totalPasos = (conPresentacion ? 1 : 0) + stages.length;
 
-    for (const stage of stages) {
-      for (const [index, character] of word.characters.entries()) {
-        const data = deps.characterData(character);
-        if (data === undefined) {
-          throw new Error(format(es.errores.sinTrazos, { caracter: character }));
-        }
-        const step = await quizStep({ word, item, stage, character, data, index, progreso });
+    if (conPresentacion) {
+      const seguir = await presentacion(word, piezas, progreso, totalPasos);
+      if (seguir === 'salir') {
+        return 'salir';
+      }
+    }
+    for (const [s, stage] of stages.entries()) {
+      for (const [index, pieza] of piezas.entries()) {
+        // HU-04: el repaso cuenta los caracteres de la palabra; el aprendizaje, sus etapas.
+        const pasos =
+          item.kind === 'review'
+            ? { total: piezas.length, actual: index + 1, nombre: etiquetaEtapa(stage, 'review') }
+            : { total: totalPasos, actual: (conPresentacion ? 2 : 1) + s, nombre: etiquetaEtapa(stage, 'new') };
+        const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada: stage === finalStage });
         if (step === 'salir') {
           return 'salir';
         }
@@ -367,40 +393,71 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return { result: wordOutcome(item.kind, word.characters, evaluated), durationMs: Math.round(performance.now() - started) };
   }
 
+  function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, totalPasos: number): Promise<'seguir' | 'salir'> {
+    return new Promise((resolve) => {
+      const animaciones: (() => void)[] = [];
+      const { view, modelos } = presentacionView({
+        palabra: word,
+        piezas,
+        progreso,
+        pasos: { total: totalPasos, actual: 1, nombre: es.sesion.presentacion },
+        onSalir: () => { resolve('salir'); },
+        onVerTrazos: () => { for (const animar of animaciones) { animar(); } },
+        onEmpezar: () => { resolve('seguir'); },
+      });
+      root.replaceChildren(view);
+      document.documentElement.dataset['vista'] = 'sesion';
+      piezas.forEach((p, i) => { animaciones.push(mountAnimated(modelos[i] ?? view, p.character, p.data)); });
+    });
+  }
+
   function quizStep(p: {
     word: ContentWord;
     item: QueueItem;
     stage: Stage;
-    character: string;
-    data: CharacterStrokes;
+    pieza: { character: string; data: CharacterStrokes };
     index: number;
-    progreso: string;
+    progreso: Progreso;
+    pasos: { total: number; actual: number; nombre: string };
+    evaluada: boolean;
   }): Promise<QuizResult | 'salir'> {
     return new Promise((resolve) => {
-      const canvas = h('div', { class: 'lienzo' });
-      const animator: { animate: () => void } = { animate: () => undefined };
-      const view = sessionView({
-        progreso: p.progreso,
+      const acciones = { deshacer: (): void => undefined, verTrazos: (): void => undefined };
+      const pantalla = trazoView({
+        palabra: p.word,
         tipo: p.item.kind,
-        etapa: p.item.kind === 'new' ? ETAPAS[p.stage] : es.sesion.repaso,
-        simplificado: p.item.kind === 'new' && p.stage === 'guia' ? p.word.simplified : null,
-        pinyin: p.word.pinyin,
-        significado: p.word.definition,
-        caracterInfo: format(es.sesion.caracter, { n: p.index + 1, total: p.word.characters.length }),
-        canvas,
-        onVerOrden: () => { animator.animate(); },
+        stage: p.stage,
+        indice: p.index,
+        progreso: p.progreso,
+        pasos: p.pasos,
         onSalir: () => { resolve('salir'); },
+        onDeshacer: () => { acciones.deshacer(); },
+        onVerTrazos: () => { acciones.verTrazos(); },
       });
-      root.replaceChildren(view);
-      const aviso = view.querySelector<HTMLElement>('.aviso-ambar');
-      const handle = startQuiz(canvas, p.character, p.data, p.stage, {
-        onMistake: () => {
-          if (aviso !== null) {
-            aviso.hidden = false;
+      root.replaceChildren(pantalla.view);
+      document.documentElement.dataset['vista'] = 'sesion';
+      mensajes.mostrar(null);
+      // ADR-0022: el mensaje se aparta de las herramientas del lienzo.
+      mensajes.apartarDe(pantalla.herramientas);
+      let error = false;
+      const handle = startQuiz(pantalla.lienzo, p.pieza.character, p.pieza.data, {
+        stage: p.stage,
+        evaluated: p.evaluada,
+        // Penpot: cuadrícula 田 al aprender y de nueve casillas al escribir de memoria.
+        grid: p.item.kind === 'review' ? 'nueve' : 'tian',
+        onChange: (attempt, event) => {
+          // HU-02: el mensaje aparece con el trazo equivocado y se va con el siguiente acierto.
+          if (event === 'mistake') {
+            error = true;
+          } else if (event === 'correct' || event === 'undo') {
+            error = false;
           }
+          mensajes.mostrar(error ? es.sesion.trazoEquivocado : null, { aviso: true });
+          pantalla.rotulo({ pista: hintVisible(attempt) });
         },
       });
-      animator.animate = () => { handle.animateOrder(); };
+      acciones.deshacer = () => { handle.undo(); };
+      acciones.verTrazos = () => { handle.animateOrder(); };
       void handle.done.then((r) => { resolve(r); });
     });
   }

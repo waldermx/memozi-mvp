@@ -1,5 +1,6 @@
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
+import { aviso } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -39,59 +40,7 @@ export function summaryView(p: { reviewed: number; newWords: number; firstTryCor
   );
 }
 
-export interface SessionViewParams {
-  readonly progreso: string;
-  readonly tipo: 'new' | 'review';
-  readonly etapa: string | null;
-  readonly simplificado: string | null;
-  readonly pinyin: string;
-  readonly significado: string;
-  readonly caracterInfo: string;
-  readonly canvas: HTMLElement;
-  readonly onVerOrden: () => void;
-  readonly onSalir: () => void;
-}
-
-export function sessionView(p: SessionViewParams): HTMLElement {
-  return h(
-    'section',
-    { class: 'pantalla sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
-    h(
-      'header',
-      { class: 'cabecera-sesion' },
-      h('span', {}, p.progreso),
-      h('span', {}, p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso),
-    ),
-    p.etapa !== null ? h('p', { class: 'etapa' }, p.etapa) : null,
-    p.simplificado !== null ? h('p', { class: 'forma-grande', lang: 'zh-Hans' }, p.simplificado) : null,
-    h('dl', { class: 'datos' }, h('dt', {}, es.sesion.pinyin), h('dd', { class: 'pinyin' }, p.pinyin), h('dt', {}, es.sesion.significado), h('dd', {}, p.significado)),
-    h('p', { class: 'info-caracter' }, p.caracterInfo),
-    h('p', { class: 'aviso-ambar', role: 'status', hidden: true }, `⚠ ${es.sesion.trazoEquivocado}`),
-    h('div', { class: 'lienzo-wrap' }, p.canvas),
-    h(
-      'div',
-      { class: 'acciones' },
-      h('button', { type: 'button', onclick: p.onVerOrden }, es.sesion.verOrden),
-      h('button', { type: 'button', onclick: p.onSalir }, es.sesion.salir),
-    ),
-  );
-}
-
 export type Tab = 'inicio' | 'diccionario' | 'avances' | 'cuenta';
-
-/** Barra inferior de cuatro destinos (Figura 1). Se oculta durante la sesión. */
-export function navBar(activa: Tab, on: Readonly<Record<Tab, () => void>>): HTMLElement {
-  const item = (tab: Tab, texto: string): HTMLElement =>
-    h('button', { type: 'button', 'aria-current': activa === tab ? 'page' : 'false', onclick: () => { on[tab](); } }, texto);
-  return h(
-    'nav',
-    { class: 'barra', 'aria-label': es.nav.principal },
-    item('inicio', es.nav.inicio),
-    item('diccionario', es.nav.diccionario),
-    item('avances', es.nav.avances),
-    item('cuenta', es.nav.cuenta),
-  );
-}
 
 export interface OverviewView {
   readonly total: number;
@@ -170,13 +119,11 @@ export function ajustesView(p: {
     opciones('tema', p.tema, [['calma', es.ajustes.calma], ['calma-oscuro', es.ajustes.calmaOscuro]]),
     opciones('mano', p.mano, [['derecha', es.ajustes.derecha], ['izquierda', es.ajustes.izquierda]]),
     opciones('tamano', p.tamano, [['normal', es.ajustes.normal], ['grande', es.ajustes.grande], ['muy-grande', es.ajustes.muyGrande]]),
-    h('p', { class: 'estado', role: 'status' }),
   );
 }
 
 export function respaldoView(p: {
   avisoAntiguo: boolean;
-  mensaje: string | null;
   onExportar: () => void;
   onImportar: (archivo: File) => void;
 }): HTMLElement {
@@ -185,10 +132,10 @@ export function respaldoView(p: {
     { class: 'pantalla', 'aria-labelledby': 'titulo-respaldo' },
     h('h1', { id: 'titulo-respaldo' }, es.respaldo.titulo),
     h('p', {}, es.respaldo.descripcion),
-    p.avisoAntiguo ? h('p', { class: 'aviso-ambar', role: 'status' }, `⚠ ${es.respaldo.aviso}`) : null,
+    // Penpot «Aviso y banner»: el recordatorio de respaldo es permanente, no un mensaje (ADR-0022).
+    p.avisoAntiguo ? aviso(es.respaldo.aviso) : null,
     h('button', { type: 'button', class: 'primario', onclick: p.onExportar }, es.respaldo.exportar),
     h('label', { class: 'boton-archivo' }, es.respaldo.importar, h('input', { type: 'file', accept: 'application/json,.json', onchange: (ev: Event) => { const f = (ev.target as HTMLInputElement).files?.[0]; if (f !== undefined) { p.onImportar(f); } } })),
-    p.mensaje !== null ? h('p', { role: 'status' }, p.mensaje) : null,
   );
 }
 
@@ -210,74 +157,4 @@ export function bienvenidaView(p: { paso: 1 | 2 | 3; onSiguiente: () => void; on
     );
   }
   return h('section', { class: 'pantalla' }, cabecera, h('h1', {}, es.bienvenida.guiadaTitulo), h('p', {}, es.bienvenida.guiadaTexto), h('button', { type: 'button', class: 'primario', onclick: p.onTerminar }, es.bienvenida.terminar));
-}
-
-/** Diccionario: búsqueda y lecciones. Los resultados se pintan con resultadosDe(). */
-export function dictionaryView(p: {
-  lessons: readonly { level: number; number: number; words: readonly { id: string; simplified: string; pinyin: string; definition: string }[] }[];
-  resultadosDe: (query: string) => HTMLElement[];
-  onAbrir: (id: string) => void;
-}): HTMLElement {
-  const resultados = h('div', { class: 'resultados' });
-  const lista = (words: readonly { id: string; simplified: string; pinyin: string; definition: string }[]): HTMLElement =>
-    h(
-      'ul',
-      { class: 'palabras' },
-      ...words.map((w) =>
-        h('li', {}, h('button', { type: 'button', class: 'enlace-palabra', onclick: () => { p.onAbrir(w.id); } }, h('span', { class: 'forma' }, w.simplified), ' ', h('span', { class: 'pinyin' }, w.pinyin), ' — ', w.definition)),
-      ),
-    );
-  const contenidoLecciones = p.lessons.map((lesson) =>
-    h(
-      'details',
-      { open: lesson.level === 1 && lesson.number === 1 },
-      h('summary', {}, format(es.lecciones.leccion, { nivel: lesson.level, n: lesson.number })),
-      lista(lesson.words),
-    ),
-  );
-  const bloqueLecciones = h('div', { class: 'lecciones' }, ...contenidoLecciones);
-  return h(
-    'section',
-    { class: 'pantalla', 'aria-labelledby': 'titulo-diccionario' },
-    h('h1', { id: 'titulo-diccionario' }, es.lecciones.titulo),
-    h(
-      'label',
-      { class: 'buscador' },
-      h('span', {}, es.diccionario.buscar),
-      h('input', {
-        type: 'search',
-        name: 'buscar',
-        autocomplete: 'off',
-        oninput: (ev: Event) => {
-          const query = (ev.target as HTMLInputElement).value;
-          resultados.replaceChildren(...p.resultadosDe(query));
-          resultados.hidden = query.trim() === '';
-          bloqueLecciones.hidden = query.trim() !== '';
-        },
-      }),
-    ),
-    resultados,
-    bloqueLecciones,
-  );
-}
-
-export function fichaView(p: {
-  simplificado: string;
-  pinyin: string;
-  significado: string;
-  canvases: readonly HTMLElement[];
-  onVerOrden: () => void;
-  onPracticar: () => void;
-  onVolver: () => void;
-}): HTMLElement {
-  return h(
-    'section',
-    { class: 'pantalla', 'aria-label': es.diccionario.ficha },
-    h('p', { class: 'forma-grande', lang: 'zh-Hans' }, p.simplificado),
-    h('dl', { class: 'datos' }, h('dt', {}, es.sesion.pinyin), h('dd', { class: 'pinyin' }, p.pinyin), h('dt', {}, es.sesion.significado), h('dd', {}, p.significado)),
-    h('div', { class: 'trazos-ficha' }, ...p.canvases),
-    h('div', { class: 'acciones' }, h('button', { type: 'button', onclick: p.onVerOrden }, es.diccionario.verOrden), h('button', { type: 'button', onclick: p.onPracticar }, es.diccionario.practicar)),
-    h('p', { class: 'info-caracter' }, es.diccionario.noRegistra),
-    h('button', { type: 'button', onclick: p.onVolver }, es.diccionario.volver),
-  );
 }

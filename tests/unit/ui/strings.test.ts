@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { es } from '../../../src/i18n/es';
@@ -12,6 +12,7 @@ const STRING_LITERAL_RE = /(['"`])((?:\\.|(?!\1).)*)\1/gu;
 function uiFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
+    if (statSync(path).isDirectory()) return uiFiles(path);
     return name.endsWith('.ts') ? [path] : [];
   });
 }

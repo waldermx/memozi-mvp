@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dibujarCaracter, medianasDe } from './helpers';
+import { dibujarCaracter, lienzoDe, medianasDe } from './helpers';
 
 // HU-08: primer uso con bienvenida, ritmo y práctica guiada con 一 (sin cuenta).
 test('el primer uso guía al estudiante hasta una práctica con 一', async ({ page }) => {
@@ -8,12 +8,12 @@ test('el primer uso guía al estudiante hasta una práctica con 一', async ({ p
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Estándar' }).click();
   await page.getByRole('button', { name: 'Empezar a estudiar' }).click();
-  await expect(page.getByText('Etapa 1: trazos de guía')).toBeVisible();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
 
-  const lienzo = page.locator('.lienzo');
+  const lienzo = lienzoDe(page);
   const medianas = await medianasDe(page, '一');
-  for (const etapa of ['Etapa 1: trazos de guía', 'Etapa 2: solo contorno', 'Etapa 3: lienzo en blanco']) {
-    await expect(page.getByText(etapa)).toBeVisible();
+  for (const etapa of ['Trazos guía', 'Contorno', 'En blanco']) {
+    await expect(page.getByText(etapa, { exact: true })).toBeVisible();
     await dibujarCaracter(page, lienzo, medianas);
   }
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible({ timeout: 20_000 });
@@ -31,12 +31,23 @@ test('navega por la barra, guarda ajustes y rechaza un respaldo dañado', async 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
   await page.getByRole('button', { name: 'Ajustes' }).click();
   await page.getByLabel('Calma oscuro').check();
-  await expect(page.getByText('Cambio guardado. Se aplica a la siguiente sesión.')).toBeVisible();
+  // ADR-0022: la confirmación llega como mensaje fijo, no como texto que empuja los ajustes.
+  const mensaje = page.locator('.mz-mensajes');
+  await expect(mensaje).toHaveText('Cambio guardado. Se aplica a la siguiente sesión.');
+  await expect(page.getByRole('status').filter({ hasText: 'Cambio guardado. Se aplica a la siguiente sesión.' })).toHaveCount(1);
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-tema', 'calma-oscuro');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'calma-oscuro');
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
   await page.getByRole('button', { name: 'Respaldo' }).click();
   await page.locator('input[type=file]').setInputFiles({ name: 'roto.json', mimeType: 'application/json', buffer: Buffer.from('{"formato": ') });
   await expect(page.getByText('El archivo no es un respaldo de MemoZi o está dañado. No se cambió nada.')).toBeVisible();
+  // El mensaje queda pegado a la barra inferior, sin taparla.
+  const cajaMensaje = await mensaje.boundingBox();
+  const cajaBarra = await page.getByRole('navigation', { name: 'Navegación principal' }).boundingBox();
+  expect(cajaMensaje).not.toBeNull();
+  expect(cajaBarra).not.toBeNull();
+  if (cajaMensaje !== null && cajaBarra !== null) {
+    expect(cajaMensaje.y + cajaMensaje.height).toBeLessThanOrEqual(cajaBarra.y + 1);
+  }
 });

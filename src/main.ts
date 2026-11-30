@@ -5,6 +5,8 @@ import { createCharacterLoader, type CharactersFile } from './adapters/content/c
 import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
 import { es } from './i18n/es';
+import './ui/tema/fuentes.css';
+import './ui/tema/tokens.css';
 import './styles.css';
 
 /** Composición de dependencias: el único lugar que conoce todos los adaptadores (ADR-0003). */

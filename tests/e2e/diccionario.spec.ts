@@ -1,38 +1,69 @@
 import { expect, test } from '@playwright/test';
-import { abrirInicio } from './helpers';
+import { abrirDiccionario, abrirInicio, sembrarUnRepaso } from './helpers';
+
+const BUSCAR = 'Buscar por carácter, pinyin o significado';
 
 // HU-10: buscar por carácter, pinyin sin tonos o español, y abrir la ficha con el orden de los trazos.
 test('busca por pinyin sin tonos y abre la ficha de la palabra', async ({ page }) => {
   await abrirInicio(page);
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
+  await abrirDiccionario(page);
 
-  await page.getByRole('searchbox', { name: 'Buscar por carácter, pinyin o español' }).fill('baba');
-  await expect(page.getByRole('button', { name: /爸爸/ })).toBeVisible();
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('baba');
+  await page.getByRole('button', { name: '爸爸 bà ba, Nuevo' }).click();
 
-  await page.getByRole('button', { name: /爸爸/ }).click();
+  // HU-10: pinyin, significado, orden de los trazos, próximo repaso y practicar.
+  await expect(page.getByRole('heading', { name: 'bà ba' })).toBeVisible();
   await expect(page.getByText('papá')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ver orden de los trazos' })).toBeVisible();
+  // 爸爸 tiene dos caracteres iguales: hay una fila de miniaturas por carácter.
+  await expect(page.getByRole('listitem', { name: '爸, trazo 8 de 8' })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Ver trazos' })).toBeVisible();
+  await expect(page.getByText('Todavía no la estudias')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Practicar/ })).toBeVisible();
   await page.getByRole('button', { name: 'Volver al diccionario' }).click();
 
-  await page.getByRole('searchbox', { name: 'Buscar por carácter, pinyin o español' }).fill('zzz');
+  await page.getByRole('searchbox', { name: BUSCAR }).fill('zzz');
   await expect(page.getByText('Sin resultados. Prueba sin tonos o en español.')).toBeVisible();
 });
 
-// HU-01 y Tabla 15, criterio 2: «Muestra las palabras organizadas en lecciones» (prueba de extremo
-// a extremo de la lista). RF-15: también las de HSK 2 y 3.
+// HU-01 y Tabla 15, criterio 2: «Muestra las palabras organizadas en lecciones». RF-15: también
+// las de HSK 2 y 3. Penpot: el diccionario abre con HSK 1 elegido.
 test('lista las palabras de los tres niveles agrupadas por lección', async ({ page }) => {
   await abrirInicio(page);
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
+  await abrirDiccionario(page);
 
-  const lecciones = page.locator('.lecciones > details');
-  await expect(lecciones).toHaveCount(15 + 15 + 30);
+  const lecciones = page.locator('.mz-leccion');
+  await expect(page.getByRole('button', { name: 'HSK 1' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(lecciones).toHaveCount(15);
   const primera = lecciones.first();
-  await expect(primera.locator('summary')).toHaveText('HSK 1 · Lección 1');
-  await expect(primera.getByRole('button', { name: /爱 ài — amar; querer/ })).toBeVisible();
+  await expect(primera.getByRole('heading')).toHaveText('HSK 1 · Lección 1');
+  await expect(primera.getByRole('button', { name: '爱 ài, Nuevo' })).toBeVisible();
   await expect(primera.getByRole('listitem')).toHaveCount(10);
 
+  await page.getByRole('button', { name: 'HSK 2' }).click();
+  await page.getByRole('button', { name: 'HSK 3' }).click();
+  await expect(lecciones).toHaveCount(15 + 15 + 30);
   const ultima = lecciones.last();
-  await expect(ultima.locator('summary')).toHaveText('HSK 3 · Lección 30');
-  await ultima.locator('summary').click();
+  await expect(ultima.getByRole('heading')).toHaveText('HSK 3 · Lección 30');
   await expect(ultima.getByRole('listitem')).toHaveCount(8);
+});
+
+// Penpot «Casilla del diccionario» y filtros de estado; HU-10: próximo repaso en la ficha.
+test('filtra por estado y la ficha muestra el próximo repaso', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarUnRepaso(page, '八');
+  await page.reload();
+  await abrirDiccionario(page);
+
+  await page.getByRole('button', { name: 'Aprendido', exact: true }).click();
+  // Todas las palabras sembradas están en repaso; 八 vence hoy y las demás en 30 días.
+  await page.getByRole('button', { name: '八 bā, Aprendido' }).click();
+  await expect(page.getByText('hoy', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver al diccionario' }).click();
+  await page.getByRole('button', { name: '爱 ài, Aprendido' }).click();
+  await expect(page.getByText('en 30 días')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Volver al diccionario' }).click();
+  await page.getByRole('button', { name: 'Aprendido', exact: true }).click();
+  await page.getByRole('button', { name: 'Nuevo', exact: true }).click();
+  await expect(page.getByText('Ninguna palabra coincide con los filtros.')).toBeVisible();
 });
