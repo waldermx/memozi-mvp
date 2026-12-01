@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // design/penpot/exportar.js es el cuerpo de una función que ejecuta Penpot, no un módulo.
-  { ignores: ['dist', 'coverage', 'node_modules', 'test-results', 'playwright-report', 'public/content', 'design/penpot/exportar.js'] },
+  { ignores: ['dist', 'coverage', 'node_modules', 'test-results', 'playwright-report', 'public/content', 'design/penpot/exportar.js', 'android'] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
