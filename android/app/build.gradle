@@ -39,6 +39,12 @@ android {
         }
     }
     buildTypes {
+        // La versión de depuración (con depuración remota del WebView, para medir RNF-02 y RNF-03)
+        // convive en el teléfono con la de publicación sin borrar sus datos.
+        debug {
+            applicationIdSuffix ".depuracion"
+            versionNameSuffix "-depuracion"
+        }
         release {
             if (llave != null) {
                 signingConfig signingConfigs.release
