@@ -30,7 +30,12 @@ HU-13 pide un APK firmado, generado con Capacitor desde el mismo código, que pa
    - solo sale de la app desde Inicio o la primera pantalla de la bienvenida.
 
    En el APK se escucha `backButton` de `@capacitor/app` (MIT). En la PWA, Atrás llega como `popstate`: se deja una entrada propia en el historial después del primer toque o tecla, porque Chrome y Firefox se saltan al volver las entradas con las que el usuario no interactuó.
-4. **Respaldo y voz en el APK.** Exportar necesita los plugins Filesystem y Share de Capacitor, porque la WebView ignora `<a download>` (fase 3 del sprint, HU-12). La voz necesita audio propio (decisión del autor, ADR-0029) o un motor de voz nativo.
+4. **Respaldo y voz en el APK.** La WebView ignora `<a download>`. Exportar e importar usan un plugin propio, `GuardarArchivo` (`android/app/src/main/java/com/gotreowen/memozi/GuardarArchivoPlugin.java`), con el selector de documentos de Android (Storage Access Framework):
+   - **Exportar** abre «Guardar como» (`ACTION_CREATE_DOCUMENT`), escribe el archivo donde el usuario elige y solo entonces anota la fecha del respaldo.
+   - **Importar** abre «Abrir» (`ACTION_OPEN_DOCUMENT`) y lee el archivo en Java. Con el campo de archivo, la WebView entregaba con tamaño 0 un respaldo recién guardado en Descargas (visto en el teléfono, pedido n.º 34).
+   - No pide permisos de almacenamiento: el sistema da acceso solo al archivo elegido.
+   - Se probó primero con Filesystem y Share de Capacitor (escribir en la caché y abrir el menú de compartir), pero el archivo no quedaba en un sitio predecible y después «Importar» no lo encontraba. El autor eligió el selector de carpeta (2026-12-01).
+   - La voz necesita audio propio (decisión del autor, pedido n.º 32: grabaciones de audio-cmn, sprint 7).
 5. **Firma.** La llave de publicación vive fuera del repositorio, en `~/.config/memozi/`, con permiso 600. El autor guarda la contraseña y la copia de seguridad. Gradle lee la ruta y las contraseñas de variables de entorno, y sin ellas firma solo la versión de depuración.
 6. **Compilación en la PC de casa** (i5-6500), con el SDK en `~/Android/Sdk`. La laptop de desarrollo solo instala el APK por USB.
 
