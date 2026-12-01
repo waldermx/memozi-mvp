@@ -1,3 +1,4 @@
+import type { HskLevel } from '../domain/levels';
 import type { CardState, ScheduleState } from '../domain/card';
 import type { Grade } from '../domain/grading';
 import type { Review } from '../domain/review';
@@ -26,8 +27,8 @@ export interface IdGenerator {
 export interface ContentWord {
   readonly id: string;
   readonly number: number;
-  /** Nivel HSK (RF-15). */
-  readonly level: 1 | 2 | 3;
+  /** Nivel HSK (RF-15 y ADR-0037). */
+  readonly level: HskLevel;
   /** Lección dentro del nivel. */
   readonly lesson: number;
   readonly simplified: string;

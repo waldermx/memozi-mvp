@@ -10,7 +10,9 @@ export type Pace = 'relajado' | 'estandar' | 'intensivo';
 export type Theme = 'calma' | 'pop' | 'te';
 export type ThemeMode = 'claro' | 'oscuro' | 'sistema';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
-export type HskLevel = 1 | 2 | 3;
+import type { HskLevel } from './levels';
+
+export type { HskLevel };
 
 export interface SettingValues {
   readonly pace: Pace;

@@ -1,4 +1,5 @@
 import type { ContentCatalog, ContentWord } from '../../application/ports';
+import type { HskLevel } from '../../domain/levels';
 
 /** Forma del archivo palabras.json publicado por content:build. */
 export interface PackageWordsFile {
@@ -6,7 +7,7 @@ export interface PackageWordsFile {
   readonly words: readonly {
     readonly id: string;
     readonly number: number;
-    readonly hsk: 1 | 2 | 3;
+    readonly hsk: HskLevel;
     readonly lesson: number;
     readonly simplified: string;
     readonly pinyin: string;

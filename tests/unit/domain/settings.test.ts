@@ -118,11 +118,18 @@ describe('ajustes con fecha por campo (Tabla 9, §4.4)', () => {
   });
 
   it('descarta valores desconocidos y usa el predeterminado de ese campo', () => {
-    const s = normalizeSettings({ pace: 'turbo', newWordsLevel: 4, initialHelp: 'nada', audio: 'si', mode: 'noche' });
+    const s = normalizeSettings({ pace: 'turbo', newWordsLevel: 7, initialHelp: 'nada', audio: 'si', mode: 'noche' });
     expect(s.pace).toBe(DEFAULT_SETTINGS.pace);
     expect(s.newWordsLevel).toBe(1);
     expect(s.audio).toBe(true);
     expect(s.mode).toBe('claro');
+  });
+});
+
+// ADR-0037, regla 7: el nivel de las palabras nuevas admite de HSK 1 a 6.
+describe('nivel de las palabras nuevas con HSK 4 a 6 (ADR-0037)', () => {
+  it.each([4, 5, 6])('conserva HSK %i al leer los ajustes guardados', (nivel) => {
+    expect(normalizeSettings({ newWordsLevel: nivel }).newWordsLevel).toBe(nivel);
   });
 });
 
