@@ -45,3 +45,12 @@ export function guardarEnApk(fs: ArchivosNativos, compartir: CompartirNativo, di
     return 'guardado';
   };
 }
+
+/** Pedido n.º 34: plugin propio del APK con «Guardar como» de Android (SAF). Pendiente (prueba en rojo). */
+export interface SelectorDeArchivo {
+  guardarComo(o: { nombre: string; contenido: string; tipo: string }): Promise<{ guardado: boolean }>;
+}
+
+export function guardarConSelector(_selector: SelectorDeArchivo): GuardarArchivo {
+  return () => Promise.reject(new Error('pendiente'));
+}
