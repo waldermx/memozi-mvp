@@ -1,4 +1,4 @@
-import type { CharacterStrokes, StrokeSource } from '../../application/ports';
+import type { CharacterStrokes, Etymology, StrokeSource } from '../../application/ports';
 
 /**
  * Cargador de trazos para Hanzi Writer desde el paquete publicado (RNF-05: sin pedir
@@ -8,7 +8,19 @@ import type { CharacterStrokes, StrokeSource } from '../../application/ports';
 
 /** Forma del archivo caracteres.json publicado por content:build. */
 export interface CharactersFile {
-  readonly characters: Readonly<Record<string, { readonly strokes: string[]; readonly medians: number[][][]; readonly radical: string | null }>>;
+  readonly characters: Readonly<
+    Record<
+      string,
+      {
+        readonly strokes: string[];
+        readonly medians: number[][][];
+        readonly radical: string | null;
+        /** ADR-0039. */
+        readonly radicalMeaning?: string;
+        readonly etymology?: Etymology;
+      }
+    >
+  >;
 }
 
 export function createCharacterLoader(file: CharactersFile): StrokeSource {

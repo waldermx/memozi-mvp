@@ -54,6 +54,18 @@ export interface CharacterStrokes {
   readonly strokes: string[];
   readonly medians: number[][][];
   readonly radical?: string;
+  /** ADR-0039: significado del radical en español. */
+  readonly radicalMeaning?: string;
+  /** ADR-0039: origen del carácter (Make Me a Hanzi, pista traducida). */
+  readonly etymology?: Etymology;
+}
+
+/** ADR-0039: tipo y pista de la etimología; en los pictofonéticos, la parte semántica y la fonética. */
+export interface Etymology {
+  readonly type: 'pictographic' | 'ideographic' | 'pictophonetic';
+  readonly hint: string;
+  readonly semantic?: string;
+  readonly phonetic?: string;
 }
 
 /** Puerto de trazos: devuelve undefined si el paquete no trae el carácter. */

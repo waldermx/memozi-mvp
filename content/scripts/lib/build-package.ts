@@ -31,6 +31,10 @@ export interface BuildInput {
    * `lessonSize` palabras en el orden de la lista (ADR-0011).
    */
   readonly lessons?: { readonly of: ReadonlyMap<string, number>; readonly titles: ReadonlyMap<number, string> };
+  /** ADR-0039: significado en español de cada radical. */
+  readonly radicalMeanings?: ReadonlyMap<string, string>;
+  /** ADR-0039: pista de etimología traducida al español, por carácter. */
+  readonly origins?: ReadonlyMap<string, string>;
 }
 
 /** RF-15 y ADR-0037: HSK 1 a 3 van precacheados; HSK 4 a 6 se descargan por nivel. */
@@ -49,10 +53,17 @@ export interface PackageWord {
   readonly characters: readonly string[];
 }
 
+/** ADR-0039: tipo de etimología de Make Me a Hanzi. */
+export type EtymologyType = 'pictographic' | 'ideographic' | 'pictophonetic';
+
 export interface PackageCharacter {
   readonly strokes: readonly string[];
   readonly medians: GraphicsEntry['medians'];
   readonly radical: string | null;
+  /** ADR-0039: significado del radical en español. */
+  readonly radicalMeaning?: string;
+  /** ADR-0039: origen del carácter, con la pista en español. */
+  readonly etymology?: { readonly type: EtymologyType; readonly hint: string; readonly semantic?: string; readonly phonetic?: string };
 }
 
 export interface ContentPackage {

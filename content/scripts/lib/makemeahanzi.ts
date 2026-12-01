@@ -10,6 +10,8 @@ export interface GraphicsEntry {
 
 export interface DictionaryEntry {
   readonly radical: string | null;
+  /** ADR-0039: etimología con la pista en inglés. */
+  readonly etymology?: { readonly type: string; readonly hint?: string; readonly semantic?: string; readonly phonetic?: string };
 }
 
 function jsonLines(text: string): unknown[] {
