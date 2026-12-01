@@ -109,6 +109,84 @@ export function proximoTexto(proximo: NextReview): string {
   return proximo.dias === 1 ? es.ficha.manana : format(es.ficha.enDias, { n: proximo.dias });
 }
 
+/** ADR-0039: el origen se corta con «Leer más» solo si pasa de este largo. */
+export const LARGO_ORIGEN = 140;
+
+let siguienteOrigen = 0;
+
+/**
+ * ADR-0039 (B1 y B2 de Penpot): por cada carácter distinto de la palabra, su radical con el
+ * significado y, si Make Me a Hanzi trae pista, el «Origen». Sin nada que mostrar, no hay tarjeta.
+ */
+export function caracteresView(piezas: readonly { character: string; data: CharacterStrokes }[]): HTMLElement | null {
+  const vistos = new Set<string>();
+  const items = piezas.flatMap(({ character, data }) => {
+    if (vistos.has(character) || (data.radical === undefined && data.etymology === undefined)) {
+      return [];
+    }
+    vistos.add(character);
+    const radical =
+      data.radical === undefined
+        ? null
+        : h(
+            'p',
+            { class: 'mz-caracter__radical' },
+            `${es.ficha.radical} `,
+            h('span', { lang: 'zh-Hans' }, data.radical),
+            data.radicalMeaning === undefined ? '' : ` · ${data.radicalMeaning}`,
+          );
+    let origen: HTMLElement | null = null;
+    const ety = data.etymology;
+    if (ety !== undefined) {
+      const partes =
+        ety.semantic !== undefined && ety.phonetic !== undefined
+          ? h('span', { class: 'mz-caracter__partes', lang: 'es' }, format(es.ficha.partes, { semantica: ety.semantic, fonetica: ety.phonetic }))
+          : null;
+      // En los pictofonéticos, la pista de una sola palabra traduce la parte semántica (杯 → «árbol»).
+      const pista =
+        partes !== null && ety.semantic !== undefined && !/\s/.test(ety.hint)
+          ? format(es.ficha.quiereDecir, { parte: ety.semantic, texto: ety.hint.charAt(0).toLocaleLowerCase('es') + ety.hint.slice(1) })
+          : ety.hint;
+      const texto = h('p', { class: 'mz-caracter__pista', id: `mz-origen-${String(++siguienteOrigen)}` }, ...(partes === null ? [] : [partes, ' ']), pista);
+      const largo = texto.textContent.length > LARGO_ORIGEN;
+      let leer: HTMLElement | null = null;
+      if (largo) {
+        texto.classList.add('mz-caracter__pista--corta');
+        leer = h('button', { type: 'button', class: 'mz-saltar', 'aria-expanded': 'false', 'aria-controls': texto.id }, es.ficha.leerMas);
+        const boton = leer;
+        boton.addEventListener('click', () => {
+          const abierto = boton.getAttribute('aria-expanded') !== 'true';
+          boton.setAttribute('aria-expanded', String(abierto));
+          boton.textContent = abierto ? es.ficha.leerMenos : es.ficha.leerMas;
+          texto.classList.toggle('mz-caracter__pista--corta', !abierto);
+        });
+      }
+      origen = h(
+        'div',
+        { class: 'mz-caracter__origen' },
+        h('p', { class: 'mz-caracter__rotulo mz-t-etiqueta' }, h('span', {}, es.ficha.origen), ' · ', h('span', {}, es.ficha.tipos[ety.type])),
+        texto,
+        leer,
+      );
+    }
+    return [
+      h(
+        'li',
+        { class: 'mz-caracter' },
+        h('span', { class: 'mz-caracter__hanzi', lang: 'zh-Hans' }, character),
+        h('div', { class: 'mz-caracter__datos' }, radical, origen),
+      ),
+    ];
+  });
+  if (items.length === 0) {
+    return null;
+  }
+  const card = tarjeta({ rotulo: es.ficha.caracteres }, h('ul', { class: 'mz-caracteres' }, ...items));
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', es.ficha.caracteres);
+  return card;
+}
+
 /** Penpot «Ficha del carácter», para una palabra de uno o varios caracteres (HU-10). */
 export function fichaView(p: {
   palabra: ContentWord;
@@ -157,6 +235,7 @@ export function fichaView(p: {
       tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas)),
       boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
       tarjeta({ rotulo: es.ficha.definicion }, h('p', { class: 'mz-t-definicion' }, p.palabra.definition)),
+      caracteresView(p.piezas),
       p.relacionadas.length > 0
         ? tarjeta(
             { rotulo: es.ficha.palabras },

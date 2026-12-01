@@ -1441,13 +1441,13 @@
     },
     {
       "ruta": "caracteres.json",
-      "bytes": 919496,
-      "sha256": "0353ae9cb9e575d2570a64400240f49cb6c7a13d6e837948d585b84b2ec54c85"
+      "bytes": 960850,
+      "sha256": "0d18e75b9f8b5ff9865f080dda9d56d27545d5610ec165bb3ebf1f1c792fb026"
     },
     {
       "ruta": "licencias/LEEME.md",
-      "bytes": 3211,
-      "sha256": "7c43cd3d7816a480e09708a55ec62ff867f10868e329cd0bab5021147aacafdb"
+      "bytes": 3596,
+      "sha256": "09f6bc2733fedcc0f2118cc5a4f59a79743195b56cd6bdac9150d2934f12ad64"
     },
     {
       "ruta": "licencias/audio-cmn.md",

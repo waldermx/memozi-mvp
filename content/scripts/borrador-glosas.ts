@@ -14,13 +14,12 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODELO_POR_OMISION, leerLlave, pedir } from './lib/openrouter';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CONTENT_DIR = join(ROOT, 'content');
-const MODELO_POR_OMISION = 'anthropic/claude-sonnet-5.5';
 const TAMANO_LOTE = 50;
 const CONCURRENCIA = 4;
 const LARGO_MAXIMO = 110;
@@ -62,18 +61,6 @@ Ejemplos del estilo (de otras palabras):
 
 Responde solo con una línea por palabra, en el mismo orden, con este formato exacto:
 número|lectura elegida (1, 2…)|glosa`;
-
-function leerLlave(): string {
-  const env = process.env.OPENROUTER_API_KEY;
-  if (env !== undefined && env.trim() !== '') {
-    return env.trim();
-  }
-  const archivo = join(homedir(), '.config', 'claude-openrouter', 'key');
-  if (existsSync(archivo)) {
-    return readFileSync(archivo, 'utf8').trim();
-  }
-  throw new Error('Falta la llave de OpenRouter (OPENROUTER_API_KEY o ~/.config/claude-openrouter/key)');
-}
 
 function leerLista(level: number): ListWord[] {
   const manifest = JSON.parse(readFileSync(join(CONTENT_DIR, 'sources.json'), 'utf8')) as { sources: { file: string; sha256: string }[] };
@@ -145,27 +132,6 @@ export function parsearRespuesta(texto: string, esperados: readonly { numero: nu
   return { glosas, errores };
 }
 
-async function pedir(llave: string, modelo: string, contenido: string): Promise<{ texto: string; costo: number }> {
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${llave}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: modelo,
-      temperature: 0.2,
-      usage: { include: true },
-      messages: [
-        { role: 'system', content: ESTILO },
-        { role: 'user', content: contenido },
-      ],
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`OpenRouter respondió HTTP ${String(response.status)}: ${(await response.text()).slice(0, 300)}`);
-  }
-  const body = (await response.json()) as { choices?: { message?: { content?: string } }[]; usage?: { cost?: number } };
-  return { texto: body.choices?.[0]?.message?.content ?? '', costo: body.usage?.cost ?? 0 };
-}
-
 async function main(): Promise<void> {
   const level = Number(process.argv[2]);
   if (![4, 5, 6].includes(level)) {
@@ -198,7 +164,7 @@ async function main(): Promise<void> {
       for (let intento = 0; resultado.errores.length > 0 && intento < 3; intento += 1) {
         let respuesta: { texto: string; costo: number };
         try {
-          respuesta = await pedir(llave, modelo, lote.palabras.map((p) => describir(p.numero, p.word)).join('\n\n'));
+          respuesta = await pedir(llave, modelo, ESTILO, lote.palabras.map((p) => describir(p.numero, p.word)).join('\n\n'));
         } catch (error: unknown) {
           // Un corte de red cuenta como un intento fallido, no detiene los demás lotes.
           console.error(`Lote ${String(lote.indice)}, intento ${String(intento + 1)}: ${error instanceof Error ? error.message : String(error)}`);

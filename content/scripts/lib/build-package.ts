@@ -198,6 +198,48 @@ function checkLessons(
   return errors;
 }
 
+const ETYMOLOGY_TYPES: readonly string[] = ['pictographic', 'ideographic', 'pictophonetic'];
+
+/**
+ * ADR-0039: los trazos y el radical de Make Me a Hanzi, más el significado del radical y el origen
+ * en español cuando el generador recibe las tablas. Sin tablas (pruebas antiguas), solo lo primero.
+ */
+function packageCharacter(ch: string, graphic: GraphicsEntry, input: BuildInput, errors: string[]): PackageCharacter {
+  const entry = input.dictionary.get(ch);
+  const radical = entry?.radical ?? null;
+  const base = { strokes: graphic.strokes, medians: graphic.medians, radical };
+  if (input.radicalMeanings === undefined && input.origins === undefined) {
+    return base;
+  }
+  let radicalMeaning: string | undefined;
+  if (radical !== null && input.radicalMeanings !== undefined) {
+    radicalMeaning = input.radicalMeanings.get(radical);
+    if (radicalMeaning === undefined) {
+      errors.push(`${radical} (radical de ${ch}): sin significado (ADR-0039)`);
+    }
+  }
+  const ety = entry?.etymology;
+  let etymology: PackageCharacter['etymology'];
+  if (ety?.hint !== undefined && ety.hint.trim() !== '' && ETYMOLOGY_TYPES.includes(ety.type) && input.origins !== undefined) {
+    const hint = input.origins.get(ch);
+    if (hint === undefined) {
+      errors.push(`${ch}: sin traducción del origen (ADR-0039)`);
+    } else {
+      etymology = {
+        type: ety.type as EtymologyType,
+        hint,
+        ...(ety.type === 'pictophonetic' && ety.semantic !== undefined ? { semantic: ety.semantic } : {}),
+        ...(ety.type === 'pictophonetic' && ety.phonetic !== undefined ? { phonetic: ety.phonetic } : {}),
+      };
+    }
+  }
+  return {
+    ...base,
+    ...(radicalMeaning === undefined ? {} : { radicalMeaning }),
+    ...(etymology === undefined ? {} : { etymology }),
+  };
+}
+
 export function buildPackage(input: BuildInput): ContentPackage {
   const parsed = parsePsv(input.psv);
   const rows = parsed.rows;
@@ -228,11 +270,7 @@ export function buildPackage(input: BuildInput): ContentPackage {
         errors.push(`${ch} (en ${row.simplified}): sin datos de trazos en Make Me a Hanzi`);
         continue;
       }
-      characters[ch] ??= {
-        strokes: graphic.strokes,
-        medians: graphic.medians,
-        radical: input.dictionary.get(ch)?.radical ?? null,
-      };
+      characters[ch] ??= packageCharacter(ch, graphic, input, errors);
     }
 
     words.push({

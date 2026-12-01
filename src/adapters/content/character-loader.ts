@@ -34,6 +34,8 @@ export function createCharacterLoader(file: CharactersFile): StrokeSource {
       strokes: entry.strokes,
       medians: entry.medians,
       ...(entry.radical === null ? {} : { radical: entry.radical }),
+      ...(entry.radicalMeaning === undefined ? {} : { radicalMeaning: entry.radicalMeaning }),
+      ...(entry.etymology === undefined ? {} : { etymology: entry.etymology }),
     };
     return strokes;
   };

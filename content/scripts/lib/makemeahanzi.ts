@@ -33,8 +33,8 @@ export function parseGraphics(text: string): Map<string, GraphicsEntry> {
 export function parseDictionary(text: string): Map<string, DictionaryEntry> {
   const map = new Map<string, DictionaryEntry>();
   for (const raw of jsonLines(text)) {
-    const row = raw as { character: string; radical?: string };
-    map.set(row.character, { radical: row.radical ?? null });
+    const row = raw as { character: string; radical?: string; etymology?: DictionaryEntry['etymology'] };
+    map.set(row.character, { radical: row.radical ?? null, ...(row.etymology === undefined ? {} : { etymology: row.etymology }) });
   }
   return map;
 }

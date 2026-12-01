@@ -343,6 +343,17 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-fila__hanzi { font-size: 26px; }
 .mz-fila__pinyin { font-family: var(--mz-font-serif); color: var(--mz-text-muted); }
 .mz-fila__significado { margin-left: auto; font-family: var(--mz-font-serif); font-weight: 500; text-align: right; }
+/* ADR-0039: radical y origen de cada carácter en la ficha. */
+.mz-caracteres { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.mz-caracter { display: flex; align-items: flex-start; gap: 0.75rem; }
+.mz-caracter + .mz-caracter { padding-top: 0.75rem; border-top: var(--mz-border) solid var(--mz-line); }
+.mz-caracter__hanzi { font-size: calc(32px * var(--mz-escala)); line-height: 1.1; }
+.mz-caracter__datos { display: grid; gap: 0.35rem; min-width: 0; }
+.mz-caracter__radical, .mz-caracter__rotulo, .mz-caracter__pista { margin: 0; }
+.mz-caracter__rotulo { color: var(--mz-text-muted); }
+.mz-caracter__pista { font-family: var(--mz-font-serif); }
+.mz-caracter__origen .mz-saltar { justify-self: start; padding: 0; }
+.mz-caracter__pista--corta { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
 .mz-proximo { margin: 0; }
 
 /* ---------- Pantallas anteriores (sprints 4 y 5 las rehacen con Penpot) ---------- */
