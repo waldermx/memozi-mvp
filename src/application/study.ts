@@ -1,4 +1,5 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
+import type { HelpStage } from '../domain/help-stage';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
 import { newWordOrder, prioritize } from '../domain/lessons';
@@ -63,6 +64,14 @@ export async function prepareSession(
     newLeftToday: Math.max(0, newPerDay - startedToday),
     newAvailable: newWordIds.some((id) => !known.has(id)),
   };
+}
+
+/**
+ * Pedido n.º 29 y ADR-0034: guarda al instante la etapa a la que pasó una palabra nueva (guía o
+ * contorno superados), para retomarla aunque la sesión se corte.
+ */
+export async function recordStageReached(_progress: Pick<ProgressRepository, 'getMeta' | 'setMeta'>, _wordId: string, _stage: HelpStage): Promise<void> {
+  // Esqueleto.
 }
 
 /** ADR-0032: la lista de palabras agregadas a mi estudio; una lista dañada se trata como vacía. */

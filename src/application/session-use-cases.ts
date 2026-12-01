@@ -12,7 +12,7 @@ export interface SessionDeps {
  * Guarda el registro de la sesión (Tabla 9). Se llama al terminar y también al salir a media
  * sesión, porque la sesión se interrumpe en cualquier momento sin perder lo hecho (§3.4).
  */
-export async function closeSession(deps: SessionDeps, session: StudySession, startedAtMs: number): Promise<SessionRecord | null> {
+export async function closeSession(deps: SessionDeps, session: StudySession, startedAtMs: number, _id?: string): Promise<SessionRecord | null> {
   const record = sessionRecordOf(session, { id: deps.ids.newId(), startedAtMs, endedAtMs: deps.clock.nowMs() });
   if (record !== null) {
     await deps.progress.saveSession(record);

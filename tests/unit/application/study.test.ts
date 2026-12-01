@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../../../src/domain/settings';
-import { prepareSession, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
+import { prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
 import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
@@ -246,5 +246,27 @@ describe('recordWordOutcome', () => {
       durationMs: 4000,
     });
     expect(result.card?.reps).toBe(1);
+  });
+});
+
+// Pedido n.º 29 (decisión del autor) y ADR-0034: la etapa alcanzada por una palabra nueva se retoma.
+describe('retomar la etapa alcanzada (pedido n.º 29, ADR-0034)', () => {
+  const turnos = (queue: readonly { wordId: string; helpStage: string }[]): string[] => queue.map((i) => `${i.wordId}:${i.helpStage}`);
+
+  it('una palabra que pasó la guía va primero entre las nuevas y empieza en el contorno', async () => {
+    const progress = new MemoryProgress();
+    await recordStageReached(progress, '爸爸', 'contorno');
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(turnos(session.queue)).toEqual(['爸爸:contorno', '爱:guia', '八:guia', '听:guia']);
+  });
+
+  it('la etapa no retrocede, y no se aplica a una palabra que ya tiene tarjeta', async () => {
+    const progress = new MemoryProgress();
+    await recordStageReached(progress, '听', 'lienzo');
+    await recordStageReached(progress, '听', 'contorno');
+    await recordStageReached(progress, '八', 'contorno');
+    await progress.putCard({ ...dueCard, wordId: '八', dueMs: NOW + 48 * HOUR });
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(turnos(session.queue)).toEqual(['听:lienzo', '爱:guia', '爸爸:guia']);
   });
 });
