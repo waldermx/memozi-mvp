@@ -18,6 +18,7 @@ import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/w
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
+import type { Atras } from './atras';
 import { crearVoz } from './voz';
 import type { Instalacion } from './instalacion';
 import { h } from './dom';
@@ -39,6 +40,8 @@ export interface AppDeps extends StudyDeps {
   readonly characterData: StrokeSource;
   /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
   readonly instalacion: Instalacion;
+  /** Pedido n.º 12 y ADR-0033: el Atrás del sistema, conectado al historial o al APK en src/main.ts. */
+  readonly atras: Atras;
 }
 
 const DAY_MS = 86_400_000;
@@ -102,8 +105,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
-  /** Pinta una pantalla con la barra inferior (Figura 1). */
-  function screen(content: HTMLElement, tab: Tab | null): void {
+  /**
+   * Pinta una pantalla con la barra inferior (Figura 1). ADR-0033: Atrás hace lo que `volver`; sin él,
+   * una pestaña vuelve a Inicio, y desde Inicio (o una pantalla sin pestaña) se sale de la app.
+   */
+  function screen(content: HTMLElement, tab: Tab | null, volver?: () => void): void {
+    deps.atras.fijar(volver ?? (tab === null || tab === 'inicio' ? null : () => { void showInicio(); }));
     mensajes.mostrar(null);
     mensajes.apartarDe(null);
     document.documentElement.dataset['vista'] = 'app';
@@ -269,7 +276,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       estudio: card !== undefined ? null : agregada ? 'agregada' : 'agregar',
       onAgregar: () => { void addToStudy(deps.progress, id).then(() => showFicha(id)); },
     });
-    screen(view, 'diccionario');
+    screen(view, 'diccionario', () => { void showDiccionario(); });
     // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
     const animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
   }
@@ -324,7 +331,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   function showAcerca(): void {
-    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta');
+    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta', () => { void showCuenta(); });
   }
 
   /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
@@ -364,6 +371,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVolver: () => { void showCuenta(); },
       }),
       'cuenta',
+      () => { void showCuenta(); },
     );
   }
 
@@ -413,6 +421,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onSaltar: () => { void guardarEleccion().then(showInicio); },
       onImportar: (archivo) => { void importarEnBienvenida(archivo); },
     });
+    // ADR-0033: Atrás hace lo que «Atrás» de la bienvenida; desde la primera pantalla, sale de la app.
+    deps.atras.fijar(paso === 1 ? null : () => { showBienvenida(paso === 3 ? 2 : 1); });
     root.replaceChildren(view);
     if (modelo !== null) {
       const datos = deps.characterData(CARACTER_BIENVENIDA);
@@ -475,6 +485,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           onInicio: () => { void showInicio(); },
         }),
         null,
+        () => { void showInicio(); },
       );
     };
     pintar(null);
@@ -560,6 +571,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVolver: () => { void showInicio(); },
       }),
       null,
+      () => { void showInicio(); },
     );
   }
 
@@ -622,12 +634,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, salir: () => Promise<boolean>): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
       let animar = (): void => undefined;
+      // Pedido n.º 12 y ADR-0033: la X y el Atrás del sistema preguntan antes de salir.
+      const pedirSalida = (): void => { void salir().then((si) => { if (si) { resolve('salir'); } }); };
+      deps.atras.fijar(pedirSalida);
       const { view, modelos } = presentacionView({
         palabra: word,
         piezas,
         progreso,
         pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
-        onSalir: () => { void salir().then((si) => { if (si) { resolve('salir'); } }); },
+        onSalir: () => { pedirSalida(); },
         onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
@@ -711,6 +726,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return new Promise((resolve) => {
       const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
       const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
+      // Pedido n.º 12 y ADR-0033: la X y el Atrás del sistema preguntan antes de salir.
+      const pedirSalida = (): void => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); };
+      deps.atras.fijar(pedirSalida);
       const pantalla = trazoView({
         palabra: p.word,
         tipo: p.item.kind,
@@ -719,7 +737,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         progreso: p.progreso,
         pasos: p.pasos,
         herramientas,
-        onSalir: () => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); },
+        onSalir: () => { pedirSalida(); },
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },

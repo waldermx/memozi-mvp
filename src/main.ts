@@ -5,6 +5,10 @@ import { createCharacterLoader, type CharactersFile } from './adapters/content/c
 import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
 import { escucharInstalacion } from './ui/instalacion';
+import { conectarHistorial, crearAtras } from './ui/atras';
+import { registrarServiceWorker } from './ui/plataforma';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { es } from './i18n/es';
 import './ui/tema/fuentes.css';
 import './ui/tema/tokens.css';
@@ -34,6 +38,22 @@ const LEGACY_DEVICE_KEY = 'memozi.dispositivo';
 // Figura 2: el navegador puede ofrecer instalar antes de que termine de cargar el contenido.
 const instalacion = escucharInstalacion();
 
+// ADR-0033: el APK no usa el service worker; la PWA lo registra al cargar, como antes (ADR-0014).
+const nativo = Capacitor.isNativePlatform();
+window.addEventListener('load', () => { registrarServiceWorker({ nativo, sw: navigator.serviceWorker }); });
+
+// Pedido n.º 12 y ADR-0033: el Atrás del sistema hace lo que la X o «Volver» de cada pantalla.
+const atras = crearAtras(document);
+if (nativo) {
+  void App.addListener('backButton', () => {
+    if (!atras.pulsar()) {
+      void App.exitApp();
+    }
+  });
+} else {
+  conectarHistorial(atras, window);
+}
+
 async function main(): Promise<void> {
   const root = document.getElementById('app');
   if (root === null) {
@@ -60,6 +80,7 @@ async function main(): Promise<void> {
       deviceId,
       schedulerVersion: SCHEDULER_VERSION,
       instalacion,
+      atras,
     });
   } catch (error: unknown) {
     console.error(error);

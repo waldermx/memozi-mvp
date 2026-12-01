@@ -27,7 +27,9 @@ describe('botón Atrás del sistema', () => {
     const dialogo = document.createElement('dialog');
     dialogo.setAttribute('open', '');
     document.body.append(dialogo);
-    const cerrar = vi.spyOn(dialogo, 'close').mockImplementation(() => { dialogo.removeAttribute('open'); });
+    // jsdom no implementa HTMLDialogElement.close.
+    const cerrar = vi.fn(() => { dialogo.removeAttribute('open'); });
+    Object.defineProperty(dialogo, 'close', { value: cerrar });
     expect(atras.pulsar()).toBe(true);
     expect(cerrar).toHaveBeenCalledOnce();
     expect(volver).not.toHaveBeenCalled();
@@ -37,12 +39,16 @@ describe('botón Atrás del sistema', () => {
 
 // En el navegador (PWA instalada en Android), Atrás llega como popstate.
 describe('Atrás en el historial del navegador', () => {
-  it('deja una entrada propia, la repone tras atrapar Atrás y deja salir desde Inicio', () => {
+  it('deja una entrada propia tras el primer toque, la repone tras atrapar Atrás y deja salir desde Inicio', () => {
     const atras = crearAtras(document);
     const volver = vi.fn();
     const push = vi.spyOn(window.history, 'pushState');
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
     conectarHistorial(atras, window);
+    // Chrome y Firefox se saltan al volver las entradas sin interacción del usuario.
+    expect(push).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('pointerdown'));
+    window.dispatchEvent(new Event('keydown'));
     expect(push).toHaveBeenCalledTimes(1);
 
     atras.fijar(volver);

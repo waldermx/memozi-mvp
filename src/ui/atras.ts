@@ -10,11 +10,50 @@ export interface Atras {
   pulsar(): boolean;
 }
 
-export function crearAtras(_doc: Document): Atras {
-  return { fijar: () => undefined, pulsar: () => false };
+export function crearAtras(doc: Document): Atras {
+  let accion: (() => void) | null = null;
+  return {
+    fijar: (nueva) => { accion = nueva; },
+    pulsar: () => {
+      // Un diálogo abierto se cierra como con Escape: las confirmaciones lo toman como «no».
+      const abierto = doc.querySelector<HTMLDialogElement>('dialog[open]');
+      if (abierto !== null) {
+        abierto.close();
+        return true;
+      }
+      if (accion === null) {
+        return false;
+      }
+      accion();
+      return true;
+    },
+  };
 }
 
-/** En el navegador, Atrás llega como `popstate`: se deja una entrada propia para poder atraparlo. */
-export function conectarHistorial(_atras: Atras, _win: Window): void {
-  // Esqueleto.
+const ENTRADA = { memozi: 'atras' } as const;
+
+/**
+ * En el navegador (la PWA instalada en Android), Atrás llega como `popstate`. Se deja una entrada
+ * propia en el historial; al atrapar Atrás se repone, y desde Inicio se deja ir al historial anterior.
+ * La entrada se apila después del primer toque o tecla: Chrome y Firefox se saltan al volver las
+ * entradas con las que el usuario no interactuó, y sin ese toque Atrás saldría de la app.
+ */
+export function conectarHistorial(atras: Atras, win: Window): void {
+  const apilar = (): void => { win.history.pushState(ENTRADA, ''); };
+  let apilada = false;
+  const alInteractuar = (): void => {
+    if (!apilada) {
+      apilada = true;
+      apilar();
+    }
+  };
+  win.addEventListener('pointerdown', alInteractuar, { capture: true, once: true });
+  win.addEventListener('keydown', alInteractuar, { capture: true, once: true });
+  win.addEventListener('popstate', () => {
+    if (atras.pulsar()) {
+      apilar();
+    } else {
+      win.history.back();
+    }
+  });
 }

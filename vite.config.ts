@@ -14,6 +14,8 @@ export default defineConfig({
     cspDeDesarrollo(),
     VitePWA({
       registerType: 'autoUpdate',
+      // ADR-0033: el registro lo hace src/main.ts, que lo omite dentro del APK.
+      injectRegister: false,
       includeAssets: ['icono.svg'],
       manifest: {
         name: 'MemoZi',
@@ -36,6 +38,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
+        // ADR-0030: la versión nueva toma el control sin recargar la página. Sin el registro inyectado
+        // (ADR-0033), vite-plugin-pwa deja de poner clientsClaim, así que se declaran los dos.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
