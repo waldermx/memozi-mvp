@@ -74,3 +74,14 @@ describe('gradeReason (pedido n.º 9)', () => {
     expect(gradeReason(trazo({ errors: 1, maxErrorsPerChar: 1, dictionaryOpened: true }))).toEqual({ reason: 'diccionario', errors: 1 });
   });
 });
+
+// ADR-0044: pulsar «No me lo sé» es no saber la palabra, sin escribirla.
+describe('«No me lo sé» (ADR-0044)', () => {
+  it('califica «otra vez» aunque no haya errores ni pistas', () => {
+    expect(gradeFromTrace(trazo({ gaveUp: true }))).toBe('again');
+  });
+
+  it('el motivo es «noLaSe», por encima del diccionario y de los errores', () => {
+    expect(gradeReason(trazo({ gaveUp: true, errors: 2, dictionaryOpened: true })).reason).toBe('noLaSe');
+  });
+});

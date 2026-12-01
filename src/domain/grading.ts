@@ -28,6 +28,8 @@ export interface TraceOutcome {
   readonly hints: number;
   /** ADR-0023, regla 4: si se abrió el diccionario en la etapa evaluada. */
   readonly dictionaryOpened: boolean;
+  /** ADR-0044: se pulsó «No me lo sé» en el repaso. */
+  readonly gaveUp?: boolean;
 }
 
 export function gradeFromTrace(outcome: TraceOutcome): Grade | null {

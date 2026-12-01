@@ -6,7 +6,7 @@ import type { HelpStage } from './help-stage';
  */
 export type CanvasTool = { readonly tool: 'verTrazos'; readonly confirm: boolean } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
 
-export function canvasTools(stage: HelpStage, context: { readonly practice: boolean; readonly audio?: boolean }): CanvasTool[] {
+export function canvasTools(stage: HelpStage, context: { readonly practice: boolean; readonly audio?: boolean; /** ADR-0044: palabra ya estudiada. */ readonly review?: boolean }): CanvasTool[] {
   const tools: CanvasTool[] = [];
   // Pedido n.º 5: ver la animación solo mientras el carácter está dibujado (guía y contorno).
   // ADR-0025, regla 7: en el contorno avisa antes, porque la etapa no se pasa. Pedido n.º 28: en la

@@ -247,3 +247,27 @@ test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en b
   // Penpot: «Caracteres nuevos de hoy» con la palabra aprendida.
   await expect(page.getByRole('list', { name: 'Palabras nuevas de hoy' }).getByText('八')).toBeVisible();
 });
+
+// ADR-0044: en un repaso, «No me lo sé» califica «otra vez», muestra la palabra y sigue sin escribirla.
+test('«No me lo sé» en un repaso califica «otra vez» y la palabra vuelve en blanco', async ({ page }) => {
+  await empezarRepasoDe(page, '八');
+  const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
+  await expect(herramientas.getByRole('button').last()).toHaveAccessibleName('No me lo sé');
+  await herramientas.getByRole('button', { name: 'No me lo sé' }).click();
+  await expect(page.getByRole('status')).toHaveText('No te la sabías · valorado como «Otra vez»', { timeout: 15_000 });
+  await expect(page.getByText('Vuelve a practicarse en esta sesión.')).toBeVisible();
+  await continuar(page);
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 2' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('img', { name: 'Paso 1 de 1: De memoria' })).toBeVisible();
+});
+
+test('«No me lo sé» no aparece en una palabra nueva', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarSoloNueva(page, '八');
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  await expect(page.getByRole('group', { name: 'Herramientas del lienzo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'No me lo sé' })).toHaveCount(0);
+});
+
