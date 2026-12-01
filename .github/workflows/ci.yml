@@ -17,7 +17,7 @@ jobs:
       - name: Tipos, estilo, pruebas con cobertura y licencias
         run: npm run ci
       # ADR-0037: las fuentes fijadas se guardan en caché; cada archivo se verifica igual con su SHA-256.
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: content/sources
           key: fuentes-${{ hashFiles('content/sources.json', 'content/data/audio-*.psv') }}
