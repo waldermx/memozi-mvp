@@ -26,9 +26,10 @@ export interface BuildInput {
   readonly expectedWordIds?: readonly string[];
 }
 
-export type HskLevel = 1 | 2 | 3;
+/** RF-15 y ADR-0037: HSK 1 a 3 van precacheados; HSK 4 a 6 se descargan por nivel. */
+export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-const LEVEL_NAMES = { 1: 'HSK1', 2: 'HSK2', 3: 'HSK3' } as const;
+const LEVEL_NAMES = { 1: 'HSK1', 2: 'HSK2', 3: 'HSK3', 4: 'HSK4', 5: 'HSK5', 6: 'HSK6' } as const;
 
 export interface PackageWord {
   readonly id: string;
