@@ -7,6 +7,8 @@ import { createCacheLevelStore, createFetchLevelSource, readLevelJson, webCrypto
 import { downloadLevel } from './application/level-download';
 import { BASE_LEVELS, DOWNLOADABLE_LEVELS, levelState, usableLevel, type DownloadableLevel, type LevelState } from './domain/levels';
 import type { NivelesApp } from './ui/niveles';
+import { crearPronunciacion, crearReproductor } from './ui/audio';
+import { crearVoz } from './ui/voz';
 import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
 import { escucharInstalacion } from './ui/instalacion';
@@ -178,6 +180,8 @@ async function main(): Promise<void> {
       guardarArchivo: selector === null ? guardarEnNavegador(document, URL) : guardarConSelector(selector),
       abrirArchivo: selector === null ? null : abrirConSelector(selector),
       niveles,
+      // ADR-0036: la grabación de audio-cmn y, sin ella, la voz local del sistema (ADR-0029).
+      pronunciacion: crearPronunciacion({ voz: crearVoz(), reproductor: crearReproductor(), base: BASE }),
     });
   } catch (error: unknown) {
     console.error(error);

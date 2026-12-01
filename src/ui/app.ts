@@ -21,7 +21,7 @@ import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
 import type { Atras } from './atras';
 import type { AbrirArchivo, GuardarArchivo } from './respaldo';
-import { crearVoz } from './voz';
+import type { Pronunciacion } from './audio';
 import type { Instalacion } from './instalacion';
 import { ATRIBUTO_AVANCE, avanceTexto, masNivelesView, type NivelesApp } from './niveles';
 import { LevelDownloadError } from '../application/level-download';
@@ -53,6 +53,8 @@ export interface AppDeps extends StudyDeps {
   readonly abrirArchivo: AbrirArchivo | null;
   /** ADR-0037: HSK 4 a 6, descargables en la PWA e incluidos en el APK (src/main.ts). */
   readonly niveles: NivelesApp;
+  /** ADR-0036: grabación de audio-cmn, o la voz local del sistema (ADR-0029). */
+  readonly pronunciacion: Pronunciacion;
 }
 
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
@@ -119,12 +121,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
   // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
   const mensajes = montarMensajes();
-  const voz = crearVoz();
   const oscuroDelSistema = window.matchMedia('(prefers-color-scheme: dark)');
-  /** HU-18 y ADR-0029: hay voz local en chino y el estudiante no apagó el audio (ADR-0028). */
-  async function audioActivo(): Promise<boolean> {
-    return voz.disponible() && ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).audio;
+  /** ADR-0036 y ADR-0029: la palabra tiene grabación o hay voz local, y el audio está activado (ADR-0028). */
+  async function audioActivo(word: ContentWord): Promise<boolean> {
+    return deps.pronunciacion.fuente(word) !== null && ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).audio;
   }
+  const decir = (word: ContentWord): void => { void deps.pronunciacion.decir(word); };
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
@@ -252,6 +254,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         busqueda.trim() === ''
           ? groupByLesson(visibles).map((g) => ({
               titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
+              // ADR-0038: todas las palabras de una lección comparten el título del tema.
+              ...(g.words[0]?.lessonTitle === undefined ? {} : { tema: g.words[0].lessonTitle }),
               palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
             }))
           : [{
@@ -295,7 +299,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const cards = await cardsById();
     const card = cards.get(id);
     const piezas = piezasDe(word);
-    const audio = await audioActivo();
+    const audio = await audioActivo(word);
     const agregada = (await addedWords(deps.progress)).includes(id);
     const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById().values()], word.simplified, word.id).slice(0, 6) : [];
     const { view, modelos } = fichaView({
@@ -308,7 +312,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onVerTrazos: () => { animar(); },
       onPracticar: () => { void practicar(word); },
       onAbrir: (otra) => { void showFicha(otra); },
-      ...(audio ? { onEscuchar: () => { voz.decir(word.simplified); } } : {}),
+      ...(audio ? { onEscuchar: () => { decir(word); } } : {}),
       // Tabla 7 y ADR-0032: solo una palabra sin empezar se agrega a mi estudio.
       estudio: card !== undefined ? null : agregada ? 'agregada' : 'agregar',
       onAgregar: () => { void addToStudy(deps.progress, id).then(() => showFicha(id)); },
@@ -476,7 +480,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         // ADR-0037, regla 7: si el nivel elegido ya no está (se borró), se marca el que se usa en su lugar.
         valores: { ...settings, newWordsLevel: fallbackLevel(settings.newWordsLevel, nivelesDisponibles()) },
         porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
-        audioDisponible: voz.disponible(),
+        // ADR-0036, regla 6: el interruptor aparece si alguna palabra tiene grabación o hay voz.
+        audioDisponible: deps.pronunciacion.hayVoz() || deps.catalog.words().some((w) => w.audio !== undefined),
         nivelesElegibles: nivelesDisponibles(),
         masNiveles:
           niveles.length === 0
@@ -761,7 +766,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const evaluada = stage === 'lienzo';
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
-    const audio = await audioActivo();
+    const audio = await audioActivo(word);
     // Revisión del ADR-0025: basta con ver los trazos en un carácter para repetir la etapa de la palabra.
     const turno = { vioTrazos: false };
     let ultima: TrazoView | undefined;
@@ -908,7 +913,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
-        onAudio: () => { voz.decir(p.word.simplified); },
+        onAudio: () => { decir(p.word); },
       });
       pintar(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';

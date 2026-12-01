@@ -2,7 +2,7 @@ import type { HelpStage } from './help-stage';
 
 /**
  * Herramientas bajo el lienzo según la etapa (ADR-0025, que sustituye las reglas 3 a 5 del ADR-0021;
- * pedidos n.º 4 a 8 del autor). Audio solo aparece con voz (HU-18, ADR-0029).
+ * pedidos n.º 4 a 8 del autor). Audio solo aparece con grabación o voz (HU-18, ADR-0029, ADR-0036).
  */
 export type CanvasTool = { readonly tool: 'verTrazos'; readonly confirm: boolean } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
 
@@ -23,7 +23,7 @@ export function canvasTools(stage: HelpStage, context: { readonly practice: bool
     // ADR-0023, regla 4: solo la etapa evaluada se califica, así que solo ahí se pide confirmar.
     tools.push({ tool: 'diccionario', confirm: stage === 'lienzo' });
   }
-  // HU-18 y ADR-0029: solo con una voz local en chino y el ajuste Audio activado.
+  // HU-18, ADR-0029 y ADR-0036: con grabación o voz local en chino, y el ajuste Audio activado.
   if (context.audio === true) {
     tools.push({ tool: 'audio' });
   }

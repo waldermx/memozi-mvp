@@ -26,6 +26,8 @@ export interface Filtros {
 
 export interface LeccionVista {
   readonly titulo: string;
+  /** ADR-0038: el tema de la lección («Saludos y disculpas»). */
+  readonly tema?: string;
   readonly palabras: readonly { readonly palabra: ContentWord; readonly estado: WordStatus }[];
 }
 
@@ -51,7 +53,13 @@ export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; bu
     return [h('p', { class: 'mz-t-cuerpo mz-vacio', role: 'status' }, p.busqueda.trim() === '' ? es.diccionario.sinPalabras : es.diccionario.sinResultados)];
   }
   return conPalabras.map((l) =>
-    h('section', { class: 'mz-leccion' }, h('h2', { class: 'mz-t-rotulo mz-leccion__titulo' }, l.titulo), rejilla(l.palabras, p.onAbrir)),
+    h(
+      'section',
+      { class: 'mz-leccion' },
+      h('h2', { class: 'mz-t-rotulo mz-leccion__titulo' }, l.titulo),
+      l.tema === undefined ? null : h('p', { class: 'mz-t-cuerpo mz-leccion__tema' }, l.tema),
+      rejilla(l.palabras, p.onAbrir),
+    ),
   );
 }
 
@@ -112,7 +120,7 @@ export function fichaView(p: {
   onVerTrazos: () => void;
   onPracticar: () => void;
   onAbrir: (id: string) => void;
-  /** HU-18 y ADR-0029: solo si hay una voz local en chino y el audio está activado. */
+  /** HU-18 y ADR-0036: solo si la palabra tiene grabación o hay voz local, y el audio está activado. */
   onEscuchar?: () => void;
   /** Tabla 7 y ADR-0032: una palabra sin empezar se puede agregar a mi estudio. */
   estudio: 'agregar' | 'agregada' | null;

@@ -213,7 +213,7 @@ export const es = {
   acerca: {
     titulo: 'Acerca de y licencias',
     volver: 'Volver a la cuenta',
-    texto: 'MemoZi es software libre para aprender a escribir los caracteres de HSK 1 a 3. Funciona sin conexión y no recopila datos.',
+    texto: 'MemoZi es software libre para aprender a escribir los caracteres de HSK 1 a 6. Funciona sin conexión y no recopila datos.',
     codigo: 'Código de MemoZi',
     codigoLicencia: 'AGPLv3',
     datos: 'Datos y tipografías',
@@ -221,7 +221,13 @@ export const es = {
       { nombre: 'Definiciones en español (traducción propia a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },
       { nombre: 'Trazos y medianas de Make Me a Hanzi', licencia: 'Arphic Public License' },
       { nombre: 'Radicales de Make Me a Hanzi', licencia: 'LGPL 3.0 o posterior' },
-      { nombre: 'Listas de HSK 1 a 3 de complete-hsk-vocabulary', licencia: 'MIT; significados de CC-CEDICT, CC BY-SA 4.0' },
+      { nombre: 'Definiciones de HSK 4 a 6 (borrador escrito con IA a partir de CC-CEDICT, pendiente de revisión)', licencia: 'CC BY-SA 4.0' },
+      { nombre: 'Listas de HSK 1 a 6 de complete-hsk-vocabulary', licencia: 'MIT; significados de CC-CEDICT, CC BY-SA 4.0' },
+      { nombre: 'Grabaciones de Yue Tan (Universidad de Caen, colección Shtooka), seleccionadas en audio-cmn', licencia: 'CC BY-SA 3.0 Estados Unidos' },
+      {
+        nombre: 'Lecciones por tema: reparto y títulos propios, guiados por el HSK Standard Course (Jiang Liping, Beijing Language and Culture University Press) y el mazo de Anki de RoelTim, solo como referencia',
+        licencia: 'CC BY-SA 4.0',
+      },
       { nombre: 'DM Serif Display, Archivo, Source Serif 4, ZCOOL QingKe HuangYou y Noto Serif SC', licencia: 'SIL Open Font License 1.1' },
       { nombre: 'Hanzi Writer, ts-fsrs e idb', licencia: 'MIT e ISC' },
     ],
@@ -248,7 +254,7 @@ export const es = {
     atras: 'Atrás',
     empezar: 'Empezar',
     titulo: 'Aprende a escribir a mano',
-    texto: 'MemoZi te enseña los caracteres HSK 1 a 3 trazo a trazo y te los repasa justo antes de que los olvides.',
+    texto: 'MemoZi te enseña los caracteres de HSK 1 a 6 trazo a trazo y te los repasa justo antes de que los olvides.',
     // Figura 2: la bienvenida dice que funciona sin conexión y sin cuenta (Penpot no lo dice).
     sinConexion: 'Funciona sin conexión y sin cuenta.',
     yaUsas: '¿Ya usas MemoZi en otro dispositivo?',

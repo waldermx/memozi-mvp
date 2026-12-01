@@ -300,6 +300,7 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-chip .mz-icono { width: 18px; height: 18px; }
 .mz-leccion { margin-bottom: 1rem; }
 .mz-leccion__titulo { margin-bottom: 0.5rem; color: var(--mz-text-muted); }
+.mz-leccion__tema { margin: -0.35rem 0 0.5rem; color: var(--mz-text); }
 /*
  * Pedido n.º 25: rejilla regular. Las celdas son cuadradas y del mismo tamaño (grid-auto-rows: 1fr
  * iguala las filas aunque una celda pida más alto), y crecen con el tamaño del texto (RNF-04). El

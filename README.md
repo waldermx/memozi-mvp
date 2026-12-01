@@ -1,6 +1,6 @@
 # MemoZi MVP
 
-Aplicación web progresiva (PWA), también empaquetada como APK de Android, para escribir caracteres chinos de los niveles HSK 1 a 3 con repetición espaciada (FSRS). Funciona **sin cuenta, sin servidor y sin conexión** después de la primera carga. El estudiante escribe cada carácter con el dedo, y la aplicación califica el repaso a partir de los trazos.
+Aplicación web progresiva (PWA), también empaquetada como APK de Android, para escribir caracteres chinos de los niveles HSK 1 a 6 con repetición espaciada (FSRS). Funciona **sin cuenta, sin servidor y sin conexión** después de la primera carga. El estudiante escribe cada carácter con el dedo, y la aplicación califica el repaso a partir de los trazos.
 
 > Estado: MVP en desarrollo. Lo implementado y lo pendiente está en [`docs/bitacora.md`](docs/bitacora.md).
 
@@ -53,13 +53,17 @@ npm run medir:telefono  # RNF-02 y RNF-03 en un teléfono por USB, con el APK de
 
 Los resultados están en [`docs/mediciones/`](docs/mediciones/).
 
-## Paquete de contenido HSK 1 a 3
+## Paquetes de contenido HSK 1 a 6
 
 ```bash
 npm run content:build
 ```
 
-El script descarga las fuentes fijadas en `content/sources.json` (Make Me a Hanzi, CC-CEDICT y las listas HSK de 2010 de complete-hsk-vocabulary), verifica su SHA-256 y genera `public/content/hsk1/` a `public/content/hsk3/`. Si una palabra no coincide con CC-CEDICT o a un carácter le faltan trazos, no escribe nada y termina con error. Las tablas curadas están en `content/data/`.
+El script descarga las fuentes fijadas en `content/sources.json` (Make Me a Hanzi, CC-CEDICT, las listas HSK de 2010 de complete-hsk-vocabulary y las grabaciones de audio-cmn), verifica su SHA-256 y genera `public/content/hsk1/` a `public/content/hsk6/`. Si una palabra no coincide con CC-CEDICT o a un carácter le faltan trazos, no escribe nada y termina con error. Las tablas curadas están en `content/data/`.
+
+- HSK 1 a 3 se versionan en git y van en la precaché de la PWA. HSK 4 a 6 no se versionan: la PWA los descarga desde Ajustes y el APK los incluye (ADR-0037). Sus glosas son un borrador escrito con IA a partir de CC-CEDICT, pendiente de revisión.
+- **Lecciones por tema** (ADR-0038): una por lección del *HSK Standard Course* (Jiang Liping, Beijing Language and Culture University Press, 2014 a 2016), sin partir. El reparto (`content/data/lecciones/hskN.psv`) y los títulos (`content/data/lecciones/titulos.psv`) son propios, CC BY-SA 4.0. Se guiaron por el libro y por el mazo de Anki [mandarin-hsk-standardcourse-anki](https://github.com/RoelTim/mandarin-hsk-standardcourse-anki) (commit 8dbe3f6), que solo se usaron como referencia y no se redistribuyen. No es un reparto oficial.
+- **Audio** (ADR-0036): grabaciones de Yue Tan (Universidad de Caen, 2009, colección Shtooka), CC BY-SA 3.0 Estados Unidos, tomadas sin modificar de [audio-cmn](https://github.com/hugolpz/audio-cmn). `content/data/audio-cmn.psv` fija el SHA-256 de cada una y `content/data/audio-revision.psv` anota las que hay que escuchar. Si oyes una lectura equivocada, repórtala en un issue con la palabra.
 
 ## Estructura
 
@@ -72,8 +76,8 @@ src/
 android/         Proyecto de Capacitor para el APK (generado con cap sync)
 scripts/         Tokens de diseño, apoyo de las E2E y mediciones
   i18n/es.ts     Todos los textos de la interfaz
-content/         Fuentes, tablas curadas y generador del paquete HSK 1 a 3
-public/content/  Paquete publicado (palabras, trazos y licencias)
+content/         Fuentes, tablas curadas y generador de los paquetes HSK 1 a 6
+public/content/  Paquetes publicados (palabras, trazos, audio y licencias)
 tests/           unit, integration, architecture, e2e y fakes
 docs/adr/        Registros de decisiones de arquitectura
 docs/bitacora.md Bitácora del proceso, historia por historia

@@ -39,7 +39,7 @@ describe('catalogFromPackages', () => {
   it('ordena por nivel y luego por lección, y cada palabra sabe su nivel', () => {
     const all = catalogFromPackages([level(3), level(1), level(2)]).words();
     expect(all).toHaveLength(150 + 147 + 298);
-    expect(all[0]).toMatchObject({ id: '爱', level: 1 });
+    expect(all[0]).toMatchObject({ id: '对不起', level: 1, lesson: 1 });
     expect(all[150]).toMatchObject({ level: 2, lesson: 1 });
     expect(all.at(-1)?.level).toBe(3);
   });

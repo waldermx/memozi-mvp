@@ -13,5 +13,8 @@ El código de MemoZi es AGPLv3. Los datos tienen licencias propias que se conser
 - **complete-hsk-vocabulary: lista de HSK 5 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 - **complete-hsk-vocabulary: lista de HSK 6 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 - **complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)**: MIT. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **audio-cmn: grabaciones de 64k/hsk/ (commit f759a0f); content/data/audio-cmn.psv fija el SHA-256 de cada archivo**: CC BY-SA 3.0 Estados Unidos (Yue Tan, colección Shtooka). https://creativecommons.org/licenses/by-sa/3.0/us/
 
 Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión; las de HSK 4 a 6, un borrador escrito con IA (ADR-0037), también pendiente de revisión.
+
+Las lecciones por tema (reparto y títulos) son propias y se publican bajo CC BY-SA 4.0. Se guiaron por el HSK Standard Course (Jiang Liping, Beijing Language and Culture University Press) y por el mazo de Anki mandarin-hsk-standardcourse-anki de RoelTim, solo como referencia (ADR-0038). Las grabaciones tienen su propia licencia: ver audio-cmn.md (ADR-0036).

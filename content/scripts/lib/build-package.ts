@@ -166,6 +166,38 @@ function readsAsPhrase(cedict: CedictIndex, chars: readonly string[], reading: r
   return solve(0, 0, true);
 }
 
+/** ADR-0038: cada palabra con lección, cada lección con título y con palabras, y nada que sobre. */
+function checkLessons(
+  ids: readonly string[],
+  lessonMap: ReadonlyMap<number, readonly string[]>,
+  table: NonNullable<BuildInput['lessons']>,
+): string[] {
+  const errors: string[] = [];
+  const inLevel = new Set(ids);
+  for (const id of lessonMap.get(0) ?? []) {
+    errors.push(`${id}: sin lección (ADR-0038)`);
+  }
+  for (const id of table.of.keys()) {
+    if (!inLevel.has(id)) {
+      errors.push(`${id}: está en la tabla de lecciones pero no en el nivel (ADR-0038)`);
+    }
+  }
+  for (const [number, title] of table.titles) {
+    if (title.trim() === '') {
+      errors.push(`lección ${String(number)}: sin título (ADR-0038)`);
+    }
+    if (!lessonMap.has(number)) {
+      errors.push(`lección ${String(number)}: sin palabras (ADR-0038)`);
+    }
+  }
+  for (const number of lessonMap.keys()) {
+    if (number > 0 && !table.titles.has(number)) {
+      errors.push(`lección ${String(number)}: sin título (ADR-0038)`);
+    }
+  }
+  return errors;
+}
+
 export function buildPackage(input: BuildInput): ContentPackage {
   const parsed = parsePsv(input.psv);
   const rows = parsed.rows;
@@ -206,7 +238,9 @@ export function buildPackage(input: BuildInput): ContentPackage {
     words.push({
       id: row.simplified,
       number: row.number,
-      lesson: Math.floor((row.number - 1) / input.lessonSize) + 1,
+      // ADR-0038: la lección por tema; sin tabla, bloques de lessonSize (ADR-0011). Una palabra sin
+      // lección queda en la 0 y es un error.
+      lesson: input.lessons === undefined ? Math.floor((row.number - 1) / input.lessonSize) + 1 : (input.lessons.of.get(row.simplified) ?? 0),
       simplified: row.simplified,
       pinyin: row.pinyin,
       hsk: input.level,
@@ -222,9 +256,17 @@ export function buildPackage(input: BuildInput): ContentPackage {
     list.push(word.id);
     lessonMap.set(word.lesson, list);
   }
+  if (input.lessons !== undefined) {
+    errors.push(...checkLessons(rows.map((r) => r.simplified), lessonMap, input.lessons));
+  }
+  const titles = input.lessons?.titles;
   const lessons = [...lessonMap.entries()]
+    .filter(([number]) => number > 0)
     .sort(([a], [b]) => a - b)
-    .map(([number, wordIds]) => ({ number, wordIds }));
+    .map(([number, wordIds]) => {
+      const title = titles?.get(number);
+      return title === undefined ? { number, wordIds } : { number, title, wordIds };
+    });
 
   return { schema: 1, version: input.version, level: LEVEL_NAMES[input.level], words, lessons, characters, errors };
 }

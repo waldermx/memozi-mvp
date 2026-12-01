@@ -348,7 +348,7 @@ function puntos(n: number): HTMLElement {
 
 /**
  * Penpot «Ajustes» (HU-11, RF-13, Tabla 7; ADR-0028): apariencia (tema, modo y tamaño del texto),
- * nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se guarda al
+ * nivel de las nuevas, ritmo, audio (con grabación o voz) y reducir movimiento. Cada cambio se guarda al
  * instante; restablecer pide confirmación. Sin el «nivel de ayuda» de Penpot (revisión del ADR-0028).
  */
 export function ajustesView(p: {
@@ -418,7 +418,7 @@ export function ajustesView(p: {
           { valor: 'intensivo', texto: es.ajustes.intensivo, detalle: format(es.ajustes.alDia, { n: p.porDia['intensivo'] ?? 0 }), visual: puntos(8) },
         ], true),
       ),
-      // HU-18 y ADR-0029: el interruptor solo existe si hay una voz local en chino.
+      // HU-18, ADR-0029 y ADR-0036: el interruptor existe si hay grabaciones o una voz local en chino.
       p.audioDisponible ? tarjeta({}, interruptor({ texto: es.ajustes.audio, activo: v.audio, onCambio: (a) => { p.onCambio('audio', a); } })) : null,
       tarjeta({}, interruptor({ texto: es.ajustes.reducirMovimiento, activo: v.reduceMotion, onCambio: (a) => { p.onCambio('reduceMotion', a); } })),
       boton({ texto: es.ajustes.restablecer, variante: 'secundario', onClick: p.onRestablecer }),

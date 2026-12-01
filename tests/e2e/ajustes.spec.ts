@@ -43,8 +43,9 @@ test('el nivel de las nuevas y el ritmo cambian la siguiente sesión', async ({ 
   // ADR-0028: ritmo relajado, 5 palabras nuevas por día.
   await expect(page.getByText('5 nuevas de hoy')).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  // HSK 2 empieza por 吧 (orden de la lista oficial); se presenta y empieza en la guía (ADR-0018).
-  await expect(page.getByRole('img', { name: '吧' })).toBeVisible();
+  // ADR-0038: HSK 2 empieza por su lección 1 («Viajar y opinar»), cuya primera palabra en el orden
+  // oficial es 觉得; se presenta y empieza en la guía (ADR-0018).
+  await expect(page.getByRole('img', { name: '觉得' })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
   await expect(page.getByRole('img', { name: 'Paso 2 de 4: Trazos guía' })).toBeVisible();
 });

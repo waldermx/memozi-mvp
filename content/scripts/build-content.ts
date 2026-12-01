@@ -7,8 +7,8 @@
  * 2. Lee las tablas curadas content/data/hskN.psv y las fuentes.
  * 3. Valida cada palabra contra la lista de referencia del nivel, CC-CEDICT y Make Me a Hanzi.
  *    Si hay errores en cualquier nivel, no escribe nada y termina con código 1.
- * 4. Escribe public/content/hskN/: palabras, trazos, manifiesto y licencias, y el índice
- *    public/content/niveles.json de los niveles descargables (ADR-0037).
+ * 4. Escribe public/content/hskN/: palabras, trazos, grabaciones (ADR-0036), manifiesto y
+ *    licencias, y el índice public/content/niveles.json de los niveles descargables (ADR-0037).
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -19,6 +19,9 @@ import { parseCedict } from './lib/cedict';
 import { AI_DRAFT_DEFINITION_SOURCE, buildPackage, DEFINITION_SOURCE, DRAFT_DEFINITION_SOURCE, type ContentPackage, type HskLevel } from './lib/build-package';
 import { indiceDeNiveles, manifiestoDeArchivos, type ArchivoDeNivel } from './lib/paquete-nivel';
 import { parseDictionary, parseGraphics } from './lib/makemeahanzi';
+import { enParalelo } from './lib/en-paralelo';
+import { parseLecciones, parseTitulos } from './lib/lecciones';
+import { asignarAudio, audioSourceFile, audioSourceUrl, parseAudioManifest, parseAudioRevision, type AudioAsignado } from './lib/audio';
 
 /**
  * 1.1.0: se agregan HSK 2 y 3 (RF-15) y la lista de referencia de cada nivel.
@@ -89,6 +92,27 @@ function readCedictText(zip: string): string {
   return execFileSync('unzip', ['-p', zip, 'cedict_ts.u8'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
+/** ADR-0036: la grabación se descarga si falta y se verifica con el SHA-256 de content/data/audio-cmn.psv. */
+async function ensureAudio(a: AudioAsignado): Promise<Buffer> {
+  const dir = join(SOURCES_DIR, 'audio-cmn');
+  mkdirSync(dir, { recursive: true });
+  const path = join(dir, audioSourceFile(a.hanzi));
+  if (!existsSync(path)) {
+    const response = await fetch(audioSourceUrl(a.hanzi));
+    if (!response.ok) {
+      throw new Error(`No se pudo descargar la grabación de ${a.hanzi}: HTTP ${String(response.status)}`);
+    }
+    writeFileSync(path, Buffer.from(await response.arrayBuffer()));
+  }
+  const data = readFileSync(path);
+  const digest = createHash('sha256').update(data).digest('hex');
+  if (digest !== a.sha256) {
+    throw new Error(`SHA-256 de la grabación de ${a.hanzi} no coincide (esperado ${a.sha256}, obtenido ${digest})`);
+  }
+  return data;
+}
+
+
 async function main(): Promise<void> {
   const manifest = JSON.parse(readFileSync(join(CONTENT_DIR, 'sources.json'), 'utf8')) as { sources: SourceEntry[] };
   const byFile = new Map(manifest.sources.map((s) => [s.file, s]));
@@ -107,27 +131,47 @@ async function main(): Promise<void> {
 
   const chvLicense = await ensureSource(need('complete-hsk-vocabulary-LICENSE'));
 
+  // ADR-0036: content/sources.json fija el SHA-256 del manifiesto de grabaciones, y el manifiesto
+  // fija el de cada grabación.
+  const audioPsv = readFileSync(join(CONTENT_DIR, 'data', 'audio-cmn.psv'));
+  const audioDigest = createHash('sha256').update(audioPsv).digest('hex');
+  if (audioDigest !== need('audio-cmn.psv').sha256) {
+    throw new Error(`SHA-256 de content/data/audio-cmn.psv no coincide con content/sources.json (obtenido ${audioDigest})`);
+  }
+  const audioManifest = parseAudioManifest(audioPsv.toString('utf8'));
+  const audioRevision = parseAudioRevision(readFileSync(join(CONTENT_DIR, 'data', 'audio-revision.psv'), 'utf8'));
+  const audioErrors = [...audioManifest.errors, ...audioRevision.errors];
+  if (audioErrors.length > 0) {
+    throw new Error(`Errores en las tablas de audio:\n  - ${audioErrors.join('\n  - ')}`);
+  }
+
   const zipPath = join(SOURCES_DIR, 'cedict.zip');
   const cedict = parseCedict(readCedictText(zipPath));
   const parsedGraphics = parseGraphics(graphics.toString('utf8'));
   const parsedDictionary = parseDictionary(dictionary.toString('utf8'));
 
+  // ADR-0038: lecciones por tema, con su título.
+  const titulos = parseTitulos(readFileSync(join(CONTENT_DIR, 'data', 'lecciones', 'titulos.psv'), 'utf8'));
   const results: ContentPackage[] = [];
   for (const { level, definitionSource } of LEVELS) {
+    const lecciones = parseLecciones(readFileSync(join(CONTENT_DIR, 'data', 'lecciones', `hsk${String(level)}.psv`), 'utf8'));
     const list = JSON.parse((await ensureSource(need(`hsk-${String(level)}.json`))).toString('utf8')) as { simplified: string }[];
-    results.push(
-      buildPackage({
-        psv: readFileSync(join(CONTENT_DIR, 'data', `hsk${String(level)}.psv`), 'utf8'),
-        cedict,
-        graphics: parsedGraphics,
-        dictionary: parsedDictionary,
-        lessonSize: LESSON_SIZE,
-        version: CONTENT_VERSION,
-        level,
-        definitionSource,
-        expectedWordIds: list.map((w) => w.simplified),
-      }),
-    );
+    const pkg = buildPackage({
+      psv: readFileSync(join(CONTENT_DIR, 'data', `hsk${String(level)}.psv`), 'utf8'),
+      cedict,
+      graphics: parsedGraphics,
+      dictionary: parsedDictionary,
+      lessonSize: LESSON_SIZE,
+      version: CONTENT_VERSION,
+      level,
+      definitionSource,
+      expectedWordIds: list.map((w) => w.simplified),
+      lessons: { of: lecciones.of, titles: titulos.titulos.get(level) ?? new Map<number, string>() },
+    });
+    results.push({ ...pkg, errors: [...pkg.errors, ...lecciones.errors] });
+  }
+  if (titulos.errors.length > 0) {
+    throw new Error(`Errores en content/data/lecciones/titulos.psv:\n  - ${titulos.errors.join('\n  - ')}`);
   }
 
   const errors = results.flatMap((r) => r.errors.map((e) => `${r.level}: ${e}`));
@@ -142,22 +186,38 @@ async function main(): Promise<void> {
 
   const descargables: { nivel: number; palabras: number; archivos: ArchivoDeNivel[] }[] = [];
   for (const result of results) {
-    const archivos = writePackage(result, { copying, chvLicense }, manifest.sources);
+    const asignados = asignarAudio(result.words, audioManifest.entries, audioRevision.revision);
+    const audio = await enParalelo(asignados, 8, async (a) => ({ ...a, datos: await ensureAudio(a) }));
+    const archivos = writePackage(result, audio, { copying, chvLicense }, manifest.sources);
     const nivel = result.words[0]?.hsk ?? 1;
     if (DOWNLOADABLE.includes(nivel)) {
       descargables.push({ nivel, palabras: result.words.length, archivos });
     }
-    console.log(`${result.level} ${CONTENT_VERSION}: ${String(result.words.length)} palabras, ${String(Object.keys(result.characters).length)} caracteres.`);
+    console.log(
+      `${result.level} ${CONTENT_VERSION}: ${String(result.words.length)} palabras, ${String(Object.keys(result.characters).length)} caracteres, ${String(audio.length)} grabaciones.`,
+    );
   }
   writeJson(join(ROOT, 'public', 'content', 'niveles.json'), indiceDeNiveles(CONTENT_VERSION, descargables));
 }
 
 /** Escribe el paquete de un nivel y devuelve sus archivos con tamaño y SHA-256 (ADR-0037). */
-function writePackage(pkg: ContentPackage, licenses: { copying: Buffer; chvLicense: Buffer }, sources: readonly SourceEntry[]): ArchivoDeNivel[] {
+function writePackage(
+  pkg: ContentPackage,
+  audio: readonly (AudioAsignado & { readonly datos: Buffer })[],
+  licenses: { copying: Buffer; chvLicense: Buffer },
+  sources: readonly SourceEntry[],
+): ArchivoDeNivel[] {
   const OUT_DIR = outDir(pkg.words[0]?.hsk ?? 1);
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(join(OUT_DIR, 'licencias'), { recursive: true });
-  const words = { schema: pkg.schema, version: pkg.version, level: pkg.level, lessons: pkg.lessons, words: pkg.words };
+  mkdirSync(join(OUT_DIR, 'audio'), { recursive: true });
+  // ADR-0036, regla 2: el campo `audio` es opcional; el esquema sigue en 1.
+  const rutaDe = new Map(audio.map((a) => [a.number, a.ruta]));
+  const conAudio = pkg.words.map((w) => {
+    const ruta = rutaDe.get(w.number);
+    return ruta === undefined ? w : { ...w, audio: ruta };
+  });
+  const words = { schema: pkg.schema, version: pkg.version, level: pkg.level, lessons: pkg.lessons, words: conAudio };
   const characters = { schema: pkg.schema, version: pkg.version, characters: pkg.characters };
   // ADR-0037: los trazos van sin sangría; con ella, caracteres.json pesaba el doble.
   const files: [string, Buffer][] = [
@@ -166,6 +226,9 @@ function writePackage(pkg: ContentPackage, licenses: { copying: Buffer; chvLicen
     ['licencias/make-me-a-hanzi-COPYING.txt', licenses.copying],
     ['licencias/complete-hsk-vocabulary-LICENSE.txt', licenses.chvLicense],
     ['licencias/LEEME.md', Buffer.from(licenseNotes(pkg.level, sources))],
+    ['licencias/audio-cmn.md', Buffer.from(AUDIO_LICENSE)],
+    // ADR-0036, regla 2: copia byte a byte, sin transcodificar.
+    ...audio.map((a): [string, Buffer] => [a.ruta, a.datos]),
   ];
   for (const [ruta, datos] of files) {
     writeFileSync(join(OUT_DIR, ruta), datos);
@@ -182,6 +245,18 @@ function writePackage(pkg: ContentPackage, licenses: { copying: Buffer; chvLicen
   return archivos;
 }
 
+/** ADR-0036, regla 9 (RNF-09). */
+const AUDIO_LICENSE = [
+  '# Grabaciones de audio',
+  '',
+  'Grabaciones: Yue Tan, Universidad de Caen (2009), colección Shtooka (SWAC), CC BY-SA 3.0 Estados Unidos (https://creativecommons.org/licenses/by-sa/3.0/us/).',
+  '',
+  'Selección y compresión: Hugo Lopez y colaboradores (audio-cmn, https://github.com/hugolpz/audio-cmn, commit f759a0f, carpeta 64k/hsk/). Sin modificaciones: cada archivo se copia byte a byte y se renombra con el número de la palabra.',
+  '',
+  'El audio conserva su licencia; el código de MemoZi es AGPLv3. Las dos obras se agregan sin mezclarse.',
+  '',
+].join('\n');
+
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
@@ -196,6 +271,8 @@ function licenseNotes(level: string, sources: readonly SourceEntry[]): string {
     ...lines,
     '',
     'Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión; las de HSK 4 a 6, un borrador escrito con IA (ADR-0037), también pendiente de revisión.',
+    '',
+    'Las lecciones por tema (reparto y títulos) son propias y se publican bajo CC BY-SA 4.0. Se guiaron por el HSK Standard Course (Jiang Liping, Beijing Language and Culture University Press) y por el mazo de Anki mandarin-hsk-standardcourse-anki de RoelTim, solo como referencia (ADR-0038). Las grabaciones tienen su propia licencia: ver audio-cmn.md (ADR-0036).',
     '',
   ].join('\n');
 }

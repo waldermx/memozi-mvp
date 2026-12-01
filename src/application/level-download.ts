@@ -55,6 +55,9 @@ async function orNetworkError<T>(promise: Promise<T>, path?: string): Promise<T>
  * Borra lo que hubiera del nivel (otra versión o una descarga cortada), baja los archivos en el
  * orden del manifiesto y marca el nivel completo solo si todos llegaron con su SHA-256.
  */
+/** Peticiones simultáneas al descargar un nivel. */
+const PARALLEL_DOWNLOADS = 6;
+
 export async function downloadLevel(
   deps: { readonly source: LevelSource; readonly store: LevelStore; readonly sha256: Sha256 },
   level: DownloadableLevel,
@@ -65,14 +68,30 @@ export async function downloadLevel(
   await deps.store.clear(level);
   let done = 0;
   onProgress(done, total);
-  for (const file of manifest.files) {
-    const data = await orNetworkError(deps.source.file(level, file.path), file.path);
-    if ((await deps.sha256(data)) !== file.sha256) {
-      throw new LevelDownloadError('hash', file.path);
+  // ADR-0036: con el audio, un nivel tiene hasta 2 150 archivos; uno por uno, la latencia de cada
+  // petición domina en el teléfono. Al primer error, ningún trabajador toma otro archivo.
+  let next = 0;
+  let failed = false;
+  const worker = async (): Promise<void> => {
+    while (!failed && next < manifest.files.length) {
+      const file = manifest.files[next++];
+      if (file === undefined) {
+        return;
+      }
+      try {
+        const data = await orNetworkError(deps.source.file(level, file.path), file.path);
+        if ((await deps.sha256(data)) !== file.sha256) {
+          throw new LevelDownloadError('hash', file.path);
+        }
+        await deps.store.save(level, file.path, data);
+      } catch (error: unknown) {
+        failed = true;
+        throw error;
+      }
+      done += file.bytes;
+      onProgress(done, total);
     }
-    await deps.store.save(level, file.path, data);
-    done += file.bytes;
-    onProgress(done, total);
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(PARALLEL_DOWNLOADS, manifest.files.length) }, worker));
   await deps.store.markComplete(level, manifest.version);
 }

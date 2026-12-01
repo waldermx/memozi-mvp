@@ -5,20 +5,20 @@
     {
       "nivel": 4,
       "palabras": 598,
-      "archivos": 5,
-      "bytes": 1982798
+      "archivos": 574,
+      "bytes": 8010366
     },
     {
       "nivel": 5,
       "palabras": 1300,
-      "archivos": 5,
-      "bytes": 3646459
+      "archivos": 1200,
+      "bytes": 16535430
     },
     {
       "nivel": 6,
       "palabras": 2500,
-      "archivos": 5,
-      "bytes": 6581042
+      "archivos": 2158,
+      "bytes": 30360754
     }
   ]
 }

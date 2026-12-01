@@ -87,7 +87,8 @@ test('la pista aparece al tercer error del mismo trazo', async ({ page }) => {
 test('el repaso ofrece Pista y Diccionario, sin Ver trazos, Deshacer ni Pinyin', async ({ page }) => {
   await empezarRepasoDe(page, '八');
   const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
-  await expect(herramientas.getByRole('button')).toHaveText(['Pista', 'Diccionario']);
+  // ADR-0036: 八 tiene grabación, así que también está «Audio».
+  await expect(herramientas.getByRole('button')).toHaveText(['Pista', 'Diccionario', 'Audio']);
 });
 
 // ADR-0023 y ADR-0025: la pista pedida muestra el siguiente trazo y la palabra queda «difícil»:
@@ -145,10 +146,11 @@ test('en el contorno el diccionario se abre sin confirmación', async ({ page })
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
   const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
   // Pedido n.º 5: en la guía se ve el orden de los trazos; la guía ya marca el siguiente.
-  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Diccionario']);
+  // ADR-0036: 八 tiene grabación, así que también está «Audio».
+  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Diccionario', 'Audio']);
   await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
   await expect(page.getByRole('img', { name: 'Paso 3 de 4: Contorno' })).toBeVisible({ timeout: 15_000 });
-  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Pista', 'Diccionario']);
+  await expect(herramientas.getByRole('button')).toHaveText(['Ver trazos', 'Pista', 'Diccionario', 'Audio']);
   await herramientas.getByRole('button', { name: 'Diccionario' }).click();
   await expect(page.getByRole('dialog', { name: '¿Abrir el diccionario?' })).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'Ficha de 八' })).toBeVisible();

@@ -89,6 +89,14 @@
       "name": "complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)",
       "license": "MIT",
       "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
+    },
+    {
+      "file": "audio-cmn.psv",
+      "url": "https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/",
+      "sha256": "8d32da5660c1e737dcd02b2d23f7f61b14eddabac77bb455255ea8db546a51a9",
+      "name": "audio-cmn: grabaciones de 64k/hsk/ (commit f759a0f); content/data/audio-cmn.psv fija el SHA-256 de cada archivo",
+      "license": "CC BY-SA 3.0 Estados Unidos (Yue Tan, colección Shtooka)",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/"
     }
   ]
 }

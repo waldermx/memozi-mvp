@@ -35,7 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt}'],
+        // ADR-0036, regla 7: las grabaciones de HSK 1 a 3 (mp3) van en la precaché.
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt,mp3}'],
         // ADR-0037: HSK 4 a 6 no van en la precaché; se descargan por nivel desde Ajustes.
         globIgnores: ['**/content/hsk4/**', '**/content/hsk5/**', '**/content/hsk6/**'],
         // ADR-0037: cada nivel descargado se sirve desde su caché (src/adapters/content/cache-levels.ts),

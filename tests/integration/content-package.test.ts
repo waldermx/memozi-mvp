@@ -10,7 +10,7 @@ const read = (level: number, file: string): unknown =>
 interface Words {
   version: string;
   level: string;
-  lessons: { number: number; wordIds: string[] }[];
+  lessons: { number: number; title?: string; wordIds: string[] }[];
   words: { id: string; hsk: number; simplified: string; pinyin: string; definitions: { es: { text: string; source: string } }; characters: string[] }[];
 }
 interface Chars {
@@ -18,21 +18,23 @@ interface Chars {
 }
 
 const LEVELS = [
-  { level: 1, count: 150 },
-  { level: 2, count: 147 },
-  { level: 3, count: 298 },
+  { level: 1, count: 150, lessons: 15 },
+  { level: 2, count: 147, lessons: 15 },
+  { level: 3, count: 298, lessons: 20 },
 ] as const;
 
-describe.each(LEVELS)('paquete HSK $level publicado', ({ level, count }) => {
+describe.each(LEVELS)('paquete HSK $level publicado', ({ level, count, lessons }) => {
   const words = read(level, 'palabras.json') as Words;
   const chars = read(level, 'caracteres.json') as Chars;
 
-  it(`tiene ${String(count)} palabras del nivel, agrupadas en lecciones de hasta 10`, () => {
+  // ADR-0038: una lección por lección del Standard Course, con título, y cada palabra en una sola.
+  it(`tiene ${String(count)} palabras del nivel, agrupadas en ${String(lessons)} lecciones por tema`, () => {
     expect(words.level).toBe(`HSK${String(level)}`);
     expect(words.words).toHaveLength(count);
     expect(words.words.every((w) => w.hsk === level)).toBe(true);
-    expect(words.lessons).toHaveLength(Math.ceil(count / 10));
-    expect(words.lessons.flatMap((l) => l.wordIds)).toEqual(words.words.map((w) => w.id));
+    expect(words.lessons).toHaveLength(lessons);
+    expect(words.lessons.every((l) => l.title !== undefined && l.title !== '')).toBe(true);
+    expect(words.lessons.flatMap((l) => l.wordIds).sort()).toEqual(words.words.map((w) => w.id).sort());
   });
 
   it('cada palabra tiene forma, pinyin con tonos y definición en español con su fuente', () => {
