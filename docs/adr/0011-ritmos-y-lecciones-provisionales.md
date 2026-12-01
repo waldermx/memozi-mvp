@@ -29,3 +29,6 @@ El diseño exige tres ritmos (relajado, estándar, intensivo) que fijan el lími
 ## Revisión del 2026-12-01
 - El autor decidió agrupar las lecciones **por tema**, como los libros de HSK, al contestar la propuesta n.º 7 de «Cambios propuestos a la especificación». Sustituye los bloques de 10 en el orden de la lista (alfabético por pinyin).
 - Falta definir los temas y repartir las 595 palabras de HSK 1-3 con el asesor de contenido; hasta entonces el generador sigue igual. El cambio toca `content/scripts/build-content.ts` y los paquetes, no el progreso guardado (es por palabra).
+
+## Revisión del sprint 7 (2026-12-01)
+- Las lecciones por tema quedan definidas en el **ADR-0038**: una por lección del HSK Standard Course (15, 15, 20, 20, 36 y 40), sin partir, con un reparto y unos títulos propios en `content/data/lecciones/`. Sustituyen los bloques de 10.
