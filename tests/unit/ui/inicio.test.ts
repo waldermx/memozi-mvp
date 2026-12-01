@@ -12,7 +12,7 @@ describe('Inicio (HU-03)', () => {
     siguiente: null,
     puedeAprenderMas: false,
     onEmpezar: () => undefined,
-    onAprenderMas: () => undefined, racha: null, ultimos: [], onAbrir: () => undefined,
+    onAprenderMas: () => undefined, racha: null, ultimos: [], onAbrir: () => undefined, respaldo: null,
   });
 
   it('muestra la tarjeta de hoy y «Empezar sesión»', () => {

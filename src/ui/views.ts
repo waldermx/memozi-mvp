@@ -34,8 +34,14 @@ export function homeView(p: {
   onEmpezar: () => void;
   onAprenderMas: () => void;
   onAbrir: (id: string) => void;
+  /** Tabla 7: tras 14 días sin respaldo, el aviso de Inicio es una entrada al respaldo; null sin aviso. */
+  respaldo: { readonly onExportar: () => void } | null;
 }): HTMLElement {
   const alDia = p.pendientes + p.nuevas === 0;
+  const respaldo =
+    p.respaldo === null
+      ? null
+      : h('div', { class: 'mz-inicio__respaldo' }, aviso(es.respaldo.aviso), boton({ texto: es.respaldo.exportar, variante: 'secundario', onClick: p.respaldo.onExportar }));
   const racha =
     p.racha === null
       ? null
@@ -86,6 +92,7 @@ export function homeView(p: {
     'section',
     { class: 'mz-pantalla mz-inicio', 'aria-labelledby': 'titulo-inicio' },
     h('h1', { id: 'titulo-inicio', class: 'mz-t-titulo-de-panel' }, es.inicio.titulo),
+    respaldo,
     cuerpo,
     alDia ? null : h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.inicio.empezar, variante: 'primario', onClick: p.onEmpezar })),
   );

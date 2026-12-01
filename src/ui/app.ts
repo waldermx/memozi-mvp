@@ -1,5 +1,6 @@
 import { addedWords, addToStudy, prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
+import { backupReminderDue } from '../domain/backup';
 import { closeSession } from '../application/session-use-cases';
 import { nextStage, type HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
@@ -19,6 +20,7 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
 import type { Atras } from './atras';
+import type { GuardarArchivo } from './respaldo';
 import { crearVoz } from './voz';
 import type { Instalacion } from './instalacion';
 import { h } from './dom';
@@ -42,10 +44,10 @@ export interface AppDeps extends StudyDeps {
   readonly instalacion: Instalacion;
   /** Pedido n.º 12 y ADR-0033: el Atrás del sistema, conectado al historial o al APK en src/main.ts. */
   readonly atras: Atras;
+  /** HU-12 y Tabla 7: descarga en la PWA; caché y menú de compartir en el APK (src/main.ts). */
+  readonly guardarArchivo: GuardarArchivo;
 }
 
-const DAY_MS = 86_400_000;
-const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
@@ -196,9 +198,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
+        respaldo: (await respaldoPendiente(reviews)) ? { onExportar: () => { void exportarArchivo(showInicio); } } : null,
       }),
       'inicio',
     );
+  }
+
+  /** Tabla 7: «aviso tras 14 días sin respaldo». */
+  async function respaldoPendiente(reviews: readonly { readonly atMs: number }[]): Promise<boolean> {
+    const lastBackupMs = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
+    return backupReminderDue({ reviews, lastBackupMs, nowMs: deps.clock.nowMs() });
   }
 
   // Penpot, Diccionario: HSK 1 elegido al entrar; los filtros se conservan al volver de la ficha.
@@ -316,14 +325,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   /** Penpot «Cuenta»: respaldo, plan, ajustes y licencias (Figura 1). */
   async function showCuenta(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
-    const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
-    const reviews = await deps.progress.listReviews();
-    // Tabla 7: el respaldo se recuerda tras 14 días sin exportar.
-    const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
+    const antiguo = await respaldoPendiente(await deps.progress.listReviews());
     screen(
       cuentaView({
         avisoRespaldo: antiguo,
-        onExportar: () => { void exportarArchivo(); },
+        onExportar: () => { void exportarArchivo(() => showCuenta()); },
         onImportar: (archivo) => { void importarArchivo(archivo); },
         onAjustes: () => { void showAjustes(); },
         onAcerca: () => { showAcerca(); },
@@ -381,16 +387,27 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  async function exportarArchivo(): Promise<void> {
-    const texto = await exportBackup({ progress: deps.progress, nowMs: () => deps.clock.nowMs() });
-    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `memozi-respaldo-${dayKey(deps.clock.nowMs())}.json`;
-    enlace.click();
-    URL.revokeObjectURL(url);
-    await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
-    await showCuenta();
+  /**
+   * HU-12 y Tabla 7: la fecha del respaldo solo se anota si el archivo se guardó o se compartió;
+   * si falta espacio se informa y la app sigue abierta. `volver` repinta la pantalla de origen.
+   */
+  async function exportarArchivo(volver: () => Promise<void>): Promise<void> {
+    const ahora = deps.clock.nowMs();
+    const nombre = `memozi-respaldo-${dayKey(ahora)}.json`;
+    let resultado: 'guardado' | 'cancelado';
+    try {
+      resultado = await deps.guardarArchivo(nombre, await exportBackup({ progress: deps.progress, nowMs: () => ahora }));
+    } catch (error: unknown) {
+      console.error(error);
+      mensajes.mostrar(es.respaldo.errorExportar, { aviso: true });
+      return;
+    }
+    if (resultado === 'cancelado') {
+      return;
+    }
+    await deps.progress.setMeta('lastBackupMs', String(ahora));
+    await volver();
+    mensajes.mostrar(format(es.respaldo.exportado, { archivo: nombre }), { duracionMs: MENSAJE_MS });
   }
 
   async function importarArchivo(archivo: File): Promise<void> {

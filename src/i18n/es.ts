@@ -209,6 +209,11 @@ export const es = {
     errorVersion: 'El archivo es de una versión de MemoZi que esta aplicación no conoce. No se cambió nada.',
     errorRepaso: 'El archivo contiene un repaso dañado. No se cambió nada.',
     aviso: 'Hace más de 14 días que no exportas un respaldo.',
+    exportado: 'Respaldo exportado: {archivo}',
+    // Tabla 7: «si no hay espacio, se informa sin cerrar la aplicación».
+    errorExportar: 'No se pudo guardar el respaldo. Revisa que haya espacio libre y vuelve a intentarlo.',
+    /** Título del menú de compartir de Android (APK, ADR-0033). */
+    guardarComo: 'Guardar el respaldo',
   },
   bienvenida: {
     saltar: 'Saltar',

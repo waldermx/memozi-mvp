@@ -93,7 +93,18 @@ export function parseBackup(input: unknown): ParseResult {
   };
 }
 
-/** Tabla 7: «aviso tras 14 días sin respaldo». Pendiente (prueba en rojo). */
-export function backupReminderDue(_input: { readonly reviews: readonly Pick<Review, 'atMs'>[]; readonly lastBackupMs: number; readonly nowMs: number }): boolean {
-  return false;
+/** Tabla 7: el recordatorio de respaldo aparece tras 14 días. */
+export const BACKUP_REMINDER_DAYS = 14;
+const DAY_MS = 86_400_000;
+
+/**
+ * Tabla 7: «aviso tras 14 días sin respaldo». Cuenta desde el repaso más antiguo que todavía no
+ * está en ningún respaldo: sin nada que respaldar no hay aviso, y quien empieza no lo ve el primer día.
+ */
+export function backupReminderDue(input: { readonly reviews: readonly Pick<Review, 'atMs'>[]; readonly lastBackupMs: number; readonly nowMs: number }): boolean {
+  const pendientes = input.reviews.filter((r) => r.atMs > input.lastBackupMs).map((r) => r.atMs);
+  if (pendientes.length === 0) {
+    return false;
+  }
+  return input.nowMs - Math.min(...pendientes) > BACKUP_REMINDER_DAYS * DAY_MS;
 }
