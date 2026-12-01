@@ -111,3 +111,46 @@ for (const palabra of ['火车站', '公共汽车']) {
     }
   });
 }
+
+// Pedido n.º 31 (el autor deja la decisión a criterio, 2026-12-01): con el texto grande, la etiqueta
+// en negritas de la pestaña activa cruzaba el borde curvo de su píldora. La píldora rodea solo el
+// icono, como el indicador de Material 3, y la etiqueta va debajo, fuera de ella.
+for (const ancho of [375, 412]) {
+  test(`la píldora de la pestaña activa rodea el icono y la etiqueta queda fuera (${String(ancho)} px, texto muy grande)`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 700 });
+    await abrirInicio(page);
+    await abrirAjustes(page);
+    await page.getByRole('radio', { name: 'Muy grande' }).check();
+    await nav(page).getByRole('button', { name: 'Diccionario' }).click();
+    const activa = nav(page).locator('[aria-current="page"]');
+    await expect(activa).toHaveAccessibleName('Diccionario');
+    const medida = await activa.evaluate((b) => {
+      const indicador = b.querySelector('.mz-navegacion__icono');
+      const texto = b.querySelector('.mz-navegacion__texto');
+      if (indicador === null || texto === null) {
+        throw new Error('falta el icono o la etiqueta');
+      }
+      const r = document.createRange();
+      r.selectNodeContents(texto);
+      const t = r.getBoundingClientRect();
+      const i = indicador.getBoundingClientRect();
+      const c = b.getBoundingClientRect();
+      return {
+        fondoBoton: getComputedStyle(b).backgroundColor,
+        bordeBoton: getComputedStyle(b).borderTopStyle,
+        fondoIndicador: getComputedStyle(indicador).backgroundColor,
+        texto: { izq: t.left, der: t.right, arriba: t.top },
+        indicadorAbajo: i.bottom,
+        boton: { izq: c.left, der: c.right },
+      };
+    });
+    // El botón ya no lleva la píldora: la lleva el icono.
+    expect(medida.fondoBoton).toBe('rgba(0, 0, 0, 0)');
+    expect(medida.bordeBoton).toBe('none');
+    expect(medida.fondoIndicador).not.toBe('rgba(0, 0, 0, 0)');
+    // La etiqueta empieza debajo de la píldora y cabe en su botón.
+    expect(medida.texto.arriba).toBeGreaterThanOrEqual(medida.indicadorAbajo - 0.5);
+    expect(medida.texto.izq).toBeGreaterThanOrEqual(medida.boton.izq - 0.5);
+    expect(medida.texto.der).toBeLessThanOrEqual(medida.boton.der + 0.5);
+  });
+}
