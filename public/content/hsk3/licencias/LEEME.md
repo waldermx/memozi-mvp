@@ -9,6 +9,9 @@ El código de MemoZi es AGPLv3. Los datos tienen licencias propias que se conser
 - **complete-hsk-vocabulary: lista de HSK 1 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 - **complete-hsk-vocabulary: lista de HSK 2 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 - **complete-hsk-vocabulary: lista de HSK 3 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: lista de HSK 4 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: lista de HSK 5 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
+- **complete-hsk-vocabulary: lista de HSK 6 de 2010 (commit 4ce901f)**: MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 - **complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)**: MIT. https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE
 
-Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión.
+Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión; las de HSK 4 a 6, un borrador escrito con IA (ADR-0037), también pendiente de revisión.

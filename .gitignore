@@ -6,3 +6,6 @@ playwright-report/
 .DS_Store
 *.log
 content/sources/
+public/content/hsk4/
+public/content/hsk5/
+public/content/hsk6/

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "version": "1.2.0",
+  "niveles": [
+    {
+      "nivel": 4,
+      "palabras": 598,
+      "archivos": 5,
+      "bytes": 1982798
+    },
+    {
+      "nivel": 5,
+      "palabras": 1300,
+      "archivos": 5,
+      "bytes": 3646459
+    },
+    {
+      "nivel": 6,
+      "palabras": 2500,
+      "archivos": 5,
+      "bytes": 6581042
+    }
+  ]
+}

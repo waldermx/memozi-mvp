@@ -1,12 +1,34 @@
 {
   "name": "memozi-hsk3",
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "level": "HSK3",
-  "files": [
-    "palabras.json",
-    "caracteres.json",
-    "licencias/LEEME.md"
+  "archivos": [
+    {
+      "ruta": "caracteres.json",
+      "bytes": 919496,
+      "sha256": "0353ae9cb9e575d2570a64400240f49cb6c7a13d6e837948d585b84b2ec54c85"
+    },
+    {
+      "ruta": "licencias/LEEME.md",
+      "bytes": 2620,
+      "sha256": "6bcdbe682f90ef7fdbdc7ec01983af2ab4d0d44eedc8490d175de8bd0391b936"
+    },
+    {
+      "ruta": "licencias/complete-hsk-vocabulary-LICENSE.txt",
+      "bytes": 1075,
+      "sha256": "bc66c3799c6e6bc4c7671e6224baf00fad0ea735fe7aed429279de0a17d0d1d8"
+    },
+    {
+      "ruta": "licencias/make-me-a-hanzi-COPYING.txt",
+      "bytes": 1016,
+      "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c"
+    },
+    {
+      "ruta": "palabras.json",
+      "bytes": 130479,
+      "sha256": "d0bfdba2ce0eefa27255315ede83a7b4372efc818af1fe014f6ace080272ec70"
+    }
   ],
   "sources": [
     {
@@ -43,6 +65,21 @@
       "name": "complete-hsk-vocabulary: lista de HSK 3 de 2010 (commit 4ce901f)",
       "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
       "sha256": "7227715922a7b7c2bcaea4b904bc4e09d7683e9ff2290fb842d75dd422563e75"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 4 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "0e4ec38a9ce0614c2a1da5bdb861e603fe1b994fe84900918a766ca13f4e1e5b"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 5 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "9f1a3762ea0d2b75dc7f93b0a559c17583b112f90611ba6d7ff8cb596ba8b065"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 6 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "1069b72681ecbd9df15862a18bdb39762a330e9194b9e17c5e19eaaa1deeca37"
     },
     {
       "name": "complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)",

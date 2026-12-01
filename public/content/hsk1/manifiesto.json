@@ -1,12 +1,34 @@
 {
   "name": "memozi-hsk1",
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "level": "HSK1",
-  "files": [
-    "palabras.json",
-    "caracteres.json",
-    "licencias/LEEME.md"
+  "archivos": [
+    {
+      "ruta": "caracteres.json",
+      "bytes": 353842,
+      "sha256": "7bab473168f164e6486f6360605240929edb968680e3d865fc9412a0d53c603d"
+    },
+    {
+      "ruta": "licencias/LEEME.md",
+      "bytes": 2620,
+      "sha256": "8fc0c000477cc901ff2dec06ad38d004625b5dae8c1aa158b546f8f77d88e18e"
+    },
+    {
+      "ruta": "licencias/complete-hsk-vocabulary-LICENSE.txt",
+      "bytes": 1075,
+      "sha256": "bc66c3799c6e6bc4c7671e6224baf00fad0ea735fe7aed429279de0a17d0d1d8"
+    },
+    {
+      "ruta": "licencias/make-me-a-hanzi-COPYING.txt",
+      "bytes": 1016,
+      "sha256": "26fa6b699b32401de4b75a4af574c2e0a99b3df6cb12df9313d257ee4634359c"
+    },
+    {
+      "ruta": "palabras.json",
+      "bytes": 58255,
+      "sha256": "880a8622af29d14507cf5ff9abb54a4910823b3ed2b3c2acacfdf7f3b89893e3"
+    }
   ],
   "sources": [
     {
@@ -43,6 +65,21 @@
       "name": "complete-hsk-vocabulary: lista de HSK 3 de 2010 (commit 4ce901f)",
       "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
       "sha256": "7227715922a7b7c2bcaea4b904bc4e09d7683e9ff2290fb842d75dd422563e75"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 4 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "0e4ec38a9ce0614c2a1da5bdb861e603fe1b994fe84900918a766ca13f4e1e5b"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 5 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "9f1a3762ea0d2b75dc7f93b0a559c17583b112f90611ba6d7ff8cb596ba8b065"
+    },
+    {
+      "name": "complete-hsk-vocabulary: lista de HSK 6 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "sha256": "1069b72681ecbd9df15862a18bdb39762a330e9194b9e17c5e19eaaa1deeca37"
     },
     {
       "name": "complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)",

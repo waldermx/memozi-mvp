@@ -10,6 +10,8 @@ import { toneNumbered } from './pinyin';
 
 export const DEFINITION_SOURCE = 'Traducción propia a partir de CC-CEDICT (CC BY-SA 4.0)';
 export const DRAFT_DEFINITION_SOURCE = 'Borrador de traducción a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor';
+/** ADR-0037: las glosas de HSK 4 a 6 las escribió un modelo por OpenRouter (content/scripts/borrador-glosas.ts). */
+export const AI_DRAFT_DEFINITION_SOURCE = 'Borrador escrito con IA a partir de CC-CEDICT (CC BY-SA 4.0), pendiente de revisión del autor';
 
 export interface BuildInput {
   readonly psv: string;
