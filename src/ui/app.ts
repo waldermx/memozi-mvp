@@ -105,6 +105,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
+  /** Pedido n.º 27: cada pantalla nueva empieza arriba, con su barra a la vista. */
+  function pintar(...nodes: HTMLElement[]): void {
+    root.replaceChildren(...nodes);
+    window.scrollTo(0, 0);
+  }
+
   /**
    * Pinta una pantalla con la barra inferior (Figura 1). ADR-0033: Atrás hace lo que `volver`; sin él,
    * una pestaña vuelve a Inicio, y desde Inicio (o una pantalla sin pestaña) se sale de la app.
@@ -129,7 +135,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         }),
       );
     }
-    root.replaceChildren(...nodes);
+    pintar(...nodes);
   }
 
   async function applyStoredSettings(): Promise<Settings> {
@@ -423,7 +429,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     });
     // ADR-0033: Atrás hace lo que «Atrás» de la bienvenida; desde la primera pantalla, sale de la app.
     deps.atras.fijar(paso === 1 ? null : () => { showBienvenida(paso === 3 ? 2 : 1); });
-    root.replaceChildren(view);
+    pintar(view);
     if (modelo !== null) {
       const datos = deps.characterData(CARACTER_BIENVENIDA);
       if (datos !== undefined) {
@@ -666,7 +672,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
-      root.replaceChildren(view);
+      pintar(view);
       document.documentElement.dataset['vista'] = 'sesion';
       animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
     });
@@ -763,7 +769,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onDiccionario: () => { acciones.diccionario(); },
         onAudio: () => { voz.decir(p.word.simplified); },
       });
-      root.replaceChildren(pantalla.view);
+      pintar(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
       mensajes.mostrar(null);
       // ADR-0022: el mensaje se aparta de las herramientas del lienzo.

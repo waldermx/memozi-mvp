@@ -58,7 +58,7 @@ test('la página no se estira al pasar del borde, y las etiquetas de la barra no
   await page.getByRole('radio', { name: 'Muy grande' }).check();
   const cajas = await nav(page).getByRole('button').evaluateAll((botones) =>
     botones.map((b) => {
-      const texto = [...b.querySelectorAll('span')].find((s) => (s.textContent ?? '').trim() !== '') ?? b;
+      const texto = [...b.querySelectorAll('span')].find((s) => s.textContent.trim() !== '') ?? b;
       const r = document.createRange();
       r.selectNodeContents(texto);
       const t = r.getBoundingClientRect();
@@ -91,8 +91,10 @@ for (const palabra of ['火车站', '公共汽车']) {
     await expect(recuadro).toHaveText(palabra);
     const medir = (): Promise<{ texto: number; caja: number; alto: number; ancho: number; anchoTexto: number; lineas: number; consignaDer: number; vw: number }> =>
       recuadro.evaluate((el) => {
+        // El nodo de texto de la palabra: el rango da un rectángulo por línea.
+        const nodo = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode() ?? el;
         const r = document.createRange();
-        r.selectNodeContents(el);
+        r.selectNodeContents(nodo);
         const t = r.getBoundingClientRect();
         const c = el.getBoundingClientRect();
         const consigna = el.parentElement?.getBoundingClientRect();

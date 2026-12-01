@@ -152,8 +152,15 @@ export function trazoView(p: {
           { class: 'mz-consigna' },
           // Pedido del autor (sprint 5): en el lienzo en blanco se escribe de memoria, así que el carácter no
           // se muestra; quedan el pinyin y el significado en el mismo lugar (Penpot lo muestra: propuesta n.º 24).
-          p.stage === 'lienzo' ? null : h('span', { class: 'mz-consigna__hanzi', lang: 'zh-Hans' }, p.palabra.simplified),
-          h('div', {}, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition)),
+          // Pedido n.º 26: la palabra cabe en una línea; el carácter se achica según cuántos tenga.
+          p.stage === 'lienzo'
+            ? null
+            : h(
+                'span',
+                { class: 'mz-consigna__hanzi', lang: 'zh-Hans', 'data-caracteres': String(Math.min(p.palabra.characters.length, 4)) },
+                h('span', { class: 'mz-consigna__glifo' }, p.palabra.simplified),
+              ),
+          h('div', { class: 'mz-consigna__texto' }, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition)),
         )
       : // HU-04: en el repaso se muestran el pinyin y el significado, no el carácter.
         h('div', { class: 'mz-consigna mz-consigna--repaso' }, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition));

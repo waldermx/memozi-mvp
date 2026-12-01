@@ -145,7 +145,7 @@ export function navegacion(p: { etiqueta: string; activa: string; destinos: read
       if (d.id === p.activa) {
         attrs['aria-current'] = 'page';
       }
-      return h('button', attrs, h('span', { class: 'mz-navegacion__icono' }, icono(d.icono)), h('span', {}, d.texto));
+      return h('button', attrs, h('span', { class: 'mz-navegacion__icono' }, icono(d.icono)), h('span', { class: 'mz-navegacion__texto' }, d.texto));
     }),
   );
 }

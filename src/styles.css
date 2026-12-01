@@ -14,7 +14,9 @@
 [data-tamano='grande'] { --mz-escala: 1.15; }
 [data-tamano='muy-grande'] { --mz-escala: 1.3; }
 
-html { background: var(--mz-backdrop); color: var(--mz-text); }
+/* Pedido n.º 30: Android no estira la página al pasar del borde (movía la barra inferior); en la PWA
+   tampoco se recarga al tirar hacia abajo. */
+html { background: var(--mz-backdrop); color: var(--mz-text); overscroll-behavior-y: none; }
 body {
   margin: 0;
   font-family: var(--mz-font-ui);
@@ -96,6 +98,8 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-barra-superior {
   display: flex; align-items: center; gap: 0.75rem; min-height: 64px;
   margin: -1rem -1rem 1rem; padding: 0 0.5rem; border-bottom: 1px solid var(--mz-header-rule);
+  /* Pedido n.º 27 (decisión del autor): fija arriba en la sesión y en las pantallas con título. */
+  position: sticky; top: 0; z-index: 2; background: var(--mz-bg);
 }
 .mz-barra-superior--titulo h1 { margin: 0; flex: 1; font-family: var(--mz-font-display); }
 .mz-barra-superior__cuenta { min-width: 3.5rem; font-weight: 600; color: var(--mz-text-muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: 0.5rem; }
@@ -178,9 +182,12 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
   background: var(--mz-bg); border-top: 1px solid var(--mz-header-rule);
 }
 .mz-navegacion__destino {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.35rem 0;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.35rem 0;
   font-size: calc(13px * var(--mz-escala)); font-weight: 500; color: var(--mz-text-muted); background: transparent; border: 0;
 }
+/* Pedido n.º 30: con la letra del sistema ampliada, la etiqueta se parte dentro de su botón en lugar
+   de pisar a la vecina. */
+.mz-navegacion__texto { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; text-align: center; line-height: 1.15; }
 .mz-navegacion__destino[aria-current='page'] { color: var(--mz-on-accent); font-weight: 700; background: var(--mz-accent); border: var(--mz-border-selected) solid var(--mz-accent-edge); }
 
 /* ---------- Pantallas ---------- */
@@ -200,10 +207,17 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 
 /* Consigna: palabra nueva con su carácter; repaso solo con pinyin y significado (HU-04). */
 .mz-consigna { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.75rem; }
+/* Pedido n.º 26: el recuadro se mide en em, así que crece con la letra del sistema (Android al 130 %),
+   y la palabra va en una línea: el carácter se achica según cuántos tenga (1 a 4). */
 .mz-consigna__hanzi {
-  display: flex; align-items: center; justify-content: center; flex: none; width: 72px; height: 72px;
-  font-size: 46px; color: var(--mz-on-accent); background: var(--mz-accent); border-radius: var(--mz-radius);
+  display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+  min-width: 1.565em; height: 1.565em; padding: 0 0.25em; white-space: nowrap;
+  font-size: 46px; line-height: 1; color: var(--mz-on-accent); background: var(--mz-accent); border-radius: var(--mz-radius);
 }
+.mz-consigna__hanzi[data-caracteres='2'] .mz-consigna__glifo { font-size: 0.8em; }
+.mz-consigna__hanzi[data-caracteres='3'] .mz-consigna__glifo { font-size: 0.62em; }
+.mz-consigna__hanzi[data-caracteres='4'] .mz-consigna__glifo { font-size: 0.5em; }
+.mz-consigna__texto { min-width: 0; }
 .mz-consigna--repaso { flex-direction: column; gap: 0; margin: 1.5rem 0 0.5rem; text-align: center; }
 .mz-pinyin { margin: 0; color: var(--mz-text); }
 .mz-significado { margin: 0; color: var(--mz-text-muted); }
