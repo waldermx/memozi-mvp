@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { guardarConSelector, guardarEnNavegador } from '../../../src/ui/respaldo';
+import { abrirConSelector, guardarConSelector, guardarEnNavegador } from '../../../src/ui/respaldo';
 
 // HU-12 y Tabla 7: exportar deja un archivo que el usuario guarda.
 describe('guardar el respaldo en la PWA', () => {
@@ -36,5 +36,23 @@ describe('guardar el respaldo en el APK con el selector de Android', () => {
   it('si no se puede escribir (por ejemplo, sin espacio), falla', async () => {
     const guardarComo = vi.fn(() => Promise.reject(new Error('No space left on device')));
     await expect(guardarConSelector({ guardarComo })('r.json', '{}')).rejects.toThrow('No space left');
+  });
+});
+
+// Pedido n.º 34: importar en el APK lee el archivo en Android (el WebView lo entregaba vacío).
+describe('abrir el respaldo en el APK con el selector de Android', () => {
+  const selector = (abrir: () => Promise<{ abierto: boolean; nombre?: string; contenido?: string }>) => ({ guardarComo: vi.fn(), abrir });
+
+  it('devuelve el nombre y el texto del archivo elegido', async () => {
+    const abrir = vi.fn(() => Promise.resolve({ abierto: true, nombre: 'r.json', contenido: '{"a":1}' }));
+    await expect(abrirConSelector(selector(abrir))()).resolves.toEqual({ nombre: 'r.json', texto: '{"a":1}' });
+  });
+
+  it('si el usuario cierra el selector, no hay archivo', async () => {
+    await expect(abrirConSelector(selector(() => Promise.resolve({ abierto: false })))()).resolves.toBeNull();
+  });
+
+  it('si no se puede leer, falla', async () => {
+    await expect(abrirConSelector(selector(() => Promise.reject(new Error('sin permiso'))))()).rejects.toThrow('sin permiso');
   });
 });

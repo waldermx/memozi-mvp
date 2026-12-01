@@ -268,24 +268,32 @@ export function avancesView(d: AvancesDatos): HTMLElement {
  * Penpot «Cuenta» (Figura 1: los ajustes y el respaldo están dentro de la cuenta). HU-08: sin nombre ni
  * datos personales; la versión gratuita no tiene cuenta. El respaldo (RF-14) está en la propia pantalla.
  */
-export function cuentaView(p: {
-  avisoRespaldo: boolean;
-  onExportar: () => void;
-  onImportar: (archivo: File) => void;
-  onAjustes: () => void;
-  onAcerca: () => void;
-}): HTMLElement {
+/** Pedido n.º 34: en la PWA, un campo de archivo; en el APK, un botón que abre el selector de Android. */
+export type OrigenImportar = { readonly tipo: 'archivo'; readonly onArchivo: (archivo: File) => void } | { readonly tipo: 'selector'; readonly onPulsar: () => void };
+
+/** Pendiente (prueba en rojo): solo el campo de archivo. */
+function botonImportar(texto: string, importar: OrigenImportar): HTMLElement {
   const archivo = h('input', {
     type: 'file',
     accept: 'application/json,.json',
     class: 'mz-boton-archivo__entrada',
     onchange: (ev: Event) => {
       const f = (ev.target as HTMLInputElement).files?.[0];
-      if (f !== undefined) {
-        p.onImportar(f);
+      if (f !== undefined && importar.tipo === 'archivo') {
+        importar.onArchivo(f);
       }
     },
   });
+  return h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, texto, archivo);
+}
+
+export function cuentaView(p: {
+  avisoRespaldo: boolean;
+  onExportar: () => void;
+  importar: OrigenImportar;
+  onAjustes: () => void;
+  onAcerca: () => void;
+}): HTMLElement {
   return h(
     'section',
     { class: 'mz-pantalla mz-cuenta', 'aria-labelledby': 'titulo-cuenta' },
@@ -308,7 +316,7 @@ export function cuentaView(p: {
         'div',
         { class: 'mz-acciones' },
         boton({ texto: es.cuenta.exportar, variante: 'secundario', onClick: p.onExportar }),
-        h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.cuenta.importar, archivo),
+        botonImportar(es.cuenta.importar, p.importar),
       ),
     ),
     tarjeta(
@@ -455,7 +463,7 @@ export function bienvenidaView(p: {
   onSiguiente: () => void;
   onAtras: () => void;
   onSaltar: () => void;
-  onImportar: (archivo: File) => void;
+  importar: OrigenImportar;
 }): { view: HTMLElement; modelo: HTMLElement | null } {
   const grupo = (campo: keyof EleccionInicial, leyenda: string, forma: 'tarjeta' | 'pildora', opciones: readonly Opcion[]): HTMLElement =>
     grupoOpciones({ leyenda, forma, opciones, elegida: String(p.eleccion[campo]), onCambio: (valor) => { p.onElegir(campo, campo === 'newWordsLevel' ? Number(valor) : valor); } });
@@ -465,17 +473,6 @@ export function bienvenidaView(p: {
   let cuerpo: (HTMLElement | null)[];
   if (p.paso === 1) {
     modelo = h('div', { class: 'mz-lienzo mz-lienzo--modelo mz-bienvenida__modelo', 'aria-hidden': 'true' });
-    const archivo = h('input', {
-      type: 'file',
-      accept: 'application/json,.json',
-      class: 'mz-boton-archivo__entrada',
-      onchange: (ev: Event) => {
-        const f = (ev.target as HTMLInputElement).files?.[0];
-        if (f !== undefined) {
-          p.onImportar(f);
-        }
-      },
-    });
     cuerpo = [
       modelo,
       h('h1', { class: 'mz-bienvenida__titulo' }, es.bienvenida.titulo),
@@ -483,7 +480,7 @@ export function bienvenidaView(p: {
       h('p', { class: 'mz-t-cuerpo mz-bienvenida__texto' }, es.bienvenida.sinConexion),
       // I-2 del autor: quien ya tiene un respaldo lo importa aquí y se salta el resto.
       h('p', { class: 'mz-bienvenida__ya' }, es.bienvenida.yaUsas),
-      h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.bienvenida.importar, archivo),
+      botonImportar(es.bienvenida.importar, p.importar),
     ];
   } else if (p.paso === 2) {
     cuerpo = [

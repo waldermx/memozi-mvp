@@ -25,6 +25,15 @@ export function guardarEnNavegador(doc: Pick<Document, 'createElement'>, url: Pi
  */
 export interface SelectorDeArchivo {
   guardarComo(o: { nombre: string; contenido: string; tipo: string }): Promise<{ guardado: boolean }>;
+  abrir(): Promise<{ abierto: boolean; nombre?: string; contenido?: string }>;
+}
+
+/** Pedido n.º 34: el archivo elegido para importar, o null si se cerró el selector. */
+export type AbrirArchivo = () => Promise<{ nombre: string; texto: string } | null>;
+
+/** Pendiente (prueba en rojo). */
+export function abrirConSelector(_selector: Pick<SelectorDeArchivo, 'abrir'>): AbrirArchivo {
+  return () => Promise.reject(new Error('pendiente'));
 }
 
 export function guardarConSelector(selector: Pick<SelectorDeArchivo, 'guardarComo'>): GuardarArchivo {

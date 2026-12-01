@@ -330,7 +330,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       cuentaView({
         avisoRespaldo: antiguo,
         onExportar: () => { void exportarArchivo(() => showCuenta()); },
-        onImportar: (archivo) => { void importarArchivo(archivo); },
+        importar: { tipo: 'archivo', onArchivo: (archivo) => { void importarArchivo(archivo); } },
         onAjustes: () => { void showAjustes(); },
         onAcerca: () => { showAcerca(); },
       }),
@@ -442,7 +442,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onSiguiente: () => { if (paso === 3) { void empezarDesdeBienvenida(); } else { showBienvenida(paso === 1 ? 2 : 3); } },
       onAtras: () => { showBienvenida(paso === 3 ? 2 : 1); },
       onSaltar: () => { void guardarEleccion().then(showInicio); },
-      onImportar: (archivo) => { void importarEnBienvenida(archivo); },
+      importar: { tipo: 'archivo', onArchivo: (archivo) => { void importarEnBienvenida(archivo); } },
     });
     // ADR-0033: Atrás hace lo que «Atrás» de la bienvenida; desde la primera pantalla, sale de la app.
     deps.atras.fijar(paso === 1 ? null : () => { showBienvenida(paso === 3 ? 2 : 1); });
