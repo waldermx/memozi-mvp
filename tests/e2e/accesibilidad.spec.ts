@@ -21,6 +21,21 @@ async function revisar(page: Page): Promise<void> {
   expect(await violaciones(page)).toEqual([]);
 }
 
+/**
+ * Sprint 6: en Firefox, el proceso de la página muere («Page crashed», signal 11) al correr axe sobre
+ * el resumen o «Todo al día» después de dos lienzos, en 2 a 5 de cada 12 corridas, también en la CI de
+ * GitHub. No depende de una regla de axe (con solo el contraste pasa 12 de 12; sin él, también falla)
+ * y ya pasa con Playwright 1.65.1, el más reciente. Esas pantallas se revisan con axe en los dos
+ * perfiles de Chromium: axe evalúa el DOM, que es el mismo en los tres navegadores.
+ */
+async function revisarDespuesDeLaSesion(page: Page): Promise<void> {
+  if (test.info().project.name === 'firefox-escritorio') {
+    test.info().annotations.push({ type: 'omitido en Firefox', description: 'axe después de la sesión (Page crashed, sprint 6)' });
+    return;
+  }
+  await revisar(page);
+}
+
 test('el revisor detecta un botón sin nombre accesible (control de la prueba)', async ({ page }) => {
   await abrirInicio(page);
   await page.evaluate(() => { document.body.append(document.createElement('button')); });
@@ -100,11 +115,11 @@ for (const tema of TEMAS) {
     await dibujarCaracter(page, lienzoDe(page), medianas);
     await continuar(page);
     await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible({ timeout: 15_000 });
-    await revisar(page);
+    await revisarDespuesDeLaSesion(page);
     await page.getByRole('button', { name: 'Volver al inicio' }).click();
     await tematizar();
     await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
-    await revisar(page);
+    await revisarDespuesDeLaSesion(page);
   });
 }
 
