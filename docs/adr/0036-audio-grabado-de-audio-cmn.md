@@ -1,6 +1,6 @@
 # ADR-0036. Pronunciación con grabaciones libres de audio-cmn
 
-- **Estado:** Propuesta (sprint 7; queda abierta la decisión marcada con **[Autor]**)
+- **Estado:** Aceptada (sprint 7, 2026-12-01). Queda pendiente la escucha marcada con **[Autor]** en la regla 4.
 - **Fecha:** 2026-12-01
 - **Revisa:** ADR-0029 (voz local del sistema)
 - **Precisa:** ADR-0013 y ADR-0035 (fuentes fijadas), ADR-0014 (precaché), ADR-0033 (APK), RNF-09 (licencias)
@@ -47,8 +47,9 @@ El autor pidió audio propio (pedido n.º 32). El piloto con Qwen3-TTS del 2026-
 3. **Calidad: 64k** (decisión del autor, 2026-12-01). Se usa la carpeta `64k/hsk/` del mismo commit. HSK 1 a 3 pesa 5,64 MB, 2,4 veces más que a 24k.
 4. **Revisión de la lectura.**
    - Una tabla `content/data/audio-revision.psv` anota cada palabra de riesgo (unas 35, la lista del contexto) con «bien» o «descartar», y quién la escuchó.
-   - **[Autor]** escucha esas palabras. Una descartada se trata como faltante.
-   - Además, una comprobación automática hecha una sola vez fuera de la generación: la duración está entre 0,3 y 2,5 s y el audio no es silencio. Su resultado se guarda en la misma tabla.
+   - **[Autor]** escucha esas palabras. Una descartada se trata como faltante. Mientras no la escuche, la palabra queda «pendiente» y conserva su audio.
+   - En HSK 4 a 6 no hay lista de riesgo escuchada en este sprint: solo la comprobación automática. Queda como trabajo futuro, igual que las glosas en borrador (ADR-0037).
+   - Además, una comprobación automática hecha una sola vez fuera de la generación (`content/scripts/manifiesto-audio.ts`, con `ffprobe` y `ffmpeg`): la duración está entre 0,3 s y 0,9 s por carácter más 1 s, y el pico supera −30 dB (no es silencio). Las que fallan se agregan a la misma tabla como «pendiente».
 5. **Las palabras que faltan.** **Decisión del autor (2026-12-01): opción A.** El audio que falta queda como trabajo futuro, también en HSK 4 a 6. Las opciones que se consideraron:
    - **A.** Usar la voz del sistema donde exista (el comportamiento actual). En el APK, esas 26 se quedan sin audio.
    - **B.** A, más 玩 y 使 tomadas de las sílabas de Chen Wang (`wan2`, `shi3`), que son otra voz y tienen una licencia sin versión.
@@ -63,7 +64,8 @@ El autor pidió audio propio (pedido n.º 32). El piloto con Qwen3-TTS del 2026-
 7. **Sin conexión.**
    - El audio de HSK 1 a 3 se precachea: se agrega `mp3` a `globPatterns`. Son 5,6 MB más: el contenido pasa de unos 3,8 MB a unos 9,5 MB. Cumple RNF-01 con todo el contenido, y cada archivo queda muy por debajo del tope de 5 MB por archivo de Workbox.
    - En el APK va dentro de `assets`.
-   - El audio de HSK 4 a 6 (3 914 de 4 398 palabras: 17,5 MB a 24k, que a 64k serían unos 42 MB; se mide al generar) va dentro de la descarga de cada nivel. La regla es la del ADR-0037, que revisa el ADR-0014.
+   - El audio de HSK 4 a 6 va dentro de la descarga de cada nivel (ADR-0037, que revisa el ADR-0014). Medido a 64k el 2026-12-01: HSK 4, 568 de 598 palabras y 6,0 MB; HSK 5, 1 194 de 1 300 y 12,9 MB; HSK 6, 2 152 de 2 500 y 23,7 MB. En total, 3 914 de 4 398 palabras y 42,6 MB.
+   - El service worker sirve el audio descargado con peticiones por rango (`rangeRequests`), que Safari y algunas WebView piden para un `<audio>`.
 8. **CSP.** No cambia: `media-src` cae en `default-src 'self'`. Una E2E comprueba que reproducir no deja violaciones.
 9. **Licencia y atribución (RNF-09).**
    - `public/content/hskN/licencias/audio-cmn.md` lleva este texto: «Grabaciones: Yue Tan, Universidad de Caen (2009), colección Shtooka (SWAC), CC BY-SA 3.0 Estados Unidos. Selección y compresión: Hugo Lopez y colaboradores (audio-cmn, commit f759a0f). Sin modificaciones».
