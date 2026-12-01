@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from '../../../src/domain/card';
-import { buildQueue, isDue, newWordsStartedOn } from '../../../src/domain/queue';
+import { buildQueue, isDue, newWordsStartedOn, type QueueItem } from '../../../src/domain/queue';
+import { startingStage } from '../../../src/domain/help-stage';
 
 // HU-03: primero las tarjetas vencidas, de la más atrasada a la más reciente;
 // después palabras nuevas hasta el límite que fija el ritmo.
@@ -135,15 +136,10 @@ describe('límite de palabras nuevas por día (ADR-0026)', () => {
     expect(newWordsStartedOn(reviews, dia, dia(NOW))).toBe(2);
   });
 
-  // ADR-0028, regla 3: el nivel de ayuda elegido fija la etapa de las palabras nuevas.
-  it('las palabras nuevas empiezan en la etapa elegida', () => {
-    const { items } = buildQueue({ cards: [], newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3, newHelpStage: 'contorno' });
-    expect(items).toEqual([{ wordId: 'n1', kind: 'new', helpStage: 'contorno' }]);
-  });
-
-  // ADR-0028, alternativa descartada: el nivel de ayuda también en los repasos (§3.4).
-  it('el nivel de ayuda elegido no cambia los repasos, que van en blanco', () => {
-    const { items } = buildQueue({ cards: [card('a', NOW - HOUR)], newWordIds: [], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3, newHelpStage: 'guia' });
-    expect(items).toEqual([{ wordId: 'a', kind: 'review', helpStage: 'lienzo' }]);
+  // Revisión del ADR-0028 (decisión del autor): sin «nivel de ayuda», la nueva empieza en la guía.
+  it('las palabras nuevas no traen etapa y empiezan en la guía (ADR-0018)', () => {
+    const { items } = buildQueue({ cards: [], newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3 });
+    expect(items).toEqual([{ wordId: 'n1', kind: 'new' }]);
+    expect(startingStage(items[0] as QueueItem)).toBe('guia');
   });
 });

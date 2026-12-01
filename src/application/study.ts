@@ -55,7 +55,6 @@ export async function prepareSession(
     dayEndMs: endOfLocalDayMs(nowMs, offset),
     newPerDay,
     newStartedToday: startedToday,
-    newHelpStage: settings.initialHelp,
   });
   const known = new Set(cards.map((c) => c.wordId));
   return {

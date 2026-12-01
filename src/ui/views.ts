@@ -317,7 +317,6 @@ export interface AjustesValores {
   readonly theme: string;
   readonly mode: string;
   readonly textSize: string;
-  readonly initialHelp: string;
   readonly newWordsLevel: number;
   readonly pace: string;
   readonly audio: boolean;
@@ -326,19 +325,14 @@ export interface AjustesValores {
 
 type CampoAjuste = keyof AjustesValores;
 
-/** El carácter 永 como lo muestra cada etapa de ayuda (Penpot «Práctica · nivel de ayuda»). */
-function yong(etapa: string): HTMLElement {
-  return h('span', { class: `mz-yong mz-yong--${etapa}`, 'aria-hidden': 'true', lang: 'zh-Hans' }, etapa === 'lienzo' ? '' : '永');
-}
-
 function puntos(n: number): HTMLElement {
   return h('span', { class: 'mz-ritmo', 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => h('span', { class: 'mz-ritmo__punto' })));
 }
 
 /**
  * Penpot «Ajustes» (HU-11, RF-13, Tabla 7; ADR-0028): apariencia (tema, modo y tamaño del texto),
- * nivel de ayuda, nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se
- * guarda al instante; restablecer pide confirmación.
+ * nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se guarda al
+ * instante; restablecer pide confirmación. Sin el «nivel de ayuda» de Penpot (revisión del ADR-0028).
  */
 export function ajustesView(p: {
   valores: AjustesValores;
@@ -385,14 +379,6 @@ export function ajustesView(p: {
           { valor: 'grande', texto: es.ajustes.grande },
           { valor: 'muy-grande', texto: es.ajustes.muyGrande },
         ]),
-      ),
-      tarjeta(
-        { rotulo: es.ajustes.ayuda },
-        grupo('initialHelp', es.ajustes.ayuda, 'tarjeta', [
-          { valor: 'guia', texto: es.ajustes.guia, visual: yong('guia') },
-          { valor: 'contorno', texto: es.ajustes.contorno, visual: yong('contorno') },
-          { valor: 'lienzo', texto: es.ajustes.enBlanco, visual: yong('lienzo') },
-        ], true),
       ),
       tarjeta(
         { rotulo: es.ajustes.nivel },

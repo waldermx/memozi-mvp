@@ -8,7 +8,6 @@ import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
 import { advanceStage, completeItem, currentItem, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
-import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery, searchRank } from '../domain/search';
@@ -499,8 +498,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       });
     };
     const startedAtMs = deps.clock.nowMs();
-    const ayuda = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).initialHelp;
-    // ADR-0021 y ADR-0028: la palabra nueva se presenta en su primer turno, empiece en la etapa que empiece.
+    // ADR-0021: la palabra nueva se presenta en su primer turno.
     const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
@@ -539,8 +537,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
       await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
-      // ADR-0028, regla 3: sin más ayuda que la elegida.
-      session = completeItem(session, grade, recorded.card === undefined ? undefined : withHelpLimit(recorded.card.helpStage, ayuda));
+      session = completeItem(session, grade, recorded.card?.helpStage);
     }
     await closeSession(deps, session, startedAtMs);
     if (alTerminar !== undefined) {

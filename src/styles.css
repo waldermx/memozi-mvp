@@ -385,12 +385,6 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-muestra span:nth-child(1) { background: var(--mz-muestra-1); }
 .mz-muestra span:nth-child(2) { background: var(--mz-muestra-2); }
 .mz-muestra span:nth-child(3) { background: var(--mz-muestra-3); }
-.mz-yong {
-  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; box-sizing: border-box;
-  font-size: 28px; line-height: 1; background: var(--mz-canvas); border: 1px solid var(--mz-line); border-radius: var(--mz-radius-xs);
-}
-.mz-yong--guia { color: var(--mz-ghost); opacity: 0.55; }
-.mz-yong--contorno { color: transparent; -webkit-text-stroke: 1px var(--mz-text); }
 .mz-numeral { font-family: var(--mz-font-display); font-weight: var(--mz-weight-display); font-size: calc(30px * var(--mz-escala)); line-height: 1; }
 .mz-ritmo { display: flex; gap: 3px; height: 10px; align-items: center; }
 .mz-ritmo__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--mz-success); }

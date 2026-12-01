@@ -38,9 +38,8 @@ describe('ajustes', () => {
     expect(Object.keys(viejo.updatedAtMs)).not.toContain('initialHelp');
   });
 
-  it('ADR-0028: los predeterminados siguen a Penpot (HSK 1, trazos guía, Calma claro, audio sí)', () => {
+  it('ADR-0028: los predeterminados siguen a Penpot (HSK 1, Calma claro, audio sí)', () => {
     expect(DEFAULT_SETTINGS.newWordsLevel).toBe(1);
-    expect(DEFAULT_SETTINGS.initialHelp).toBe('guia');
     expect(DEFAULT_SETTINGS.theme).toBe('calma');
     expect(DEFAULT_SETTINGS.mode).toBe('claro');
     expect(DEFAULT_SETTINGS.audio).toBe(true);
@@ -122,7 +121,6 @@ describe('ajustes con fecha por campo (Tabla 9, §4.4)', () => {
     const s = normalizeSettings({ pace: 'turbo', newWordsLevel: 4, initialHelp: 'nada', audio: 'si', mode: 'noche' });
     expect(s.pace).toBe(DEFAULT_SETTINGS.pace);
     expect(s.newWordsLevel).toBe(1);
-    expect(s.initialHelp).toBe('guia');
     expect(s.audio).toBe(true);
     expect(s.mode).toBe('claro');
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { helpStageOf, nextStage, stagesFrom, startingStage, withHelpLimit } from '../../../src/domain/help-stage';
+import { helpStageOf, nextStage, stagesFrom, startingStage } from '../../../src/domain/help-stage';
 
 // RF-04 y HU-02: la ayuda se retira por etapas (guía, contorno, lienzo en blanco).
 // Tabla 9: la tarjeta guarda su etapa de ayuda y se recalcula desde los repasos (ADR-0018).
@@ -37,20 +37,5 @@ describe('etapa de ayuda (RF-04, Tabla 9, ADR-0018)', () => {
     // §3.4: el repaso se escribe de memoria, aunque la tarjeta nunca se haya escrito bien (revisión del autor).
     expect(startingStage({ wordId: 'a', kind: 'review', helpStage: 'contorno' })).toBe('lienzo');
     expect(startingStage({ wordId: 'a', kind: 'review' })).toBe('lienzo');
-  });
-});
-
-// ADR-0028, regla 3: el «nivel de ayuda» de Penpot es un tope para el aprendizaje.
-describe('nivel de ayuda elegido (ADR-0028)', () => {
-  it('nunca da más ayuda que la elegida', () => {
-    expect(withHelpLimit('guia', 'contorno')).toBe('contorno');
-    expect(withHelpLimit('contorno', 'lienzo')).toBe('lienzo');
-    expect(withHelpLimit('guia', 'lienzo')).toBe('lienzo');
-  });
-
-  it('respeta la etapa de la tarjeta cuando ya pide menos ayuda', () => {
-    expect(withHelpLimit('lienzo', 'guia')).toBe('lienzo');
-    expect(withHelpLimit('contorno', 'guia')).toBe('contorno');
-    expect(withHelpLimit('contorno', 'contorno')).toBe('contorno');
   });
 });
