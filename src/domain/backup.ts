@@ -92,3 +92,8 @@ export function parseBackup(input: unknown): ParseResult {
     },
   };
 }
+
+/** Tabla 7: «aviso tras 14 días sin respaldo». Pendiente (prueba en rojo). */
+export function backupReminderDue(_input: { readonly reviews: readonly Pick<Review, 'atMs'>[]; readonly lastBackupMs: number; readonly nowMs: number }): boolean {
+  return false;
+}
