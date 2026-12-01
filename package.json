@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "medir:latencia": "MEDIR_LATENCIA=1 playwright test tests/e2e/latencia.spec.ts",
+    "medir:telefono": "tsx scripts/medir/telefono.ts",
     "content:build": "tsx content/scripts/build-content.ts",
     "licencias": "license-checker-rseidelsohn --excludePackages memozi-mvp --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0;CC-BY-4.0;CC-BY-3.0;MPL-2.0;Python-2.0;AGPL-3.0-only;AGPL-3.0-or-later\" --summary",
     "ci": "npm run typecheck && npm run lint && npm run test:coverage && npm run licencias",
