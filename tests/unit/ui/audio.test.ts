@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { crearPronunciacion, crearReproductor, urlDeAudio } from '../../../src/ui/audio';
+import { crearPronunciacion, crearReproductor, guardarAlSonar, urlDeAudio } from '../../../src/ui/audio';
 
 // ADR-0036, regla 6: la grabación va primero y a velocidad normal; sin grabación, la voz local del
 // sistema (ADR-0029); sin ninguna, nada. Si la grabación no se puede reproducir, cae a la voz.
@@ -64,5 +64,37 @@ describe('reproductor (ADR-0036)', () => {
     expect(creados.map((a) => a.src)).toEqual(['/a.mp3', '/b.mp3']);
     expect(creados[0]?.pause).toHaveBeenCalledOnce();
     expect(creados[1]?.playbackRate).toBe(1);
+  });
+});
+
+describe('guardarAlSonar (ADR-0041, regla 2)', () => {
+  function reproductorQueAnota() {
+    const sonados: string[] = [];
+    return { sonados, reproductor: { reproducir: (url: string) => { sonados.push(url); return Promise.resolve(); } } };
+  }
+
+  it('trae completa una grabación de HSK 4 a 6 antes de sonarla, para que el service worker la guarde', async () => {
+    const { sonados, reproductor } = reproductorQueAnota();
+    const traer = vi.fn((url: string) => Promise.resolve({ ok: url.length > 0 }));
+    await guardarAlSonar(reproductor, traer).reproducir('/content/hsk5/audio/7.mp3');
+    expect(traer).toHaveBeenCalledWith('/content/hsk5/audio/7.mp3');
+    expect(sonados).toEqual(['/content/hsk5/audio/7.mp3']);
+  });
+
+  it('las de HSK 1 a 3 ya están en la precaché: suenan sin traerlas', async () => {
+    const { sonados, reproductor } = reproductorQueAnota();
+    const traer = vi.fn(() => Promise.resolve({ ok: true }));
+    await guardarAlSonar(reproductor, traer).reproducir('/memozi/content/hsk1/audio/3.mp3');
+    expect(traer).not.toHaveBeenCalled();
+    expect(sonados).toEqual(['/memozi/content/hsk1/audio/3.mp3']);
+  });
+
+  it('sin conexión y sin guardar, falla sin sonar: la pronunciación cae a la voz del sistema', async () => {
+    const { sonados, reproductor } = reproductorQueAnota();
+    const sinRed = guardarAlSonar(reproductor, () => Promise.reject(new TypeError('Failed to fetch')));
+    await expect(sinRed.reproducir('/content/hsk6/audio/1.mp3')).rejects.toThrow('Failed to fetch');
+    const noEsta = guardarAlSonar(reproductor, () => Promise.resolve({ ok: false }));
+    await expect(noEsta.reproducir('/content/hsk6/audio/1.mp3')).rejects.toThrow('/content/hsk6/audio/1.mp3');
+    expect(sonados).toEqual([]);
   });
 });

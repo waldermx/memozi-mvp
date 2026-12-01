@@ -1,15 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { abrirDiccionario, abrirInicio } from './helpers';
 
-// ADR-0037: HSK 4 a 6 no van en la precaché. En la PWA se descargan por nivel desde Ajustes, con su
-// tamaño y su avance (B6); el nivel descargado funciona sin conexión, se puede elegir como nivel de
-// las palabras nuevas y aparece en el diccionario. Borrarlo no toca el progreso.
-
-async function abrirAjustes(page: Page): Promise<void> {
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
-  await page.getByRole('button', { name: /^Ajustes/ }).click();
-  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
-}
+// ADR-0041 (revisa el ADR-0037): HSK 4 a 6 vienen desde la instalación. La precaché lleva las palabras
+// y los trazos de los seis niveles y el audio de HSK 1 a 3; el de HSK 4 a 6 se guarda la primera vez
+// que suena. Ya no hay descarga por nivel.
 
 async function controladaPorElServiceWorker(page: Page): Promise<void> {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -17,47 +11,56 @@ async function controladaPorElServiceWorker(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 30_000 });
 }
 
-test('Ajustes ofrece HSK 4 a 6 con su tamaño, y la precaché no los incluye', async ({ page, request }) => {
-  await abrirInicio(page);
-  await abrirAjustes(page);
-  const niveles = page.getByRole('group', { name: 'Más niveles' });
-  await expect(niveles.getByText(/^598 palabras · \d+(\.\d)? MB$/)).toBeVisible();
-  await expect(niveles.getByText(/^1300 palabras · \d+(\.\d)? MB$/)).toBeVisible();
-  await expect(niveles.getByRole('button', { name: 'Descargar HSK 4' })).toBeVisible();
-  await expect(niveles.getByRole('button', { name: 'Descargar HSK 6' })).toBeVisible();
-  // Antes de descargar, el nivel de las nuevas solo ofrece HSK 1 a 3.
-  await expect(page.getByRole('radio', { name: /^HSK 4/ })).toHaveCount(0);
-
+test('la precaché lleva palabras y trazos de HSK 1 a 6, pero no el audio de HSK 4 a 6', async ({ request }) => {
   const sw = await (await request.get('/sw.js')).text();
-  expect(sw).toContain('content/hsk1/caracteres.json');
-  expect(sw).not.toMatch(/content\/hsk[456]\//);
+  for (const nivel of [1, 2, 3, 4, 5, 6]) {
+    expect(sw).toContain(`content/hsk${String(nivel)}/palabras.json`);
+    expect(sw).toContain(`content/hsk${String(nivel)}/caracteres.json`);
+  }
+  expect(sw).toMatch(/content\/hsk3\/audio\/\d+\.mp3/);
+  expect(sw).not.toMatch(/content\/hsk[456]\/audio\/\d+\.mp3/);
 });
 
-test('descargar HSK 4: se puede elegir, sale en el diccionario, funciona sin conexión y se borra sin tocar el progreso', async ({ page, context }) => {
+test('Ajustes ya no ofrece descargar niveles', async ({ page }) => {
+  await abrirInicio(page);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();
+  await page.getByRole('button', { name: /^Ajustes/ }).click();
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Más niveles' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Descargar HSK/ })).toHaveCount(0);
+});
+
+test('sin conexión, el diccionario abre una palabra de HSK 6 con sus trazos', async ({ page, context }) => {
   await abrirInicio(page);
   await controladaPorElServiceWorker(page);
-  await abrirAjustes(page);
-  const niveles = page.getByRole('group', { name: 'Más niveles' });
-  await niveles.getByRole('button', { name: 'Descargar HSK 4' }).click();
-  await expect(niveles.getByRole('button', { name: 'Borrar HSK 4' })).toBeVisible({ timeout: 30_000 });
-  await expect(niveles.getByText('Descargado')).toBeVisible();
-
-  // ADR-0037, regla 7: el nivel descargado se puede elegir para las palabras nuevas.
-  await page.getByRole('radio', { name: /^HSK 4/ }).check();
-  await expect(page.getByRole('radio', { name: /^HSK 4/ })).toBeChecked();
-
   await context.setOffline(true);
   await page.reload();
   await abrirDiccionario(page);
-  await page.getByRole('group', { name: 'Filtros' }).getByRole('button', { name: 'HSK 4' }).click();
-  await expect(page.getByText('HSK 4 · Lección 1', { exact: true })).toBeVisible();
+  const filtros = page.getByRole('group', { name: 'Filtros' });
+  await filtros.getByRole('button', { name: 'HSK 1' }).click();
+  await filtros.getByRole('button', { name: 'HSK 6' }).click();
+  const primera = page.locator('section.mz-leccion').first();
+  await expect(primera.getByRole('heading')).toHaveText('HSK 6 · Lección 1');
+  await primera.getByRole('listitem').first().getByRole('button').click();
+  await expect(page.getByRole('button', { name: 'Ver trazos' })).toBeVisible();
   await context.setOffline(false);
+});
 
-  await abrirAjustes(page);
-  await niveles.getByRole('button', { name: 'Borrar HSK 4' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Borrar' }).click();
-  await expect(niveles.getByRole('button', { name: 'Descargar HSK 4' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: /^HSK 4/ })).toHaveCount(0);
-  // ADR-0028: sin el nivel elegido, el ajuste vuelve a un nivel disponible.
-  await expect(page.getByRole('radio', { name: /^HSK 1/ })).toBeChecked();
+test('la grabación de una palabra de HSK 4 se guarda al sonar y vuelve a sonar sin conexión', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'firefox', 'Firefox de Playwright no reproduce mp3 sin códecs propietarios');
+  await abrirInicio(page);
+  await controladaPorElServiceWorker(page);
+  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
+  await page.getByRole('searchbox').fill('爱情');
+  await page.getByRole('button', { name: /^爱情 ài ?qíng/ }).click();
+  await page.getByRole('button', { name: 'Escuchar la pronunciación' }).click();
+  await expect
+    .poll(() => page.evaluate(async () => (await (await caches.open('memozi-audio')).keys()).map((r) => new URL(r.url).pathname)))
+    .toEqual([expect.stringMatching(/^\/content\/hsk4\/audio\/\d+\.mp3$/)]);
+
+  await context.setOffline(true);
+  const [url] = await page.evaluate(async () => (await (await caches.open('memozi-audio')).keys()).map((r) => r.url));
+  const respuesta = await page.evaluate(async (u) => (await fetch(u ?? '')).status, url);
+  expect(respuesta).toBe(200);
+  await context.setOffline(false);
 });

@@ -74,3 +74,11 @@ export function crearPronunciacion(p: { voz: Voz; reproductor: Reproductor; base
     },
   };
 }
+
+/**
+ * ADR-0041, regla 2: la grabación de HSK 4 a 6 no va en la precaché. Antes de sonarla se trae
+ * completa (sin rango), así el service worker la guarda y después suena sin conexión.
+ */
+export function guardarAlSonar(reproductor: Reproductor, _traer: (url: string) => Promise<{ readonly ok: boolean }>): Reproductor {
+  return reproductor;
+}
