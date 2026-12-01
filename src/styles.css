@@ -188,7 +188,11 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 /* Pedido n.º 30: con la letra del sistema ampliada, la etiqueta se parte dentro de su botón en lugar
    de pisar a la vecina. */
 .mz-navegacion__texto { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; text-align: center; line-height: 1.15; }
-.mz-navegacion__destino[aria-current='page'] { color: var(--mz-on-accent); font-weight: 700; background: var(--mz-accent); border: var(--mz-border-selected) solid var(--mz-accent-edge); }
+/* Pedido n.º 31: la píldora rodea solo el icono, como el indicador de Material 3, y la etiqueta va
+   debajo y fuera de ella. Así, con cualquier tamaño de letra, la etiqueta no puede cruzar su borde. */
+.mz-navegacion__icono { display: inline-flex; align-items: center; justify-content: center; padding: 0.2rem 1.1rem; border: var(--mz-border-selected) solid transparent; border-radius: 999px; }
+.mz-navegacion__destino[aria-current='page'] { color: var(--mz-text); font-weight: 700; }
+.mz-navegacion__destino[aria-current='page'] .mz-navegacion__icono { color: var(--mz-on-accent); background: var(--mz-accent); border-color: var(--mz-accent-edge); }
 
 /* ---------- Pantallas ---------- */
 .mz-pantalla { display: flex; flex-direction: column; }
