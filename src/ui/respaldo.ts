@@ -31,9 +31,15 @@ export interface SelectorDeArchivo {
 /** Pedido n.º 34: el archivo elegido para importar, o null si se cerró el selector. */
 export type AbrirArchivo = () => Promise<{ nombre: string; texto: string } | null>;
 
-/** Pendiente (prueba en rojo). */
-export function abrirConSelector(_selector: Pick<SelectorDeArchivo, 'abrir'>): AbrirArchivo {
-  return () => Promise.reject(new Error('pendiente'));
+/**
+ * Pedido n.º 34: en el APK, el WebView entregaba con tamaño 0 algunos archivos elegidos con el campo de
+ * archivo (un respaldo guardado en Descargas). El plugin abre «Abrir» de Android y lee el archivo allí.
+ */
+export function abrirConSelector(selector: Pick<SelectorDeArchivo, 'abrir'>): AbrirArchivo {
+  return async () => {
+    const { abierto, nombre, contenido } = await selector.abrir();
+    return abierto && contenido !== undefined ? { nombre: nombre ?? '', texto: contenido } : null;
+  };
 }
 
 export function guardarConSelector(selector: Pick<SelectorDeArchivo, 'guardarComo'>): GuardarArchivo {

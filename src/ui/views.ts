@@ -271,15 +271,17 @@ export function avancesView(d: AvancesDatos): HTMLElement {
 /** Pedido n.º 34: en la PWA, un campo de archivo; en el APK, un botón que abre el selector de Android. */
 export type OrigenImportar = { readonly tipo: 'archivo'; readonly onArchivo: (archivo: File) => void } | { readonly tipo: 'selector'; readonly onPulsar: () => void };
 
-/** Pendiente (prueba en rojo): solo el campo de archivo. */
 function botonImportar(texto: string, importar: OrigenImportar): HTMLElement {
+  if (importar.tipo === 'selector') {
+    return boton({ texto, variante: 'secundario', onClick: importar.onPulsar });
+  }
   const archivo = h('input', {
     type: 'file',
     accept: 'application/json,.json',
     class: 'mz-boton-archivo__entrada',
     onchange: (ev: Event) => {
       const f = (ev.target as HTMLInputElement).files?.[0];
-      if (f !== undefined && importar.tipo === 'archivo') {
+      if (f !== undefined) {
         importar.onArchivo(f);
       }
     },

@@ -20,7 +20,7 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
 import type { Atras } from './atras';
-import type { GuardarArchivo } from './respaldo';
+import type { AbrirArchivo, GuardarArchivo } from './respaldo';
 import { crearVoz } from './voz';
 import type { Instalacion } from './instalacion';
 import { h } from './dom';
@@ -29,7 +29,7 @@ import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../d
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type Tab } from './views';
+import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type OrigenImportar, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -46,6 +46,8 @@ export interface AppDeps extends StudyDeps {
   readonly atras: Atras;
   /** HU-12 y Tabla 7: descarga en la PWA; caché y menú de compartir en el APK (src/main.ts). */
   readonly guardarArchivo: GuardarArchivo;
+  /** Pedido n.º 34: en el APK, «Importar» abre el selector de Android; en la PWA es null (campo de archivo). */
+  readonly abrirArchivo: AbrirArchivo | null;
 }
 
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
@@ -330,7 +332,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       cuentaView({
         avisoRespaldo: antiguo,
         onExportar: () => { void exportarArchivo(() => showCuenta()); },
-        importar: { tipo: 'archivo', onArchivo: (archivo) => { void importarArchivo(archivo); } },
+        importar: origenImportar(importarArchivo),
         onAjustes: () => { void showAjustes(); },
         onAcerca: () => { showAcerca(); },
       }),
@@ -410,8 +412,28 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     mensajes.mostrar(format(es.respaldo.exportado, { archivo: nombre }), { duracionMs: MENSAJE_MS });
   }
 
-  async function importarArchivo(archivo: File): Promise<void> {
-    const resultado = await importBackup(deps, await archivo.text());
+  /** Pedido n.º 34: el campo de archivo en la PWA; el selector de Android en el APK. */
+  function origenImportar(alTexto: (texto: string) => Promise<void>): OrigenImportar {
+    const abrir = deps.abrirArchivo;
+    if (abrir === null) {
+      return { tipo: 'archivo', onArchivo: (archivo) => { void archivo.text().then(alTexto); } };
+    }
+    return {
+      tipo: 'selector',
+      onPulsar: () => {
+        void abrir().then(
+          (elegido) => (elegido === null ? undefined : alTexto(elegido.texto)),
+          (error: unknown) => {
+            console.error(error);
+            mensajes.mostrar(es.respaldo.errorLeer, { aviso: true });
+          },
+        );
+      },
+    };
+  }
+
+  async function importarArchivo(texto: string): Promise<void> {
+    const resultado = await importBackup(deps, texto);
     if (resultado.ok) {
       await applyStoredSettings();
       await showCuenta({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
@@ -442,7 +464,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onSiguiente: () => { if (paso === 3) { void empezarDesdeBienvenida(); } else { showBienvenida(paso === 1 ? 2 : 3); } },
       onAtras: () => { showBienvenida(paso === 3 ? 2 : 1); },
       onSaltar: () => { void guardarEleccion().then(showInicio); },
-      importar: { tipo: 'archivo', onArchivo: (archivo) => { void importarEnBienvenida(archivo); } },
+      importar: origenImportar(importarEnBienvenida),
     });
     // ADR-0033: Atrás hace lo que «Atrás» de la bienvenida; desde la primera pantalla, sale de la app.
     deps.atras.fijar(paso === 1 ? null : () => { showBienvenida(paso === 3 ? 2 : 1); });
@@ -481,8 +503,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   /** I-2 del autor: con un respaldo válido se entra directo al inicio; si no, se avisa y se sigue aquí. */
-  async function importarEnBienvenida(archivo: File): Promise<void> {
-    const resultado = await importBackup(deps, await archivo.text());
+  async function importarEnBienvenida(texto: string): Promise<void> {
+    const resultado = await importBackup(deps, texto);
     if (!resultado.ok) {
       mensajes.mostrar(ERRORES_RESPALDO[resultado.error], { aviso: true });
       return;

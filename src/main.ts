@@ -9,7 +9,7 @@ import { conectarHistorial, crearAtras } from './ui/atras';
 import { registrarServiceWorker } from './ui/plataforma';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { guardarConSelector, guardarEnNavegador, type SelectorDeArchivo } from './ui/respaldo';
+import { abrirConSelector, guardarConSelector, guardarEnNavegador, type SelectorDeArchivo } from './ui/respaldo';
 import { es } from './i18n/es';
 import './ui/tema/fuentes.css';
 import './ui/tema/tokens.css';
@@ -42,6 +42,9 @@ const instalacion = escucharInstalacion();
 // ADR-0033: el APK no usa el service worker; la PWA lo registra al cargar, como antes (ADR-0014).
 const nativo = Capacitor.isNativePlatform();
 window.addEventListener('load', () => { registrarServiceWorker({ nativo, sw: navigator.serviceWorker }); });
+
+// Pedido n.º 34 y ADR-0033: plugin propio del APK para «Guardar como» y «Abrir» de Android.
+const selector = nativo ? registerPlugin<SelectorDeArchivo>('GuardarArchivo') : null;
 
 // Pedido n.º 12 y ADR-0033: el Atrás del sistema hace lo que la X o «Volver» de cada pantalla.
 const atras = crearAtras(document);
@@ -83,7 +86,8 @@ async function main(): Promise<void> {
       instalacion,
       atras,
       // HU-12, pedido n.º 34 y ADR-0033: en el APK no hay descargas; «Guardar como» de Android.
-      guardarArchivo: nativo ? guardarConSelector(registerPlugin<SelectorDeArchivo>('GuardarArchivo')) : guardarEnNavegador(document, URL),
+      guardarArchivo: selector === null ? guardarEnNavegador(document, URL) : guardarConSelector(selector),
+      abrirArchivo: selector === null ? null : abrirConSelector(selector),
     });
   } catch (error: unknown) {
     console.error(error);

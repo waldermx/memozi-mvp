@@ -212,6 +212,7 @@ export const es = {
     exportado: 'Respaldo exportado: {archivo}',
     // Tabla 7: «si no hay espacio, se informa sin cerrar la aplicación».
     errorExportar: 'No se pudo guardar el respaldo. Revisa que haya espacio libre y vuelve a intentarlo.',
+    errorLeer: 'No se pudo leer el archivo. No se cambió nada.',
   },
   bienvenida: {
     saltar: 'Saltar',
