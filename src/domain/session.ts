@@ -66,6 +66,14 @@ export function advanceStage(session: StudySession): StudySession {
 }
 
 /**
+ * Revisión del ADR-0025 por el autor: ver la animación en la guía o el contorno no pasa la etapa.
+ * La palabra vuelve después de INTERLEAVE_GAP turnos en la misma etapa.
+ */
+export function repeatStage(session: StudySession): StudySession {
+  return session;
+}
+
+/**
  * Termina el turno calificado. Tabla 6: «otra vez» devuelve la palabra al final de la cola de la
  * sesión; una nueva, con la etapa de su tarjeta recalculada (ADR-0018), y un repaso, en blanco
  * (§3.4). «Bien» y «difícil» la quitan (ADR-0023).
