@@ -27,7 +27,6 @@ async function medirCeldas(rejilla: Locator): Promise<Medida[]> {
       if (hanzi === null || pinyin === null) {
         throw new Error('casilla sin hanzi o pinyin');
       }
-      const alturaLinea = Number.parseFloat(getComputedStyle(hanzi).fontSize) * 1.5;
       const rango = document.createRange();
       rango.selectNodeContents(hanzi);
       const dentro = (e: HTMLElement): boolean => {
@@ -37,7 +36,9 @@ async function medirCeldas(rejilla: Locator): Promise<Medida[]> {
       return {
         ancho: caja.width,
         alto: caja.height,
-        hanziLineas: Math.round(rango.getBoundingClientRect().height / alturaLinea + 0.49),
+        // Una caja por renglón: no depende de las métricas de la fuente china del sistema (en la CI de
+        // GitHub, Noto Serif CJK SC hace la línea más alta que 1,5 veces el tamaño de la letra).
+        hanziLineas: new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size,
         hanziDesborda: !dentro(hanzi) || hanzi.scrollWidth > hanzi.clientWidth + 1,
         pinyinDesborda: !dentro(pinyin) || pinyin.scrollWidth > pinyin.clientWidth + 1,
         pinyinPx: Number.parseFloat(getComputedStyle(pinyin).fontSize),
