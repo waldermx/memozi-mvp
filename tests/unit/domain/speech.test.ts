@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickChineseVoice } from '../../../src/domain/speech';
+import { pickChineseVoice, pronunciationSource } from '../../../src/domain/speech';
 
 // HU-18 y RF-16: botón de audio solo si el dispositivo tiene una voz en chino. ADR-0029 y RNF-05:
 // solo voces locales, para que ninguna palabra salga a un servicio de terceros.
@@ -30,5 +30,23 @@ describe('voz en chino (HU-18, ADR-0029)', () => {
 
   it('sin voces, no hay botón', () => {
     expect(pickChineseVoice([])).toBeNull();
+  });
+});
+
+// ADR-0036, regla 6 (revisa la regla 1 del ADR-0029): primero la grabación, después la voz local
+// del sistema, después nada. El ajuste Audio (ADR-0028) apaga las dos.
+describe('fuente de la pronunciación (ADR-0036)', () => {
+  it('con grabación, usa la grabación aunque haya voz', () => {
+    expect(pronunciationSource({ recording: true, localVoice: true, audioOn: true })).toBe('grabacion');
+    expect(pronunciationSource({ recording: true, localVoice: false, audioOn: true })).toBe('grabacion');
+  });
+
+  it('sin grabación, usa la voz local; sin ninguna de las dos, no hay botón', () => {
+    expect(pronunciationSource({ recording: false, localVoice: true, audioOn: true })).toBe('voz');
+    expect(pronunciationSource({ recording: false, localVoice: false, audioOn: true })).toBeNull();
+  });
+
+  it('con el ajuste Audio apagado, no hay pronunciación', () => {
+    expect(pronunciationSource({ recording: true, localVoice: true, audioOn: false })).toBeNull();
   });
 });

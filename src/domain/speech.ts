@@ -27,3 +27,10 @@ export function pickChineseVoice<V extends VoiceInfo>(voices: readonly V[]): V |
   const local = voices.filter((v) => v.localService && isMandarin(v.lang));
   return local.find((v) => isMainland(v.lang)) ?? local[0] ?? null;
 }
+
+/** ADR-0036, regla 6: de dónde sale la pronunciación de una palabra. */
+export type PronunciationSource = 'grabacion' | 'voz';
+
+export function pronunciationSource(_p: { readonly recording: boolean; readonly localVoice: boolean; readonly audioOn: boolean }): PronunciationSource | null {
+  return null;
+}

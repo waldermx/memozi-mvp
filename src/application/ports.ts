@@ -35,6 +35,8 @@ export interface ContentWord {
   readonly pinyin: string;
   readonly characters: readonly string[];
   readonly definition: string;
+  /** ADR-0036: grabación de audio-cmn, como ruta dentro del paquete del nivel («audio/12.mp3»). */
+  readonly audio?: string;
 }
 
 /** Puerto del contenido: palabras en orden de lección. */
