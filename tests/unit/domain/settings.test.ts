@@ -28,6 +28,16 @@ describe('ajustes', () => {
     expect(newWordsPerDay('intensivo')).not.toBe(20);
   });
 
+  // Revisión del ADR-0028 por el autor (2026-11-30): sin el ajuste «nivel de ayuda»; las palabras
+  // nuevas vuelven a la progresión guía → contorno → en blanco (ADR-0018).
+  it('no hay ajuste «nivel de ayuda», y uno guardado antes se descarta', () => {
+    expect(Object.keys(DEFAULT_SETTINGS)).not.toContain('initialHelp');
+    expect(Object.keys(DEFAULT_SETTINGS.updatedAtMs)).not.toContain('initialHelp');
+    const viejo = normalizeSettings({ ...DEFAULT_SETTINGS, initialHelp: 'lienzo', updatedAtMs: { ...DEFAULT_SETTINGS.updatedAtMs, initialHelp: 5 } });
+    expect(Object.keys(viejo)).not.toContain('initialHelp');
+    expect(Object.keys(viejo.updatedAtMs)).not.toContain('initialHelp');
+  });
+
   it('ADR-0028: los predeterminados siguen a Penpot (HSK 1, trazos guía, Calma claro, audio sí)', () => {
     expect(DEFAULT_SETTINGS.newWordsLevel).toBe(1);
     expect(DEFAULT_SETTINGS.initialHelp).toBe('guia');
