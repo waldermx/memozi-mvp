@@ -1,6 +1,6 @@
 # ADR-0025. Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario
 
-- **Estado:** Propuesta. Las herramientas las pidió el autor al revisar el sprint 3 (`docs/pendientes.md`, n.º 4 a 8); los detalles de este ADR esperan su revisión
+- **Estado:** Aceptada por el autor con un cambio (2026-11-30, al revisar los ADR después del sprint 5): «Ver trazos» avisa en la guía y el contorno, y si se confirma la etapa se repite (regla 7). Las herramientas las pidió al revisar el sprint 3 (`docs/pendientes.md`, n.º 4 a 8)
 - **Fecha:** 2026-11-30 (sprint 4)
 - **Sustituye:** las reglas 3, 4 y 5 del ADR-0021
 - **Modifica:** HU-02 de la especificación; las herramientas del lienzo de Penpot
@@ -39,12 +39,21 @@ La calificación de la pista y del diccionario ya la fijó el ADR-0023. Falta de
 4. **Diálogo nativo.** Penpot no tiene componente de diálogo. Se usa `<dialog>` con `showModal()` (`dialogo()` en `src/ui/componentes`): vuelve inerte el resto de la página, atrapa el foco, se cierra con Escape y devuelve el foco al botón que lo abrió (RNF-04). El fondo es la tinta del tema al 45 %.
 5. **Sin Deshacer ni Pinyin.** El dominio deja de tener los eventos `undo` y `showOrder`. Sin Deshacer no hay forma de borrar errores, que era el riesgo que la regla 4 del ADR-0021 evitaba. El pinyin queda siempre a la vista, porque es parte de la consigna (HU-04).
 6. **Íconos.** Pista usa el ícono `eye` (antes era el de Pinyin) y Diccionario usa `dict`, el de la barra de navegación. No hace falta ningún ícono fuera de Penpot.
+7. **Ver trazos repite la etapa** (cambio del autor al aceptar este ADR, sprint 6). Ver la animación y después copiarla no demuestra que se aprendió el orden, así que en la guía y el contorno la animación tiene un costo:
+   - Al pulsar «Ver trazos», un diálogo pregunta «¿Ver los trazos?» y explica que la etapa no contará. El foco inicial está en «Seguir escribiendo», y Escape cancela.
+   - Si se confirma, se ve la animación y el estudiante termina la palabra como práctica. Al terminar, el mensaje dice «Viste los trazos: esta etapa se repite más adelante».
+   - La palabra vuelve después de tres turnos en la **misma** etapa (`repeatStage` en `src/domain/session.ts`), y el turno repetido suma un ejercicio a la barra de la sesión. En el regreso, «Ver trazos» sigue disponible con el mismo aviso.
+   - Basta con verla en un carácter para repetir la etapa de toda la palabra.
+   - No cambia la tarjeta ni la calificación: la guía y el contorno no se califican (Tabla 6).
+   - La presentación (ADR-0021) y la ficha siguen animando sin aviso, porque no son una etapa.
 
 ## Alternativas descartadas
 - **Navegar a la ficha y volver a montar el lienzo** con `quizStartStrokeNum`. Pierde el resaltado y los errores de Hanzi Writer, y duplica el estado del intento. El diálogo no toca el ejercicio.
 - **Pista también en la guía.** Repite lo que la guía ya muestra.
 - **Diccionario también al practicar desde la ficha.** Llevaría a la misma ficha de la que se viene.
 - **Un diálogo hecho a mano con `div` y `aria-modal`.** El elemento nativo ya resuelve el foco, Escape y la inercia del fondo.
+- **Al volver la palabra, ocultar «Ver trazos»** (regla 7). Obligaría a escribirla sin la animación, pero le quita al estudiante la decisión. El autor eligió dejar el botón con el mismo aviso.
+- **Terminar el turno en cuanto acaba la animación** (regla 7). Se ahorra copiar lo que se acaba de ver, pero deja el turno sin escritura, y el carácter animado no se practica con la mano.
 
 ## Consecuencias
 - Hay que actualizar la propuesta n.º 12: cambiar HU-02 y las herramientas del lienzo en Penpot (Ver trazos solo con ayuda a la vista, Pista, Diccionario y Audio), y agregar a Penpot un componente de diálogo.

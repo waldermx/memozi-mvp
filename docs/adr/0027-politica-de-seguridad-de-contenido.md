@@ -1,6 +1,6 @@
 # ADR-0027. Política de seguridad de contenido en index.html
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Aceptada por el autor (2026-11-30, al revisar los ADR después del sprint 5)
 - **Fecha:** 2026-11-30 (sprint 4)
 
 ## Contexto
