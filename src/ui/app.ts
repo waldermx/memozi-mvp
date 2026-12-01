@@ -6,7 +6,7 @@ import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
-import { advanceStage, completeItem, currentItem, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
+import { advanceStage, completeItem, currentItem, repeatStage, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
@@ -71,6 +71,8 @@ interface WordResult {
   readonly durationMs: number;
   /** La pantalla del último carácter, donde se cierra la palabra (pedido n.º 9). */
   readonly pantalla: TrazoView;
+  /** Revisión del ADR-0025: se confirmó «Ver trazos» en la guía o el contorno, así que la etapa se repite. */
+  readonly vioTrazos: boolean;
 }
 
 /**
@@ -515,7 +517,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         return;
       }
       if (item.helpStage !== 'lienzo') {
-        session = advanceStage(session);
+        // Revisión del ADR-0025 por el autor: si vio los trazos, la palabra vuelve en la misma etapa.
+        session = result.vioTrazos ? repeatStage(session) : advanceStage(session);
         continue;
       }
       const recorded = await recordWordOutcome(deps, {
@@ -580,6 +583,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
     const audio = await audioActivo();
+    // Revisión del ADR-0025: basta con ver los trazos en un carácter para repetir la etapa de la palabra.
+    const turno = { vioTrazos: false };
     let ultima: TrazoView | undefined;
     // ADR-0021: la presentación abre el primer turno de una palabra nueva.
     if (presentar) {
@@ -596,7 +601,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
       // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
       const pausa = !(evaluada && !practica && index === piezas.length - 1);
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir, turno });
       if (step === 'salir') {
         return 'salir';
       }
@@ -606,7 +611,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     if (ultima === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id: word.id }));
     }
-    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
+    return {
+      result: wordOutcome(item.kind, word.characters, resultados),
+      durationMs: Math.round(performance.now() - started),
+      pantalla: ultima,
+      vioTrazos: turno.vioTrazos,
+    };
   }
 
   function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, salir: () => Promise<boolean>): Promise<'seguir' | 'salir'> {
@@ -657,6 +667,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     return aceptado;
   }
 
+  /** Revisión del ADR-0025: en la guía y el contorno, ver los trazos se confirma cada vez. */
+  function confirmarTrazos(): Promise<boolean> {
+    return confirmar({ titulo: es.sesion.confirmarTrazosTitulo, texto: es.sesion.confirmarTrazosTexto, cancelar: es.sesion.seguirEscribiendo, aceptar: es.sesion.verTrazos });
+  }
+
   /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
   function confirmarDiccionario(): Promise<boolean> {
     return confirmar({ titulo: es.sesion.confirmarTitulo, texto: es.sesion.confirmarTexto, cancelar: es.sesion.seguirEscribiendo, aceptar: es.sesion.abrirDiccionario });
@@ -691,6 +706,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     pausa: boolean;
     audio: boolean;
     salir: () => Promise<boolean>;
+    turno: { vioTrazos: boolean };
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
       const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
@@ -732,7 +748,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         },
       });
       const confirmar = herramientas.some((t) => t.tool === 'diccionario' && t.confirm);
-      acciones.verTrazos = () => { handle.animateOrder(); };
+      const avisarTrazos = herramientas.some((t) => t.tool === 'verTrazos' && t.confirm);
+      acciones.verTrazos = () => {
+        if (!avisarTrazos) {
+          handle.animateOrder();
+          return;
+        }
+        void confirmarTrazos().then((si) => {
+          if (si) {
+            p.turno.vioTrazos = true;
+            handle.animateOrder();
+          }
+        });
+      };
       acciones.pista = () => { handle.hint(); };
       acciones.diccionario = () => {
         void (async () => {
@@ -750,7 +778,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           // guía y el contorno no se califica, así que solo se nombra el motivo.
           const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;
           const grade = p.evaluada && !p.practica ? gradeFromTrace(unCaracter) : null;
-          mensajes.mostrar(mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
+          mensajes.mostrar(p.turno.vioTrazos ? es.sesion.etapaRepetida : mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
           await new Promise((espera) => setTimeout(espera, PAUSA_CARACTER_MS));
         }
         resolve({ result: r, pantalla });

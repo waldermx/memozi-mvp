@@ -60,9 +60,7 @@ export function advanceStage(session: StudySession): StudySession {
   if (head === undefined || next === null) {
     return session;
   }
-  const at = Math.min(INTERLEAVE_GAP, rest.length);
-  const queue = [...rest.slice(0, at), { ...head, helpStage: next }, ...rest.slice(at)];
-  return { ...session, queue, turnsDone: session.turnsDone + 1 };
+  return { ...session, queue: reinsert({ ...head, helpStage: next }, rest), turnsDone: session.turnsDone + 1 };
 }
 
 /**
@@ -70,7 +68,17 @@ export function advanceStage(session: StudySession): StudySession {
  * La palabra vuelve después de INTERLEAVE_GAP turnos en la misma etapa.
  */
 export function repeatStage(session: StudySession): StudySession {
-  return session;
+  const [head, ...rest] = session.queue;
+  if (head === undefined || head.helpStage === 'lienzo') {
+    return session;
+  }
+  return { ...session, queue: reinsert(head, rest), turnsDone: session.turnsDone + 1 };
+}
+
+/** ADR-0024: la palabra vuelve después de INTERLEAVE_GAP turnos de otras palabras, o al final. */
+function reinsert(item: SessionItem, rest: readonly SessionItem[]): SessionItem[] {
+  const at = Math.min(INTERLEAVE_GAP, rest.length);
+  return [...rest.slice(0, at), item, ...rest.slice(at)];
 }
 
 /**

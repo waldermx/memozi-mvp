@@ -56,6 +56,10 @@ export const es = {
     confirmarTexto: 'Estás escribiendo de memoria. Si abres el diccionario, la palabra contará como no sabida y volverá a practicarse en esta sesión.',
     seguirEscribiendo: 'Seguir escribiendo',
     abrirDiccionario: 'Abrir el diccionario',
+    // Revisión del ADR-0025 por el autor: ver la animación en la guía o el contorno repite la etapa.
+    confirmarTrazosTitulo: '¿Ver los trazos?',
+    confirmarTrazosTexto: 'Si ves la animación, esta etapa no cuenta: terminas la palabra como práctica y volverá más adelante para escribirla sin verla.',
+    etapaRepetida: 'Viste los trazos: esta etapa se repite más adelante',
     fichaDe: 'Ficha de {palabra}',
     volverEjercicio: 'Volver al ejercicio',
     motivo: {
