@@ -356,6 +356,10 @@ export function ajustesView(p: {
   /** Penpot pone el ritmo en «caracteres nuevos al día»: 5, 10 y 15 (ADR-0028). */
   porDia: Readonly<Record<string, number>>;
   audioDisponible: boolean;
+  /** ADR-0037, regla 7: HSK 1 a 3 y los niveles de HSK 4 a 6 que estén disponibles. */
+  nivelesElegibles: readonly number[];
+  /** ADR-0037: tarjeta «Más niveles» (src/ui/niveles.ts); null si no hay niveles descargables. */
+  masNiveles: HTMLElement | null;
   onCambio: (campo: CampoAjuste, valor: string | number | boolean) => void;
   onRestablecer: () => void;
   onVolver: () => void;
@@ -399,12 +403,13 @@ export function ajustesView(p: {
       ),
       tarjeta(
         { rotulo: es.ajustes.nivel },
-        grupo('newWordsLevel', es.ajustes.nivel, 'tarjeta', [1, 2, 3].map((n) => ({
+        grupo('newWordsLevel', es.ajustes.nivel, 'tarjeta', p.nivelesElegibles.map((n) => ({
           valor: String(n),
           texto: format(es.ajustes.nivelHsk, { n }),
           visual: h('span', { class: 'mz-numeral', 'aria-hidden': 'true' }, String(n)),
         })), true),
       ),
+      p.masNiveles,
       tarjeta(
         { rotulo: es.ajustes.ritmo },
         grupo('pace', es.ajustes.ritmo, 'tarjeta', [

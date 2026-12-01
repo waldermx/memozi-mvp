@@ -21,8 +21,8 @@ test('Ajustes ofrece HSK 4 a 6 con su tamaño, y la precaché no los incluye', a
   await abrirInicio(page);
   await abrirAjustes(page);
   const niveles = page.getByRole('group', { name: 'Más niveles' });
-  await expect(niveles.getByText(/^598 palabras · \d+(,\d)? MB$/)).toBeVisible();
-  await expect(niveles.getByText(/^1300 palabras · \d+(,\d)? MB$/)).toBeVisible();
+  await expect(niveles.getByText(/^598 palabras · \d+(\.\d)? MB$/)).toBeVisible();
+  await expect(niveles.getByText(/^1300 palabras · \d+(\.\d)? MB$/)).toBeVisible();
   await expect(niveles.getByRole('button', { name: 'Descargar HSK 4' })).toBeVisible();
   await expect(niveles.getByRole('button', { name: 'Descargar HSK 6' })).toBeVisible();
   // Antes de descargar, el nivel de las nuevas solo ofrece HSK 1 a 3.

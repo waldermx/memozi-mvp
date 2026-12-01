@@ -400,6 +400,15 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-opciones:last-child { margin-bottom: 0; }
 .mz-opciones__leyenda { width: 100%; margin-bottom: 0.4rem; padding: 0; color: var(--mz-text-muted); }
 .mz-opciones--tarjeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ADR-0037: «Más niveles» en Ajustes, una fila por nivel con su tamaño, su estado y sus acciones. */
+.mz-nivel__intro { margin: 0 0 0.5rem; color: var(--mz-text-muted); }
+.mz-niveles { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.mz-nivel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.mz-nivel__datos { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.mz-nivel__detalle, .mz-nivel__estado { color: var(--mz-text-muted); }
+.mz-nivel__estado:empty { display: none; }
+.mz-nivel__estado progress { display: block; width: min(14rem, 60vw); height: 0.5rem; margin: 0.25rem 0; accent-color: var(--mz-accent-edge); }
+.mz-nivel__acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .mz-opcion {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
   min-height: 48px; box-sizing: border-box; cursor: pointer; text-align: center;

@@ -36,6 +36,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt}'],
+        // ADR-0037: HSK 4 a 6 no van en la precaché; se descargan por nivel desde Ajustes.
+        globIgnores: ['**/content/hsk4/**', '**/content/hsk5/**', '**/content/hsk6/**'],
+        // ADR-0037: cada nivel descargado se sirve desde su caché (src/adapters/content/cache-levels.ts),
+        // con peticiones por rango para el audio. El manifiesto siempre va a la red: así «Actualizar» ve
+        // la versión nueva aunque la anterior esté guardada.
+        runtimeCaching: [4, 5, 6].map((nivel) => ({
+          urlPattern: new RegExp(`/content/hsk${String(nivel)}/(?!manifiesto\\.json$)`),
+          handler: 'CacheFirst' as const,
+          options: { cacheName: `memozi-hsk${String(nivel)}`, rangeRequests: true },
+        })),
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         // ADR-0030: la versión nueva toma el control sin recargar la página. Sin el registro inyectado

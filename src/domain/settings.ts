@@ -57,7 +57,8 @@ export const DEFAULT_SETTINGS: Settings = datedAll(DEFAULT_VALUES, 0);
  */
 const ALLOWED: { readonly [F in SettingField]: readonly SettingValues[F][] } = {
   pace: ['relajado', 'estandar', 'intensivo'],
-  newWordsLevel: [1, 2, 3],
+  // ADR-0037, regla 7: HSK 4 a 6 solo se ofrecen si están descargados, pero el valor se conserva.
+  newWordsLevel: [1, 2, 3, 4, 5, 6],
   theme: ['calma', 'pop', 'te'],
   mode: ['claro', 'oscuro', 'sistema'],
   textSize: ['normal', 'grande', 'muy-grande'],

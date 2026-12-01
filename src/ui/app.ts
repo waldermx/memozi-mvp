@@ -23,6 +23,9 @@ import type { Atras } from './atras';
 import type { AbrirArchivo, GuardarArchivo } from './respaldo';
 import { crearVoz } from './voz';
 import type { Instalacion } from './instalacion';
+import { ATRIBUTO_AVANCE, avanceTexto, masNivelesView, type NivelesApp } from './niveles';
+import { LevelDownloadError } from '../application/level-download';
+import { fallbackLevel, type DownloadableLevel } from '../domain/levels';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
@@ -48,6 +51,8 @@ export interface AppDeps extends StudyDeps {
   readonly guardarArchivo: GuardarArchivo;
   /** Pedido n.º 34: en el APK, «Importar» abre el selector de Android; en la PWA es null (campo de archivo). */
   readonly abrirArchivo: AbrirArchivo | null;
+  /** ADR-0037: HSK 4 a 6, descargables en la PWA e incluidos en el APK (src/main.ts). */
+  readonly niveles: NivelesApp;
 }
 
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
@@ -97,7 +102,21 @@ function mensajeDe(outcome: TraceOutcome, grade: Grade | null): string {
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
-  const wordsById = new Map<string, ContentWord>(deps.catalog.words().map((w) => [w.id, w]));
+  // ADR-0037, regla 6: el catálogo cambia al descargar o borrar un nivel; el índice se rehace entonces.
+  let palabrasIndexadas: readonly ContentWord[] = [];
+  let indice = new Map<string, ContentWord>();
+  function wordsById(): ReadonlyMap<string, ContentWord> {
+    const words = deps.catalog.words();
+    if (words !== palabrasIndexadas) {
+      palabrasIndexadas = words;
+      indice = new Map(words.map((w) => [w.id, w]));
+    }
+    return indice;
+  }
+  /** RF-15 y ADR-0037: los niveles con palabras en el catálogo, de menor a mayor. */
+  function nivelesDisponibles(): HskLevel[] {
+    return [...new Set(deps.catalog.words().map((w) => w.level))].sort((a, b) => a - b);
+  }
   // ADR-0022: la región de mensajes se monta una sola vez, fuera de #app, que se repinta entero.
   const mensajes = montarMensajes();
   const voz = crearVoz();
@@ -185,7 +204,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     // HU-09 y ADR-0031: la racha y los últimos aprendidos, como en Penpot «Inicio».
     const racha = streakOf({ reviews, nowMs: deps.clock.nowMs(), utcOffset: (at) => deps.clock.utcOffsetMinutes(at) });
     const ultimos = recentlyLearned(reviews, ULTIMOS_APRENDIDOS).flatMap((id) => {
-      const w = wordsById.get(id);
+      const w = wordsById().get(id);
       return w === undefined ? [] : [{ id, hanzi: w.simplified, pinyin: w.pinyin, estado: wordStatusOf(cards.get(id)) }];
     });
     screen(
@@ -225,7 +244,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const cards = await cardsById();
     const statusOf = (id: string): WordStatus => wordStatusOf(cards.get(id));
     const pintar = (): void => {
-      const candidatas = busqueda.trim() === '' ? [...wordsById.values()] : [...wordsById.values()].filter((w) => matchesQuery(w, busqueda));
+      const candidatas = busqueda.trim() === '' ? [...wordsById().values()] : [...wordsById().values()].filter((w) => matchesQuery(w, busqueda));
       const visibles = filterDictionary(candidatas, { levels: filtros.niveles, statuses: filtros.estados }, statusOf);
       // HU-01: la agrupación por nivel y lección vive en el dominio (Tabla 15, criterio 2). ADR-0032: con
       // una búsqueda, una sola lista ordenada por relevancia.
@@ -248,6 +267,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const { view, resultados } = diccionarioView({
       filtros,
       busqueda,
+      niveles: nivelesDisponibles(),
       onFiltroNivel: (n) => { filtros = { ...filtros, niveles: alternar(filtros.niveles, n) }; repintarTodo(); },
       onFiltroEstado: (e) => { filtros = { ...filtros, estados: alternar(filtros.estados, e) }; repintarTodo(); },
       onBuscar: (texto) => { busqueda = texto; pintar(); },
@@ -268,7 +288,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   /** Ficha de una palabra (HU-10). Practicar no registra repasos (ADR-0015). */
   async function showFicha(id: string): Promise<void> {
-    const word = wordsById.get(id);
+    const word = wordsById().get(id);
     if (word === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id }));
     }
@@ -277,7 +297,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const piezas = piezasDe(word);
     const audio = await audioActivo();
     const agregada = (await addedWords(deps.progress)).includes(id);
-    const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById.values()], word.simplified, word.id).slice(0, 6) : [];
+    const relacionadas = word.characters.length === 1 ? wordsContaining([...wordsById().values()], word.simplified, word.id).slice(0, 6) : [];
     const { view, modelos } = fichaView({
       palabra: word,
       piezas,
@@ -312,10 +332,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     const cards = await deps.progress.listCards();
     const reloj = { nowMs: deps.clock.nowMs(), utcOffset: (at: number) => deps.clock.utcOffsetMinutes(at) };
-    const overview = overviewOf({ words: [...wordsById.keys()], cards, reviews, ...reloj });
+    const overview = overviewOf({ words: [...wordsById().keys()], cards, reviews, ...reloj });
     screen(
       avancesView({
-        niveles: levelBreakdown({ words: [...wordsById.values()], cards, ...reloj }),
+        niveles: levelBreakdown({ words: [...wordsById().values()], cards, ...reloj }),
         racha: streakOf({ reviews, ...reloj }).dias,
         actividad: overview.actividad,
         prevision: reviewForecast({ cards, ...reloj }),
@@ -349,8 +369,84 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
+  /** ADR-0037: niveles que se están descargando, con su avance; sobreviven a repintar Ajustes. */
+  const descargando = new Map<DownloadableLevel, number>();
+
+  function enAjustes(): boolean {
+    return root.querySelector('.mz-ajustes') !== null;
+  }
+
+  /** ADR-0037: al repintar Ajustes por una descarga, la pantalla se queda donde estaba y el foco va al nivel. */
+  async function repintarAjustes(foco: string): Promise<void> {
+    if (!enAjustes()) {
+      return;
+    }
+    const scroll = window.scrollY;
+    await showAjustes();
+    window.scrollTo(0, scroll);
+    root.querySelector<HTMLElement>(`[aria-label="${foco}"]`)?.focus();
+  }
+
+  async function descargarNivel(level: DownloadableLevel): Promise<void> {
+    if (descargando.has(level)) {
+      return;
+    }
+    descargando.set(level, 0);
+    await repintarAjustes(format(es.niveles.avance, { n: level }));
+    try {
+      await deps.niveles.descargar(level, (fraccion) => {
+        descargando.set(level, fraccion);
+        // B6: la barra se actualiza en su lugar, sin repintar la pantalla ni mover el foco.
+        const barra = root.querySelector<HTMLProgressElement>(`[${ATRIBUTO_AVANCE}="${String(level)}"]`);
+        if (barra !== null) {
+          barra.value = fraccion;
+          const texto = barra.nextElementSibling;
+          if (texto !== null) {
+            texto.textContent = avanceTexto(fraccion);
+          }
+        }
+      });
+      descargando.delete(level);
+      await repintarAjustes(format(es.niveles.borrarNivel, { n: level }));
+      mensajes.mostrar(format(es.niveles.listo, { n: level }), { duracionMs: MENSAJE_MS });
+    } catch (error: unknown) {
+      console.error(error);
+      descargando.delete(level);
+      await repintarAjustes(format(es.niveles.descargarNivel, { n: level }));
+      const texto =
+        error instanceof LevelDownloadError && error.reason === 'hash'
+          ? es.niveles.errorDano
+          : error instanceof DOMException && error.name === 'QuotaExceededError'
+            ? es.niveles.errorEspacio
+            : es.niveles.errorRed;
+      mensajes.mostrar(format(texto, { n: level }), { aviso: true });
+    }
+  }
+
+  async function borrarNivel(level: DownloadableLevel): Promise<void> {
+    const confirmado = await confirmar({
+      titulo: format(es.niveles.borrarTitulo, { n: level }),
+      texto: es.niveles.borrarTexto,
+      cancelar: es.niveles.cancelar,
+      aceptar: es.niveles.confirmarBorrar,
+    });
+    if (!confirmado) {
+      return;
+    }
+    await deps.niveles.borrar(level);
+    // ADR-0037, regla 7: si era el nivel de las palabras nuevas, pasa al siguiente disponible (ADR-0028).
+    const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+    const nivel = fallbackLevel(actual.newWordsLevel, nivelesDisponibles());
+    if (nivel !== actual.newWordsLevel) {
+      await deps.progress.saveSettings(changeSetting(actual, 'newWordsLevel', nivel, deps.clock.nowMs()));
+    }
+    await repintarAjustes(format(es.niveles.descargarNivel, { n: level }));
+    mensajes.mostrar(format(es.niveles.borrado, { n: level }), { duracionMs: MENSAJE_MS });
+  }
+
   async function showAjustes(): Promise<void> {
     const settings = await applyStoredSettings();
+    const niveles = await deps.niveles.estados();
     const guardar = async (next: Settings, texto: string): Promise<void> => {
       await deps.progress.saveSettings(next);
       await applyStoredSettings();
@@ -377,9 +473,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     };
     screen(
       ajustesView({
-        valores: settings,
+        // ADR-0037, regla 7: si el nivel elegido ya no está (se borró), se marca el que se usa en su lugar.
+        valores: { ...settings, newWordsLevel: fallbackLevel(settings.newWordsLevel, nivelesDisponibles()) },
         porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
         audioDisponible: voz.disponible(),
+        nivelesElegibles: nivelesDisponibles(),
+        masNiveles:
+          niveles.length === 0
+            ? null
+            : masNivelesView({ niveles, descargando, onDescargar: (n) => { void descargarNivel(n); }, onBorrar: (n) => { void borrarNivel(n); } }),
         onCambio: (campo, valor) => { onCambio(campo, valor as SettingValues[SettingField]); },
         onRestablecer,
         onVolver: () => { void showCuenta(); },
@@ -574,7 +676,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     // ADR-0021: la palabra nueva se presenta en su primer turno.
     const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
-      const word = wordsById.get(item.wordId);
+      const word = wordsById().get(item.wordId);
       if (word === undefined) {
         throw new Error(format(es.errores.palabraInexistente, { id: item.wordId }));
       }
@@ -631,7 +733,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         reviewed: summary.reviewed,
         newWords: summary.newWords,
         firstTryCorrect: summary.firstTryCorrect,
-        nuevas: summary.newWordIds.flatMap((id) => wordsById.get(id) ?? []),
+        nuevas: summary.newWordIds.flatMap((id) => wordsById().get(id) ?? []),
         proximo: cuandoConHora(summary.nextDueMs),
         onVolver: () => { void showInicio(); },
       }),

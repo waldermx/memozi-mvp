@@ -12,7 +12,6 @@ import { ordenDeTrazos } from './sesion';
  */
 
 export const ESTADOS: readonly WordStatus[] = ['nuevo', 'aprendiendo', 'aprendido'];
-export const NIVELES: readonly number[] = [1, 2, 3];
 
 export const ETIQUETA_ESTADO: Readonly<Record<WordStatus, string>> = {
   nuevo: es.estados.nuevo,
@@ -59,6 +58,8 @@ export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; bu
 export function diccionarioView(p: {
   filtros: Filtros;
   busqueda: string;
+  /** RF-15 y ADR-0037: HSK 1 a 3 y los niveles de HSK 4 a 6 disponibles. */
+  niveles: readonly number[];
   onFiltroNivel: (nivel: number) => void;
   onFiltroEstado: (estado: WordStatus) => void;
   onBuscar: (texto: string) => void;
@@ -82,7 +83,7 @@ export function diccionarioView(p: {
     h(
       'div',
       { class: 'mz-filtros', role: 'group', 'aria-label': es.diccionario.filtros },
-      ...NIVELES.map((n) => chip({ texto: format(es.diccionario.nivel, { n }), elegido: p.filtros.niveles.includes(n), onClick: () => { p.onFiltroNivel(n); } })),
+      ...p.niveles.map((n) => chip({ texto: format(es.diccionario.nivel, { n }), elegido: p.filtros.niveles.includes(n), onClick: () => { p.onFiltroNivel(n); } })),
       ...ESTADOS.map((e) => chip({ texto: ETIQUETA_ESTADO[e], elegido: p.filtros.estados.includes(e), onClick: () => { p.onFiltroEstado(e); } })),
     ),
     resultados,

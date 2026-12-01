@@ -43,10 +43,36 @@ export class LevelDownloadError extends Error {
   }
 }
 
+async function orNetworkError<T>(promise: Promise<T>, path?: string): Promise<T> {
+  try {
+    return await promise;
+  } catch {
+    throw new LevelDownloadError('red', path);
+  }
+}
+
+/**
+ * Borra lo que hubiera del nivel (otra versión o una descarga cortada), baja los archivos en el
+ * orden del manifiesto y marca el nivel completo solo si todos llegaron con su SHA-256.
+ */
 export async function downloadLevel(
-  _deps: { readonly source: LevelSource; readonly store: LevelStore; readonly sha256: Sha256 },
-  _level: DownloadableLevel,
-  _onProgress: (doneBytes: number, totalBytes: number) => void,
+  deps: { readonly source: LevelSource; readonly store: LevelStore; readonly sha256: Sha256 },
+  level: DownloadableLevel,
+  onProgress: (doneBytes: number, totalBytes: number) => void,
 ): Promise<void> {
-  await Promise.resolve();
+  const manifest = await orNetworkError(deps.source.manifest(level));
+  const total = manifest.files.reduce((sum, f) => sum + f.bytes, 0);
+  await deps.store.clear(level);
+  let done = 0;
+  onProgress(done, total);
+  for (const file of manifest.files) {
+    const data = await orNetworkError(deps.source.file(level, file.path), file.path);
+    if ((await deps.sha256(data)) !== file.sha256) {
+      throw new LevelDownloadError('hash', file.path);
+    }
+    await deps.store.save(level, file.path, data);
+    done += file.bytes;
+    onProgress(done, total);
+  }
+  await deps.store.markComplete(level, manifest.version);
 }
