@@ -51,11 +51,5 @@ Equipo: Intel Core i5-6500 a 3,2 GHz (4 núcleos), openSUSE Tumbleweed, el mismo
 - **Tiempo entre la decisión y el fotograma.** Sin freno, Chromium sin interfaz espera de 45 a 50 ms entre la decisión y el fotograma, mientras que Firefox espera unos 11 ms. Es probable que se deba a cómo Chromium sin interfaz programa los fotogramas cuando la entrada es sintética, así que estas cifras tienden a sobrestimar la latencia.
 - **Conclusión.** La medición sintética no descarta las tecnologías web, pero sí avisa que, en un teléfono muy lento, el fotograma puede pasar del umbral.
 
-## Pendiente
-Falta medir en el teléfono Android de gama baja de referencia. No hubo un dispositivo conectado en el sprint 1 (`adb devices` vacío). La Tabla 14 prevé la prueba en el dispositivo físico en los sprints 1, 4 y 6, y esa medición decide si el ADR-0002 se mantiene. El protocolo es el mismo:
-1. Conectar el teléfono con depuración USB.
-2. Abrir la PWA en Chrome.
-3. Repetir la prueba con `chrome://inspect` o con `adb` y Playwright para Android.
-4. Anotar la marca del pointerup al fotograma.
-
-La ejecución en el teléfono también comprueba la calidad del trazo: que la tinta siga al dedo y que no haya saltos al dibujar.
+## En el teléfono (sprint 6)
+La medición en un dispositivo físico está en `rnf-02-03-telefono.md`. Se hizo en un POCO X7 Pro, que es de gama media alta y no de gama baja, y por eso se frenó la CPU ×4 y ×6 (desviación aceptada por el autor). El resultado del trazo llega en un p95 de 25 ms sin freno y de 63 ms a ×6, y el ADR-0002 se mantiene. Falta repetirla en un teléfono de gama baja real.
