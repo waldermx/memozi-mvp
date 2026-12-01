@@ -7,16 +7,37 @@ import type { HelpStage } from './help-stage';
  */
 export type LearningStages = ReadonlyMap<string, HelpStage>;
 
-/** Lee las etapas guardadas; un valor dañado se trata como vacío. */
-export function parseLearningStages(_json: string | undefined): LearningStages {
-  return new Map();
+const ORDER: readonly HelpStage[] = ['guia', 'contorno', 'lienzo'];
+
+function isStage(value: unknown): value is HelpStage {
+  return (ORDER as readonly unknown[]).includes(value);
 }
 
-export function serializeLearningStages(_stages: LearningStages): string {
-  return '{}';
+/** Lee las etapas guardadas; un valor dañado se trata como vacío y una etapa desconocida se descarta. */
+export function parseLearningStages(json: string | undefined): LearningStages {
+  if (json === undefined) {
+    return new Map();
+  }
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return new Map();
+    }
+    return new Map(Object.entries(parsed).filter((entry): entry is [string, HelpStage] => isStage(entry[1])));
+  } catch {
+    return new Map();
+  }
+}
+
+export function serializeLearningStages(stages: LearningStages): string {
+  return JSON.stringify(Object.fromEntries(stages));
 }
 
 /** Registra la etapa a la que pasó la palabra. Nunca retrocede: el contorno no vuelve a la guía. */
-export function withStageReached(stages: LearningStages, _wordId: string, _stage: HelpStage): LearningStages {
-  return stages;
+export function withStageReached(stages: LearningStages, wordId: string, stage: HelpStage): LearningStages {
+  const current = stages.get(wordId);
+  if (current !== undefined && ORDER.indexOf(current) >= ORDER.indexOf(stage)) {
+    return stages;
+  }
+  return new Map([...stages, [wordId, stage]]);
 }

@@ -1,7 +1,7 @@
-import { addedWords, addToStudy, prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
+import { addedWords, addToStudy, prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
 import { closeSession } from '../application/session-use-cases';
-import type { HelpStage } from '../domain/help-stage';
+import { nextStage, type HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
@@ -511,6 +511,21 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       });
     };
     const startedAtMs = deps.clock.nowMs();
+    // Pedido n.º 29 y ADR-0034: al pasar a segundo plano (Inicio, recientes, pantalla apagada) se
+    // guarda la sesión, porque Android puede cerrar la app sin avisar. El mismo identificador
+    // actualiza el registro si la sesión sigue.
+    const sessionId = deps.ids.newId();
+    const guardar = (): Promise<unknown> => closeSession(deps, session, startedAtMs, sessionId);
+    const alOcultar = (): void => {
+      if (document.visibilityState === 'hidden') {
+        void guardar();
+      }
+    };
+    document.addEventListener('visibilitychange', alOcultar);
+    const terminar = async (): Promise<void> => {
+      document.removeEventListener('visibilitychange', alOcultar);
+      await guardar();
+    };
     // ADR-0021: la palabra nueva se presenta en su primer turno.
     const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
@@ -523,13 +538,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       const result = await runTurn(word, item, sessionProgress(session), { presentar, confirmarSalida });
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
-        await closeSession(deps, session, startedAtMs);
+        await terminar();
         await (alTerminar ?? showInicio)();
         return;
       }
       if (item.helpStage !== 'lienzo') {
         // Revisión del ADR-0025 por el autor: si vio los trazos, la palabra vuelve en la misma etapa.
         session = result.vioTrazos ? repeatStage(session) : advanceStage(session);
+        const alcanzada = nextStage(item.helpStage);
+        if (!result.vioTrazos && item.kind === 'new' && alcanzada !== null) {
+          // Pedido n.º 29 y ADR-0034: la etapa superada se guarda al instante.
+          await recordStageReached(deps.progress, word.id, alcanzada);
+        }
         continue;
       }
       const recorded = await recordWordOutcome(deps, {
@@ -553,7 +573,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
       session = completeItem(session, grade, recorded.card?.helpStage);
     }
-    await closeSession(deps, session, startedAtMs);
+    await terminar();
     if (alTerminar !== undefined) {
       // Figura 2: la práctica guiada del primer uso sigue con la sugerencia de instalar.
       await alTerminar();
