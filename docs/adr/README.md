@@ -38,3 +38,5 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0030](0030-actualizacion-de-la-pwa-sin-cortar-la-sesion.md) | Actualización de la PWA sin cortar la sesión | Propuesta |
 | [0031](0031-racha-prevision-y-aciertos.md) | Avances por nivel, racha, previsión y aciertos | Propuesta |
 | [0032](0032-busqueda-y-agregar-a-mi-estudio.md) | Búsqueda con ü y relevancia, y «agregar a mi estudio» | Propuesta |
+| [0033](0033-apk-con-capacitor.md) | APK con Capacitor: lo que cambia dentro de la WebView | Propuesta |
+| [0034](0034-avance-que-no-se-pierde.md) | El avance de una palabra nueva no se pierde al cerrar la app | Aceptada (pedido n.º 29) |
