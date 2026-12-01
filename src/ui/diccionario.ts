@@ -37,7 +37,8 @@ function rejilla(palabras: LeccionVista['palabras'], onAbrir: (id: string) => vo
     ...palabras.map(({ palabra, estado }) =>
       h(
         'li',
-        { class: palabra.characters.length > 1 ? 'mz-rejilla__celda mz-rejilla__celda--ancha' : 'mz-rejilla__celda' },
+        // Pedido n.º 25: todas las celdas iguales; ya no hay celdas anchas para las palabras largas.
+        { class: 'mz-rejilla__celda' },
         casilla({ hanzi: palabra.simplified, pinyin: palabra.pinyin, estado, etiquetaEstado: ETIQUETA_ESTADO[estado], onClick: () => { onAbrir(palabra.id); } }),
       ),
     ),

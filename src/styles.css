@@ -296,15 +296,34 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-chip .mz-icono { width: 18px; height: 18px; }
 .mz-leccion { margin-bottom: 1rem; }
 .mz-leccion__titulo { margin-bottom: 0.5rem; color: var(--mz-text-muted); }
-.mz-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.mz-rejilla__celda--ancha { grid-column: span 2; }
+/*
+ * Pedido n.º 25: rejilla regular. Las celdas son cuadradas y del mismo tamaño (grid-auto-rows: 1fr
+ * iguala las filas aunque una celda pida más alto), y crecen con el tamaño del texto (RNF-04). El
+ * hanzi va en una línea: su tamaño sale del ancho de la celda (cqi) según tenga de 1 a 4
+ * caracteres. El pinyin se encoge por tramos de longitud sin bajar de 11 px; si aun así no cabe,
+ * parte en sílabas, que ya vienen separadas por espacios.
+ */
+.mz-rejilla {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(78px * var(--mz-escala)), 1fr)); grid-auto-rows: 1fr;
+  gap: 8px; margin: 0; padding: 0; list-style: none;
+}
+.mz-rejilla__celda { display: flex; min-width: 0; }
 .mz-casilla {
+  container-type: inline-size;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
-  width: 100%; min-height: 96px; margin: 0; padding: 0.4rem 0.25rem;
+  width: 100%; min-width: 0; aspect-ratio: 1; margin: 0; padding: 0.4rem 0.25rem; overflow: hidden;
   color: var(--mz-text); background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-cell-border); border-radius: var(--mz-radius);
 }
-.mz-casilla__hanzi { font-size: 34px; line-height: 1.1; font-weight: 400; }
-.mz-casilla__pinyin { font-family: var(--mz-font-serif); font-size: calc(14px * var(--mz-escala)); font-weight: 400; color: var(--mz-text-muted); }
+.mz-casilla__hanzi { max-width: 100%; font-size: min(calc(34px * var(--mz-escala)), 44cqi); line-height: 1.1; font-weight: 400; white-space: nowrap; }
+.mz-casilla__hanzi[data-caracteres='2'] { font-size: min(calc(30px * var(--mz-escala)), 40cqi); }
+.mz-casilla__hanzi[data-caracteres='3'] { font-size: min(calc(26px * var(--mz-escala)), 28cqi); }
+.mz-casilla__hanzi[data-caracteres='4'] { font-size: min(calc(22px * var(--mz-escala)), 21cqi); }
+.mz-casilla__pinyin {
+  max-width: 100%; font-family: var(--mz-font-serif); font-size: calc(14px * var(--mz-escala)); line-height: 1.15; font-weight: 400;
+  color: var(--mz-text-muted); text-align: center; overflow-wrap: anywhere;
+}
+.mz-casilla__pinyin[data-largo='medio'] { font-size: max(11px, min(calc(14px * var(--mz-escala)), 16cqi)); }
+.mz-casilla__pinyin[data-largo='largo'] { font-size: max(11px, min(calc(14px * var(--mz-escala)), 12.5cqi)); }
 .mz-casilla .mz-icono { width: 16px; height: 16px; color: var(--mz-success); }
 .mz-casilla--nuevo .mz-icono { color: var(--mz-text-muted); }
 .mz-casilla--aprendido { background: var(--mz-surface); border-color: var(--mz-accent-edge); }
@@ -364,7 +383,6 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-punto--hecho { background: var(--mz-success); }
 .mz-ultimos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .mz-ultimos .mz-casilla { width: 100%; margin: 0; }
-.mz-ultimos .mz-casilla__hanzi { white-space: nowrap; font-size: min(34px, 9vw); }
 .mz-al-dia .mz-tarjeta { align-self: stretch; text-align: left; }
 @media (min-width: 60rem) {
   .mz-avances__tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
