@@ -39,7 +39,7 @@ describe('ajustes', () => {
   });
 
   it('ADR-0028: los predeterminados siguen a Penpot (HSK 1, Calma claro, audio sí)', () => {
-    expect(DEFAULT_SETTINGS.newWordsLevel).toBe(1);
+    expect(DEFAULT_SETTINGS.practiceLevels).toEqual([1]);
     expect(DEFAULT_SETTINGS.theme).toBe('calma');
     expect(DEFAULT_SETTINGS.mode).toBe('claro');
     expect(DEFAULT_SETTINGS.audio).toBe(true);
@@ -104,8 +104,8 @@ describe('ajustes con fecha por campo (Tabla 9, §4.4)', () => {
     const a = changeSetting(DEFAULT_SETTINGS, 'audio', false, 100);
     const b = changeSetting(DEFAULT_SETTINGS, 'audio', true, 100);
     expect(mergeSettings(a, b)).toEqual(mergeSettings(b, a));
-    const c = changeSetting(DEFAULT_SETTINGS, 'newWordsLevel', 3, 100);
-    const d = changeSetting(DEFAULT_SETTINGS, 'newWordsLevel', 2, 100);
+    const c = changeSetting(DEFAULT_SETTINGS, 'practiceLevels', [1, 3], 100);
+    const d = changeSetting(DEFAULT_SETTINGS, 'practiceLevels', [2], 100);
     expect(mergeSettings(c, d)).toEqual(mergeSettings(d, c));
   });
 
@@ -114,22 +114,48 @@ describe('ajustes con fecha por campo (Tabla 9, §4.4)', () => {
     const s = normalizeSettings(viejos);
     expect(s.pace).toBe('relajado');
     expect(s.updatedAtMs.pace).toBe(0);
-    expect(s.newWordsLevel).toBe(1);
+    expect(s.practiceLevels).toEqual([1]);
   });
 
   it('descarta valores desconocidos y usa el predeterminado de ese campo', () => {
-    const s = normalizeSettings({ pace: 'turbo', newWordsLevel: 7, initialHelp: 'nada', audio: 'si', mode: 'noche' });
+    const s = normalizeSettings({ pace: 'turbo', practiceLevels: 'todos', initialHelp: 'nada', audio: 'si', mode: 'noche' });
     expect(s.pace).toBe(DEFAULT_SETTINGS.pace);
-    expect(s.newWordsLevel).toBe(1);
+    expect(s.practiceLevels).toEqual([1]);
     expect(s.audio).toBe(true);
     expect(s.mode).toBe('claro');
   });
 });
 
-// ADR-0037, regla 7: el nivel de las palabras nuevas admite de HSK 1 a 6.
-describe('nivel de las palabras nuevas con HSK 4 a 6 (ADR-0037)', () => {
-  it.each([4, 5, 6])('conserva HSK %i al leer los ajustes guardados', (nivel) => {
-    expect(normalizeSettings({ newWordsLevel: nivel }).newWordsLevel).toBe(nivel);
+// ADR-0042: los niveles en práctica reemplazan al nivel de las palabras nuevas.
+describe('niveles en la práctica (ADR-0042)', () => {
+  it('se guardan sin repetir y en orden, y admiten de HSK 1 a 6 o ninguno', () => {
+    expect(normalizeSettings({ practiceLevels: [6, 1, 6, 3], updatedAtMs: { practiceLevels: 9 } }).practiceLevels).toEqual([1, 3, 6]);
+    expect(normalizeSettings({ practiceLevels: [], updatedAtMs: { practiceLevels: 9 } }).practiceLevels).toEqual([]);
+  });
+
+  it('un nivel desconocido invalida la lista: vuelve al predeterminado con fecha cero', () => {
+    const s = normalizeSettings({ practiceLevels: [1, 7], updatedAtMs: { practiceLevels: 9 } });
+    expect(s.practiceLevels).toEqual([1]);
+    expect(s.updatedAtMs.practiceLevels).toBe(0);
+  });
+
+  it('un nivel de las nuevas guardado o de un respaldo pasa a ser el único nivel en práctica, con su fecha', () => {
+    const s = normalizeSettings({ newWordsLevel: 3, updatedAtMs: { newWordsLevel: 50 } });
+    expect(s.practiceLevels).toEqual([3]);
+    expect(s.updatedAtMs.practiceLevels).toBe(50);
+    expect('newWordsLevel' in s).toBe(false);
+    expect('newWordsLevel' in s.updatedAtMs).toBe(false);
+  });
+
+  it('si ya hay niveles en práctica, el nivel viejo se ignora', () => {
+    expect(normalizeSettings({ newWordsLevel: 3, practiceLevels: [2, 4], updatedAtMs: { newWordsLevel: 50, practiceLevels: 60 } }).practiceLevels).toEqual([2, 4]);
+  });
+
+  it('al fusionar gana la lista más reciente (§4.4)', () => {
+    const viejo = changeSetting(DEFAULT_SETTINGS, 'practiceLevels', [1, 2], 100);
+    const nuevo = changeSetting(DEFAULT_SETTINGS, 'practiceLevels', [4], 200);
+    expect(mergeSettings(viejo, nuevo).practiceLevels).toEqual([4]);
+    expect(mergeSettings(nuevo, viejo).practiceLevels).toEqual([4]);
   });
 });
 

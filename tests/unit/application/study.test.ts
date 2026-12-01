@@ -99,31 +99,44 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   });
 });
 
-// ADR-0028: el punto de partida viene de los ajustes. El «nivel de ayuda» se quitó al revisar el ADR
-// (decisión del autor, 2026-11-30): las nuevas empiezan siempre en la guía (ADR-0018).
-describe('prepareSession con el nivel elegido (ADR-0028)', () => {
+// ADR-0042: las nuevas salen de los niveles en práctica. El «nivel de ayuda» se quitó al revisar el
+// ADR-0028 (decisión del autor, 2026-11-30): las nuevas empiezan siempre en la guía (ADR-0018).
+describe('prepareSession con los niveles en práctica (ADR-0042)', () => {
   const mezcla: ContentWord[] = [
     { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
     { id: '吧', number: 1, level: 2, lesson: 1, simplified: '吧', pinyin: 'ba', characters: ['吧'], definition: 'partícula' },
     { id: '啊', number: 1, level: 3, lesson: 1, simplified: '啊', pinyin: 'a', characters: ['啊'], definition: 'ah' },
   ];
 
-  it('las nuevas salen primero del nivel elegido y empiezan en la guía, aunque un ajuste viejo pida otra etapa', async () => {
+  it('las nuevas salen solo de los niveles en práctica y empiezan en la guía, aunque un ajuste viejo pida otra etapa', async () => {
     const progress = new MemoryProgress();
     // Alternativa descartada al revisar el ADR-0028: el nivel de ayuda guardado ya no cambia nada.
-    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 2, initialHelp: 'contorno' } as Settings);
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [3, 2], initialHelp: 'contorno' } as Settings);
     const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
-    const { session } = await prepareSession(deps);
-    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:guia', '啊:guia', '爱:guia']);
+    const { session, newAvailable } = await prepareSession(deps);
+    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:guia', '啊:guia']);
+    expect(newAvailable).toBe(true);
   });
 
-  it('los repasos vencidos entran sea cual sea el nivel elegido', async () => {
+  it('los repasos vencidos entran aunque su nivel no esté en práctica', async () => {
     const progress = new MemoryProgress();
     await progress.putCard({ ...dueCard, wordId: '爱' });
-    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 3 });
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [3] });
     const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
     const { session } = await prepareSession(deps);
-    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['爱:review', '啊:new', '吧:new']);
+    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['爱:review', '啊:new']);
+  });
+
+  it('sin niveles ni palabras agregadas no hay nuevas disponibles; una agregada sí entra', async () => {
+    const progress = new MemoryProgress();
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [] });
+    const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
+    const vacia = await prepareSession(deps);
+    expect(vacia.session.queue).toEqual([]);
+    expect(vacia.newAvailable).toBe(false);
+    await progress.setMeta('agregadas', JSON.stringify(['吧']));
+    const conAgregada = await prepareSession(deps);
+    expect(conAgregada.session.queue.map((i) => i.wordId)).toEqual(['吧']);
   });
 });
 

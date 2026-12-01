@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { continuar, dibujarCaracter, lienzoDe, medianasDe } from './helpers';
 
-// HU-08, RF-10 y Figura 2: bienvenida, punto de partida y ritmo, práctica guiada con 一, sugerencia de
+// HU-08, RF-10 y Figura 2: bienvenida, niveles en práctica (ADR-0042) y ritmo, práctica guiada con 一, sugerencia de
 // instalar y almacenamiento persistente. «Como máximo tres pantallas antes de la primera práctica. Se
 // pueden omitir. Ninguna pide correo ni datos personales.» Pantallas «Bienvenida 1 a 3» de Penpot.
 
@@ -23,12 +23,16 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
   await expect(page.getByRole('textbox')).toHaveCount(0);
   await page.getByRole('button', { name: 'Siguiente' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Tu nivel y tu meta' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Nivel inicial' }).getByRole('radio')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Tus niveles y tu meta' })).toBeVisible();
+  // ADR-0042: se eligen los niveles en práctica, de HSK 1 a 6, con HSK 1 marcado.
+  const niveles = page.getByRole('group', { name: '¿Qué niveles quieres practicar?' });
+  await expect(niveles.getByRole('checkbox')).toHaveCount(6);
+  await expect(niveles.getByRole('checkbox', { name: 'HSK 1' })).toBeChecked();
   // Evaluación heurística A-01: la meta es de palabras, como cuenta la app.
   await expect(page.getByRole('group', { name: 'Meta diaria de palabras nuevas' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /^10/ })).toBeChecked();
-  await page.getByRole('radio', { name: 'HSK 2' }).check();
+  await niveles.getByRole('checkbox', { name: 'HSK 2' }).check();
+  await niveles.getByRole('checkbox', { name: 'HSK 1' }).uncheck();
   await page.getByRole('radio', { name: /^15/ }).check();
   await page.getByRole('button', { name: 'Siguiente' }).click();
 
@@ -60,6 +64,9 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'te-oscuro');
   await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  // ADR-0042: solo HSK 2 en práctica; su lección 1 empieza por 觉得 (ADR-0038).
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await expect(page.getByRole('img', { name: '觉得' })).toBeVisible();
 });
 
 test('«Saltar» en la primera pantalla aplica los valores predeterminados (HU-08, Pressman, p. 315)', async ({ page }) => {
@@ -83,10 +90,11 @@ test('«Saltar» después de elegir conserva lo elegido y completa el resto con 
 test('«Atrás» vuelve a la pantalla anterior sin perder lo elegido', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Siguiente' }).click();
-  await page.getByRole('radio', { name: 'HSK 3' }).check();
+  await page.getByRole('checkbox', { name: 'HSK 3' }).check();
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Atrás' }).click();
-  await expect(page.getByRole('radio', { name: 'HSK 3' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'HSK 3' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'HSK 1' })).toBeChecked();
 });
 
 // I-2 del autor: quien ya usa MemoZi importa su respaldo desde la bienvenida y se salta el resto.

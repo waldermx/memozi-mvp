@@ -17,7 +17,7 @@ Desde el sprint 5, Ajustes y la bienvenida piden un solo nivel, «Palabras nueva
    Las palabras de un nivel que no está en práctica no salen como nuevas, salvo que se agreguen sueltas. Ya no se pasa solo a otros niveles cuando se acaba uno.
 3. **Los repasos no cambian.** Toda tarjeta vencida entra a la cola, sea del nivel que sea, aunque su nivel se haya quitado de la práctica. Quitar un nivel solo deja de traer sus palabras nuevas.
 4. **Bienvenida** (Figura 2): «¿Qué niveles quieres practicar?», con casillas de HSK 1 a 6 y HSK 1 marcado. Se puede seguir sin ningún nivel: entonces las nuevas salen solo de las palabras que se agreguen desde el diccionario.
-5. **Diccionario.** Cada nivel tiene en su encabezado el botón «Agregar HSK n a la práctica» o «Quitar HSK n de la práctica» (`aria-pressed`). «Agregar a mi estudio» sigue en la ficha de cada palabra.
+5. **Diccionario.** Sobre la primera lección de cada nivel visible, una barra con el botón «Agregar HSK n a la práctica» o «Quitar HSK n de la práctica»: el nombre del botón dice lo que hará. No aparece al buscar. «Agregar a mi estudio» sigue en la ficha de cada palabra.
 6. **Inicio.** Si no hay niveles en práctica ni palabras agregadas pendientes, en lugar de «nuevas de hoy» dice «Agrega un nivel o palabras desde el diccionario», con un botón al diccionario.
 7. **Ajustes** ya no muestra el nivel.
 8. **Migración.** Un `newWordsLevel` guardado o en un respaldo se lee como `practiceLevels: [n]`, con la misma fecha. Antes, ese nivel era de donde salían primero las nuevas.

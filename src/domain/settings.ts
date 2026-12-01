@@ -18,6 +18,8 @@ export interface SettingValues {
   readonly pace: Pace;
   /** ADR-0028, regla 2: nivel del que salen las palabras nuevas (punto de partida). */
   readonly newWordsLevel: HskLevel;
+  /** ADR-0042: niveles de los que salen las palabras nuevas, sin repetir y en orden. */
+  readonly practiceLevels: readonly HskLevel[];
   readonly theme: Theme;
   readonly mode: ThemeMode;
   readonly textSize: TextSize;
@@ -38,6 +40,7 @@ const FIELDS: readonly SettingField[] = ['pace', 'newWordsLevel', 'theme', 'mode
 export const DEFAULT_VALUES: SettingValues = {
   pace: 'estandar',
   newWordsLevel: 1,
+  practiceLevels: [1],
   theme: 'calma',
   mode: 'claro',
   textSize: 'normal',
@@ -59,6 +62,7 @@ const ALLOWED: { readonly [F in SettingField]: readonly SettingValues[F][] } = {
   pace: ['relajado', 'estandar', 'intensivo'],
   // ADR-0037, regla 7: HSK 4 a 6 solo se ofrecen si están descargados, pero el valor se conserva.
   newWordsLevel: [1, 2, 3, 4, 5, 6],
+  practiceLevels: [],
   theme: ['calma', 'pop', 'te'],
   mode: ['claro', 'oscuro', 'sistema'],
   textSize: ['normal', 'grande', 'muy-grande'],

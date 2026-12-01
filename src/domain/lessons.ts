@@ -42,3 +42,16 @@ export function prioritize(order: readonly string[], first: readonly string[]): 
   const inFront = new Set(front);
   return [...front, ...order.filter((id) => !inFront.has(id))];
 }
+
+/**
+ * ADR-0042: cola de palabras nuevas. Primero las que ya pasaron alguna etapa (ADR-0034), luego las
+ * agregadas a mi estudio (ADR-0032) y al final las de los niveles en práctica, por nivel y lección.
+ */
+export function newWordQueue(_p: {
+  readonly words: readonly { readonly id: string; readonly level: number; readonly lesson: number }[];
+  readonly levels: readonly number[];
+  readonly added: readonly string[];
+  readonly inProgress: readonly string[];
+}): string[] {
+  return [];
+}
