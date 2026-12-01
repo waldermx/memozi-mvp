@@ -30,7 +30,7 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0022](0022-mensajes-como-toast-fijo.md) | Mensajes como toast fijo, fuera del flujo de la pantalla | Propuesta |
 | [0023](0023-calificacion-con-pista-y-diccionario.md) | Calificación en tres niveles: pocos errores o una pista dan «difícil»; varios errores o el diccionario, «otra vez» | Aceptada |
 | [0024](0024-cola-intercalada-por-etapas.md) | Cola intercalada: cada etapa es un turno | Aceptada |
-| [0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) | Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario | Aceptada con un cambio: Ver trazos repite la etapa |
+| [0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) | Herramientas del lienzo: Ver trazos con ayuda a la vista, Pista y Diccionario | Aceptada con un cambio: Ver trazos repite el contorno |
 | [0026](0026-cupo-diario-de-palabras-nuevas.md) | Cupo diario de palabras nuevas | Aceptada |
 | [0027](0027-politica-de-seguridad-de-contenido.md) | Política de seguridad de contenido en index.html | Aceptada |
 | [0028](0028-ajustes-y-punto-de-partida.md) | Ajustes de Penpot y punto de partida por nivel | Aceptada con un cambio: sin nivel de ayuda |
