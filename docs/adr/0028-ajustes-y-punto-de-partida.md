@@ -1,6 +1,6 @@
 # ADR-0028. Ajustes de Penpot y punto de partida por nivel
 
-- **Estado:** Aceptada por el autor en lo esencial (2026-11-30, al planear el sprint 5); los detalles esperan su revisión
+- **Estado:** Aceptada por el autor con un cambio (2026-11-30, al revisar los ADR después del sprint 5): se quita el «nivel de ayuda» (regla 3, revocada en el sprint 6)
 - **Fecha:** 2026-11-30 (sprint 5)
 - **Revisa:** ADR-0011 (números de los ritmos), ADR-0018 (etapa de ayuda) y el I-2 de `docs/pendientes.md`
 - **Modifica:** RF-10, RF-13, HU-08, HU-11, Figura 2, Tabla 7 (Ajustes) y Tabla 9 (Ajustes) de la especificación
@@ -26,7 +26,9 @@ El autor pidió dar prioridad a Penpot (2026-11-30):
    - Los repasos no dependen del nivel. Todas las tarjetas vencidas entran a la cola diaria, de cualquier nivel.
    - No es indispensable terminar un nivel para pasar a otro, y el nivel se cambia en Ajustes cuando se quiera.
    - **Revierte la decisión de I-2:** las palabras de los niveles que no se eligen no se dan por sabidas. Siguen como nuevas y llegan cuando les toque.
-3. **Nivel de ayuda = etapa con la que empiezan las palabras nuevas** (`initialHelp`: guía, contorno o en blanco; la guía es el valor predeterminado). Es el «Práctica · nivel de ayuda» de Penpot, leído de modo que no contradiga la Tabla 6 ni el §3.4:
+3. **Revocada en el sprint 6 por el autor.** Las palabras nuevas vuelven a la progresión del sprint 4 (guía → contorno → en blanco; solo se califica el lienzo en blanco, Tabla 6), y una palabra que vuelve por «otra vez» retoma en la etapa de su tarjeta (ADR-0018). Un ajuste guardado antes se descarta al leerlo (`normalizeSettings`), como la mano dominante. El texto original queda como registro:
+
+   *Texto revocado:* **Nivel de ayuda = etapa con la que empiezan las palabras nuevas** (`initialHelp`: guía, contorno o en blanco; la guía es el valor predeterminado). Es el «Práctica · nivel de ayuda» de Penpot, leído de modo que no contradiga la Tabla 6 ni el §3.4:
    - Los repasos se escriben siempre en blanco (§3.4); el ajuste solo afecta al aprendizaje.
    - La palabra nueva se presenta en su primer turno, empiece en la etapa que empiece (ADR-0021).
    - El ajuste es un tope de ayuda: si una palabra vuelve por «otra vez», retoma en la etapa de su tarjeta (ADR-0018), pero nunca en una con más ayuda que la elegida (`withHelpLimit`).
@@ -47,10 +49,11 @@ El autor pidió dar prioridad a Penpot (2026-11-30):
 - **Dar por sabidas las palabras de los niveles saltados** (I-2). El autor la cambió por los niveles como mazos: dar palabras por sabidas sin un repaso real falsea Avances y la cola.
 - **Restablecer con los valores predeterminados y fecha cero.** Al importar un respaldo anterior, sus valores viejos ganarían la fusión por campo (§4.4) y el restablecimiento se perdería.
 - **Nivel de ayuda también para los repasos.** Contradice el §3.4: el repaso se escribe de memoria.
+- **El nivel de ayuda como ajuste** (regla 3, revocada). El autor lo quitó al revisar el ADR y pidió volver a la progresión del sprint 4. `study.test.ts` comprueba que un ajuste viejo con otra etapa ya no cambia nada.
 - **Un solo selector con los cuatro temas.** Rompe la regla de tres opciones por ajuste (Yablonski, 2024, p. 39).
 - **Ritmos 5, 10 y 20.** Con el cupo diario y «Aprender caracteres nuevos» (ADR-0026), 20 palabras nuevas de escritura al día es mucho, y Penpot propone 15.
 
 ## Consecuencias
-- La Tabla 9 (Ajustes) cambia: ritmo, nivel de las nuevas, nivel de ayuda, tema, modo, tamaño del texto, audio y reducir movimiento, cada campo con su fecha.
+- La Tabla 9 (Ajustes) cambia: ritmo, nivel de las nuevas, tema, modo, tamaño del texto, audio y reducir movimiento, cada campo con su fecha.
 - Pop y Té en modo oscuro se derivan de sus tokens claros con contraste AA probado (`design-tokens.test.ts`). Se propone al autor dibujarlos en Penpot (propuesta n.º 17).
 - El respaldo conserva el formato 2: los ajustes se normalizan campo por campo, así que un respaldo viejo se lee sin cambios.

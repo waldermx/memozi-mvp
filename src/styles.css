@@ -14,7 +14,9 @@
 [data-tamano='grande'] { --mz-escala: 1.15; }
 [data-tamano='muy-grande'] { --mz-escala: 1.3; }
 
-html { background: var(--mz-backdrop); color: var(--mz-text); }
+/* Pedido n.º 30: Android no estira la página al pasar del borde (movía la barra inferior); en la PWA
+   tampoco se recarga al tirar hacia abajo. */
+html { background: var(--mz-backdrop); color: var(--mz-text); overscroll-behavior-y: none; }
 body {
   margin: 0;
   font-family: var(--mz-font-ui);
@@ -96,6 +98,8 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-barra-superior {
   display: flex; align-items: center; gap: 0.75rem; min-height: 64px;
   margin: -1rem -1rem 1rem; padding: 0 0.5rem; border-bottom: 1px solid var(--mz-header-rule);
+  /* Pedido n.º 27 (decisión del autor): fija arriba en la sesión y en las pantallas con título. */
+  position: sticky; top: 0; z-index: 2; background: var(--mz-bg);
 }
 .mz-barra-superior--titulo h1 { margin: 0; flex: 1; font-family: var(--mz-font-display); }
 .mz-barra-superior__cuenta { min-width: 3.5rem; font-weight: 600; color: var(--mz-text-muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: 0.5rem; }
@@ -178,10 +182,17 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
   background: var(--mz-bg); border-top: 1px solid var(--mz-header-rule);
 }
 .mz-navegacion__destino {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.35rem 0;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin: 0; padding: 0.35rem 0;
   font-size: calc(13px * var(--mz-escala)); font-weight: 500; color: var(--mz-text-muted); background: transparent; border: 0;
 }
-.mz-navegacion__destino[aria-current='page'] { color: var(--mz-on-accent); font-weight: 700; background: var(--mz-accent); border: var(--mz-border-selected) solid var(--mz-accent-edge); }
+/* Pedido n.º 30: con la letra del sistema ampliada, la etiqueta se parte dentro de su botón en lugar
+   de pisar a la vecina. */
+.mz-navegacion__texto { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; text-align: center; line-height: 1.15; }
+/* Pedido n.º 31: la píldora rodea solo el icono, como el indicador de Material 3, y la etiqueta va
+   debajo y fuera de ella. Así, con cualquier tamaño de letra, la etiqueta no puede cruzar su borde. */
+.mz-navegacion__icono { display: inline-flex; align-items: center; justify-content: center; padding: 0.2rem 1.1rem; border: var(--mz-border-selected) solid transparent; border-radius: 999px; }
+.mz-navegacion__destino[aria-current='page'] { color: var(--mz-text); font-weight: 700; }
+.mz-navegacion__destino[aria-current='page'] .mz-navegacion__icono { color: var(--mz-on-accent); background: var(--mz-accent); border-color: var(--mz-accent-edge); }
 
 /* ---------- Pantallas ---------- */
 .mz-pantalla { display: flex; flex-direction: column; }
@@ -200,10 +211,17 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 
 /* Consigna: palabra nueva con su carácter; repaso solo con pinyin y significado (HU-04). */
 .mz-consigna { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.75rem; }
+/* Pedido n.º 26: el recuadro se mide en em, así que crece con la letra del sistema (Android al 130 %),
+   y la palabra va en una línea: el carácter se achica según cuántos tenga (1 a 4). */
 .mz-consigna__hanzi {
-  display: flex; align-items: center; justify-content: center; flex: none; width: 72px; height: 72px;
-  font-size: 46px; color: var(--mz-on-accent); background: var(--mz-accent); border-radius: var(--mz-radius);
+  display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+  min-width: 1.565em; height: 1.565em; padding: 0 0.25em; white-space: nowrap;
+  font-size: 46px; line-height: 1; color: var(--mz-on-accent); background: var(--mz-accent); border-radius: var(--mz-radius);
 }
+.mz-consigna__hanzi[data-caracteres='2'] .mz-consigna__glifo { font-size: 0.8em; }
+.mz-consigna__hanzi[data-caracteres='3'] .mz-consigna__glifo { font-size: 0.62em; }
+.mz-consigna__hanzi[data-caracteres='4'] .mz-consigna__glifo { font-size: 0.5em; }
+.mz-consigna__texto { min-width: 0; }
 .mz-consigna--repaso { flex-direction: column; gap: 0; margin: 1.5rem 0 0.5rem; text-align: center; }
 .mz-pinyin { margin: 0; color: var(--mz-text); }
 .mz-significado { margin: 0; color: var(--mz-text-muted); }
@@ -282,15 +300,34 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-chip .mz-icono { width: 18px; height: 18px; }
 .mz-leccion { margin-bottom: 1rem; }
 .mz-leccion__titulo { margin-bottom: 0.5rem; color: var(--mz-text-muted); }
-.mz-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.mz-rejilla__celda--ancha { grid-column: span 2; }
+/*
+ * Pedido n.º 25: rejilla regular. Las celdas son cuadradas y del mismo tamaño (grid-auto-rows: 1fr
+ * iguala las filas aunque una celda pida más alto), y crecen con el tamaño del texto (RNF-04). El
+ * hanzi va en una línea: su tamaño sale del ancho de la celda (cqi) según tenga de 1 a 4
+ * caracteres. El pinyin se encoge por tramos de longitud sin bajar de 11 px; si aun así no cabe,
+ * parte en sílabas, que ya vienen separadas por espacios.
+ */
+.mz-rejilla {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(78px * var(--mz-escala)), 1fr)); grid-auto-rows: 1fr;
+  gap: 8px; margin: 0; padding: 0; list-style: none;
+}
+.mz-rejilla__celda { display: flex; min-width: 0; }
 .mz-casilla {
+  container-type: inline-size;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
-  width: 100%; min-height: 96px; margin: 0; padding: 0.4rem 0.25rem;
+  width: 100%; min-width: 0; aspect-ratio: 1; margin: 0; padding: 0.4rem 0.25rem; overflow: hidden;
   color: var(--mz-text); background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-cell-border); border-radius: var(--mz-radius);
 }
-.mz-casilla__hanzi { font-size: 34px; line-height: 1.1; font-weight: 400; }
-.mz-casilla__pinyin { font-family: var(--mz-font-serif); font-size: calc(14px * var(--mz-escala)); font-weight: 400; color: var(--mz-text-muted); }
+.mz-casilla__hanzi { max-width: 100%; font-size: min(calc(34px * var(--mz-escala)), 44cqi); line-height: 1.1; font-weight: 400; white-space: nowrap; }
+.mz-casilla__hanzi[data-caracteres='2'] { font-size: min(calc(30px * var(--mz-escala)), 40cqi); }
+.mz-casilla__hanzi[data-caracteres='3'] { font-size: min(calc(26px * var(--mz-escala)), 28cqi); }
+.mz-casilla__hanzi[data-caracteres='4'] { font-size: min(calc(22px * var(--mz-escala)), 21cqi); }
+.mz-casilla__pinyin {
+  max-width: 100%; font-family: var(--mz-font-serif); font-size: calc(14px * var(--mz-escala)); line-height: 1.15; font-weight: 400;
+  color: var(--mz-text-muted); text-align: center; overflow-wrap: anywhere;
+}
+.mz-casilla__pinyin[data-largo='medio'] { font-size: max(11px, min(calc(14px * var(--mz-escala)), 16cqi)); }
+.mz-casilla__pinyin[data-largo='largo'] { font-size: max(11px, min(calc(14px * var(--mz-escala)), 12.5cqi)); }
 .mz-casilla .mz-icono { width: 16px; height: 16px; color: var(--mz-success); }
 .mz-casilla--nuevo .mz-icono { color: var(--mz-text-muted); }
 .mz-casilla--aprendido { background: var(--mz-surface); border-color: var(--mz-accent-edge); }
@@ -350,7 +387,6 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-punto--hecho { background: var(--mz-success); }
 .mz-ultimos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .mz-ultimos .mz-casilla { width: 100%; margin: 0; }
-.mz-ultimos .mz-casilla__hanzi { white-space: nowrap; font-size: min(34px, 9vw); }
 .mz-al-dia .mz-tarjeta { align-self: stretch; text-align: left; }
 @media (min-width: 60rem) {
   .mz-avances__tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
@@ -385,12 +421,6 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-muestra span:nth-child(1) { background: var(--mz-muestra-1); }
 .mz-muestra span:nth-child(2) { background: var(--mz-muestra-2); }
 .mz-muestra span:nth-child(3) { background: var(--mz-muestra-3); }
-.mz-yong {
-  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; box-sizing: border-box;
-  font-size: 28px; line-height: 1; background: var(--mz-canvas); border: 1px solid var(--mz-line); border-radius: var(--mz-radius-xs);
-}
-.mz-yong--guia { color: var(--mz-ghost); opacity: 0.55; }
-.mz-yong--contorno { color: transparent; -webkit-text-stroke: 1px var(--mz-text); }
 .mz-numeral { font-family: var(--mz-font-display); font-weight: var(--mz-weight-display); font-size: calc(30px * var(--mz-escala)); line-height: 1; }
 .mz-ritmo { display: flex; gap: 3px; height: 10px; align-items: center; }
 .mz-ritmo__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--mz-success); }

@@ -34,8 +34,14 @@ export function homeView(p: {
   onEmpezar: () => void;
   onAprenderMas: () => void;
   onAbrir: (id: string) => void;
+  /** Tabla 7: tras 14 días sin respaldo, el aviso de Inicio es una entrada al respaldo; null sin aviso. */
+  respaldo: { readonly onExportar: () => void } | null;
 }): HTMLElement {
   const alDia = p.pendientes + p.nuevas === 0;
+  const respaldo =
+    p.respaldo === null
+      ? null
+      : h('div', { class: 'mz-inicio__respaldo' }, aviso(es.respaldo.aviso), boton({ texto: es.respaldo.exportar, variante: 'secundario', onClick: p.respaldo.onExportar }));
   const racha =
     p.racha === null
       ? null
@@ -86,6 +92,7 @@ export function homeView(p: {
     'section',
     { class: 'mz-pantalla mz-inicio', 'aria-labelledby': 'titulo-inicio' },
     h('h1', { id: 'titulo-inicio', class: 'mz-t-titulo-de-panel' }, es.inicio.titulo),
+    respaldo,
     cuerpo,
     alDia ? null : h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.inicio.empezar, variante: 'primario', onClick: p.onEmpezar })),
   );
@@ -261,13 +268,13 @@ export function avancesView(d: AvancesDatos): HTMLElement {
  * Penpot «Cuenta» (Figura 1: los ajustes y el respaldo están dentro de la cuenta). HU-08: sin nombre ni
  * datos personales; la versión gratuita no tiene cuenta. El respaldo (RF-14) está en la propia pantalla.
  */
-export function cuentaView(p: {
-  avisoRespaldo: boolean;
-  onExportar: () => void;
-  onImportar: (archivo: File) => void;
-  onAjustes: () => void;
-  onAcerca: () => void;
-}): HTMLElement {
+/** Pedido n.º 34: en la PWA, un campo de archivo; en el APK, un botón que abre el selector de Android. */
+export type OrigenImportar = { readonly tipo: 'archivo'; readonly onArchivo: (archivo: File) => void } | { readonly tipo: 'selector'; readonly onPulsar: () => void };
+
+function botonImportar(texto: string, importar: OrigenImportar): HTMLElement {
+  if (importar.tipo === 'selector') {
+    return boton({ texto, variante: 'secundario', onClick: importar.onPulsar });
+  }
   const archivo = h('input', {
     type: 'file',
     accept: 'application/json,.json',
@@ -275,10 +282,20 @@ export function cuentaView(p: {
     onchange: (ev: Event) => {
       const f = (ev.target as HTMLInputElement).files?.[0];
       if (f !== undefined) {
-        p.onImportar(f);
+        importar.onArchivo(f);
       }
     },
   });
+  return h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, texto, archivo);
+}
+
+export function cuentaView(p: {
+  avisoRespaldo: boolean;
+  onExportar: () => void;
+  importar: OrigenImportar;
+  onAjustes: () => void;
+  onAcerca: () => void;
+}): HTMLElement {
   return h(
     'section',
     { class: 'mz-pantalla mz-cuenta', 'aria-labelledby': 'titulo-cuenta' },
@@ -301,7 +318,7 @@ export function cuentaView(p: {
         'div',
         { class: 'mz-acciones' },
         boton({ texto: es.cuenta.exportar, variante: 'secundario', onClick: p.onExportar }),
-        h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.cuenta.importar, archivo),
+        botonImportar(es.cuenta.importar, p.importar),
       ),
     ),
     tarjeta(
@@ -317,7 +334,6 @@ export interface AjustesValores {
   readonly theme: string;
   readonly mode: string;
   readonly textSize: string;
-  readonly initialHelp: string;
   readonly newWordsLevel: number;
   readonly pace: string;
   readonly audio: boolean;
@@ -326,19 +342,14 @@ export interface AjustesValores {
 
 type CampoAjuste = keyof AjustesValores;
 
-/** El carácter 永 como lo muestra cada etapa de ayuda (Penpot «Práctica · nivel de ayuda»). */
-function yong(etapa: string): HTMLElement {
-  return h('span', { class: `mz-yong mz-yong--${etapa}`, 'aria-hidden': 'true', lang: 'zh-Hans' }, etapa === 'lienzo' ? '' : '永');
-}
-
 function puntos(n: number): HTMLElement {
   return h('span', { class: 'mz-ritmo', 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => h('span', { class: 'mz-ritmo__punto' })));
 }
 
 /**
  * Penpot «Ajustes» (HU-11, RF-13, Tabla 7; ADR-0028): apariencia (tema, modo y tamaño del texto),
- * nivel de ayuda, nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se
- * guarda al instante; restablecer pide confirmación.
+ * nivel de las nuevas, ritmo, audio (solo con voz) y reducir movimiento. Cada cambio se guarda al
+ * instante; restablecer pide confirmación. Sin el «nivel de ayuda» de Penpot (revisión del ADR-0028).
  */
 export function ajustesView(p: {
   valores: AjustesValores;
@@ -385,14 +396,6 @@ export function ajustesView(p: {
           { valor: 'grande', texto: es.ajustes.grande },
           { valor: 'muy-grande', texto: es.ajustes.muyGrande },
         ]),
-      ),
-      tarjeta(
-        { rotulo: es.ajustes.ayuda },
-        grupo('initialHelp', es.ajustes.ayuda, 'tarjeta', [
-          { valor: 'guia', texto: es.ajustes.guia, visual: yong('guia') },
-          { valor: 'contorno', texto: es.ajustes.contorno, visual: yong('contorno') },
-          { valor: 'lienzo', texto: es.ajustes.enBlanco, visual: yong('lienzo') },
-        ], true),
       ),
       tarjeta(
         { rotulo: es.ajustes.nivel },
@@ -462,7 +465,7 @@ export function bienvenidaView(p: {
   onSiguiente: () => void;
   onAtras: () => void;
   onSaltar: () => void;
-  onImportar: (archivo: File) => void;
+  importar: OrigenImportar;
 }): { view: HTMLElement; modelo: HTMLElement | null } {
   const grupo = (campo: keyof EleccionInicial, leyenda: string, forma: 'tarjeta' | 'pildora', opciones: readonly Opcion[]): HTMLElement =>
     grupoOpciones({ leyenda, forma, opciones, elegida: String(p.eleccion[campo]), onCambio: (valor) => { p.onElegir(campo, campo === 'newWordsLevel' ? Number(valor) : valor); } });
@@ -472,17 +475,6 @@ export function bienvenidaView(p: {
   let cuerpo: (HTMLElement | null)[];
   if (p.paso === 1) {
     modelo = h('div', { class: 'mz-lienzo mz-lienzo--modelo mz-bienvenida__modelo', 'aria-hidden': 'true' });
-    const archivo = h('input', {
-      type: 'file',
-      accept: 'application/json,.json',
-      class: 'mz-boton-archivo__entrada',
-      onchange: (ev: Event) => {
-        const f = (ev.target as HTMLInputElement).files?.[0];
-        if (f !== undefined) {
-          p.onImportar(f);
-        }
-      },
-    });
     cuerpo = [
       modelo,
       h('h1', { class: 'mz-bienvenida__titulo' }, es.bienvenida.titulo),
@@ -490,7 +482,7 @@ export function bienvenidaView(p: {
       h('p', { class: 'mz-t-cuerpo mz-bienvenida__texto' }, es.bienvenida.sinConexion),
       // I-2 del autor: quien ya tiene un respaldo lo importa aquí y se salta el resto.
       h('p', { class: 'mz-bienvenida__ya' }, es.bienvenida.yaUsas),
-      h('label', { class: 'mz-boton mz-boton--secundario mz-boton-archivo' }, es.bienvenida.importar, archivo),
+      botonImportar(es.bienvenida.importar, p.importar),
     ];
   } else if (p.paso === 2) {
     cuerpo = [

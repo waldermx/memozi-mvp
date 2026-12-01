@@ -4,13 +4,15 @@ import type { HelpStage } from './help-stage';
  * Herramientas bajo el lienzo según la etapa (ADR-0025, que sustituye las reglas 3 a 5 del ADR-0021;
  * pedidos n.º 4 a 8 del autor). Audio solo aparece con voz (HU-18, ADR-0029).
  */
-export type CanvasTool = { readonly tool: 'verTrazos' } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
+export type CanvasTool = { readonly tool: 'verTrazos'; readonly confirm: boolean } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
 
 export function canvasTools(stage: HelpStage, context: { readonly practice: boolean; readonly audio?: boolean }): CanvasTool[] {
   const tools: CanvasTool[] = [];
   // Pedido n.º 5: ver la animación solo mientras el carácter está dibujado (guía y contorno).
+  // ADR-0025, regla 7: en el contorno avisa antes, porque la etapa no se pasa. Pedido n.º 28: en la
+  // guía, la primera vez que se escribe la palabra, la animación no tiene costo.
   if (stage !== 'lienzo') {
-    tools.push({ tool: 'verTrazos' });
+    tools.push({ tool: 'verTrazos', confirm: stage === 'contorno' && !context.practice });
   }
   // ADR-0025: en la guía el siguiente trazo ya está marcado; la pista no añade nada.
   if (stage !== 'guia') {

@@ -2,6 +2,33 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 6 (etiqueta `sprint-6`), 2026-12-01
+
+### Agregado
+- APK de Android con Capacitor 9 (`com.gotreowen.memozi`), firmado con una llave de publicación que no está en el repositorio. `npm run apk:debug` y `npm run apk:release` (HU-13, ADR-0033).
+- El botón Atrás del sistema hace lo mismo que la X o «Volver» de cada pantalla. En la sesión pregunta antes de salir (pedido n.º 12).
+- En el APK, exportar abre «Guardar como» de Android para elegir carpeta y nombre, e importar abre «Abrir» y lee el archivo con un plugin propio (pedido n.º 34).
+- El aviso de respaldo aparece también en Inicio, con su botón «Exportar respaldo» (Tabla 7).
+- Mensaje «Respaldo exportado» y aviso si no se pudo guardar, por ejemplo por falta de espacio.
+- Repositorio público en GitHub con integración continua: tipos, lint, pruebas, licencias, contenido reproducible y E2E en tres perfiles (HU-16).
+- `npm run medir:telefono` mide la latencia del trazo, la respuesta de la interfaz y el arranque en un teléfono por USB (RNF-02, RNF-03).
+
+### Cambiado
+- La etapa alcanzada por una palabra nueva se guarda al instante, y la sesión, al pasar a segundo plano: salir de la app ya no pierde el avance (pedido n.º 29, ADR-0034).
+- «Ver trazos» en el contorno avisa, y si se confirma la palabra vuelve más adelante en la misma etapa. En la guía anima sin aviso (ADR-0025, pedido n.º 28).
+- El aviso de 14 días cuenta desde el repaso más antiguo que no está en ningún respaldo, y no aparece el primer día.
+- La fecha del último respaldo solo se anota si el archivo se guardó.
+- Barras superiores fijas en la sesión, Ajustes, Ficha y Acerca de, y cada pantalla nueva empieza arriba (pedido n.º 27).
+- Sin el estiramiento de Android al pasar del borde; con la letra ampliada, las etiquetas de la barra de abajo se parten dentro de su botón (pedido n.º 30).
+- La consigna de las palabras de varios caracteres va en una línea y su recuadro crece con la letra (pedido n.º 26).
+- El diccionario es una rejilla regular de celdas cuadradas que crecen con el texto (pedido n.º 25).
+- La píldora de la pestaña activa rodea solo el icono, y la etiqueta va debajo (pedido n.º 31).
+- CC-CEDICT se toma de una copia fijada en el repositorio (ADR-0035).
+
+### Quitado
+- El ajuste «nivel de ayuda»: las palabras nuevas siempre empiezan en la guía (revisión del ADR-0028).
+- El service worker dentro del APK, donde los archivos ya están en el dispositivo (ADR-0033).
+
 ## Sprint 5 (etiqueta `sprint-5`), 2026-11-30
 
 ### Agregado

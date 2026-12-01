@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_FORMAT, BACKUP_VERSION, createBackup, parseBackup } from '../../../src/domain/backup';
+import { BACKUP_FORMAT, BACKUP_VERSION, backupReminderDue, createBackup, parseBackup } from '../../../src/domain/backup';
 import type { Review } from '../../../src/domain/review';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings';
 
@@ -61,5 +61,38 @@ describe('respaldo', () => {
     const backup = createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
     const roto = { ...backup, reviews: [{ id: 'x', wordId: '爱', atMs: 'ayer', grade: 'good' }] };
     expect(parseBackup(roto)).toEqual({ ok: false, error: 'repaso-invalido' });
+  });
+});
+
+// Tabla 7: «aviso tras 14 días sin respaldo». Cuenta desde el repaso más antiguo que todavía no
+// está en ningún respaldo; si no hay nada sin respaldar, no hay aviso.
+describe('aviso de respaldo', () => {
+  const DIA = 86_400_000;
+  const hoy = 100 * DIA;
+
+  it('sin repasos no avisa', () => {
+    expect(backupReminderDue({ reviews: [], lastBackupMs: 0, nowMs: hoy })).toBe(false);
+  });
+
+  it('sin respaldo, no avisa si el primer repaso tiene 14 días o menos', () => {
+    expect(backupReminderDue({ reviews: [review('a', hoy - 14 * DIA)], lastBackupMs: 0, nowMs: hoy })).toBe(false);
+  });
+
+  it('sin respaldo, avisa cuando el primer repaso tiene más de 14 días', () => {
+    expect(backupReminderDue({ reviews: [review('a', hoy - 15 * DIA), review('b', hoy - DIA)], lastBackupMs: 0, nowMs: hoy })).toBe(true);
+  });
+
+  it('con un respaldo viejo pero sin repasos nuevos desde entonces, no avisa', () => {
+    expect(backupReminderDue({ reviews: [review('a', hoy - 40 * DIA)], lastBackupMs: hoy - 30 * DIA, nowMs: hoy })).toBe(false);
+  });
+
+  it('avisa cuando el repaso más antiguo sin respaldar tiene más de 14 días', () => {
+    const reviews = [review('a', hoy - 40 * DIA), review('b', hoy - 20 * DIA), review('c', hoy - DIA)];
+    expect(backupReminderDue({ reviews, lastBackupMs: hoy - 30 * DIA, nowMs: hoy })).toBe(true);
+  });
+
+  it('no avisa si lo que falta por respaldar es de los últimos 14 días', () => {
+    const reviews = [review('a', hoy - 40 * DIA), review('b', hoy - 10 * DIA)];
+    expect(backupReminderDue({ reviews, lastBackupMs: hoy - 30 * DIA, nowMs: hoy })).toBe(false);
   });
 });

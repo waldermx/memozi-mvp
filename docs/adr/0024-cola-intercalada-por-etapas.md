@@ -1,6 +1,6 @@
 # ADR-0024. Cola intercalada: cada etapa es un turno
 
-- **Estado:** Propuesta. El autor pidió el intercalado y eligió la distancia de 3 turnos (2026-11-30); el resto espera su revisión
+- **Estado:** Aceptada por el autor (2026-11-30, al revisar los ADR después del sprint 5). Él pidió el intercalado y eligió la distancia de 3 turnos
 - **Fecha:** 2026-11-30 (sprint 4)
 - **Modifica:** Figura 3 y §3.4 de la especificación; ADR-0018 (repetición con contorno y lienzo)
 

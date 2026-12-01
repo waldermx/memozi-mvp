@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS } from '../../../src/domain/settings';
-import { prepareSession, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
+import { DEFAULT_SETTINGS, type Settings } from '../../../src/domain/settings';
+import { prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
 import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
@@ -99,20 +99,22 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   });
 });
 
-// ADR-0028: el punto de partida y el nivel de ayuda vienen de los ajustes.
-describe('prepareSession con el nivel y la ayuda elegidos (ADR-0028)', () => {
+// ADR-0028: el punto de partida viene de los ajustes. El «nivel de ayuda» se quitó al revisar el ADR
+// (decisión del autor, 2026-11-30): las nuevas empiezan siempre en la guía (ADR-0018).
+describe('prepareSession con el nivel elegido (ADR-0028)', () => {
   const mezcla: ContentWord[] = [
     { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
     { id: '吧', number: 1, level: 2, lesson: 1, simplified: '吧', pinyin: 'ba', characters: ['吧'], definition: 'partícula' },
     { id: '啊', number: 1, level: 3, lesson: 1, simplified: '啊', pinyin: 'a', characters: ['啊'], definition: 'ah' },
   ];
 
-  it('las nuevas salen primero del nivel elegido, con la etapa de ayuda elegida', async () => {
+  it('las nuevas salen primero del nivel elegido y empiezan en la guía, aunque un ajuste viejo pida otra etapa', async () => {
     const progress = new MemoryProgress();
-    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 2, initialHelp: 'contorno' });
+    // Alternativa descartada al revisar el ADR-0028: el nivel de ayuda guardado ya no cambia nada.
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 2, initialHelp: 'contorno' } as Settings);
     const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
     const { session } = await prepareSession(deps);
-    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:contorno', '啊:contorno', '爱:contorno']);
+    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:guia', '啊:guia', '爱:guia']);
   });
 
   it('los repasos vencidos entran sea cual sea el nivel elegido', async () => {
@@ -244,5 +246,27 @@ describe('recordWordOutcome', () => {
       durationMs: 4000,
     });
     expect(result.card?.reps).toBe(1);
+  });
+});
+
+// Pedido n.º 29 (decisión del autor) y ADR-0034: la etapa alcanzada por una palabra nueva se retoma.
+describe('retomar la etapa alcanzada (pedido n.º 29, ADR-0034)', () => {
+  const turnos = (queue: readonly { wordId: string; helpStage: string }[]): string[] => queue.map((i) => `${i.wordId}:${i.helpStage}`);
+
+  it('una palabra que pasó la guía va primero entre las nuevas y empieza en el contorno', async () => {
+    const progress = new MemoryProgress();
+    await recordStageReached(progress, '爸爸', 'contorno');
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(turnos(session.queue)).toEqual(['爸爸:contorno', '爱:guia', '八:guia', '听:guia']);
+  });
+
+  it('la etapa no retrocede, y no se aplica a una palabra que ya tiene tarjeta', async () => {
+    const progress = new MemoryProgress();
+    await recordStageReached(progress, '听', 'lienzo');
+    await recordStageReached(progress, '听', 'contorno');
+    await recordStageReached(progress, '八', 'contorno');
+    await progress.putCard({ ...dueCard, wordId: '八', dueMs: NOW + 48 * HOUR });
+    const { session } = await prepareSession(makeDeps(progress));
+    expect(turnos(session.queue)).toEqual(['听:lienzo', '爱:guia', '爸爸:guia']);
   });
 });

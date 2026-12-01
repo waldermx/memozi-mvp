@@ -154,6 +154,64 @@ test('en el contorno el diccionario se abre sin confirmación', async ({ page })
   await expect(page.getByRole('dialog', { name: 'Ficha de 八' })).toBeVisible();
 });
 
+// Revisión del ADR-0025 por el autor (2026-11-30, regla 7): en el contorno, «Ver trazos» avisa antes.
+// Si se confirma, la palabra se termina como práctica, la etapa no se pasa y vuelve en la misma
+// etapa; el botón sigue disponible con el mismo aviso. Pedido n.º 28: en la guía, la primera vez que
+// se escribe la palabra, la animación no avisa ni repite la etapa.
+test('ver los trazos en la guía no avisa y la etapa cuenta', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarSoloNueva(page, '八');
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  await expect(page.getByRole('img', { name: 'Paso 2 de 4: Trazos guía' })).toBeVisible();
+  await page.getByRole('group', { name: 'Herramientas del lienzo' }).getByRole('button', { name: 'Ver trazos' }).click();
+  await expect(page.getByRole('dialog', { name: '¿Ver los trazos?' })).toHaveCount(0);
+  await expect(page.locator('[data-animando="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-animando="true"]')).toHaveCount(0, { timeout: 15_000 });
+  await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  await expect(page.getByRole('status')).toHaveText('Sin errores');
+  await expect(page.getByRole('img', { name: 'Paso 3 de 4: Contorno' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 3' })).toBeVisible();
+});
+
+test('ver los trazos en el contorno pide confirmación y la palabra vuelve en el contorno', async ({ page }) => {
+  await abrirInicio(page);
+  await sembrarSoloNueva(page, '八');
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await page.getByRole('button', { name: 'Empezar a trazar' }).click();
+  const medianas = await medianasDe(page, '八');
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await expect(page.getByRole('img', { name: 'Paso 3 de 4: Contorno' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 2 de 3' })).toBeVisible();
+  const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
+  const aviso = page.getByRole('dialog', { name: '¿Ver los trazos?' });
+
+  // Escape cancela: no hay animación y la etapa sigue valiendo.
+  await herramientas.getByRole('button', { name: 'Ver trazos' }).click();
+  await expect(aviso).toBeVisible();
+  await expect(aviso.getByRole('button', { name: 'Seguir escribiendo' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(aviso).toHaveCount(0);
+  await expect(page.locator('[data-animando="true"]')).toHaveCount(0);
+
+  await herramientas.getByRole('button', { name: 'Ver trazos' }).click();
+  await aviso.getByRole('button', { name: 'Ver trazos' }).click();
+  await expect(page.locator('[data-animando="true"]')).toHaveCount(1);
+  await expect(page.locator('[data-animando="true"]')).toHaveCount(0, { timeout: 15_000 });
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await expect(page.getByRole('status')).toHaveText('Viste los trazos: esta etapa se repite más adelante');
+
+  // Con una sola palabra vuelve enseguida, en el contorno y con un ejercicio más.
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 3 de 4' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('img', { name: 'Paso 3 de 4: Contorno' })).toBeVisible();
+  await expect(herramientas.getByRole('button', { name: 'Ver trazos' })).toBeVisible();
+  await dibujarCaracter(page, lienzoDe(page), medianas);
+  await expect(page.getByRole('img', { name: 'Paso 4 de 4: En blanco' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('progressbar', { name: 'Ejercicio 4 de 4' })).toBeVisible();
+});
+
 // HU-02, RF-04, Tabla 6 y ADR-0021: presentación y tres etapas; sin errores en el lienzo, «bien».
 test('una palabra nueva pasa por la presentación, guía, contorno y lienzo en blanco', async ({ page }) => {
   await abrirInicio(page);

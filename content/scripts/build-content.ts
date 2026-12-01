@@ -40,6 +40,11 @@ const LEVELS: readonly { readonly level: HskLevel; readonly definitionSource: st
 interface SourceEntry {
   readonly file: string;
   readonly url: string;
+  /**
+   * ADR-0035: copia versionada en el repositorio (ruta desde content/) para las fuentes cuya URL no
+   * es estable, como la exportación diaria de CC-CEDICT. Si existe, se usa en lugar de descargar.
+   */
+  readonly copiaFijada?: string;
   readonly sha256: string;
   readonly name: string;
   readonly license: string;
@@ -49,6 +54,10 @@ interface SourceEntry {
 async function ensureSource(entry: SourceEntry): Promise<Buffer> {
   mkdirSync(SOURCES_DIR, { recursive: true });
   const path = join(SOURCES_DIR, entry.file);
+  if (!existsSync(path) && entry.copiaFijada !== undefined) {
+    console.log(`Copiando ${entry.file} desde content/${entry.copiaFijada}…`);
+    writeFileSync(path, readFileSync(join(CONTENT_DIR, entry.copiaFijada)));
+  }
   if (!existsSync(path)) {
     console.log(`Descargando ${entry.file}…`);
     const response = await fetch(entry.url);

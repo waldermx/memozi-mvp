@@ -1,4 +1,6 @@
 import { gradeFromTrace, type Grade, type TraceOutcome } from '../domain/grading';
+import type { HelpStage } from '../domain/help-stage';
+import { parseLearningStages, serializeLearningStages, withStageReached } from '../domain/learning-progress';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
 import { newWordOrder, prioritize } from '../domain/lessons';
@@ -46,7 +48,10 @@ export async function prepareSession(
   const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
   // ADR-0028: las palabras nuevas salen primero del nivel elegido, como de un mazo.
   // ADR-0032: las agregadas desde la ficha van primero (Tabla 7).
-  const newWordIds = prioritize(newWordOrder(deps.catalog.words(), settings.newWordsLevel), await addedWords(deps.progress));
+  // Pedido n.º 29 y ADR-0034: antes aún, las que ya pasaron alguna etapa, para terminarlas.
+  const known = new Set(cards.map((c) => c.wordId));
+  const stages = new Map([...parseLearningStages(await deps.progress.getMeta('etapas'))].filter(([id]) => !known.has(id)));
+  const newWordIds = prioritize(prioritize(newWordOrder(deps.catalog.words(), settings.newWordsLevel), await addedWords(deps.progress)), [...stages.keys()]);
   const queue = buildQueue({
     cards,
     newWordIds,
@@ -55,15 +60,25 @@ export async function prepareSession(
     dayEndMs: endOfLocalDayMs(nowMs, offset),
     newPerDay,
     newStartedToday: startedToday,
-    newHelpStage: settings.initialHelp,
   });
-  const known = new Set(cards.map((c) => c.wordId));
   return {
-    session: startSession(queue.items),
+    session: startSession(queue.items.map((item) => {
+      const stage = item.kind === 'new' ? stages.get(item.wordId) : undefined;
+      return stage === undefined ? item : { ...item, helpStage: stage };
+    })),
     nextDueMs: queue.nextDueMs,
     newLeftToday: Math.max(0, newPerDay - startedToday),
     newAvailable: newWordIds.some((id) => !known.has(id)),
   };
+}
+
+/**
+ * Pedido n.º 29 y ADR-0034: guarda al instante la etapa a la que pasó una palabra nueva (guía o
+ * contorno superados), para retomarla aunque la sesión se corte.
+ */
+export async function recordStageReached(progress: Pick<ProgressRepository, 'getMeta' | 'setMeta'>, wordId: string, stage: HelpStage): Promise<void> {
+  const stages = parseLearningStages(await progress.getMeta('etapas'));
+  await progress.setMeta('etapas', serializeLearningStages(withStageReached(stages, wordId, stage)));
 }
 
 /** ADR-0032: la lista de palabras agregadas a mi estudio; una lista dañada se trata como vacía. */

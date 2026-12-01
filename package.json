@@ -13,21 +13,29 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "medir:latencia": "MEDIR_LATENCIA=1 playwright test tests/e2e/latencia.spec.ts",
+    "medir:telefono": "tsx scripts/medir/telefono.ts",
     "content:build": "tsx content/scripts/build-content.ts",
     "licencias": "license-checker-rseidelsohn --excludePackages memozi-mvp --onlyAllow \"MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0;CC-BY-4.0;CC-BY-3.0;MPL-2.0;Python-2.0;AGPL-3.0-only;AGPL-3.0-or-later\" --summary",
     "ci": "npm run typecheck && npm run lint && npm run test:coverage && npm run licencias",
     "check": "npm run ci",
-    "design:tokens": "tsx scripts/design/build-tokens.ts"
+    "design:tokens": "tsx scripts/design/build-tokens.ts",
+    "apk:sync": "npm run build && cap sync android",
+    "apk:debug": "npm run apk:sync && cd android && ./gradlew assembleDebug",
+    "apk:release": "npm run apk:sync && cd android && ./gradlew assembleRelease"
   },
   "license": "AGPL-3.0-only",
   "type": "module",
   "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.0.0",
     "hanzi-writer": "3.7.3",
     "idb": "8.0.4",
     "ts-fsrs": "6.0.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@capacitor/cli": "9.0.0",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",

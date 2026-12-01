@@ -1,14 +1,14 @@
-import { addedWords, addToStudy, prepareSession, recordWordOutcome, type StudyDeps } from '../application/study';
+import { addedWords, addToStudy, prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../application/study';
 import { exportBackup, importBackup } from '../application/backup-use-cases';
+import { backupReminderDue } from '../domain/backup';
 import { closeSession } from '../application/session-use-cases';
-import type { HelpStage } from '../domain/help-stage';
+import { nextStage, type HelpStage } from '../domain/help-stage';
 import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
-import { advanceStage, completeItem, currentItem, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
+import { advanceStage, completeItem, currentItem, repeatStage, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
-import { withHelpLimit } from '../domain/help-stage';
 import { encadenar } from './escritura/cadena';
 import { hintVisible, mountAnimated, startQuiz, type QuizResult, type Stage } from './escritura/hanzi-writer-quiz';
 import { matchesQuery, searchRank } from '../domain/search';
@@ -19,6 +19,8 @@ import { wordOutcome, type CharacterResult, type WordOutcome } from '../domain/w
 import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { boton, dialogo, navegacion } from './componentes';
+import type { Atras } from './atras';
+import type { AbrirArchivo, GuardarArchivo } from './respaldo';
 import { crearVoz } from './voz';
 import type { Instalacion } from './instalacion';
 import { h } from './dom';
@@ -27,7 +29,7 @@ import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../d
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
-import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type Tab } from './views';
+import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type OrigenImportar, type Tab } from './views';
 
 /**
  * Controlador de la interfaz: dirige las pantallas, la sesión de estudio y el primer uso.
@@ -40,10 +42,14 @@ export interface AppDeps extends StudyDeps {
   readonly characterData: StrokeSource;
   /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
   readonly instalacion: Instalacion;
+  /** Pedido n.º 12 y ADR-0033: el Atrás del sistema, conectado al historial o al APK en src/main.ts. */
+  readonly atras: Atras;
+  /** HU-12 y Tabla 7: descarga en la PWA; caché y menú de compartir en el APK (src/main.ts). */
+  readonly guardarArchivo: GuardarArchivo;
+  /** Pedido n.º 34: en el APK, «Importar» abre el selector de Android; en la PWA es null (campo de archivo). */
+  readonly abrirArchivo: AbrirArchivo | null;
 }
 
-const DAY_MS = 86_400_000;
-const BACKUP_REMINDER_DAYS = 14;
 /** ADR-0022: las confirmaciones se retiran solas; el aviso del lienzo dura hasta el siguiente acierto. */
 const MENSAJE_MS = 6000;
 const GUIDED_WORD = '一';
@@ -72,6 +78,8 @@ interface WordResult {
   readonly durationMs: number;
   /** La pantalla del último carácter, donde se cierra la palabra (pedido n.º 9). */
   readonly pantalla: TrazoView;
+  /** Revisión del ADR-0025: se confirmó «Ver trazos» en la guía o el contorno, así que la etapa se repite. */
+  readonly vioTrazos: boolean;
 }
 
 /**
@@ -101,8 +109,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   // Tabla 14: el día de los avances y del nombre del respaldo es el del reloj local.
   const dayKey = (ms: number): string => localDayKey(ms, (at) => deps.clock.utcOffsetMinutes(at));
 
-  /** Pinta una pantalla con la barra inferior (Figura 1). */
-  function screen(content: HTMLElement, tab: Tab | null): void {
+  /** Pedido n.º 27: cada pantalla nueva empieza arriba, con su barra a la vista. */
+  function pintar(...nodes: HTMLElement[]): void {
+    root.replaceChildren(...nodes);
+    window.scrollTo(0, 0);
+  }
+
+  /**
+   * Pinta una pantalla con la barra inferior (Figura 1). ADR-0033: Atrás hace lo que `volver`; sin él,
+   * una pestaña vuelve a Inicio, y desde Inicio (o una pantalla sin pestaña) se sale de la app.
+   */
+  function screen(content: HTMLElement, tab: Tab | null, volver?: () => void): void {
+    deps.atras.fijar(volver ?? (tab === null || tab === 'inicio' ? null : () => { void showInicio(); }));
     mensajes.mostrar(null);
     mensajes.apartarDe(null);
     document.documentElement.dataset['vista'] = 'app';
@@ -121,7 +139,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         }),
       );
     }
-    root.replaceChildren(...nodes);
+    pintar(...nodes);
   }
 
   async function applyStoredSettings(): Promise<Settings> {
@@ -182,9 +200,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
+        respaldo: (await respaldoPendiente(reviews)) ? { onExportar: () => { void exportarArchivo(showInicio); } } : null,
       }),
       'inicio',
     );
+  }
+
+  /** Tabla 7: «aviso tras 14 días sin respaldo». */
+  async function respaldoPendiente(reviews: readonly { readonly atMs: number }[]): Promise<boolean> {
+    const lastBackupMs = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
+    return backupReminderDue({ reviews, lastBackupMs, nowMs: deps.clock.nowMs() });
   }
 
   // Penpot, Diccionario: HSK 1 elegido al entrar; los filtros se conservan al volver de la ficha.
@@ -268,7 +293,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       estudio: card !== undefined ? null : agregada ? 'agregada' : 'agregar',
       onAgregar: () => { void addToStudy(deps.progress, id).then(() => showFicha(id)); },
     });
-    screen(view, 'diccionario');
+    screen(view, 'diccionario', () => { void showDiccionario(); });
     // Pedido n.º 1: los caracteres de la palabra se animan uno por uno.
     const animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
   }
@@ -302,15 +327,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   /** Penpot «Cuenta»: respaldo, plan, ajustes y licencias (Figura 1). */
   async function showCuenta(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
-    const ultimo = Number((await deps.progress.getMeta('lastBackupMs')) ?? '0');
-    const reviews = await deps.progress.listReviews();
-    // Tabla 7: el respaldo se recuerda tras 14 días sin exportar.
-    const antiguo = reviews.length > 0 && deps.clock.nowMs() - ultimo > BACKUP_REMINDER_DAYS * DAY_MS;
+    const antiguo = await respaldoPendiente(await deps.progress.listReviews());
     screen(
       cuentaView({
         avisoRespaldo: antiguo,
-        onExportar: () => { void exportarArchivo(); },
-        onImportar: (archivo) => { void importarArchivo(archivo); },
+        onExportar: () => { void exportarArchivo(() => showCuenta()); },
+        importar: origenImportar(importarArchivo),
         onAjustes: () => { void showAjustes(); },
         onAcerca: () => { showAcerca(); },
       }),
@@ -323,7 +345,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   function showAcerca(): void {
-    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta');
+    screen(acercaView({ onVolver: () => { void showCuenta(); } }), 'cuenta', () => { void showCuenta(); });
   }
 
   /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
@@ -363,23 +385,55 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVolver: () => { void showCuenta(); },
       }),
       'cuenta',
+      () => { void showCuenta(); },
     );
   }
 
-  async function exportarArchivo(): Promise<void> {
-    const texto = await exportBackup({ progress: deps.progress, nowMs: () => deps.clock.nowMs() });
-    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `memozi-respaldo-${dayKey(deps.clock.nowMs())}.json`;
-    enlace.click();
-    URL.revokeObjectURL(url);
-    await deps.progress.setMeta('lastBackupMs', String(deps.clock.nowMs()));
-    await showCuenta();
+  /**
+   * HU-12 y Tabla 7: la fecha del respaldo solo se anota si el archivo se guardó o se compartió;
+   * si falta espacio se informa y la app sigue abierta. `volver` repinta la pantalla de origen.
+   */
+  async function exportarArchivo(volver: () => Promise<void>): Promise<void> {
+    const ahora = deps.clock.nowMs();
+    const nombre = `memozi-respaldo-${dayKey(ahora)}.json`;
+    let resultado: 'guardado' | 'cancelado';
+    try {
+      resultado = await deps.guardarArchivo(nombre, await exportBackup({ progress: deps.progress, nowMs: () => ahora }));
+    } catch (error: unknown) {
+      console.error(error);
+      mensajes.mostrar(es.respaldo.errorExportar, { aviso: true });
+      return;
+    }
+    if (resultado === 'cancelado') {
+      return;
+    }
+    await deps.progress.setMeta('lastBackupMs', String(ahora));
+    await volver();
+    mensajes.mostrar(format(es.respaldo.exportado, { archivo: nombre }), { duracionMs: MENSAJE_MS });
   }
 
-  async function importarArchivo(archivo: File): Promise<void> {
-    const resultado = await importBackup(deps, await archivo.text());
+  /** Pedido n.º 34: el campo de archivo en la PWA; el selector de Android en el APK. */
+  function origenImportar(alTexto: (texto: string) => Promise<void>): OrigenImportar {
+    const abrir = deps.abrirArchivo;
+    if (abrir === null) {
+      return { tipo: 'archivo', onArchivo: (archivo) => { void archivo.text().then(alTexto); } };
+    }
+    return {
+      tipo: 'selector',
+      onPulsar: () => {
+        void abrir().then(
+          (elegido) => (elegido === null ? undefined : alTexto(elegido.texto)),
+          (error: unknown) => {
+            console.error(error);
+            mensajes.mostrar(es.respaldo.errorLeer, { aviso: true });
+          },
+        );
+      },
+    };
+  }
+
+  async function importarArchivo(texto: string): Promise<void> {
+    const resultado = await importBackup(deps, texto);
     if (resultado.ok) {
       await applyStoredSettings();
       await showCuenta({ texto: format(es.respaldo.importado, { n: resultado.added }), error: false });
@@ -410,9 +464,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       onSiguiente: () => { if (paso === 3) { void empezarDesdeBienvenida(); } else { showBienvenida(paso === 1 ? 2 : 3); } },
       onAtras: () => { showBienvenida(paso === 3 ? 2 : 1); },
       onSaltar: () => { void guardarEleccion().then(showInicio); },
-      onImportar: (archivo) => { void importarEnBienvenida(archivo); },
+      importar: origenImportar(importarEnBienvenida),
     });
-    root.replaceChildren(view);
+    // ADR-0033: Atrás hace lo que «Atrás» de la bienvenida; desde la primera pantalla, sale de la app.
+    deps.atras.fijar(paso === 1 ? null : () => { showBienvenida(paso === 3 ? 2 : 1); });
+    pintar(view);
     if (modelo !== null) {
       const datos = deps.characterData(CARACTER_BIENVENIDA);
       if (datos !== undefined) {
@@ -447,8 +503,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   /** I-2 del autor: con un respaldo válido se entra directo al inicio; si no, se avisa y se sigue aquí. */
-  async function importarEnBienvenida(archivo: File): Promise<void> {
-    const resultado = await importBackup(deps, await archivo.text());
+  async function importarEnBienvenida(texto: string): Promise<void> {
+    const resultado = await importBackup(deps, texto);
     if (!resultado.ok) {
       mensajes.mostrar(ERRORES_RESPALDO[resultado.error], { aviso: true });
       return;
@@ -474,6 +530,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           onInicio: () => { void showInicio(); },
         }),
         null,
+        () => { void showInicio(); },
       );
     };
     pintar(null);
@@ -499,8 +556,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       });
     };
     const startedAtMs = deps.clock.nowMs();
-    const ayuda = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).initialHelp;
-    // ADR-0021 y ADR-0028: la palabra nueva se presenta en su primer turno, empiece en la etapa que empiece.
+    // Pedido n.º 29 y ADR-0034: al pasar a segundo plano (Inicio, recientes, pantalla apagada) se
+    // guarda la sesión, porque Android puede cerrar la app sin avisar. El mismo identificador
+    // actualiza el registro si la sesión sigue.
+    const sessionId = deps.ids.newId();
+    const guardar = (): Promise<unknown> => closeSession(deps, session, startedAtMs, sessionId);
+    const alOcultar = (): void => {
+      if (document.visibilityState === 'hidden') {
+        void guardar();
+      }
+    };
+    document.addEventListener('visibilitychange', alOcultar);
+    const terminar = async (): Promise<void> => {
+      document.removeEventListener('visibilitychange', alOcultar);
+      await guardar();
+    };
+    // ADR-0021: la palabra nueva se presenta en su primer turno.
     const presentadas = new Set<string>();
     for (let item = currentItem(session); item !== undefined; item = currentItem(session)) {
       const word = wordsById.get(item.wordId);
@@ -512,12 +583,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       const result = await runTurn(word, item, sessionProgress(session), { presentar, confirmarSalida });
       if (result === 'salir') {
         // Tabla 9 y §3.4: salir a media sesión guarda lo terminado; la palabra en curso no cuenta.
-        await closeSession(deps, session, startedAtMs);
+        await terminar();
         await (alTerminar ?? showInicio)();
         return;
       }
       if (item.helpStage !== 'lienzo') {
-        session = advanceStage(session);
+        // Revisión del ADR-0025 por el autor: si vio los trazos, la palabra vuelve en la misma etapa.
+        session = result.vioTrazos ? repeatStage(session) : advanceStage(session);
+        const alcanzada = nextStage(item.helpStage);
+        if (!result.vioTrazos && item.kind === 'new' && alcanzada !== null) {
+          // Pedido n.º 29 y ADR-0034: la etapa superada se guarda al instante.
+          await recordStageReached(deps.progress, word.id, alcanzada);
+        }
         continue;
       }
       const recorded = await recordWordOutcome(deps, {
@@ -539,10 +616,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
       await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
-      // ADR-0028, regla 3: sin más ayuda que la elegida.
-      session = completeItem(session, grade, recorded.card === undefined ? undefined : withHelpLimit(recorded.card.helpStage, ayuda));
+      session = completeItem(session, grade, recorded.card?.helpStage);
     }
-    await closeSession(deps, session, startedAtMs);
+    await terminar();
     if (alTerminar !== undefined) {
       // Figura 2: la práctica guiada del primer uso sigue con la sugerencia de instalar.
       await alTerminar();
@@ -560,6 +636,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onVolver: () => { void showInicio(); },
       }),
       null,
+      () => { void showInicio(); },
     );
   }
 
@@ -583,6 +660,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     const resultados: CharacterResult[] = [];
     const piezas = piezasDe(word);
     const audio = await audioActivo();
+    // Revisión del ADR-0025: basta con ver los trazos en un carácter para repetir la etapa de la palabra.
+    const turno = { vioTrazos: false };
     let ultima: TrazoView | undefined;
     // ADR-0021: la presentación abre el primer turno de una palabra nueva.
     if (presentar) {
@@ -599,7 +678,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           : { total: PASOS_APRENDIZAJE, actual: PASO_DE_ETAPA[stage], nombre: etiquetaEtapa(stage, 'new') };
       // Pedido n.º 9: el último carácter de la etapa evaluada no se pausa; la palabra se cierra con «Continuar».
       const pausa = !(evaluada && !practica && index === piezas.length - 1);
-      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir });
+      const step = await quizStep({ word, item, stage, pieza, index, progreso, pasos, evaluada, practica, pausa, audio, salir, turno });
       if (step === 'salir') {
         return 'salir';
       }
@@ -609,22 +688,30 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     if (ultima === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id: word.id }));
     }
-    return { result: wordOutcome(item.kind, word.characters, resultados), durationMs: Math.round(performance.now() - started), pantalla: ultima };
+    return {
+      result: wordOutcome(item.kind, word.characters, resultados),
+      durationMs: Math.round(performance.now() - started),
+      pantalla: ultima,
+      vioTrazos: turno.vioTrazos,
+    };
   }
 
   function presentacion(word: ContentWord, piezas: { character: string; data: CharacterStrokes }[], progreso: Progreso, salir: () => Promise<boolean>): Promise<'seguir' | 'salir'> {
     return new Promise((resolve) => {
       let animar = (): void => undefined;
+      // Pedido n.º 12 y ADR-0033: la X y el Atrás del sistema preguntan antes de salir.
+      const pedirSalida = (): void => { void salir().then((si) => { if (si) { resolve('salir'); } }); };
+      deps.atras.fijar(pedirSalida);
       const { view, modelos } = presentacionView({
         palabra: word,
         piezas,
         progreso,
         pasos: { total: PASOS_APRENDIZAJE, actual: 1, nombre: es.sesion.presentacion },
-        onSalir: () => { void salir().then((si) => { if (si) { resolve('salir'); } }); },
+        onSalir: () => { pedirSalida(); },
         onVerTrazos: () => { animar(); },
         onEmpezar: () => { resolve('seguir'); },
       });
-      root.replaceChildren(view);
+      pintar(view);
       document.documentElement.dataset['vista'] = 'sesion';
       animar = encadenar(piezas.map((p, i) => mountAnimated(modelos[i] ?? view, p.character, p.data)));
     });
@@ -658,6 +745,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
     await abrirDialogo(d);
     return aceptado;
+  }
+
+  /** Revisión del ADR-0025: en la guía y el contorno, ver los trazos se confirma cada vez. */
+  function confirmarTrazos(): Promise<boolean> {
+    return confirmar({ titulo: es.sesion.confirmarTrazosTitulo, texto: es.sesion.confirmarTrazosTexto, cancelar: es.sesion.seguirEscribiendo, aceptar: es.sesion.verTrazos });
   }
 
   /** ADR-0023, regla 4: en la etapa evaluada, abrir el diccionario se confirma cada vez. */
@@ -694,10 +786,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     pausa: boolean;
     audio: boolean;
     salir: () => Promise<boolean>;
+    turno: { vioTrazos: boolean };
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
       const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
       const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
+      // Pedido n.º 12 y ADR-0033: la X y el Atrás del sistema preguntan antes de salir.
+      const pedirSalida = (): void => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); };
+      deps.atras.fijar(pedirSalida);
       const pantalla = trazoView({
         palabra: p.word,
         tipo: p.item.kind,
@@ -706,13 +802,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         progreso: p.progreso,
         pasos: p.pasos,
         herramientas,
-        onSalir: () => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); },
+        onSalir: () => { pedirSalida(); },
         onVerTrazos: () => { acciones.verTrazos(); },
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
         onAudio: () => { voz.decir(p.word.simplified); },
       });
-      root.replaceChildren(pantalla.view);
+      pintar(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
       mensajes.mostrar(null);
       // ADR-0022: el mensaje se aparta de las herramientas del lienzo.
@@ -735,7 +831,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         },
       });
       const confirmar = herramientas.some((t) => t.tool === 'diccionario' && t.confirm);
-      acciones.verTrazos = () => { handle.animateOrder(); };
+      const avisarTrazos = herramientas.some((t) => t.tool === 'verTrazos' && t.confirm);
+      acciones.verTrazos = () => {
+        if (!avisarTrazos) {
+          handle.animateOrder();
+          return;
+        }
+        void confirmarTrazos().then((si) => {
+          if (si) {
+            p.turno.vioTrazos = true;
+            handle.animateOrder();
+          }
+        });
+      };
       acciones.pista = () => { handle.hint(); };
       acciones.diccionario = () => {
         void (async () => {
@@ -753,7 +861,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           // guía y el contorno no se califica, así que solo se nombra el motivo.
           const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;
           const grade = p.evaluada && !p.practica ? gradeFromTrace(unCaracter) : null;
-          mensajes.mostrar(mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
+          mensajes.mostrar(p.turno.vioTrazos ? es.sesion.etapaRepetida : mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
           await new Promise((espera) => setTimeout(espera, PAUSA_CARACTER_MS));
         }
         resolve({ result: r, pantalla });

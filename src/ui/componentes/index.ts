@@ -102,13 +102,25 @@ export function aviso(texto: string): HTMLElement {
 
 export type EstadoPalabra = 'nuevo' | 'aprendiendo' | 'aprendido';
 
-/** «Casilla del diccionario»: carácter, pinyin y estado; el estado también se dice con texto. */
+/** Pedido n.º 25: tramos de longitud del pinyin (con espacios), para encogerlo sin medir el texto. */
+function largoPinyin(pinyin: string): 'corto' | 'medio' | 'largo' {
+  if (pinyin.length <= 6) {
+    return 'corto';
+  }
+  return pinyin.length <= 11 ? 'medio' : 'largo';
+}
+
+/**
+ * «Casilla del diccionario»: carácter, pinyin y estado; el estado también se dice con texto.
+ * Pedido n.º 25: la casilla es cuadrada y todas miden lo mismo; el hanzi (de 1 a 4 caracteres) va en
+ * una línea y se achica según cuántos tenga, y el pinyin se encoge por tramos (src/styles.css).
+ */
 export function casilla(p: { hanzi: string; pinyin: string; estado: EstadoPalabra; etiquetaEstado: string; onClick: Click }): HTMLButtonElement {
   return h(
     'button',
     { type: 'button', class: `mz-casilla mz-casilla--${p.estado}`, 'aria-label': `${p.hanzi} ${p.pinyin}, ${p.etiquetaEstado}`, onclick: p.onClick },
-    h('span', { class: 'mz-casilla__hanzi', lang: 'zh-Hans' }, p.hanzi),
-    h('span', { class: 'mz-casilla__pinyin' }, p.pinyin),
+    h('span', { class: 'mz-casilla__hanzi', lang: 'zh-Hans', 'data-caracteres': String(Math.min(Array.from(p.hanzi).length, 4)) }, p.hanzi),
+    h('span', { class: 'mz-casilla__pinyin', 'data-largo': largoPinyin(p.pinyin) }, p.pinyin),
     icono(p.estado),
   );
 }
@@ -145,7 +157,7 @@ export function navegacion(p: { etiqueta: string; activa: string; destinos: read
       if (d.id === p.activa) {
         attrs['aria-current'] = 'page';
       }
-      return h('button', attrs, h('span', { class: 'mz-navegacion__icono' }, icono(d.icono)), h('span', {}, d.texto));
+      return h('button', attrs, h('span', { class: 'mz-navegacion__icono' }, icono(d.icono)), h('span', { class: 'mz-navegacion__texto' }, d.texto));
     }),
   );
 }

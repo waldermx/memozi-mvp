@@ -56,6 +56,10 @@ export const es = {
     confirmarTexto: 'Estás escribiendo de memoria. Si abres el diccionario, la palabra contará como no sabida y volverá a practicarse en esta sesión.',
     seguirEscribiendo: 'Seguir escribiendo',
     abrirDiccionario: 'Abrir el diccionario',
+    // Revisión del ADR-0025 por el autor: ver la animación en la guía o el contorno repite la etapa.
+    confirmarTrazosTitulo: '¿Ver los trazos?',
+    confirmarTrazosTexto: 'Si ves la animación, esta etapa no cuenta: terminas la palabra como práctica y volverá más adelante para escribirla sin verla.',
+    etapaRepetida: 'Viste los trazos: esta etapa se repite más adelante',
     fichaDe: 'Ficha de {palabra}',
     volverEjercicio: 'Volver al ejercicio',
     motivo: {
@@ -161,10 +165,6 @@ export const es = {
     normal: 'Normal',
     grande: 'Grande',
     muyGrande: 'Muy grande',
-    ayuda: 'Práctica · nivel de ayuda',
-    guia: 'Trazos guía',
-    contorno: 'Contorno',
-    enBlanco: 'En blanco',
     nivel: 'Palabras nuevas · nivel',
     nivelHsk: 'HSK {n}',
     ritmo: 'Repetición · espaciado',
@@ -209,6 +209,10 @@ export const es = {
     errorVersion: 'El archivo es de una versión de MemoZi que esta aplicación no conoce. No se cambió nada.',
     errorRepaso: 'El archivo contiene un repaso dañado. No se cambió nada.',
     aviso: 'Hace más de 14 días que no exportas un respaldo.',
+    exportado: 'Respaldo exportado: {archivo}',
+    // Tabla 7: «si no hay espacio, se informa sin cerrar la aplicación».
+    errorExportar: 'No se pudo guardar el respaldo. Revisa que haya espacio libre y vuelve a intentarlo.',
+    errorLeer: 'No se pudo leer el archivo. No se cambió nada.',
   },
   bienvenida: {
     saltar: 'Saltar',

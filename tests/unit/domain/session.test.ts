@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceStage, completeItem, currentItem, INTERLEAVE_GAP, remainingWords, sessionProgress, startSession, summarizeSession } from '../../../src/domain/session';
+import { advanceStage, completeItem, repeatStage, currentItem, INTERLEAVE_GAP, remainingWords, sessionProgress, startSession, summarizeSession } from '../../../src/domain/session';
 import type { QueueItem } from '../../../src/domain/queue';
 
 // Tabla 6 y HU-07: «otra vez» devuelve la palabra al final de la cola de la sesión;
@@ -147,5 +147,34 @@ describe('palabras que faltan (pedido n.º 12)', () => {
 
   it('sin palabras en la cola, no falta ninguna', () => {
     expect(remainingWords(startSession([]))).toBe(0);
+  });
+});
+
+// Revisión del ADR-0025 por el autor (2026-11-30): ver la animación en la guía o el contorno no pasa
+// la etapa; la palabra vuelve más adelante en la misma etapa y se escribe sin ver los trazos.
+describe('repetir la etapa después de ver los trazos (ADR-0025)', () => {
+  const palabras = (ids: string): QueueItem[] => ids.split('').map((id) => ({ wordId: id, kind: 'new' }));
+
+  it('la palabra vuelve tres turnos más atrás en la misma etapa', () => {
+    const s = repeatStage(startSession(palabras('abcde')));
+    expect(s.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['b:guia', 'c:guia', 'd:guia', 'a:guia', 'e:guia']);
+    expect(s.turnsDone).toBe(1);
+    expect(s.log).toEqual([]);
+  });
+
+  it('desde el contorno vuelve al contorno, no a la guía ni al lienzo', () => {
+    const s = repeatStage(advanceStage(startSession(palabras('a'))));
+    expect(currentItem(s)?.helpStage).toBe('contorno');
+  });
+
+  it('el turno repetido suma uno a los ejercicios de la sesión', () => {
+    const s = startSession(palabras('a'));
+    expect(sessionProgress(s)).toEqual({ actual: 1, total: 3 });
+    expect(sessionProgress(repeatStage(s))).toEqual({ actual: 2, total: 4 });
+  });
+
+  it('el lienzo en blanco se califica y no se repite así: la sesión no cambia', () => {
+    const s = startSession([{ wordId: 'a', kind: 'review' }]);
+    expect(repeatStage(s)).toBe(s);
   });
 });

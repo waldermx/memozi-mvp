@@ -1,9 +1,8 @@
-import type { HelpStage } from './help-stage';
-
 /**
  * Ajustes del estudiante (RF-13, HU-11, ADR-0028). El ritmo fija cuántas palabras nuevas entran por
- * día; el nivel, de qué nivel HSK salen; el nivel de ayuda, con qué etapa empiezan. Los demás solo
- * cambian la presentación.
+ * día y el nivel, de qué nivel HSK salen. Los demás solo cambian la presentación. El «nivel de
+ * ayuda» de Penpot se quitó al revisar el ADR-0028 (decisión del autor, 2026-11-30): las palabras
+ * nuevas siguen la progresión guía → contorno → en blanco (ADR-0018).
  */
 
 export type Pace = 'relajado' | 'estandar' | 'intensivo';
@@ -17,8 +16,6 @@ export interface SettingValues {
   readonly pace: Pace;
   /** ADR-0028, regla 2: nivel del que salen las palabras nuevas (punto de partida). */
   readonly newWordsLevel: HskLevel;
-  /** ADR-0028, regla 3: etapa con la que empiezan las palabras nuevas («nivel de ayuda» de Penpot). */
-  readonly initialHelp: HelpStage;
   readonly theme: Theme;
   readonly mode: ThemeMode;
   readonly textSize: TextSize;
@@ -33,13 +30,12 @@ export interface Settings extends SettingValues {
   readonly updatedAtMs: Readonly<Record<SettingField, number>>;
 }
 
-const FIELDS: readonly SettingField[] = ['pace', 'newWordsLevel', 'initialHelp', 'theme', 'mode', 'textSize', 'audio', 'reduceMotion'];
+const FIELDS: readonly SettingField[] = ['pace', 'newWordsLevel', 'theme', 'mode', 'textSize', 'audio', 'reduceMotion'];
 
-/** Penpot: HSK 1, trazos guía, estándar, Calma claro y audio activado (Pressman, 2010, p. 315). */
+/** Penpot: HSK 1, estándar, Calma claro y audio activado (Pressman, 2010, p. 315). */
 export const DEFAULT_VALUES: SettingValues = {
   pace: 'estandar',
   newWordsLevel: 1,
-  initialHelp: 'guia',
   theme: 'calma',
   mode: 'claro',
   textSize: 'normal',
@@ -60,7 +56,6 @@ export const DEFAULT_SETTINGS: Settings = datedAll(DEFAULT_VALUES, 0);
 const ALLOWED: { readonly [F in SettingField]: readonly SettingValues[F][] } = {
   pace: ['relajado', 'estandar', 'intensivo'],
   newWordsLevel: [1, 2, 3],
-  initialHelp: ['guia', 'contorno', 'lienzo'],
   theme: ['calma', 'pop', 'te'],
   mode: ['claro', 'oscuro', 'sistema'],
   textSize: ['normal', 'grande', 'muy-grande'],
@@ -124,7 +119,7 @@ function upgradeLegacy(values: Record<string, unknown>, dates: Record<string, un
 /**
  * Lee ajustes guardados o importados. Los del borrador no traen fechas: se les asigna 0, de modo
  * que cualquier cambio posterior gana. Un valor desconocido vuelve al predeterminado, y los campos
- * que ya no existen (la mano dominante, ADR-0028) se descartan.
+ * que ya no existen (la mano dominante y el nivel de ayuda, ADR-0028) se descartan.
  */
 export function normalizeSettings(stored: unknown): Settings {
   const raw = isRecord(stored) ? stored : {};

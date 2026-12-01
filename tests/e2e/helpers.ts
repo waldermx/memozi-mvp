@@ -62,7 +62,12 @@ export async function dibujarCaracter(page: Page, lienzo: Locator, medianas: num
 
 /** Deja un único repaso pendiente: el resto de las palabras queda programado a futuro. */
 export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promise<void> {
-  await page.evaluate(async (vencida) => {
+  await sembrarRepasos(page, [palabraVencida]);
+}
+
+/** Como sembrarUnRepaso, con varias palabras vencidas a la vez. */
+export async function sembrarRepasos(page: Page, palabrasVencidas: readonly string[]): Promise<void> {
+  await page.evaluate(async (vencidas) => {
     // RF-15: el catálogo incluye HSK 1, 2 y 3.
     const words = { words: [] as { id: string }[] };
     for (const nivel of [1, 2, 3]) {
@@ -78,7 +83,7 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
         const store = tx.objectStore('cards');
         const now = Date.now();
         for (const w of words.words) {
-          const vencidaAhora = w.id === vencida;
+          const vencidaAhora = vencidas.includes(w.id);
           store.put({
             wordId: w.id,
             stage: 'review',
@@ -96,7 +101,7 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
         tx.onerror = () => { reject(tx.error ?? new Error('tx')); };
       };
     });
-  }, palabraVencida);
+  }, palabrasVencidas);
 }
 
 /** Deja pendiente solo una palabra nueva: todas las demás están programadas a futuro. */

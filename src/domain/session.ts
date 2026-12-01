@@ -60,9 +60,25 @@ export function advanceStage(session: StudySession): StudySession {
   if (head === undefined || next === null) {
     return session;
   }
+  return { ...session, queue: reinsert({ ...head, helpStage: next }, rest), turnsDone: session.turnsDone + 1 };
+}
+
+/**
+ * Revisión del ADR-0025 por el autor: ver la animación en la guía o el contorno no pasa la etapa.
+ * La palabra vuelve después de INTERLEAVE_GAP turnos en la misma etapa.
+ */
+export function repeatStage(session: StudySession): StudySession {
+  const [head, ...rest] = session.queue;
+  if (head === undefined || head.helpStage === 'lienzo') {
+    return session;
+  }
+  return { ...session, queue: reinsert(head, rest), turnsDone: session.turnsDone + 1 };
+}
+
+/** ADR-0024: la palabra vuelve después de INTERLEAVE_GAP turnos de otras palabras, o al final. */
+function reinsert(item: SessionItem, rest: readonly SessionItem[]): SessionItem[] {
   const at = Math.min(INTERLEAVE_GAP, rest.length);
-  const queue = [...rest.slice(0, at), { ...head, helpStage: next }, ...rest.slice(at)];
-  return { ...session, queue, turnsDone: session.turnsDone + 1 };
+  return [...rest.slice(0, at), item, ...rest.slice(at)];
 }
 
 /**
