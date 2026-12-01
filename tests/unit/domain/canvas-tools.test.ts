@@ -4,9 +4,9 @@ import { canvasTools } from '../../../src/domain/canvas-tools';
 // ADR-0025 (sustituye las reglas 3 a 5 del ADR-0021), pedidos n.º 4 a 8 del autor: Ver trazos solo
 // con ayuda a la vista, Pista, Diccionario; sin Deshacer ni Pinyin. Audio llega con HU-18.
 describe('herramientas del lienzo (ADR-0025)', () => {
-  // Revisión del ADR-0025 por el autor: Ver trazos avisa antes, porque la etapa no se pasa.
-  it('en la guía: Ver trazos (con aviso) y Diccionario; la guía ya marca el siguiente trazo, así que no hay Pista', () => {
-    expect(canvasTools('guia', { practice: false })).toEqual([{ tool: 'verTrazos', confirm: true }, { tool: 'diccionario', confirm: false }]);
+  // Pedido n.º 28: la primera vez que se escribe la palabra (la guía), Ver trazos no avisa ni repite.
+  it('en la guía: Ver trazos (sin aviso) y Diccionario; la guía ya marca el siguiente trazo, así que no hay Pista', () => {
+    expect(canvasTools('guia', { practice: false })).toEqual([{ tool: 'verTrazos', confirm: false }, { tool: 'diccionario', confirm: false }]);
   });
 
   it('en el contorno: Ver trazos, Pista y Diccionario, sin confirmar porque no se califica', () => {
