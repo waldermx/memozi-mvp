@@ -4,6 +4,7 @@
     {
       "file": "cedict.zip",
       "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip",
+      "copiaFijada": "fuentes-fijadas/cedict-2026-11-27.zip",
       "sha256": "0ff746b31e4554106dcd480fae4c2bcaceaedfd474ddb181da60538ea68fdc56",
       "name": "CC-CEDICT (instantánea del 27 de noviembre de 2026)",
       "license": "CC BY-SA 4.0",

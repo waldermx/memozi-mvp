@@ -40,3 +40,4 @@ Una decisión sustituida conserva su archivo y apunta a la que la reemplaza.
 | [0032](0032-busqueda-y-agregar-a-mi-estudio.md) | Búsqueda con ü y relevancia, y «agregar a mi estudio» | Propuesta |
 | [0033](0033-apk-con-capacitor.md) | APK con Capacitor: lo que cambia dentro de la WebView | Propuesta |
 | [0034](0034-avance-que-no-se-pierde.md) | El avance de una palabra nueva no se pierde al cerrar la app | Aceptada (pedido n.º 29) |
+| [0035](0035-copia-fijada-de-cc-cedict.md) | Copia fijada de CC-CEDICT en el repositorio (revisa el ADR-0013) | Propuesta |
