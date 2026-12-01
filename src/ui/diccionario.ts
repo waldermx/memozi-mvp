@@ -66,7 +66,7 @@ export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; bu
 export function diccionarioView(p: {
   filtros: Filtros;
   busqueda: string;
-  /** RF-15 y ADR-0037: HSK 1 a 3 y los niveles de HSK 4 a 6 disponibles. */
+  /** RF-15 y ADR-0041: los seis niveles del catálogo. */
   niveles: readonly number[];
   onFiltroNivel: (nivel: number) => void;
   onFiltroEstado: (estado: WordStatus) => void;

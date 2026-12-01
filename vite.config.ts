@@ -37,17 +37,19 @@ export default defineConfig({
       workbox: {
         // ADR-0036, regla 7: las grabaciones de HSK 1 a 3 (mp3) van en la precaché.
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt,mp3}'],
-        // ADR-0037: HSK 4 a 6 no van en la precaché; se descargan por nivel desde Ajustes.
-        globIgnores: ['**/content/hsk4/**', '**/content/hsk5/**', '**/content/hsk6/**'],
-        // ADR-0037: cada nivel descargado se sirve desde su caché (src/adapters/content/cache-levels.ts),
-        // con peticiones por rango para el audio. El manifiesto siempre va a la red: así «Actualizar» ve
-        // la versión nueva aunque la anterior esté guardada.
-        runtimeCaching: [4, 5, 6].map((nivel) => ({
-          urlPattern: new RegExp(`/content/hsk${String(nivel)}/(?!manifiesto\\.json$)`),
-          handler: 'CacheFirst' as const,
-          options: { cacheName: `memozi-hsk${String(nivel)}`, rangeRequests: true },
-        })),
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // ADR-0041, regla 2: los seis niveles van en la precaché salvo el audio de HSK 4 a 6.
+        globIgnores: ['**/content/hsk4/audio/**', '**/content/hsk5/audio/**', '**/content/hsk6/audio/**'],
+        // El audio de HSK 4 a 6 se guarda la primera vez que suena; la app lo trae completo antes de
+        // reproducirlo (src/ui/audio.ts), y luego `<audio>` lo pide por rangos a esta caché.
+        runtimeCaching: [
+          {
+            urlPattern: /\/content\/hsk[456]\/audio\//,
+            handler: 'CacheFirst' as const,
+            options: { cacheName: 'memozi-audio', rangeRequests: true, cacheableResponse: { statuses: [200] } },
+          },
+        ],
+        // ADR-0041: content/hsk6/caracteres.json pesa 5,6 MB; el tope por archivo se sube a 8 MB.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         // ADR-0030: la versión nueva toma el control sin recargar la página. Sin el registro inyectado
         // (ADR-0033), vite-plugin-pwa deja de poner clientsClaim, así que se declaran los dos.

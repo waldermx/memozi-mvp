@@ -51,6 +51,8 @@ test('la grabación de una palabra de HSK 4 se guarda al sonar y vuelve a sonar 
   await abrirInicio(page);
   await controladaPorElServiceWorker(page);
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Diccionario' }).click();
+  // La búsqueda respeta los filtros de nivel, que empiezan en HSK 1.
+  await page.getByRole('group', { name: 'Filtros' }).getByRole('button', { name: 'HSK 4' }).click();
   await page.getByRole('searchbox').fill('爱情');
   await page.getByRole('button', { name: /^爱情 ài ?qíng/ }).click();
   await page.getByRole('button', { name: 'Escuchar la pronunciación' }).click();

@@ -3,8 +3,7 @@ import { createLevelCatalog } from '../../src/adapters/content/level-catalog';
 import type { PackageWordsFile } from '../../src/adapters/content/package-catalog';
 import type { CharactersFile } from '../../src/adapters/content/character-loader';
 
-// ADR-0037, regla 6: al terminar una descarga, el nivel se agrega al catálogo sin recargar la
-// página; al borrarlo se quita. El catálogo cambia de identidad para que la interfaz lo note.
+// ADR-0041: el catálogo junta los seis niveles en orden de nivel; los trazos de HSK 4 a 6 llegan después.
 const palabras = (level: number, ids: string[]): PackageWordsFile => ({
   level: `HSK${String(level)}`,
   words: ids.map((id, i) => ({
@@ -22,27 +21,22 @@ const trazos = (chars: string[]): CharactersFile => ({
   characters: Object.fromEntries(chars.map((c) => [c, { strokes: ['M 1 1 Z'], medians: [[[1, 1]]], radical: null }])),
 });
 
-describe('catálogo con niveles que se agregan y se quitan (ADR-0037)', () => {
-  it('agrega un nivel descargado en orden de nivel y lo quita al borrarlo', () => {
-    const catalogo = createLevelCatalog([{ words: palabras(1, ['八']), characters: trazos(['八']) }]);
-    const antes = catalogo.words();
-    expect(catalogo.strokes('爱')).toBeUndefined();
-
-    catalogo.add({ words: palabras(4, ['爱情']), characters: trazos(['爱', '情']) });
-    expect(catalogo.words()).not.toBe(antes);
+describe('catálogo de varios niveles (ADR-0041)', () => {
+  it('junta las palabras en orden de nivel y los trazos de todos los niveles', () => {
+    const catalogo = createLevelCatalog([palabras(4, ['爱情']), palabras(1, ['八'])], [trazos(['爱', '情']), trazos(['八'])]);
     expect(catalogo.words().map((w) => [w.id, w.level])).toEqual([['八', 1], ['爱情', 4]]);
+    expect(catalogo.strokes('八')).toBeDefined();
     expect(catalogo.strokes('爱')).toBeDefined();
-    expect(catalogo.levels()).toEqual([1, 4]);
-
-    catalogo.remove(4);
-    expect(catalogo.words().map((w) => w.id)).toEqual(['八']);
-    expect(catalogo.strokes('爱')).toBeUndefined();
+    expect(catalogo.strokes('猫')).toBeUndefined();
   });
 
-  it('no quita los trazos de un carácter que sigue en otro nivel', () => {
-    const catalogo = createLevelCatalog([{ words: palabras(1, ['八']), characters: trazos(['八']) }]);
-    catalogo.add({ words: palabras(5, ['八成']), characters: trazos(['八', '成']) });
-    catalogo.remove(5);
+  it('los trazos que llegan después del arranque se agregan sin cambiar las palabras (regla 4)', () => {
+    const catalogo = createLevelCatalog([palabras(1, ['八']), palabras(6, ['八成'])], [trazos(['八'])]);
+    const antes = catalogo.words();
+    expect(catalogo.strokes('成')).toBeUndefined();
+    catalogo.addCharacters(trazos(['成']));
+    expect(catalogo.strokes('成')).toBeDefined();
     expect(catalogo.strokes('八')).toBeDefined();
+    expect(catalogo.words()).toBe(antes);
   });
 });

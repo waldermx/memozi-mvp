@@ -75,10 +75,23 @@ export function crearPronunciacion(p: { voz: Voz; reproductor: Reproductor; base
   };
 }
 
+/** ADR-0041, regla 2: grabaciones que el service worker guarda al sonar (vite.config.ts). */
+export const AUDIO_FUERA_DE_LA_PRECACHE = /\/content\/hsk[456]\/audio\//;
+
 /**
  * ADR-0041, regla 2: la grabación de HSK 4 a 6 no va en la precaché. Antes de sonarla se trae
  * completa (sin rango), así el service worker la guarda y después suena sin conexión.
  */
-export function guardarAlSonar(reproductor: Reproductor, _traer: (url: string) => Promise<{ readonly ok: boolean }>): Reproductor {
-  return reproductor;
+export function guardarAlSonar(reproductor: Reproductor, traer: (url: string) => Promise<{ readonly ok: boolean }>): Reproductor {
+  return {
+    reproducir: async (url) => {
+      if (AUDIO_FUERA_DE_LA_PRECACHE.test(url)) {
+        const respuesta = await traer(url);
+        if (!respuesta.ok) {
+          throw new Error(`No se pudo traer ${url}`);
+        }
+      }
+      await reproductor.reproducir(url);
+    },
+  };
 }

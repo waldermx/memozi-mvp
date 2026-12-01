@@ -1,52 +1,27 @@
-import type { ContentCatalog, ContentWord, StrokeSource } from '../../application/ports';
-import type { HskLevel } from '../../domain/levels';
+import type { ContentCatalog, StrokeSource } from '../../application/ports';
 import { createCharacterLoader, type CharactersFile } from './character-loader';
 import { catalogFromPackages, type PackageWordsFile } from './package-catalog';
 
 /**
- * ADR-0037, regla 6: catálogo de varios niveles que cambia al descargar o borrar uno. `words()`
- * devuelve una lista nueva después de cada cambio, para que la interfaz sepa que debe releerla.
+ * ADR-0041: catálogo de los seis niveles. Las palabras se cargan todas al arrancar; los trazos de
+ * HSK 4 a 6 (10,6 MB) llegan después, en segundo plano (regla 4), y se agregan con `addCharacters`.
  */
-
-export interface LevelPackage {
-  readonly words: PackageWordsFile;
-  readonly characters: CharactersFile;
-}
 
 export interface LevelCatalog extends ContentCatalog {
   readonly strokes: StrokeSource;
-  levels(): readonly HskLevel[];
-  add(pkg: LevelPackage): void;
-  remove(level: HskLevel): void;
+  addCharacters(file: CharactersFile): void;
 }
 
-export function createLevelCatalog(packages: readonly LevelPackage[]): LevelCatalog {
-  const byLevel = new Map<HskLevel, LevelPackage>();
-  let words: readonly ContentWord[] = [];
-  let characters: CharactersFile['characters'] = {};
-  const levelOf = (pkg: LevelPackage): HskLevel => pkg.words.words[0]?.hsk ?? (Number(pkg.words.level.replace('HSK', '')) as HskLevel);
-  const rebuild = (): void => {
-    const sorted = [...byLevel.entries()].sort(([a], [b]) => a - b).map(([, pkg]) => pkg);
-    words = catalogFromPackages(sorted.map((pkg) => pkg.words)).words();
-    characters = Object.assign({}, ...sorted.map((pkg) => pkg.characters.characters)) as CharactersFile['characters'];
-  };
-  for (const pkg of packages) {
-    byLevel.set(levelOf(pkg), pkg);
+export function createLevelCatalog(words: readonly PackageWordsFile[], characters: readonly CharactersFile[]): LevelCatalog {
+  const all = catalogFromPackages(words).words();
+  const table: Record<string, CharactersFile['characters'][string]> = {};
+  for (const file of characters) {
+    Object.assign(table, file.characters);
   }
-  rebuild();
-  const loader = (character: string): ReturnType<StrokeSource> => createCharacterLoader({ characters })(character);
+  const strokes = createCharacterLoader({ characters: table });
   return {
-    words: () => words,
-    strokes: loader,
-    levels: () => [...byLevel.keys()].sort((a, b) => a - b),
-    add: (pkg) => {
-      byLevel.set(levelOf(pkg), pkg);
-      rebuild();
-    },
-    remove: (level) => {
-      if (byLevel.delete(level)) {
-        rebuild();
-      }
-    },
+    words: () => all,
+    strokes,
+    addCharacters: (file) => { Object.assign(table, file.characters); },
   };
 }

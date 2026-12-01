@@ -23,9 +23,6 @@ import type { Atras } from './atras';
 import type { AbrirArchivo, GuardarArchivo } from './respaldo';
 import type { Pronunciacion } from './audio';
 import type { Instalacion } from './instalacion';
-import { ATRIBUTO_AVANCE, avanceTexto, masNivelesView, type NivelesApp } from './niveles';
-import { LevelDownloadError } from '../application/level-download';
-import { fallbackLevel, type DownloadableLevel } from '../domain/levels';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
@@ -43,6 +40,8 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
+  /** ADR-0041, regla 4: se resuelve cuando llegaron los trazos de HSK 4 a 6. */
+  readonly trazosListos: Promise<void>;
   /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
   readonly instalacion: Instalacion;
   /** Pedido n.º 12 y ADR-0033: el Atrás del sistema, conectado al historial o al APK en src/main.ts. */
@@ -52,7 +51,6 @@ export interface AppDeps extends StudyDeps {
   /** Pedido n.º 34: en el APK, «Importar» abre el selector de Android; en la PWA es null (campo de archivo). */
   readonly abrirArchivo: AbrirArchivo | null;
   /** ADR-0037: HSK 4 a 6, descargables en la PWA e incluidos en el APK (src/main.ts). */
-  readonly niveles: NivelesApp;
   /** ADR-0036: grabación de audio-cmn, o la voz local del sistema (ADR-0029). */
   readonly pronunciacion: Pronunciacion;
 }
@@ -104,7 +102,7 @@ function mensajeDe(outcome: TraceOutcome, grade: Grade | null): string {
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
-  // ADR-0037, regla 6: el catálogo cambia al descargar o borrar un nivel; el índice se rehace entonces.
+  // El índice por id se rehace si el catálogo devuelve una lista nueva.
   let palabrasIndexadas: readonly ContentWord[] = [];
   let indice = new Map<string, ContentWord>();
   function wordsById(): ReadonlyMap<string, ContentWord> {
@@ -115,7 +113,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     }
     return indice;
   }
-  /** RF-15 y ADR-0037: los niveles con palabras en el catálogo, de menor a mayor. */
+  /** RF-15 y ADR-0041: los niveles con palabras en el catálogo, de menor a mayor. */
   function nivelesDisponibles(): HskLevel[] {
     return [...new Set(deps.catalog.words().map((w) => w.level))].sort((a, b) => a - b);
   }
@@ -292,6 +290,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   /** Ficha de una palabra (HU-10). Practicar no registra repasos (ADR-0015). */
   async function showFicha(id: string): Promise<void> {
+    await deps.trazosListos;
     const word = wordsById().get(id);
     if (word === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id }));
@@ -373,84 +372,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   /** Penpot «Ajustes» (HU-11, RF-13, ADR-0028): cada cambio se guarda al instante con su fecha. */
-  /** ADR-0037: niveles que se están descargando, con su avance; sobreviven a repintar Ajustes. */
-  const descargando = new Map<DownloadableLevel, number>();
-
-  function enAjustes(): boolean {
-    return root.querySelector('.mz-ajustes') !== null;
-  }
-
-  /** ADR-0037: al repintar Ajustes por una descarga, la pantalla se queda donde estaba y el foco va al nivel. */
-  async function repintarAjustes(foco: string): Promise<void> {
-    if (!enAjustes()) {
-      return;
-    }
-    const scroll = window.scrollY;
-    await showAjustes();
-    window.scrollTo(0, scroll);
-    root.querySelector<HTMLElement>(`[aria-label="${foco}"]`)?.focus();
-  }
-
-  async function descargarNivel(level: DownloadableLevel): Promise<void> {
-    if (descargando.has(level)) {
-      return;
-    }
-    descargando.set(level, 0);
-    await repintarAjustes(format(es.niveles.avance, { n: level }));
-    try {
-      await deps.niveles.descargar(level, (fraccion) => {
-        descargando.set(level, fraccion);
-        // B6: la barra se actualiza en su lugar, sin repintar la pantalla ni mover el foco.
-        const barra = root.querySelector<HTMLProgressElement>(`[${ATRIBUTO_AVANCE}="${String(level)}"]`);
-        if (barra !== null) {
-          barra.value = fraccion;
-          const texto = barra.nextElementSibling;
-          if (texto !== null) {
-            texto.textContent = avanceTexto(fraccion);
-          }
-        }
-      });
-      descargando.delete(level);
-      await repintarAjustes(format(es.niveles.borrarNivel, { n: level }));
-      mensajes.mostrar(format(es.niveles.listo, { n: level }), { duracionMs: MENSAJE_MS });
-    } catch (error: unknown) {
-      console.error(error);
-      descargando.delete(level);
-      await repintarAjustes(format(es.niveles.descargarNivel, { n: level }));
-      const texto =
-        error instanceof LevelDownloadError && error.reason === 'hash'
-          ? es.niveles.errorDano
-          : error instanceof DOMException && error.name === 'QuotaExceededError'
-            ? es.niveles.errorEspacio
-            : es.niveles.errorRed;
-      mensajes.mostrar(format(texto, { n: level }), { aviso: true });
-    }
-  }
-
-  async function borrarNivel(level: DownloadableLevel): Promise<void> {
-    const confirmado = await confirmar({
-      titulo: format(es.niveles.borrarTitulo, { n: level }),
-      texto: es.niveles.borrarTexto,
-      cancelar: es.niveles.cancelar,
-      aceptar: es.niveles.confirmarBorrar,
-    });
-    if (!confirmado) {
-      return;
-    }
-    await deps.niveles.borrar(level);
-    // ADR-0037, regla 7: si era el nivel de las palabras nuevas, pasa al siguiente disponible (ADR-0028).
-    const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
-    const nivel = fallbackLevel(actual.newWordsLevel, nivelesDisponibles());
-    if (nivel !== actual.newWordsLevel) {
-      await deps.progress.saveSettings(changeSetting(actual, 'newWordsLevel', nivel, deps.clock.nowMs()));
-    }
-    await repintarAjustes(format(es.niveles.descargarNivel, { n: level }));
-    mensajes.mostrar(format(es.niveles.borrado, { n: level }), { duracionMs: MENSAJE_MS });
-  }
-
   async function showAjustes(): Promise<void> {
     const settings = await applyStoredSettings();
-    const niveles = await deps.niveles.estados();
     const guardar = async (next: Settings, texto: string): Promise<void> => {
       await deps.progress.saveSettings(next);
       await applyStoredSettings();
@@ -477,16 +400,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     };
     screen(
       ajustesView({
-        // ADR-0037, regla 7: si el nivel elegido ya no está (se borró), se marca el que se usa en su lugar.
-        valores: { ...settings, newWordsLevel: fallbackLevel(settings.newWordsLevel, nivelesDisponibles()) },
+        valores: settings,
         porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
         // ADR-0036, regla 6: el interruptor aparece si alguna palabra tiene grabación o hay voz.
         audioDisponible: deps.pronunciacion.hayVoz() || deps.catalog.words().some((w) => w.audio !== undefined),
         nivelesElegibles: nivelesDisponibles(),
-        masNiveles:
-          niveles.length === 0
-            ? null
-            : masNivelesView({ niveles, descargando, onDescargar: (n) => { void descargarNivel(n); }, onBorrar: (n) => { void borrarNivel(n); } }),
         onCambio: (campo, valor) => { onCambio(campo, valor as SettingValues[SettingField]); },
         onRestablecer,
         onVolver: () => { void showCuenta(); },
@@ -651,6 +569,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * registra al terminar (Tabla 6, HU-05).
    */
   async function runSession(initial: StudySession, alTerminar?: () => Promise<void>): Promise<void> {
+    await deps.trazosListos;
     let session = startSession(initial.queue);
     // Pedido n.º 12: la X pregunta antes de salir y dice cuántas palabras faltan.
     const confirmarSalida = (): Promise<boolean> => {

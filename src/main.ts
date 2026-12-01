@@ -2,12 +2,9 @@ import { openProgressStore } from './adapters/storage/indexeddb-progress';
 import { createTsFsrsScheduler } from './adapters/scheduling/ts-fsrs-scheduler';
 import type { PackageWordsFile } from './adapters/content/package-catalog';
 import type { CharactersFile } from './adapters/content/character-loader';
-import { createLevelCatalog, type LevelCatalog, type LevelPackage } from './adapters/content/level-catalog';
-import { createCacheLevelStore, createFetchLevelSource, readLevelJson, webCryptoSha256 } from './adapters/content/cache-levels';
-import { downloadLevel } from './application/level-download';
-import { BASE_LEVELS, DOWNLOADABLE_LEVELS, levelState, usableLevel, type DownloadableLevel, type LevelState } from './domain/levels';
-import type { NivelesApp } from './ui/niveles';
-import { crearPronunciacion, crearReproductor } from './ui/audio';
+import { createLevelCatalog } from './adapters/content/level-catalog';
+import { ALL_LEVELS, type HskLevel } from './domain/levels';
+import { crearPronunciacion, crearReproductor, guardarAlSonar } from './ui/audio';
 import { crearVoz } from './ui/voz';
 import { ensureDeviceId } from './application/session-use-cases';
 import { startApp } from './ui/app';
@@ -24,91 +21,29 @@ import './styles.css';
 
 /** Composición de dependencias: el único lugar que conoce todos los adaptadores (ADR-0003). */
 
-/** RF-15: HSK 1 a 3 se cargan del paquete local, precacheado por la PWA (ADR-0014). */
+/** RF-15 y ADR-0041: los seis niveles se cargan del paquete local, precacheado por la PWA (ADR-0014). */
 const BASE = import.meta.env.BASE_URL;
 const contentBase = (level: number): string => `${BASE}content/hsk${String(level)}/`;
+/**
+ * ADR-0041, regla 4: leer los trazos de los seis niveles al arrancar (unos 12 MB) pasaba de 3 s en la
+ * primera visita. Al arrancar se leen solo los de HSK 1 a 3.
+ */
+const TRAZOS_AL_ARRANCAR: readonly HskLevel[] = [1, 2, 3];
+const TRAZOS_DESPUES: readonly HskLevel[] = ALL_LEVELS.filter((level) => !TRAZOS_AL_ARRANCAR.includes(level));
 
-/** ADR-0037: índice precacheado de los niveles descargables (content:build). */
-interface IndiceDeNiveles {
-  readonly version: string;
-  readonly niveles: readonly { readonly nivel: number; readonly palabras: number; readonly bytes: number }[];
-}
-
-async function leerIndice(): Promise<IndiceDeNiveles> {
-  try {
-    const response = await fetch(`${BASE}content/niveles.json`);
-    return response.ok ? ((await response.json()) as IndiceDeNiveles) : { version: '', niveles: [] };
-  } catch {
-    return { version: '', niveles: [] };
+/**
+ * ADR-0041: quien había descargado HSK 4 a 6 con la versión anterior (ADR-0037) tiene sus cachés;
+ * esos archivos ya están en la precaché, así que se liberan.
+ */
+function borrarCachesDeNiveles(): void {
+  if (nativo || typeof caches === 'undefined') {
+    return;
+  }
+  for (const nivel of [4, 5, 6]) {
+    void caches.delete(`memozi-hsk${String(nivel)}`).catch(() => false);
   }
 }
 
-/**
- * ADR-0037: HSK 4 a 6. En el APK vienen en `assets` (regla 5); en la PWA se cargan los descargados
- * por completo, desde su caché. Devuelve el puerto que usa la pantalla de Ajustes.
- */
-async function prepararNiveles(catalogo: LevelCatalog, indice: IndiceDeNiveles): Promise<NivelesApp> {
-  const storage = !nativo && typeof caches !== 'undefined' ? caches : null;
-  const store = storage === null ? null : createCacheLevelStore(storage, BASE);
-  const cargar = async (level: DownloadableLevel): Promise<LevelPackage> => {
-    const [words, characters] = await Promise.all([
-      readLevelJson<PackageWordsFile>(storage, fetch, BASE, level, 'palabras.json'),
-      readLevelJson<CharactersFile>(storage, fetch, BASE, level, 'caracteres.json'),
-    ]);
-    return { words, characters };
-  };
-  const estados = new Map<DownloadableLevel, LevelState>();
-  await Promise.all(
-    DOWNLOADABLE_LEVELS.filter((level) => indice.niveles.some((n) => n.nivel === level)).map(async (level) => {
-      if (store === null && !nativo) {
-        return;
-      }
-      const version = store === null ? null : await store.downloadedVersion(level);
-      const estado = levelState({ bundled: nativo, indexVersion: indice.version, downloadedVersion: version });
-      if (usableLevel(estado)) {
-        try {
-          catalogo.add(await cargar(level));
-        } catch (error: unknown) {
-          // Un APK compilado sin `content:build` no trae el nivel; en la PWA, la caché pudo borrarse.
-          console.error(error);
-          if (nativo) {
-            return;
-          }
-          estados.set(level, 'no-descargado');
-          return;
-        }
-      }
-      estados.set(level, estado);
-    }),
-  );
-  const sha256 = webCryptoSha256(crypto.subtle);
-  const source = createFetchLevelSource(fetch.bind(window), BASE);
-  return {
-    estados: () =>
-      Promise.resolve(
-        DOWNLOADABLE_LEVELS.flatMap((level) => {
-          const estado = estados.get(level);
-          const entrada = indice.niveles.find((n) => n.nivel === level);
-          return estado === undefined || entrada === undefined ? [] : [{ level, estado, palabras: entrada.palabras, bytes: entrada.bytes }];
-        }),
-      ),
-    descargar: async (level, onAvance) => {
-      if (store === null) {
-        throw new Error('Este navegador no permite guardar niveles');
-      }
-      // Que el navegador no borre el nivel por falta de espacio sin preguntar (Storage API).
-      void navigator.storage.persist().catch(() => false);
-      await downloadLevel({ source, store, sha256 }, level, (hechos, total) => { onAvance(total === 0 ? 1 : hechos / total); });
-      catalogo.add(await cargar(level));
-      estados.set(level, 'descargado');
-    },
-    borrar: async (level) => {
-      await store?.clear(level);
-      catalogo.remove(level);
-      estados.set(level, 'no-descargado');
-    },
-  };
-}
 const SCHEDULER_VERSION = 'fsrs-6';
 
 async function fetchJson<T>(level: number, file: string): Promise<T> {
@@ -154,14 +89,20 @@ async function main(): Promise<void> {
   }
   root.textContent = es.app.cargando;
   try {
-    const [words, characters, progress, indice] = await Promise.all([
-      Promise.all(BASE_LEVELS.map((level) => fetchJson<PackageWordsFile>(level, 'palabras.json'))),
-      Promise.all(BASE_LEVELS.map((level) => fetchJson<CharactersFile>(level, 'caracteres.json'))),
+    const [words, characters, progress] = await Promise.all([
+      Promise.all(ALL_LEVELS.map((level) => fetchJson<PackageWordsFile>(level, 'palabras.json'))),
+      Promise.all(TRAZOS_AL_ARRANCAR.map((level) => fetchJson<CharactersFile>(level, 'caracteres.json'))),
       openProgressStore(),
-      leerIndice(),
     ]);
-    const catalogo = createLevelCatalog(words.map((file, i) => ({ words: file, characters: characters[i] ?? { characters: {} } })));
-    const niveles = await prepararNiveles(catalogo, indice);
+    borrarCachesDeNiveles();
+    const catalogo = createLevelCatalog(words, characters);
+    // ADR-0041, regla 4: los trazos de HSK 4 a 6 llegan en segundo plano; la ficha y la sesión los esperan.
+    const trazosListos = Promise.all(
+      TRAZOS_DESPUES.map(async (level) => { catalogo.addCharacters(await fetchJson<CharactersFile>(level, 'caracteres.json')); }),
+    ).then(
+      () => undefined,
+      (error: unknown) => { console.error(error); },
+    );
     const legacy = localStorage.getItem(LEGACY_DEVICE_KEY);
     const ids = { newId: () => crypto.randomUUID() };
     const deviceId = await ensureDeviceId({ progress, ids: legacy === null ? ids : { newId: () => legacy } });
@@ -172,6 +113,7 @@ async function main(): Promise<void> {
       ids,
       catalog: catalogo,
       characterData: catalogo.strokes,
+      trazosListos,
       deviceId,
       schedulerVersion: SCHEDULER_VERSION,
       instalacion,
@@ -179,9 +121,9 @@ async function main(): Promise<void> {
       // HU-12, pedido n.º 34 y ADR-0033: en el APK no hay descargas; «Guardar como» de Android.
       guardarArchivo: selector === null ? guardarEnNavegador(document, URL) : guardarConSelector(selector),
       abrirArchivo: selector === null ? null : abrirConSelector(selector),
-      niveles,
       // ADR-0036: la grabación de audio-cmn y, sin ella, la voz local del sistema (ADR-0029).
-      pronunciacion: crearPronunciacion({ voz: crearVoz(), reproductor: crearReproductor(), base: BASE }),
+      // ADR-0041, regla 2: en la PWA, la grabación de HSK 4 a 6 se trae completa antes de sonar, así se guarda.
+      pronunciacion: crearPronunciacion({ voz: crearVoz(), reproductor: nativo ? crearReproductor() : guardarAlSonar(crearReproductor(), (url) => fetch(url)), base: BASE }),
     });
   } catch (error: unknown) {
     console.error(error);

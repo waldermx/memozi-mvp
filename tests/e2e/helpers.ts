@@ -68,9 +68,9 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
 /** Como sembrarUnRepaso, con varias palabras vencidas a la vez. */
 export async function sembrarRepasos(page: Page, palabrasVencidas: readonly string[]): Promise<void> {
   await page.evaluate(async (vencidas) => {
-    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    // RF-15 y ADR-0041: el catálogo incluye HSK 1 a 6.
     const words = { words: [] as { id: string }[] };
-    for (const nivel of [1, 2, 3]) {
+    for (const nivel of [1, 2, 3, 4, 5, 6]) {
       const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
       words.words.push(...file.words);
     }
@@ -112,9 +112,9 @@ export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void>
 /** Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año. */
 export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): Promise<void> {
   await page.evaluate(async (palabras) => {
-    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    // RF-15 y ADR-0041: el catálogo incluye HSK 1 a 6.
     const words = { words: [] as { id: string }[] };
-    for (const nivel of [1, 2, 3]) {
+    for (const nivel of [1, 2, 3, 4, 5, 6]) {
       const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
       words.words.push(...file.words);
     }
