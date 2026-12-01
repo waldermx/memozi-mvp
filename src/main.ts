@@ -7,11 +7,9 @@ import { startApp } from './ui/app';
 import { escucharInstalacion } from './ui/instalacion';
 import { conectarHistorial, crearAtras } from './ui/atras';
 import { registrarServiceWorker } from './ui/plataforma';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
-import { guardarEnApk, guardarEnNavegador } from './ui/respaldo';
+import { guardarConSelector, guardarEnNavegador, type SelectorDeArchivo } from './ui/respaldo';
 import { es } from './i18n/es';
 import './ui/tema/fuentes.css';
 import './ui/tema/tokens.css';
@@ -84,10 +82,8 @@ async function main(): Promise<void> {
       schedulerVersion: SCHEDULER_VERSION,
       instalacion,
       atras,
-      // HU-12 y ADR-0033: en el APK no hay descargas; el respaldo se comparte o se guarda en Archivos.
-      guardarArchivo: nativo
-        ? guardarEnApk({ writeFile: ({ path, data }) => Filesystem.writeFile({ path, data, directory: Directory.Cache, encoding: Encoding.UTF8 }) }, Share, es.respaldo.guardarComo)
-        : guardarEnNavegador(document, URL),
+      // HU-12, pedido n.º 34 y ADR-0033: en el APK no hay descargas; «Guardar como» de Android.
+      guardarArchivo: nativo ? guardarConSelector(registerPlugin<SelectorDeArchivo>('GuardarArchivo')) : guardarEnNavegador(document, URL),
     });
   } catch (error: unknown) {
     console.error(error);
