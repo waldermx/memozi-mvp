@@ -10,12 +10,14 @@ const words = JSON.parse(readFileSync(join(DIR, 'palabras.json'), 'utf8')) as Pa
 const chars = JSON.parse(readFileSync(join(DIR, 'caracteres.json'), 'utf8')) as CharactersFile;
 
 describe('catalogFromPackage', () => {
-  it('ofrece las 150 palabras en orden de lección con su definición en español', () => {
+  it('ofrece las 150 palabras con su lección por tema y su definición en español', () => {
     const catalog = catalogFromPackage(words);
     const all = catalog.words();
     expect(all).toHaveLength(150);
-    expect(all[0]).toMatchObject({ id: '爱', lesson: 1, number: 1, pinyin: 'ài', definition: 'amar; querer' });
-    expect(all.at(-1)?.lesson).toBe(15);
+    // ADR-0038: 爱 es la primera de la lista oficial, pero va en la lección del clima.
+    expect(all[0]).toMatchObject({ id: '爱', lesson: 12, number: 1, pinyin: 'ài', definition: 'amar; querer', lessonTitle: 'El clima' });
+    expect(all.find((w) => w.id === '你')).toMatchObject({ lesson: 1, lessonTitle: 'Saludos y disculpas' });
+    expect(new Set(all.map((w) => w.lesson)).size).toBe(15);
   });
 });
 

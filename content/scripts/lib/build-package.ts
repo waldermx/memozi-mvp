@@ -26,6 +26,11 @@ export interface BuildInput {
   readonly definitionSource: string;
   /** Lista de referencia del nivel: la tabla debe tener exactamente estas palabras. */
   readonly expectedWordIds?: readonly string[];
+  /**
+   * ADR-0038: lección de cada palabra y título de cada lección. Sin ellas, bloques de
+   * `lessonSize` palabras en el orden de la lista (ADR-0011).
+   */
+  readonly lessons?: { readonly of: ReadonlyMap<string, number>; readonly titles: ReadonlyMap<number, string> };
 }
 
 /** RF-15 y ADR-0037: HSK 1 a 3 van precacheados; HSK 4 a 6 se descargan por nivel. */
@@ -55,7 +60,7 @@ export interface ContentPackage {
   readonly version: string;
   readonly level: `HSK${HskLevel}`;
   readonly words: readonly PackageWord[];
-  readonly lessons: readonly { readonly number: number; readonly wordIds: readonly string[] }[];
+  readonly lessons: readonly { readonly number: number; readonly title?: string; readonly wordIds: readonly string[] }[];
   readonly characters: Readonly<Record<string, PackageCharacter>>;
   readonly errors: readonly string[];
 }

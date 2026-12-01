@@ -35,16 +35,19 @@ test('lista las palabras de los tres niveles agrupadas por lección', async ({ p
   await expect(page.getByRole('button', { name: 'HSK 1' })).toHaveAttribute('aria-pressed', 'true');
   await expect(lecciones).toHaveCount(15);
   const primera = lecciones.first();
+  // ADR-0038: las lecciones siguen los temas del HSK Standard Course, cada una con su título.
   await expect(primera.getByRole('heading')).toHaveText('HSK 1 · Lección 1');
-  await expect(primera.getByRole('button', { name: '爱 ài, Nuevo' })).toBeVisible();
-  await expect(primera.getByRole('listitem')).toHaveCount(10);
+  await expect(primera.getByText('Saludos y disculpas', { exact: true })).toBeVisible();
+  await expect(primera.getByRole('button', { name: '你 nǐ, Nuevo' })).toBeVisible();
+  await expect(primera.getByRole('listitem')).toHaveCount(4);
 
   await page.getByRole('button', { name: 'HSK 2' }).click();
   await page.getByRole('button', { name: 'HSK 3' }).click();
-  await expect(lecciones).toHaveCount(15 + 15 + 30);
+  await expect(lecciones).toHaveCount(15 + 15 + 20);
   const ultima = lecciones.last();
-  await expect(ultima.getByRole('heading')).toHaveText('HSK 3 · Lección 30');
-  await expect(ultima.getByRole('listitem')).toHaveCount(8);
+  await expect(ultima.getByRole('heading')).toHaveText('HSK 3 · Lección 20');
+  await expect(ultima.getByText('Calificaciones y problemas', { exact: true })).toBeVisible();
+  await expect(ultima.getByRole('listitem')).toHaveCount(11);
 });
 
 // Penpot «Casilla del diccionario» y filtros de estado; HU-10: próximo repaso en la ficha.

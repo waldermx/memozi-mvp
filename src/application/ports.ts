@@ -31,6 +31,8 @@ export interface ContentWord {
   readonly level: HskLevel;
   /** Lección dentro del nivel. */
   readonly lesson: number;
+  /** ADR-0038: título del tema de la lección («Saludos y disculpas»). */
+  readonly lessonTitle?: string;
   readonly simplified: string;
   readonly pinyin: string;
   readonly characters: readonly string[];
