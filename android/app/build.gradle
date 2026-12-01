@@ -7,6 +7,12 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// HU-13 y ADR-0033: la versión sale de package.json, la misma de la PWA.
+def paquete = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+// ADR-0033: la llave de publicación vive fuera del repositorio (~/.config/memozi/). Sin estas
+// variables solo se firma la versión de depuración.
+def llave = System.getenv('MEMOZI_KEYSTORE')
+
 android {
     namespace = "com.gotreowen.memozi"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -14,7 +20,7 @@ android {
         applicationId "com.gotreowen.memozi"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName paquete.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +28,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (llave != null) {
+            release {
+                storeFile file(llave)
+                storePassword System.getenv('MEMOZI_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('MEMOZI_KEY_ALIAS')
+                keyPassword System.getenv('MEMOZI_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (llave != null) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
