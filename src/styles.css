@@ -257,6 +257,8 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-cuadricula { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mz-cuadricula line { stroke: var(--mz-guide); stroke-width: 1.2; stroke-dasharray: 6 6; opacity: var(--mz-guide-opacity); }
 .mz-lienzo--modelo { width: 120px; height: 120px; max-width: none; border-width: var(--mz-border); border-radius: var(--mz-radius); flex: none; }
+/* ADR-0044: la palabra completa en el lienzo, un modelo por carácter en una fila. */
+.mz-palabra-completa { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; }
 
 /* Presentación y cabecera de la ficha. */
 /* Pedido n.º 2: con dos o más caracteres, los datos bajan debajo de los modelos si no caben al lado. */

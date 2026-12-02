@@ -41,6 +41,8 @@ export interface QuizResult {
   readonly hints: number;
   /** ADR-0023, regla 4: se abrió el diccionario en la etapa evaluada. */
   readonly dictionaryOpened: boolean;
+  /** ADR-0044: se pulsó «No me lo sé». */
+  readonly gaveUp?: boolean;
 }
 
 export interface QuizHandle {
@@ -51,6 +53,8 @@ export interface QuizHandle {
   hint(): void;
   /** ADR-0023: el estudiante abrió el diccionario; el lienzo queda en el mismo trazo. */
   dictionary(): void;
+  /** ADR-0044: «No me lo sé»: termina el carácter sin escribirlo y lo muestra completo. */
+  giveUp(): void;
 }
 
 export interface QuizOptions {
@@ -204,6 +208,17 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     },
     dictionary: () => {
       apply('dictionary');
+    },
+    giveUp: () => {
+      if (isComplete(attempt)) {
+        return;
+      }
+      window.clearInterval(timer);
+      animating = false;
+      ready(false);
+      writer.cancelQuiz();
+      void writer.showCharacter();
+      finish({ ...attemptResult(attempt), gaveUp: true });
     },
   };
 }

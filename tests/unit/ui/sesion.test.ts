@@ -30,7 +30,7 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
     onSalir: () => undefined,
     onVerTrazos: () => undefined,
     onPista: () => undefined,
-    onDiccionario: () => undefined, onAudio: () => undefined,
+    onDiccionario: () => undefined, onAudio: () => undefined, onNoLaSe: () => undefined,
   };
   const modo = (view: HTMLElement): string | null | undefined => view.querySelector('header .mz-modo')?.textContent;
 
@@ -56,7 +56,7 @@ describe('consigna del lienzo en blanco (pedido del autor, sprint 5)', () => {
   const palabra = { id: '八', number: 2, simplified: '八', pinyin: 'bā', definition: 'ocho', level: 1 as const, lesson: 1, characters: ['八'] };
   const comun = {
     palabra, indice: 0, progreso: { actual: 1, total: 2 }, pasos: { total: 4, actual: 4, nombre: 'En blanco' }, herramientas: [],
-    onSalir: () => undefined, onVerTrazos: () => undefined, onPista: () => undefined, onDiccionario: () => undefined, onAudio: () => undefined,
+    onSalir: () => undefined, onVerTrazos: () => undefined, onPista: () => undefined, onDiccionario: () => undefined, onAudio: () => undefined, onNoLaSe: () => undefined,
   };
   const hanzi = (view: HTMLElement): number => view.querySelectorAll('.mz-consigna__hanzi').length;
 

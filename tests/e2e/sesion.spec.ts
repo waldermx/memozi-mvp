@@ -83,12 +83,12 @@ test('la pista aparece al tercer error del mismo trazo', async ({ page }) => {
   await expect(page.getByText('Pista: el siguiente trazo')).toBeVisible();
 });
 
-// ADR-0025, pedidos n.º 4, 5 y 7: en la etapa evaluada solo están Pista y Diccionario.
-test('el repaso ofrece Pista y Diccionario, sin Ver trazos, Deshacer ni Pinyin', async ({ page }) => {
+// ADR-0025, pedidos n.º 4, 5 y 7: en la etapa evaluada están Pista y Diccionario; ADR-0044: y «No me lo sé».
+test('el repaso ofrece Pista, Diccionario y «No me lo sé», sin Ver trazos, Deshacer ni Pinyin', async ({ page }) => {
   await empezarRepasoDe(page, '八');
   const herramientas = page.getByRole('group', { name: 'Herramientas del lienzo' });
   // ADR-0036: 八 tiene grabación, así que también está «Audio».
-  await expect(herramientas.getByRole('button')).toHaveText(['Pista', 'Diccionario', 'Audio']);
+  await expect(herramientas.getByRole('button')).toHaveText(['Pista', 'Diccionario', 'Audio', 'No me lo sé']);
 });
 
 // ADR-0023 y ADR-0025: la pista pedida muestra el siguiente trazo y la palabra queda «difícil»:
@@ -269,5 +269,15 @@ test('«No me lo sé» no aparece en una palabra nueva', async ({ page }) => {
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
   await expect(page.getByRole('group', { name: 'Herramientas del lienzo' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'No me lo sé' })).toHaveCount(0);
+});
+
+// ADR-0044, regla 2: en una palabra de dos caracteres, el lienzo muestra la palabra completa.
+test('«No me lo sé» en el primer carácter de 爸爸 muestra los dos caracteres', async ({ page }) => {
+  await empezarRepasoDe(page, '爸爸');
+  await page.getByRole('button', { name: 'No me lo sé' }).click();
+  await expect(page.getByRole('status')).toHaveText('No te la sabías · valorado como «Otra vez»', { timeout: 15_000 });
+  const palabra = page.getByRole('img', { name: '爸爸' });
+  await expect(palabra).toBeVisible();
+  await expect(palabra.locator('.mz-lienzo--modelo .mz-lienzo__escritura svg')).toHaveCount(2);
 });
 

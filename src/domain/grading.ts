@@ -37,20 +37,22 @@ export function gradeFromTrace(outcome: TraceOutcome): Grade | null {
     return null;
   }
   // ADR-0023, reglas 3 y 4: ver la ficha o fallar tres veces un carácter es no saber la palabra.
-  if (outcome.dictionaryOpened || outcome.maxErrorsPerChar >= AGAIN_AFTER_MISTAKES) {
+  // ADR-0044: «No me lo sé» también.
+  if (outcome.gaveUp === true || outcome.dictionaryOpened || outcome.maxErrorsPerChar >= AGAIN_AFTER_MISTAKES) {
     return 'again';
   }
   // ADR-0023, regla 2: un error suelto o una pista pedida bajan a «difícil», pero la tarjeta avanza.
   return outcome.errors === 0 && outcome.hints === 0 ? 'good' : 'hard';
 }
 
-export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario';
+export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario' | 'noLaSe';
 
 /**
  * Pedido n.º 9: el motivo de la calificación que se nombra en el mensaje al terminar. Se nombra el
- * de más peso en la regla del ADR-0023: el diccionario, después los errores y al final la pista.
+ * de más peso en la regla del ADR-0023: «No me lo sé» (ADR-0044), el diccionario, después los errores
+ * y al final la pista.
  */
 export function gradeReason(outcome: TraceOutcome): { reason: GradeReason; errors: number } {
-  const reason: GradeReason = outcome.dictionaryOpened ? 'diccionario' : outcome.errors > 0 ? 'errores' : outcome.hints > 0 ? 'pista' : 'sinErrores';
+  const reason: GradeReason = outcome.gaveUp === true ? 'noLaSe' : outcome.dictionaryOpened ? 'diccionario' : outcome.errors > 0 ? 'errores' : outcome.hints > 0 ? 'pista' : 'sinErrores';
   return { reason, errors: outcome.errors };
 }

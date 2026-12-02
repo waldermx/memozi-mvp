@@ -28,7 +28,7 @@ import { canvasTools } from '../domain/canvas-tools';
 import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
-import { etiquetaEtapa, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
+import { etiquetaEtapa, palabraCompleta, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
 import { acercaView, avancesVacioView, avancesView, ajustesView, bienvenidaView, cuentaView, homeView, instalacionView, summaryView, type EleccionInicial, type OrigenImportar, type Tab } from './views';
 
 /**
@@ -730,6 +730,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       }
       resultados.push(step.result);
       ultima = step.pantalla;
+      // ADR-0044: «No me lo sé» termina la palabra; los caracteres que faltan no se escriben.
+      if (step.result.gaveUp === true) {
+        if (piezas.length > 1) {
+          // Regla 2: el lienzo muestra la palabra completa.
+          const modelos = palabraCompleta(step.pantalla.lienzo, word);
+          piezas.forEach((p, i) => { const modelo = modelos[i]; if (modelo !== undefined) { mountAnimated(modelo, p.character, p.data); } });
+        }
+        break;
+      }
     }
     if (ultima === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id: word.id }));
@@ -835,8 +844,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     turno: { vioTrazos: boolean };
   }): Promise<{ result: QuizResult; pantalla: TrazoView } | 'salir'> {
     return new Promise((resolve) => {
-      const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio });
-      const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined };
+      // ADR-0044: «No me lo sé» solo en el repaso.
+      const herramientas = canvasTools(p.stage, { practice: p.practica, audio: p.audio, review: p.item.kind === 'review' });
+      const acciones = { verTrazos: (): void => undefined, pista: (): void => undefined, diccionario: (): void => undefined, noLaSe: (): void => undefined };
       // Pedido n.º 12 y ADR-0033: la X y el Atrás del sistema preguntan antes de salir.
       const pedirSalida = (): void => { void p.salir().then((si) => { if (si) { resolve('salir'); } }); };
       deps.atras.fijar(pedirSalida);
@@ -853,6 +863,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         onPista: () => { acciones.pista(); },
         onDiccionario: () => { acciones.diccionario(); },
         onAudio: () => { decir(p.word); },
+        onNoLaSe: () => { acciones.noLaSe(); },
       });
       pintar(pantalla.view);
       document.documentElement.dataset['vista'] = 'sesion';
@@ -891,6 +902,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         });
       };
       acciones.pista = () => { handle.hint(); };
+      // ADR-0044: sin confirmación; la palabra se muestra y se califica «otra vez».
+      acciones.noLaSe = () => { handle.giveUp(); };
       acciones.diccionario = () => {
         void (async () => {
           if (confirmar && !(await confirmarDiccionario())) {
@@ -902,7 +915,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         })();
       };
       void handle.done.then(async (r) => {
-        if (p.pausa) {
+        if (p.pausa && r.gaveUp !== true) {
           // Pedido n.º 9: durante la animación del carácter terminado se dice cómo salió. En la
           // guía y el contorno no se califica, así que solo se nombra el motivo.
           const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;

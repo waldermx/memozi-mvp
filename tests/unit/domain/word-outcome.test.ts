@@ -42,3 +42,12 @@ describe('wordOutcome (Tabla 14: palabras de varios caracteres)', () => {
     expect(r.outcome).toEqual({ kind: 'new', completed: true, errors: 0, maxErrorsPerChar: 0, hints: 0, dictionaryOpened: false });
   });
 });
+
+// ADR-0044: «No me lo sé» en el primer carácter de 爸爸 termina la palabra sin escribir el segundo.
+describe('wordOutcome con «No me lo sé» (ADR-0044)', () => {
+  it('la palabra queda terminada y marcada aunque falten caracteres', () => {
+    const { outcome } = wordOutcome('review', ['爸', '爸'], [{ mistakes: 0, hints: 0, gaveUp: true }]);
+    expect(outcome.completed).toBe(true);
+    expect(outcome.gaveUp).toBe(true);
+  });
+});

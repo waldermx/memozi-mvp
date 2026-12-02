@@ -4,7 +4,7 @@ import type { HelpStage } from './help-stage';
  * Herramientas bajo el lienzo según la etapa (ADR-0025, que sustituye las reglas 3 a 5 del ADR-0021;
  * pedidos n.º 4 a 8 del autor). Audio solo aparece con grabación o voz (HU-18, ADR-0029, ADR-0036).
  */
-export type CanvasTool = { readonly tool: 'verTrazos'; readonly confirm: boolean } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' };
+export type CanvasTool = { readonly tool: 'verTrazos'; readonly confirm: boolean } | { readonly tool: 'pista' } | { readonly tool: 'diccionario'; readonly confirm: boolean } | { readonly tool: 'audio' } | { readonly tool: 'noLaSe' };
 
 export function canvasTools(stage: HelpStage, context: { readonly practice: boolean; readonly audio?: boolean; /** ADR-0044: palabra ya estudiada. */ readonly review?: boolean }): CanvasTool[] {
   const tools: CanvasTool[] = [];
@@ -26,6 +26,10 @@ export function canvasTools(stage: HelpStage, context: { readonly practice: bool
   // HU-18, ADR-0029 y ADR-0036: con grabación o voz local en chino, y el ajuste Audio activado.
   if (context.audio === true) {
     tools.push({ tool: 'audio' });
+  }
+  // ADR-0044: en el repaso, decir que no se sabe sin escribirla. Al final, lejos de la Pista.
+  if (stage === 'lienzo' && context.review === true && !context.practice) {
+    tools.push({ tool: 'noLaSe' });
   }
   return tools;
 }

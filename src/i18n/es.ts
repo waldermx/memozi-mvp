@@ -59,6 +59,8 @@ export const es = {
     confirmarTexto: 'Estás escribiendo de memoria. Si abres el diccionario, la palabra contará como no sabida y volverá a practicarse en esta sesión.',
     seguirEscribiendo: 'Seguir escribiendo',
     abrirDiccionario: 'Abrir el diccionario',
+    /** ADR-0044: herramienta del repaso. */
+    noLaSe: 'No me lo sé',
     // Revisión del ADR-0025 por el autor: ver la animación en la guía o el contorno repite la etapa.
     confirmarTrazosTitulo: '¿Ver los trazos?',
     confirmarTrazosTexto: 'Si ves la animación, esta etapa no cuenta: terminas la palabra como práctica y volverá más adelante para escribirla sin verla.',
@@ -69,6 +71,8 @@ export const es = {
       sinErrores: 'Sin errores',
       pista: 'Con pista',
       diccionario: 'Con el diccionario',
+      /** ADR-0044. */
+      noLaSe: 'No te la sabías',
       unError: '1 error',
       errores: '{n} errores',
     },

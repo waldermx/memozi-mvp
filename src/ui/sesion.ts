@@ -143,6 +143,8 @@ export function trazoView(p: {
   onPista: () => void;
   onDiccionario: () => void;
   onAudio: () => void;
+  /** ADR-0044: «No me lo sé» en el repaso. */
+  onNoLaSe: () => void;
 }): TrazoView {
   const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
   const consigna =
@@ -177,6 +179,8 @@ export function trazoView(p: {
         return botonHerramienta({ icono: 'dict', texto: es.sesion.diccionario, onClick: p.onDiccionario });
       case 'audio':
         return botonHerramienta({ icono: 'audio', texto: es.sesion.audio, onClick: p.onAudio });
+      case 'noLaSe':
+        return botonHerramienta({ icono: 'x', texto: es.sesion.noLaSe, onClick: p.onNoLaSe });
     }
   };
   const herramientas = h(
@@ -210,3 +214,28 @@ export function trazoView(p: {
       }),
   };
 }
+
+const MODELO_MAX_PX = 160;
+const HUECO_PX = 6;
+
+/**
+ * ADR-0044, regla 2: con «No me lo sé», el lienzo muestra la palabra completa, un modelo por carácter.
+ * Devuelve los modelos para montar en ellos los caracteres.
+ */
+export function palabraCompleta(lienzo: HTMLElement, palabra: ContentWord): HTMLElement[] {
+  // Los modelos se reparten el ancho del lienzo, sin pasar del tamaño de la presentación.
+  const n = palabra.characters.length;
+  const lado = Math.floor(Math.min(MODELO_MAX_PX, (lienzo.clientWidth - 2 * HUECO_PX - (n - 1) * HUECO_PX) / n));
+  // La CSP no admite el atributo style; el tamaño va por el CSSOM.
+  const modelos = palabra.characters.map(() => {
+    const modelo = h('div', { class: 'mz-lienzo mz-lienzo--modelo' });
+    modelo.style.width = `${String(lado)}px`;
+    modelo.style.height = `${String(lado)}px`;
+    return modelo;
+  });
+  lienzo.replaceChildren(h('div', { class: 'mz-palabra-completa' }, ...modelos));
+  // El lienzo ya es una imagen; su nombre pasa a ser la palabra.
+  lienzo.setAttribute('aria-label', palabra.simplified);
+  return modelos;
+}
+
