@@ -20,38 +20,21 @@ export function groupByLesson<W extends { readonly level: number; readonly lesso
 }
 
 /**
- * ADR-0028, regla 2: el punto de partida es el nivel del que salen las palabras nuevas, como un mazo.
- * Primero ese nivel, después los superiores y al final los inferiores, cada uno en orden de lección,
- * para que nunca falten palabras nuevas.
- */
-export function newWordOrder(words: readonly { readonly id: string; readonly level: number; readonly lesson: number }[], level: number): string[] {
-  const rank = (l: number): number => (l >= level ? l - level : 10 + l);
-  return words
-    .map((w, i) => ({ w, i }))
-    .sort((a, b) => rank(a.w.level) - rank(b.w.level) || a.w.lesson - b.w.lesson || a.i - b.i)
-    .map(({ w }) => w.id);
-}
-
-/**
- * Tabla 7 y ADR-0032: las palabras agregadas a mi estudio pasan al frente de las nuevas, en el orden en
- * que se agregaron. Las que ya no están entre las nuevas se ignoran.
- */
-export function prioritize(order: readonly string[], first: readonly string[]): string[] {
-  const pending = new Set(order);
-  const front = [...new Set(first)].filter((id) => pending.has(id));
-  const inFront = new Set(front);
-  return [...front, ...order.filter((id) => !inFront.has(id))];
-}
-
-/**
  * ADR-0042: cola de palabras nuevas. Primero las que ya pasaron alguna etapa (ADR-0034), luego las
- * agregadas a mi estudio (ADR-0032) y al final las de los niveles en práctica, por nivel y lección.
+ * agregadas a mi estudio en el orden en que se agregaron (ADR-0032) y al final las de los niveles en
+ * práctica, del nivel menor al mayor y por lección. Las que no están en el catálogo se ignoran.
  */
-export function newWordQueue(_p: {
+export function newWordQueue(p: {
   readonly words: readonly { readonly id: string; readonly level: number; readonly lesson: number }[];
   readonly levels: readonly number[];
   readonly added: readonly string[];
   readonly inProgress: readonly string[];
 }): string[] {
-  return [];
+  const inCatalog = new Set(p.words.map((w) => w.id));
+  const fromLevels = p.words
+    .map((w, i) => ({ w, i }))
+    .filter(({ w }) => p.levels.includes(w.level))
+    .sort((a, b) => a.w.level - b.w.level || a.w.lesson - b.w.lesson || a.i - b.i)
+    .map(({ w }) => w.id);
+  return [...new Set([...p.inProgress, ...p.added].filter((id) => inCatalog.has(id)).concat(fromLevels))];
 }

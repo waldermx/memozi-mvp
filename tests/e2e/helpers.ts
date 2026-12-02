@@ -109,7 +109,11 @@ export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void>
   await sembrarSoloNuevas(page, [nueva]);
 }
 
-/** Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año. */
+/**
+ * Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año.
+ * ADR-0042: se guardan como agregadas desde el diccionario, para que entren aunque su nivel no
+ * esté en la práctica.
+ */
 export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): Promise<void> {
   await page.evaluate(async (palabras) => {
     // RF-15 y ADR-0041: el catálogo incluye HSK 1 a 6.
@@ -123,8 +127,9 @@ export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): 
       req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
       req.onsuccess = () => {
         const db = req.result;
-        const tx = db.transaction('cards', 'readwrite');
+        const tx = db.transaction(['cards', 'meta'], 'readwrite');
         const now = Date.now();
+        tx.objectStore('meta').put(JSON.stringify(palabras), 'agregadas');
         for (const w of words.words) {
           if (palabras.includes(w.id)) {
             continue;

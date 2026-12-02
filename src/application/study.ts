@@ -3,7 +3,7 @@ import type { HelpStage } from '../domain/help-stage';
 import { parseLearningStages, serializeLearningStages, withStageReached } from '../domain/learning-progress';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
-import { newWordOrder, prioritize } from '../domain/lessons';
+import { newWordQueue } from '../domain/lessons';
 import { buildQueue, newWordsStartedOn } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
@@ -46,12 +46,12 @@ export async function prepareSession(
   const dayKey = (ms: number): string => localDayKey(ms, offset);
   const newPerDay = newWordsPerDay(settings.pace);
   const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
-  // ADR-0028: las palabras nuevas salen primero del nivel elegido, como de un mazo.
-  // ADR-0032: las agregadas desde la ficha van primero (Tabla 7).
+  // ADR-0042: las palabras nuevas salen de los niveles en práctica.
+  // ADR-0032: las agregadas desde la ficha van primero (Tabla 7), sea cual sea su nivel.
   // Pedido n.º 29 y ADR-0034: antes aún, las que ya pasaron alguna etapa, para terminarlas.
   const known = new Set(cards.map((c) => c.wordId));
   const stages = new Map([...parseLearningStages(await deps.progress.getMeta('etapas'))].filter(([id]) => !known.has(id)));
-  const newWordIds = prioritize(prioritize(newWordOrder(deps.catalog.words(), settings.newWordsLevel), await addedWords(deps.progress)), [...stages.keys()]);
+  const newWordIds = newWordQueue({ words: deps.catalog.words(), levels: settings.practiceLevels, added: await addedWords(deps.progress), inProgress: [...stages.keys()] });
   const queue = buildQueue({
     cards,
     newWordIds,

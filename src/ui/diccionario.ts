@@ -28,6 +28,8 @@ export interface LeccionVista {
   readonly titulo: string;
   /** ADR-0038: el tema de la lección («Saludos y disculpas»). */
   readonly tema?: string;
+  /** ADR-0042: nivel de la lección, para la barra «Agregar HSK n a la práctica». */
+  readonly nivel?: number;
   readonly palabras: readonly { readonly palabra: ContentWord; readonly estado: WordStatus }[];
 }
 
@@ -47,20 +49,44 @@ function rejilla(palabras: LeccionVista['palabras'], onAbrir: (id: string) => vo
 }
 
 /** Lista de lecciones (o de resultados) que el controlador vuelve a pintar al filtrar o buscar. */
-export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; busqueda: string; onAbrir: (id: string) => void }): HTMLElement[] {
+/** ADR-0042: los niveles en práctica y el cambio de uno; la barra solo aparece sin búsqueda. */
+export interface PracticaVista {
+  readonly niveles: readonly number[];
+  readonly onAlternar: (nivel: number) => void;
+}
+
+function barraDeNivel(nivel: number, practica: PracticaVista): HTMLElement {
+  const enPractica = practica.niveles.includes(nivel);
+  return h(
+    'div',
+    { class: 'mz-nivel-practica' },
+    h('p', { class: 'mz-t-rotulo mz-nivel-practica__texto' }, format(enPractica ? es.diccionario.nivelEnPractica : es.diccionario.nivelFuera, { n: nivel })),
+    boton({
+      texto: format(enPractica ? es.diccionario.quitarNivel : es.diccionario.agregarNivel, { n: nivel }),
+      variante: enPractica ? 'secundario' : 'primario',
+      onClick: () => { practica.onAlternar(nivel); },
+    }),
+  );
+}
+
+export function contenidoDiccionario(p: { lecciones: readonly LeccionVista[]; busqueda: string; onAbrir: (id: string) => void; practica?: PracticaVista }): HTMLElement[] {
   const conPalabras = p.lecciones.filter((l) => l.palabras.length > 0);
   if (conPalabras.length === 0) {
     return [h('p', { class: 'mz-t-cuerpo mz-vacio', role: 'status' }, p.busqueda.trim() === '' ? es.diccionario.sinPalabras : es.diccionario.sinResultados)];
   }
-  return conPalabras.map((l) =>
-    h(
+  let nivelAnterior: number | undefined;
+  return conPalabras.flatMap((l) => {
+    const barra =
+      p.practica === undefined || l.nivel === undefined || l.nivel === nivelAnterior ? [] : [barraDeNivel(l.nivel, p.practica)];
+    nivelAnterior = l.nivel;
+    return [...barra, h(
       'section',
       { class: 'mz-leccion' },
       h('h2', { class: 'mz-t-rotulo mz-leccion__titulo' }, l.titulo),
       l.tema === undefined ? null : h('p', { class: 'mz-t-cuerpo mz-leccion__tema' }, l.tema),
       rejilla(l.palabras, p.onAbrir),
-    ),
-  );
+    )];
+  });
 }
 
 export function diccionarioView(p: {

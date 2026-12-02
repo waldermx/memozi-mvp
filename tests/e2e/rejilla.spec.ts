@@ -52,7 +52,7 @@ async function buscarConLargas(page: Page): Promise<Locator> {
   await abrirDiccionario(page);
   // Las palabras más largas del paquete: 公共汽车 (HSK 2) y las de tres caracteres de HSK 1.
   // Los filtros se conservan al volver al diccionario: solo se enciende HSK 2 si está apagado.
-  const hsk2 = page.getByRole('button', { name: 'HSK 2' });
+  const hsk2 = page.getByRole('button', { name: 'HSK 2', exact: true });
   if ((await hsk2.getAttribute('aria-pressed')) !== 'true') {
     await hsk2.click();
   }

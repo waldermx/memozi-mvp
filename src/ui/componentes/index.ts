@@ -215,6 +215,39 @@ export function grupoOpciones(p: {
   );
 }
 
+/**
+ * ADR-0042: la misma tarjeta de opción, con casillas nativas para elegir varias (los niveles en
+ * práctica). Se puede dejar sin ninguna marcada.
+ */
+export function grupoCasillas(p: {
+  leyenda: string;
+  opciones: readonly Opcion[];
+  marcadas: readonly string[];
+  forma: 'tarjeta' | 'pildora';
+  onCambio: (marcadas: string[]) => void;
+}): HTMLFieldSetElement {
+  const grupo = h(
+    'fieldset',
+    { class: `mz-opciones mz-opciones--${p.forma}` },
+    h('legend', { class: 'mz-opciones__leyenda mz-t-etiqueta' }, p.leyenda),
+    ...p.opciones.map((o) =>
+      h(
+        'label',
+        { class: `mz-opcion mz-opcion--${p.forma}` },
+        h('input', { type: 'checkbox', value: o.valor, checked: p.marcadas.includes(o.valor), class: 'mz-opcion__radio', onchange: () => { avisar(); } }),
+        p.forma === 'pildora' ? icono('check') : null,
+        o.visual ?? null,
+        h('span', { class: 'mz-opcion__texto' }, o.texto),
+        o.detalle === undefined ? null : h('span', { class: 'mz-opcion__detalle' }, o.detalle),
+      ),
+    ),
+  );
+  function avisar(): void {
+    p.onCambio([...grupo.querySelectorAll<HTMLInputElement>('input:checked')].map((c) => c.value));
+  }
+  return grupo;
+}
+
 /** Interruptor de Penpot («Audio», «Reducir movimiento») como `role="switch"` (WAI-ARIA). */
 export function interruptor(p: { texto: string; activo: boolean; onCambio: (activo: boolean) => void }): HTMLButtonElement {
   const b = h(

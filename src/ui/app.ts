@@ -216,6 +216,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         racha: racha.ultimosSiete.some(Boolean) ? racha : null,
         ultimos,
         onAbrir: (id) => { void showFicha(id); },
+        onDiccionario: () => { void showDiccionario(); },
         onEmpezar: () => { void runSession(session); },
         // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
         onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
@@ -242,6 +243,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   /** HU-01: lecciones por nivel con el estado de cada palabra; HU-10: búsqueda. */
   async function showDiccionario(): Promise<void> {
     const cards = await cardsById();
+    // ADR-0042: los niveles en práctica se agregan y se quitan desde aquí, nivel por nivel.
+    let practica = ((await deps.progress.getSettings()) ?? DEFAULT_SETTINGS).practiceLevels;
+    const alternarNivel = (nivel: number): void => {
+      void (async () => {
+        const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+        const estaba = actual.practiceLevels.includes(nivel as HskLevel);
+        const siguiente = (estaba ? actual.practiceLevels.filter((n) => n !== nivel) : [...actual.practiceLevels, nivel as HskLevel]).sort((a, b) => a - b);
+        await deps.progress.saveSettings(changeSetting(actual, 'practiceLevels', siguiente, deps.clock.nowMs()));
+        practica = siguiente;
+        pintar();
+        // El foco vuelve al botón del mismo nivel, que ahora dice lo contrario.
+        const nombre = format(estaba ? es.diccionario.agregarNivel : es.diccionario.quitarNivel, { n: nivel });
+        [...resultados.querySelectorAll('button')].find((b) => b.textContent === nombre)?.focus();
+        mensajes.mostrar(format(estaba ? es.diccionario.nivelQuitado : es.diccionario.nivelAgregado, { n: nivel }), { duracionMs: MENSAJE_MS });
+      })();
+    };
     const statusOf = (id: string): WordStatus => wordStatusOf(cards.get(id));
     const pintar = (): void => {
       const candidatas = busqueda.trim() === '' ? [...wordsById().values()] : [...wordsById().values()].filter((w) => matchesQuery(w, busqueda));
@@ -252,6 +269,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         busqueda.trim() === ''
           ? groupByLesson(visibles).map((g) => ({
               titulo: format(es.lecciones.leccion, { nivel: g.level, n: g.lesson }),
+              nivel: g.level,
               // ADR-0038: todas las palabras de una lección comparten el título del tema.
               ...(g.words[0]?.lessonTitle === undefined ? {} : { tema: g.words[0].lessonTitle }),
               palabras: g.words.map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
@@ -260,7 +278,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
               titulo: format(es.diccionario.tituloResultados, { n: visibles.length }),
               palabras: [...visibles].sort((a, b) => searchRank(a, busqueda) - searchRank(b, busqueda)).map((palabra) => ({ palabra, estado: statusOf(palabra.id) })),
             }];
-      resultados.replaceChildren(...contenidoDiccionario({ lecciones, busqueda, onAbrir: (id) => { void showFicha(id); } }));
+      resultados.replaceChildren(...contenidoDiccionario({ lecciones, busqueda, onAbrir: (id) => { void showFicha(id); }, practica: { niveles: practica, onAlternar: alternarNivel } }));
     };
     const alternar = <T,>(lista: readonly T[], v: T): T[] => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
     const repintarTodo = (): void => {
@@ -404,7 +422,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         porDia: { relajado: newWordsPerDay('relajado'), estandar: newWordsPerDay('estandar'), intensivo: newWordsPerDay('intensivo') },
         // ADR-0036, regla 6: el interruptor aparece si alguna palabra tiene grabación o hay voz.
         audioDisponible: deps.pronunciacion.hayVoz() || deps.catalog.words().some((w) => w.audio !== undefined),
-        nivelesElegibles: nivelesDisponibles(),
         onCambio: (campo, valor) => { onCambio(campo, valor as SettingValues[SettingField]); },
         onRestablecer,
         onVolver: () => { void showCuenta(); },
@@ -468,7 +485,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   }
 
   /** Lo elegido en la bienvenida; «Atrás» lo conserva y «Saltar» lo guarda (HU-08, Figura 2). */
-  let eleccion: EleccionInicial = { newWordsLevel: DEFAULT_SETTINGS.newWordsLevel, pace: DEFAULT_SETTINGS.pace, theme: DEFAULT_SETTINGS.theme, mode: DEFAULT_SETTINGS.mode };
+  let eleccion: EleccionInicial = { practiceLevels: DEFAULT_SETTINGS.practiceLevels, pace: DEFAULT_SETTINGS.pace, theme: DEFAULT_SETTINGS.theme, mode: DEFAULT_SETTINGS.mode };
   let elegido = false;
 
   /** Penpot «Bienvenida 1 a 3»: tres pantallas antes de la práctica guiada (HU-08). */
@@ -513,7 +530,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       return;
     }
     const now = deps.clock.nowMs();
-    let s = changeSetting(DEFAULT_SETTINGS, 'newWordsLevel', eleccion.newWordsLevel as HskLevel, now);
+    // ADR-0042: los niveles elegidos, sin repetir y en orden; puede quedar vacío.
+    let s = changeSetting(DEFAULT_SETTINGS, 'practiceLevels', [...new Set(eleccion.practiceLevels as HskLevel[])].sort((a, b) => a - b), now);
     s = changeSetting(s, 'pace', eleccion.pace as Pace, now);
     s = changeSetting(s, 'theme', eleccion.theme as Theme, now);
     s = changeSetting(s, 'mode', eleccion.mode as ThemeMode, now);

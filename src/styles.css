@@ -412,6 +412,9 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-opciones:last-child { margin-bottom: 0; }
 .mz-opciones__leyenda { width: 100%; margin-bottom: 0.4rem; padding: 0; color: var(--mz-text-muted); }
 .mz-opciones--tarjeta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ADR-0042: barra sobre la primera lección de cada nivel, con «Agregar HSK n a la práctica». */
+.mz-nivel-practica { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0 0.25rem; }
+.mz-nivel-practica__texto { margin: 0; color: var(--mz-text-muted); }
 .mz-opcion {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
   min-height: 48px; box-sizing: border-box; cursor: pointer; text-align: center;

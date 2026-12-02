@@ -1,6 +1,6 @@
 import { es } from '../i18n/es';
 import { format, plural } from '../i18n/format';
-import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoOpciones, icono, indicadorPasos, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
+import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoCasillas, grupoOpciones, icono, indicadorPasos, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -33,6 +33,8 @@ export function homeView(p: {
   ultimos: readonly { readonly id: string; readonly hanzi: string; readonly pinyin: string; readonly estado: EstadoPalabra }[];
   onEmpezar: () => void;
   onAprenderMas: () => void;
+  /** ADR-0042: sin nuevas disponibles, Inicio lleva al diccionario. */
+  onDiccionario: () => void;
   onAbrir: (id: string) => void;
   /** Tabla 7: tras 14 días sin respaldo, el aviso de Inicio es una entrada al respaldo; null sin aviso. */
   respaldo: { readonly onExportar: () => void } | null;
@@ -72,7 +74,10 @@ export function homeView(p: {
         h('span', { class: 'mz-al-dia__marca' }, icono('check')),
         h('h2', { class: 'mz-al-dia__titulo' }, es.inicio.todoAlDia),
         h('p', { class: 'mz-t-cuerpo mz-ayuda' }, p.siguiente === null ? es.inicio.sinPendientes : format(es.inicio.siguiente, { cuando: p.siguiente })),
-        p.puedeAprenderMas ? boton({ texto: es.inicio.aprenderNuevas, variante: 'secundario', onClick: p.onAprenderMas }) : null,
+        p.puedeAprenderMas
+          ? boton({ texto: es.inicio.aprenderNuevas, variante: 'secundario', onClick: p.onAprenderMas })
+          : h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.inicio.sinNuevas),
+        p.puedeAprenderMas ? null : boton({ texto: es.inicio.abrirDiccionario, variante: 'secundario', onClick: p.onDiccionario }),
         racha,
         ultimos,
       )
@@ -334,7 +339,6 @@ export interface AjustesValores {
   readonly theme: string;
   readonly mode: string;
   readonly textSize: string;
-  readonly newWordsLevel: number;
   readonly pace: string;
   readonly audio: boolean;
   readonly reduceMotion: boolean;
@@ -356,8 +360,6 @@ export function ajustesView(p: {
   /** Penpot pone el ritmo en «caracteres nuevos al día»: 5, 10 y 15 (ADR-0028). */
   porDia: Readonly<Record<string, number>>;
   audioDisponible: boolean;
-  /** ADR-0041: los seis niveles del catálogo. */
-  nivelesElegibles: readonly number[];
   onCambio: (campo: CampoAjuste, valor: string | number | boolean) => void;
   onRestablecer: () => void;
   onVolver: () => void;
@@ -370,7 +372,7 @@ export function ajustesView(p: {
       forma,
       opciones,
       elegida: String(v[campo]),
-      onCambio: (valor) => { p.onCambio(campo, campo === 'newWordsLevel' ? Number(valor) : valor); },
+      onCambio: (valor) => { p.onCambio(campo, valor); },
     });
   const muestra = (id: string): HTMLElement =>
     h('span', { class: `mz-muestra mz-muestra--${id}`, 'aria-hidden': 'true' }, h('span', {}), h('span', {}), h('span', {}));
@@ -398,14 +400,6 @@ export function ajustesView(p: {
           { valor: 'grande', texto: es.ajustes.grande },
           { valor: 'muy-grande', texto: es.ajustes.muyGrande },
         ]),
-      ),
-      tarjeta(
-        { rotulo: es.ajustes.nivel },
-        grupo('newWordsLevel', es.ajustes.nivel, 'tarjeta', p.nivelesElegibles.map((n) => ({
-          valor: String(n),
-          texto: format(es.ajustes.nivelHsk, { n }),
-          visual: h('span', { class: 'mz-numeral', 'aria-hidden': 'true' }, String(n)),
-        })), true),
       ),
       tarjeta(
         { rotulo: es.ajustes.ritmo },
@@ -447,7 +441,8 @@ export function acercaView(p: { onVolver: () => void }): HTMLElement {
 }
 
 export interface EleccionInicial {
-  readonly newWordsLevel: number;
+  /** ADR-0042: niveles en práctica, HSK 1 marcado por omisión. */
+  readonly practiceLevels: readonly number[];
   readonly pace: string;
   readonly theme: string;
   readonly mode: string;
@@ -463,14 +458,14 @@ export function bienvenidaView(p: {
   eleccion: EleccionInicial;
   /** ADR-0028: palabras nuevas por día de cada ritmo (5, 10 y 15). */
   porDia: Readonly<Record<string, number>>;
-  onElegir: (campo: keyof EleccionInicial, valor: string | number) => void;
+  onElegir: (campo: keyof EleccionInicial, valor: string | readonly number[]) => void;
   onSiguiente: () => void;
   onAtras: () => void;
   onSaltar: () => void;
   importar: OrigenImportar;
 }): { view: HTMLElement; modelo: HTMLElement | null } {
   const grupo = (campo: keyof EleccionInicial, leyenda: string, forma: 'tarjeta' | 'pildora', opciones: readonly Opcion[]): HTMLElement =>
-    grupoOpciones({ leyenda, forma, opciones, elegida: String(p.eleccion[campo]), onCambio: (valor) => { p.onElegir(campo, campo === 'newWordsLevel' ? Number(valor) : valor); } });
+    grupoOpciones({ leyenda, forma, opciones, elegida: String(p.eleccion[campo]), onCambio: (valor) => { p.onElegir(campo, valor); } });
   const numeral = (n: number): HTMLElement => h('span', { class: 'mz-numeral', 'aria-hidden': 'true' }, String(n));
   const muestra = (id: string): HTMLElement => h('span', { class: `mz-muestra mz-muestra--${id}`, 'aria-hidden': 'true' }, h('span', {}), h('span', {}), h('span', {}));
   let modelo: HTMLElement | null = null;
@@ -489,7 +484,13 @@ export function bienvenidaView(p: {
   } else if (p.paso === 2) {
     cuerpo = [
       h('h1', {}, es.bienvenida.nivelTitulo),
-      grupo('newWordsLevel', es.bienvenida.nivel, 'tarjeta', [1, 2, 3].map((n) => ({ valor: String(n), texto: format(es.ajustes.nivelHsk, { n }), visual: numeral(n) }))),
+      grupoCasillas({
+        leyenda: es.bienvenida.nivel,
+        forma: 'tarjeta',
+        opciones: [1, 2, 3, 4, 5, 6].map((n) => ({ valor: String(n), texto: format(es.ajustes.nivelHsk, { n }), visual: numeral(n) })),
+        marcadas: p.eleccion.practiceLevels.map(String),
+        onCambio: (marcadas) => { p.onElegir('practiceLevels', marcadas.map(Number)); },
+      }),
       grupo('pace', es.bienvenida.meta, 'tarjeta', (['relajado', 'estandar', 'intensivo'] as const).map((ritmo) => {
         const n = p.porDia[ritmo] ?? 0;
         return { valor: ritmo, texto: ritmo === 'estandar' ? format(es.bienvenida.sugerido, { n }) : String(n), visual: numeral(n) };

@@ -32,7 +32,7 @@ test('lista las palabras de los tres niveles agrupadas por lección', async ({ p
   await abrirDiccionario(page);
 
   const lecciones = page.locator('.mz-leccion');
-  await expect(page.getByRole('button', { name: 'HSK 1' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'HSK 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(lecciones).toHaveCount(15);
   const primera = lecciones.first();
   // ADR-0038: las lecciones siguen los temas del HSK Standard Course, cada una con su título.
@@ -41,8 +41,8 @@ test('lista las palabras de los tres niveles agrupadas por lección', async ({ p
   await expect(primera.getByRole('button', { name: '你 nǐ, Nuevo' })).toBeVisible();
   await expect(primera.getByRole('listitem')).toHaveCount(4);
 
-  await page.getByRole('button', { name: 'HSK 2' }).click();
-  await page.getByRole('button', { name: 'HSK 3' }).click();
+  await page.getByRole('button', { name: 'HSK 2', exact: true }).click();
+  await page.getByRole('button', { name: 'HSK 3', exact: true }).click();
   await expect(lecciones).toHaveCount(15 + 15 + 20);
   const ultima = lecciones.last();
   await expect(ultima.getByRole('heading')).toHaveText('HSK 3 · Lección 20');
@@ -101,7 +101,7 @@ test('al desplazar el diccionario, la búsqueda y los filtros no se mueven', asy
   await expect.poll(() => lista.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await buscar.boundingBox()).toEqual(antes);
-  await expect(page.getByRole('button', { name: 'HSK 1' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'HSK 1', exact: true })).toBeInViewport();
 });
 
 // ADR-0032: la ü como v; con una búsqueda, una sola lista ordenada por relevancia.
