@@ -96,7 +96,8 @@ async function main(): Promise<void> {
     ]);
     borrarCachesDeNiveles();
     const catalogo = createLevelCatalog(words, characters);
-    // ADR-0041, regla 4: los trazos de HSK 4 a 6 llegan en segundo plano; la ficha y la sesión los esperan.
+    // ADR-0041, regla 4: los trazos de HSK 4 a 6 llegan en segundo plano; la ficha y la sesión los
+    // esperan solo si la palabra es de esos niveles.
     const trazosListos = Promise.all(
       TRAZOS_DESPUES.map(async (level) => { catalogo.addCharacters(await fetchJson<CharactersFile>(level, 'caracteres.json')); }),
     ).then(
@@ -113,7 +114,7 @@ async function main(): Promise<void> {
       ids,
       catalog: catalogo,
       characterData: catalogo.strokes,
-      trazosListos,
+      trazosDe: (level) => (TRAZOS_AL_ARRANCAR.includes(level) ? Promise.resolve() : trazosListos),
       deviceId,
       schedulerVersion: SCHEDULER_VERSION,
       instalacion,

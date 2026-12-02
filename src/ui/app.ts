@@ -40,8 +40,8 @@ export interface AppDeps extends StudyDeps {
   readonly progress: ProgressRepository;
   readonly catalog: ContentCatalog;
   readonly characterData: StrokeSource;
-  /** ADR-0041, regla 4: se resuelve cuando llegaron los trazos de HSK 4 a 6. */
-  readonly trazosListos: Promise<void>;
+  /** ADR-0041, regla 4: se resuelve cuando están los trazos del nivel (HSK 1 a 3, al instante). */
+  readonly trazosDe: (level: HskLevel) => Promise<void>;
   /** Figura 2: el aviso de instalación, escuchado desde el arranque (src/main.ts). */
   readonly instalacion: Instalacion;
   /** Pedido n.º 12 y ADR-0033: el Atrás del sistema, conectado al historial o al APK en src/main.ts. */
@@ -308,11 +308,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 
   /** Ficha de una palabra (HU-10). Practicar no registra repasos (ADR-0015). */
   async function showFicha(id: string): Promise<void> {
-    await deps.trazosListos;
     const word = wordsById().get(id);
     if (word === undefined) {
       throw new Error(format(es.errores.palabraInexistente, { id }));
     }
+    await deps.trazosDe(word.level);
     const cards = await cardsById();
     const card = cards.get(id);
     const piezas = piezasDe(word);
@@ -587,7 +587,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
    * registra al terminar (Tabla 6, HU-05).
    */
   async function runSession(initial: StudySession, alTerminar?: () => Promise<void>): Promise<void> {
-    await deps.trazosListos;
+    // ADR-0041, regla 4: solo se espera si la cola tiene palabras de un nivel aún sin trazos.
+    const niveles = new Set(initial.queue.flatMap((item) => { const w = wordsById().get(item.wordId); return w === undefined ? [] : [w.level]; }));
+    await Promise.all([...niveles].map((level) => deps.trazosDe(level)));
     let session = startSession(initial.queue);
     // Pedido n.º 12: la X pregunta antes de salir y dice cuántas palabras faltan.
     const confirmarSalida = (): Promise<boolean> => {
