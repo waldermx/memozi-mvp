@@ -1,6 +1,6 @@
 # ADR-0021. Ayudas del lienzo: presentación, deshacer y ver trazos
 
-- **Estado:** Propuesta (espera la revisión del autor). Las reglas 3, 4 y 5 las sustituye el ADR-0025 (sprint 4)
+- **Estado:** Aceptada; las reglas 3, 4 y 5 las sustituye el [ADR-0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) (sprint 4). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 3)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR-0022. Mensajes como toast fijo, fuera del flujo de la pantalla
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Aceptada. Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 3)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR-0035. Copia fijada de CC-CEDICT en el repositorio
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada. Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-12-01 (sprint 6)
 - **Revisa:** ADR-0013 (fuentes del contenido fijadas por commit y SHA-256)
 

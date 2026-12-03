@@ -1,6 +1,6 @@
 # ADR-0031. Avances por nivel, racha, previsión y aciertos
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Aceptada; los puntos 3 a 5 los **revisa** el [ADR-0049](0049-avances-con-la-mirada-de-anki.md). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 5)
 - **Implementa:** HU-09 y RF-11; §3.5 de la especificación; pantallas «Avances», «Avances · sin datos» e «Inicio» de Penpot
 

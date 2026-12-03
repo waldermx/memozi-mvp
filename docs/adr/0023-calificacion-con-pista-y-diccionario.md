@@ -54,3 +54,9 @@ Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse
 - El respaldo cambia de formato para incluir `easy`. Este texto decía «versión 3», pero ninguna compilación produjo ese formato: el cambio salió junto con el del ADR-0046 como **versión 4**, y la 3 quedó reservada sin uso (corrección del 2026-12-03, H-10). Se siguen importando las versiones 1 y 2; las versiones anteriores de la app no pueden leer la 4.
 - `word-outcome` recibe un resultado por carácter, pero `TraceOutcome` solo guarda la suma de errores. Habrá que pasar también el máximo por posición. En 爸爸 cada 爸 cuenta aparte, aunque `errorsByChar` los sume para el registro (Tabla 9).
 - Una palabra nueva con «difícil» pasa a repaso con un intervalo corto, en vez de repetirse en la sesión. Habrá que ver con datos de uso si conviene subir o bajar el umbral.
+
+## Pregunta abierta para el autor (revisión del 2026-12-03)
+La regla de cuatro notas no cambia: es la decisión del pedido n.º 36. La revisión señala una limitación que conviene decir en la tesis o reconsiderar con datos:
+- **«Excelente» con un error.** Una palabra escrita con un trazo equivocado recibe la nota más alta de FSRS (`Rating.Easy`). Su intervalo puede ser mayor que el de «bien», aunque el estudiante se equivocó y la misma palabra no cuenta como acierto a la primera en el resumen ni en Avances.
+- Opciones: dejarlo así y decirlo en §3.10.2 y la Tabla 8; reservar «excelente» para cero errores (un error daría «bien»); o medir con datos de uso antes de decidir.
+- Hasta que el autor decida, la app y las pruebas (`tests/unit/domain/grading.test.ts`) siguen la regla tal como está.

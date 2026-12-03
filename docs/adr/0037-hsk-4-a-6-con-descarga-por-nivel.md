@@ -1,6 +1,6 @@
 # ADR-0037. HSK 4 a 6 con descarga por nivel
 
-- **Estado:** Aceptada (2026-12-01). Las glosas de HSK 4 a 6 esperan la revisión del autor
+- **Estado:** Aceptada (2026-12-01) y **revisada** por el [ADR-0041](0041-hsk-4-a-6-integrados-desde-la-instalacion.md) el mismo día: los puntos 3, 4, 6 y 7 (descarga por nivel) ya no rigen. Las glosas de HSK 4 a 6 esperan la revisión del autor
 - **Fecha:** 2026-12-01 (sprint 7)
 - **Revisa:** ADR-0014 (todo el paquete precacheado) y ADR-0019 (contenido de HSK 2 y 3)
 - **Precisa:** ADR-0028 (nivel de las palabras nuevas), ADR-0033 (APK) y HU-11 (como máximo tres opciones por ajuste)

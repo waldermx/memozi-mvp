@@ -1,6 +1,6 @@
 # ADR-0011. Ritmos de estudio y lecciones de 10 palabras (valores provisionales)
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada e implementada en el sprint 1; después **sustituida**: los ritmos los fija el [ADR-0028](0028-ajustes-y-punto-de-partida.md) y las lecciones, el [ADR-0038](0038-lecciones-por-tema-del-standard-course.md). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-27
 
 ## Contexto

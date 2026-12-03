@@ -1,6 +1,6 @@
 # ADR-0017. Vencimiento por día local
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. **Sustituida en parte** por el [ADR-0047](0047-repasos-por-dia-local.md) (2026-12-02): la excepción de minutos del aprendizaje y el reaprendizaje ya no rige; el día local y la regla de la etapa de repaso siguen.
 - **Fecha:** 2026-11-30 (sprint 1)
 
 ## Contexto
