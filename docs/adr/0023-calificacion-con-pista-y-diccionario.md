@@ -58,5 +58,5 @@ Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse
 ## Pregunta abierta para el autor (revisión del 2026-12-03)
 La regla de cuatro notas no cambia: es la decisión del pedido n.º 36. La revisión señala una limitación que conviene decir en la tesis o reconsiderar con datos:
 - **«Excelente» con un error.** Una palabra escrita con un trazo equivocado recibe la nota más alta de FSRS (`Rating.Easy`). Su intervalo puede ser mayor que el de «bien», aunque el estudiante se equivocó y la misma palabra no cuenta como acierto a la primera en el resumen ni en Avances.
-- Opciones: dejarlo así y decirlo en §3.10.2 y la Tabla 8; reservar «excelente» para cero errores (un error daría «bien»); o medir con datos de uso antes de decidir.
+- Opciones: dejarlo así y decirlo en el §3.10.2 y la Tabla 8 de la tesis; reservar «excelente» para cero errores (un error daría «bien»); o medir con datos de uso antes de decidir.
 - Hasta que el autor decida, la app y las pruebas (`tests/unit/domain/grading.test.ts`) siguen la regla tal como está.

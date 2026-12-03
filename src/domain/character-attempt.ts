@@ -19,7 +19,7 @@ export interface CharacterAttempt {
   readonly dictionaryOpened: boolean;
 }
 
-/** Espec. HU-02 y §3.7: la pista aparece al tercer error del mismo trazo. */
+/** Espec. HU-02 y Tabla 6 (§3.4): la pista aparece al tercer error del mismo trazo. */
 export const HINT_AFTER_MISTAKES = 3;
 
 export function startAttempt(totalStrokes: number, evaluated: boolean): CharacterAttempt {
