@@ -8,7 +8,7 @@
 1. **Audio de audio-cmn** (pedido n.º 32). Borrador del ADR-0036 ya en `docs/adr/`.
 2. **HSK 4 a 6, con descarga por nivel** (idea I-1, solo HSK 2.0). Va en el ADR-0037, que revisa el ADR-0014 y el ADR-0019.
 3. **Lecciones por tema guiadas por el HSK Standard Course** en los seis niveles (pedido n.º 33, propuesta n.º 7). Va en el ADR-0038, que revisa el ADR-0011.
-4. **Ficha: radical con su significado y «Origen»**. Va en el ADR-0039.
+4. **Ficha: radical con su significado y «Origen»**. Va en el ADR-0039. **Significado del carácter solo** (pedido n.º 37, 2026-12-02): va en el ADR-0048.
 5. **Alinear la app y Penpot** (sección 4). Tableta y escritorio en el ADR-0040.
 6. **HU-17** (Tabla 5): el sitio sin terceros, la cabecera `frame-ancestors` (ADR-0027) y la política de privacidad. **El dominio queda pendiente**, así que se prepara todo menos la publicación.
 7. **Cierre.** El autor todavía no sabe si este es el último sprint. C-1 y C-2 se deciden al cerrar.
