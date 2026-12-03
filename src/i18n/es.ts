@@ -5,7 +5,8 @@
 export const es = {
   app: {
     nombre: 'MemoZi',
-    descripcion: 'Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión.',
+    // A7: la misma descripción que index.html y el manifiesto (tests/integration/descripcion.test.ts).
+    descripcion: 'Escritura de caracteres chinos HSK 1 a 6 con repetición espaciada. Funciona sin conexión.',
     cargando: 'Cargando…',
     errorCarga: 'No se pudo cargar el contenido. Revisa tu conexión la primera vez y recarga la página.',
     // H-21: dos pestañas abiertas durante una actualización del esquema de datos.

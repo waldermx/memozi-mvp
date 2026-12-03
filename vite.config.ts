@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'MemoZi',
         short_name: 'MemoZi',
-        description: 'Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión.',
+        description: 'Escritura de caracteres chinos HSK 1 a 6 con repetición espaciada. Funciona sin conexión.',
         lang: 'es',
         start_url: '/',
         scope: '/',
