@@ -41,8 +41,6 @@ export const es = {
     menos: 'Menos',
     mas: 'Más',
   },
-  fechas: {
-  },
   sesion: {
     progreso: '{actual} de {total}',
     progresoSesion: 'Ejercicio {actual} de {total}',
