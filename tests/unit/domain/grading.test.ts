@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { gradeFromTrace, gradeReason, type TraceOutcome } from '../../../src/domain/grading';
+import { gradeFromTrace, type TraceOutcome } from '../../../src/domain/grading';
 
 // Regla de calificación a partir de los trazos: Tabla 6 del diseño, modificada por el ADR-0023
-// (aceptado por el autor): «bien», «difícil» y «otra vez».
+// (revisado el 2026-12-02, pedido n.º 36): «excelente», «bien», «difícil» y «otra vez».
 const trazo = (p: Partial<TraceOutcome>): TraceOutcome => ({
   kind: 'review',
   completed: true,
@@ -49,33 +49,9 @@ describe('gradeFromTrace (Tabla 6 y ADR-0023)', () => {
   });
 });
 
-// Pedido n.º 9 y Penpot «Repaso · carácter terminado» («Sin errores · valorado como “Bien”»): al
-// terminar, un mensaje dice por qué salió así. El motivo de más peso es el que se nombra.
-describe('gradeReason (pedido n.º 9)', () => {
-  it('sin errores ni pistas', () => {
-    expect(gradeReason(trazo({}))).toEqual({ reason: 'sinErrores', errors: 0 });
-  });
-
-  it('con errores, cuántos', () => {
-    expect(gradeReason(trazo({ errors: 2, maxErrorsPerChar: 2, hints: 1 }))).toEqual({ reason: 'errores', errors: 2 });
-  });
-
-  it('con una pista y sin errores', () => {
-    expect(gradeReason(trazo({ hints: 1 }))).toEqual({ reason: 'pista', errors: 0 });
-  });
-
-  it('el diccionario pesa más que los errores', () => {
-    expect(gradeReason(trazo({ errors: 1, maxErrorsPerChar: 1, dictionaryOpened: true }))).toEqual({ reason: 'diccionario', errors: 1 });
-  });
-});
-
 // ADR-0044: pulsar «No me lo sé» es no saber la palabra, sin escribirla.
 describe('«No me lo sé» (ADR-0044)', () => {
   it('califica «otra vez» aunque no haya errores ni pistas', () => {
     expect(gradeFromTrace(trazo({ gaveUp: true }))).toBe('again');
-  });
-
-  it('el motivo es «noLaSe», por encima del diccionario y de los errores', () => {
-    expect(gradeReason(trazo({ gaveUp: true, errors: 2, dictionaryOpened: true })).reason).toBe('noLaSe');
   });
 });

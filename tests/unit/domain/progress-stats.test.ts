@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from '../../../src/domain/card';
 import type { Grade } from '../../../src/domain/grading';
-import { answerCounts, dailyReviews, hardestWords, heatmapOf, HEATMAP_WEEKS, intervalDistribution, levelBreakdown, recentlyLearned, retentionByLevel, reviewForecast, streakOf, studyTotals, weeklyAccuracy } from '../../../src/domain/progress-stats';
+import { dailyReviews, heatmapOf, HEATMAP_WEEKS, levelBreakdown, reviewForecast, streakOf, studyTotals } from '../../../src/domain/progress-stats';
 import type { Review } from '../../../src/domain/review';
 
 // HU-09, RF-11 y §3.5: avances calculados solo con el registro local. ADR-0031 fija cada cifra.
@@ -33,8 +33,7 @@ describe('racha (§3.5, ADR-0031)', () => {
   it('marcar una palabra conocida no cuenta como día estudiado ni como acierto', () => {
     const omitida: Review = { ...rev('a', NOW, 'easy'), origen: 'omitida' };
     expect(streakOf({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).dias).toBe(0);
-    expect(weeklyAccuracy({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).at(-1)).toMatchObject({ repasos: 0, aciertos: 0 });
-    expect(recentlyLearned([omitida], 4)).toEqual([]);
+    expect(studyTotals({ reviews: [omitida], nowMs: NOW, utcOffset: utc })).toMatchObject({ repasos: 0, retenidos: 0 });
   });
   it('cuenta los días locales seguidos con repasos hasta hoy', () => {
     const s = streakOf({ reviews: [rev('a', NOW), rev('b', NOW - DAY), rev('c', NOW - 2 * DAY), rev('d', NOW - 4 * DAY)], nowMs: NOW, utcOffset: utc });
@@ -78,27 +77,6 @@ describe('previsión de repasos a 7 días (Penpot, ADR-0031)', () => {
   });
 });
 
-describe('aciertos por semana (Penpot, ADR-0031)', () => {
-  it('cuatro semanas que terminan hoy, de la más antigua a la más reciente, con repasos y «bien»', () => {
-    const reviews = [rev('a', NOW, 'good'), rev('b', NOW - DAY, 'hard'), rev('c', NOW - 8 * DAY, 'again'), rev('d', NOW - 30 * DAY, 'good')];
-    const w = weeklyAccuracy({ reviews, nowMs: NOW, utcOffset: utc });
-    expect(w.map((s) => [s.repasos, s.aciertos])).toEqual([[0, 0], [0, 0], [1, 0], [2, 1]]);
-    expect(w.at(-1)?.desde).toBe('2026-11-21');
-    expect(w.at(-1)?.hasta).toBe('2026-11-27');
-  });
-
-  // ADR-0031, alternativa descartada: «difícil» no es un acierto (lleva errores o una pista).
-  it('«difícil» no cuenta como acierto', () => {
-    const w = weeklyAccuracy({ reviews: [rev('a', NOW, 'hard')], nowMs: NOW, utcOffset: utc });
-    expect(w.at(-1)).toMatchObject({ repasos: 1, aciertos: 0 });
-  });
-
-  it('solo cuenta los repasos sin errores ni pistas, incluso con notas altas', () => {
-    const reviews = [rev('a', NOW, 'easy'), { ...rev('b', NOW, 'easy'), errorsByChar: { 八: 1 } }, { ...rev('c', NOW, 'good'), errorsByChar: { 八: 2 } }];
-    expect(weeklyAccuracy({ reviews, nowMs: NOW, utcOffset: utc }).at(-1)).toMatchObject({ repasos: 3, aciertos: 1 });
-  });
-});
-
 describe('mapa de calor de Inicio (ADR-0031)', () => {
   it('va de lunes a domingo, termina en la semana actual y deja vacío el futuro', () => {
     const mapa = heatmapOf({ reviews: [rev('a', NOW), rev('b', NOW - DAY)], nowMs: NOW, utcOffset: utc });
@@ -116,20 +94,6 @@ describe('mapa de calor de Inicio (ADR-0031)', () => {
   });
 });
 
-describe('últimos caracteres aprendidos (Penpot «Inicio», ADR-0031)', () => {
-  it('las cuatro palabras escritas de memoria por primera vez más recientemente', () => {
-    const reviews = [
-      rev('a', NOW - 5 * HOUR), rev('b', NOW - 4 * HOUR), rev('c', NOW - 3 * HOUR, 'again'), rev('d', NOW - 2 * HOUR, 'hard'),
-      rev('e', NOW - HOUR), rev('f', NOW - 30 * HOUR), rev('a', NOW),
-    ];
-    expect(recentlyLearned(reviews, 4)).toEqual(['e', 'd', 'b', 'a']);
-  });
-
-  it('una palabra que solo tuvo «otra vez» no está aprendida', () => {
-    expect(recentlyLearned([rev('c', NOW, 'again')], 4)).toEqual([]);
-  });
-});
-
 // ADR-0049: estadísticas estilo Anki, con las cifras que sí mide MemoZi.
 describe('repasos por día (ADR-0049)', () => {
   it('llena los 30 días locales y separa los repasos con y sin «otra vez»', () => {
@@ -142,39 +106,10 @@ describe('repasos por día (ADR-0049)', () => {
   });
 });
 
-describe('respuestas y totales (ADR-0049)', () => {
-  it('cuenta cada nota en la ventana y deja fuera las palabras conocidas', () => {
-    const omitida: Review = { ...rev('d', NOW, 'easy'), origen: 'omitida' };
-    expect(answerCounts({ reviews: [rev('a', NOW, 'again'), rev('b', NOW, 'hard'), rev('c', NOW, 'good'), rev('c', NOW, 'easy'), omitida], nowMs: NOW, utcOffset: utc })).toEqual({ again: 1, hard: 1, good: 1, easy: 1 });
-  });
-
+describe('totales (ADR-0049)', () => {
   it('suma repasos, aciertos, tiempo y días distintos', () => {
     const lento: Review = { ...rev('b', NOW - DAY, 'again'), durationMs: 120_000 };
     expect(studyTotals({ reviews: [rev('a', NOW), lento, rev('a', NOW)], nowMs: NOW, utcOffset: utc })).toEqual({ repasos: 3, retenidos: 2, ms: 120_002, dias: 2 });
-  });
-});
-
-describe('retención por nivel (ADR-0049)', () => {
-  it('calcula «true retention» por nivel HSK', () => {
-    const words = [{ id: 'a', level: 1 }, { id: 'b', level: 1 }, { id: 'c', level: 2 }] as const;
-    expect(retentionByLevel({ words, reviews: [rev('a', NOW, 'good'), rev('b', NOW, 'again'), rev('c', NOW, 'hard')] })).toEqual([
-      { level: 1, repasos: 2, retenidos: 1 },
-      { level: 2, repasos: 1, retenidos: 1 },
-    ]);
-  });
-});
-
-describe('intervalos y palabras difíciles (ADR-0049)', () => {
-  const withDays = (wordId: string, stage: CardState['stage'], scheduledDays: number): CardState => ({ ...card(wordId, stage, NOW), scheduledDays });
-
-  it('reparte las tarjetas aprendidas en los tramos de Anki', () => {
-    const cards = [withDays('a', 'review', 1), withDays('b', 'review', 5), withDays('c', 'review', 30), withDays('d', 'review', 100), withDays('e', 'learning', 3)];
-    expect(intervalDistribution(cards).map((b) => b.tarjetas)).toEqual([1, 0, 1, 0, 1, 0, 1]);
-  });
-
-  it('ordena por fallos y, en empate, por errores de trazo', () => {
-    const fallos = [rev('a', NOW, 'again'), rev('a', NOW, 'again'), rev('b', NOW, 'again'), { ...rev('b', NOW, 'good'), errorsByChar: { 学: 3 } }, rev('c', NOW, 'good')];
-    expect(hardestWords(fallos).map((w) => [w.wordId, w.fallos, w.errores])).toEqual([['a', 2, 0], ['b', 1, 3]]);
   });
 });
 

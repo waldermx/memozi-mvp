@@ -44,15 +44,3 @@ export function gradeFromTrace(outcome: TraceOutcome): Grade | null {
   }
   return outcome.errors <= 1 ? 'easy' : 'good';
 }
-
-export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario' | 'noLaSe';
-
-/**
- * Pedido n.º 9: el motivo de la calificación que se nombra en el mensaje al terminar. Se nombra el
- * de más peso en la regla del ADR-0023: «No me lo sé» (ADR-0044), el diccionario, después los errores
- * y al final la pista.
- */
-export function gradeReason(outcome: TraceOutcome): { reason: GradeReason; errors: number } {
-  const reason: GradeReason = outcome.gaveUp === true ? 'noLaSe' : outcome.dictionaryOpened ? 'diccionario' : outcome.errors > 0 ? 'errores' : outcome.hints > 0 ? 'pista' : 'sinErrores';
-  return { reason, errors: outcome.errors };
-}

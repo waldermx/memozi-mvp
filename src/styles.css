@@ -43,7 +43,6 @@ h1 { font-family: var(--mz-font-display); font-size: calc(26px * var(--mz-escala
 p { margin: 0.25rem 0; }
 .saltar { position: absolute; left: -9999px; }
 .saltar:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--mz-surface); color: var(--mz-text); padding: 0.5rem 1rem; border-radius: var(--mz-radius-xs); }
-.mz-oculto { visibility: hidden; }
 [hidden] { display: none !important; }
 
 /* Foco visible en todo control (WCAG 2.4.7). */
@@ -412,21 +411,6 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-leyenda__marca { width: 10px; height: 10px; border-radius: 2px; }
 .mz-leyenda__marca--bien { background: var(--mz-success); }
 .mz-leyenda__marca--resto { margin-left: 0.5rem; background: var(--mz-error); }
-.mz-filas-barra { display: flex; flex-direction: column; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
-.mz-filas-barra__fila { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; }
-.mz-filas-barra__nombre { font-size: calc(13px * var(--mz-escala)); }
-.mz-filas-barra__pista { height: 0.6rem; overflow: hidden; background: var(--mz-bar-empty); border-radius: 999px; }
-.mz-filas-barra__relleno { display: block; height: 100%; min-width: 2px; background: var(--mz-text-muted); border-radius: inherit; }
-.mz-filas-barra__relleno--again { background: var(--mz-brand); }
-.mz-filas-barra__relleno--hard { background: var(--mz-error); }
-.mz-filas-barra__relleno--good, .mz-filas-barra__relleno--easy { background: var(--mz-success); }
-.mz-filas-barra__cifra { color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mz-dificiles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.mz-dificil { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.7rem; cursor: pointer; color: var(--mz-text); background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-opt-border); border-radius: var(--mz-radius-control); }
-.mz-dificil:hover { border-color: var(--mz-control); }
-.mz-dificil__hanzi { font-size: calc(20px * var(--mz-escala)); }
-.mz-dificil__pinyin { color: var(--mz-text-muted); }
-.mz-dificil__detalle { color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); }
 /* Mapa de calor de Inicio: semanas en columnas, de lunes a domingo en filas. */
 .mz-mapa__marco { display: grid; gap: 0.75rem; min-width: 0; overflow-x: auto; }
 .mz-mapa { display: grid; gap: 5px; align-items: center; }
