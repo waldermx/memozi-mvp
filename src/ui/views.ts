@@ -1,6 +1,7 @@
 import { es } from '../i18n/es';
 import { format, plural } from '../i18n/format';
-import { aviso, barraProgreso, barraTitulo, boton, casilla, fila, grupoCasillas, grupoOpciones, icono, indicadorPasos, interruptor, tarjeta, type EstadoPalabra, type Opcion } from './componentes';
+import type { DailyReviews, HeatDay, StudyTotals } from '../domain/progress-stats';
+import { aviso, barraProgreso, barraTitulo, boton, fila, grupoCasillas, grupoOpciones, icono, indicadorPasos, interruptor, tarjeta, type Opcion } from './componentes';
 import { h } from './dom';
 
 /** Vistas de la interfaz. Cada una devuelve un elemento y conecta sus acciones por callback. */
@@ -20,7 +21,7 @@ function cifra(n: number, forma: { readonly uno: string; readonly varios: string
 /**
  * Penpot «Inicio» y «Inicio · todo al día» (HU-03). Con algo pendiente: el resumen de hoy y
  * «Empezar sesión». Sin nada: cuándo vence el siguiente repaso y, si quedan palabras sin empezar,
- * «Aprender caracteres nuevos» (ADR-0026). Debajo, la racha y los últimos aprendidos (HU-09, ADR-0031).
+ * «Aprender caracteres nuevos» (ADR-0026). Debajo, los dos mapas de actividad (HU-09, ADR-0031).
  */
 export function homeView(p: {
   pendientes: number;
@@ -28,14 +29,12 @@ export function homeView(p: {
   /** «mañana a las 08:30», o null si no hay nada programado. */
   siguiente: string | null;
   puedeAprenderMas: boolean;
-  /** Penpot «Inicio» (HU-09, ADR-0031): null si no hubo repasos en los últimos siete días. */
-  racha: { readonly dias: number; readonly ultimosSiete: readonly boolean[] } | null;
-  ultimos: readonly { readonly id: string; readonly hanzi: string; readonly pinyin: string; readonly estado: EstadoPalabra }[];
+  /** Penpot «Inicio» (HU-09, ADR-0031): null si no hubo repasos en las últimas semanas. */
+  racha: { readonly dias: number; readonly mapa: readonly (readonly HeatDay[])[] } | null;
   onEmpezar: () => void;
   onAprenderMas: () => void;
   /** ADR-0042: sin nuevas disponibles, Inicio lleva al diccionario. */
   onDiccionario: () => void;
-  onAbrir: (id: string) => void;
   /** Tabla 7: tras 14 días sin respaldo, el aviso de Inicio es una entrada al respaldo; null sin aviso. */
   respaldo: { readonly onExportar: () => void } | null;
 }): HTMLElement {
@@ -47,25 +46,11 @@ export function homeView(p: {
   const racha =
     p.racha === null
       ? null
-      : tarjeta(
-          { rotulo: es.inicio.racha, region: true },
-          h('p', { class: 'mz-racha' }, icono('flame'), h('span', { class: 'mz-racha__valor' }, plural(p.racha.dias, es.avances.dias))),
-          h(
-            'p',
-            { class: 'mz-puntos', role: 'img', 'aria-label': format(es.inicio.puntos, { n: p.racha.ultimosSiete.filter(Boolean).length }) },
-            ...p.racha.ultimosSiete.map((hecho) => h('span', { class: hecho ? 'mz-punto mz-punto--hecho' : 'mz-punto' })),
-          ),
-        );
-  const ultimos =
-    p.ultimos.length === 0
-      ? null
-      : tarjeta(
-          { rotulo: es.inicio.ultimos, region: true },
-          h(
-            'ul',
-            { class: 'mz-ultimos' },
-            ...p.ultimos.map((w) => h('li', {}, casilla({ hanzi: w.hanzi, pinyin: w.pinyin, estado: w.estado, etiquetaEstado: es.estados[w.estado], onClick: () => { p.onAbrir(w.id); } }))),
-          ),
+      : h(
+          'div',
+          { class: 'mz-inicio__rachas' },
+          tarjeta({ rotulo: es.inicio.semana, region: true }, mapaSemanal(p.racha.mapa)),
+          tarjeta({ rotulo: es.inicio.racha, region: true }, mapaCalor(p.racha.mapa, p.racha.dias)),
         );
   const cuerpo = alDia
     ? h(
@@ -79,7 +64,6 @@ export function homeView(p: {
           : h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.inicio.sinNuevas),
         p.puedeAprenderMas ? null : boton({ texto: es.inicio.abrirDiccionario, variante: 'secundario', onClick: p.onDiccionario }),
         racha,
-        ultimos,
       )
     : h(
         'div',
@@ -89,7 +73,6 @@ export function homeView(p: {
           h('div', { class: 'mz-cifras' }, cifra(p.pendientes, es.inicio.repasos), cifra(p.nuevas, es.inicio.nuevas)),
         ),
         racha,
-        ultimos,
         // Revisión del autor (ADR-0025): sin nota ni enlace al diccionario; está en la barra inferior y
         // su regla la explica el diálogo de confirmación.
       );
@@ -147,30 +130,191 @@ export type Tab = 'inicio' | 'diccionario' | 'avances' | 'cuenta';
 
 export interface AvancesDatos {
   readonly niveles: readonly { readonly level: number; readonly total: number; readonly aprendidas: number; readonly porRepasar: number; readonly nuevas: number }[];
-  readonly racha: number;
-  /** Treinta días que terminan hoy (clave AAAA-MM-DD), del más antiguo al más reciente. */
-  readonly actividad: readonly { readonly dia: string; readonly repasos: number }[];
+  readonly hoy: DailyReviews;
+  readonly totales: StudyTotals;
+  readonly actividad: readonly DailyReviews[];
   readonly prevision: readonly { readonly dia: string; readonly repasos: number }[];
-  readonly aciertos: readonly { readonly desde: string; readonly hasta: string; readonly repasos: number; readonly aciertos: number }[];
 }
 
 /** Las claves AAAA-MM-DD son días locales: se formatean en UTC para no correrlas de día. */
 const fechaDeClave = (dia: string): Date => new Date(`${dia}T12:00:00Z`);
 const diaCorto = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const inicialDia = new Intl.DateTimeFormat('es-MX', { weekday: 'narrow', timeZone: 'UTC' });
-/** Columna de la cuadrícula: lunes es 1 y domingo 7 (Penpot «Racha y actividad»). */
-const columnaDia = (dia: string): number => ((fechaDeClave(dia).getUTCDay() + 6) % 7) + 1;
+const diaSemanaCorto = new Intl.DateTimeFormat('es-MX', { weekday: 'short', timeZone: 'UTC' });
+
+/** «Lun», «Mié»: la abreviatura sin punto y con mayúscula inicial. */
+function nombreDelDia(indice: number): string {
+  const nombre = diaSemanaCorto.format(new Date(Date.UTC(2026, 10, 30 + indice, 12))).replace(/\.$/u, '');
+  return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)}`;
+}
+
+/** Cinco tonos, como GitHub: sin repasos, 1–4, 5–9, 10–19 y 20 o más. */
+function nivelDeCalor(repasos: number): number {
+  if (repasos === 0) {
+    return 0;
+  }
+  if (repasos < 5) {
+    return 1;
+  }
+  if (repasos < 10) {
+    return 2;
+  }
+  return repasos < 20 ? 3 : 4;
+}
+
+/** Una celda del mapa, con su tono y su descripción; las futuras quedan vacías. */
+function celdaDeMapa(celda: HeatDay): HTMLElement {
+  if (celda.futuro) {
+    return h('span', { class: 'mz-mapa__celda mz-mapa__celda--futuro', 'aria-hidden': 'true' });
+  }
+  return h('span', {
+    class: 'mz-mapa__celda',
+    'data-nivel': String(nivelDeCalor(celda.repasos)),
+    title: format(es.avances.dia, { fecha: diaCorto.format(fechaDeClave(celda.dia)), repasos: plural(celda.repasos, es.avances.repasos) }),
+  });
+}
+
+/** Pedido del autor: la semana en curso de lunes a viernes, con las iniciales que usa Avances. */
+function mapaSemanal(mapa: readonly (readonly HeatDay[])[]): HTMLElement {
+  const dias = (mapa[mapa.length - 1] ?? []).slice(0, 5);
+  const conRepasos = dias.filter((d) => !d.futuro && d.repasos > 0).length;
+  const rejilla = h('div', {
+    class: 'mz-mapa mz-mapa--semana',
+    role: 'img',
+    'aria-label': format(es.inicio.semanaResumen, { n: conRepasos }),
+  });
+  rejilla.style.gridTemplateColumns = 'repeat(5, minmax(0, 1fr))';
+  for (const celda of dias) {
+    rejilla.append(h('span', { class: 'mz-mapa__dia', 'aria-hidden': 'true' }, inicialDia.format(fechaDeClave(celda.dia)).toUpperCase()));
+  }
+  for (const celda of dias) {
+    rejilla.append(celdaDeMapa(celda));
+  }
+  return rejilla;
+}
+
+/**
+ * Pedido del autor: en Inicio, la racha es un mapa de calor tipo GitHub/Anki. Una columna por semana
+ * y una fila por día, de lunes a domingo; la intensidad sale de los repasos del día local (ADR-0031).
+ */
+function mapaCalor(mapa: readonly (readonly HeatDay[])[], racha: number): HTMLElement {
+  const conRepasos = mapa.flat().filter((d) => !d.futuro && d.repasos > 0).length;
+  const rejilla = h('div', {
+    class: 'mz-mapa',
+    role: 'img',
+    'aria-label': format(es.inicio.rachaResumen, {
+      racha: plural(racha, es.avances.dias),
+      dias: plural(conRepasos, es.inicio.conRepasos),
+      semanas: mapa.length,
+    }),
+  });
+  rejilla.style.gridTemplateColumns = `auto repeat(${String(mapa.length)}, minmax(18px, 1fr))`;
+  for (let dia = 0; dia < 7; dia++) {
+    rejilla.append(h('span', { class: 'mz-mapa__dia', 'aria-hidden': 'true' }, nombreDelDia(dia)));
+    for (const semana of mapa) {
+      const celda = semana[dia];
+      rejilla.append(celda === undefined ? h('span', { class: 'mz-mapa__celda mz-mapa__celda--futuro', 'aria-hidden': 'true' }) : celdaDeMapa(celda));
+    }
+  }
+  const leyenda = h(
+    'div',
+    { class: 'mz-mapa__leyenda', 'aria-hidden': 'true' },
+    h('span', {}, es.inicio.menos),
+    ...[0, 1, 2, 3, 4].map((nivel) => h('span', { class: 'mz-mapa__muestra', 'data-nivel': String(nivel) })),
+    h('span', {}, es.inicio.mas),
+  );
+  return h('div', { class: 'mz-mapa__marco' }, rejilla, leyenda);
+}
 
 /** Texto que solo leen los lectores de pantalla (RNF-04: la gráfica no depende de la forma). */
 function soloLector(texto: string): HTMLElement {
   return h('span', { class: 'mz-solo-lector' }, texto);
 }
 
-/** Barra vertical de Penpot: la altura es la proporción del máximo (CSSOM, ADR-0027). */
-function barraVertical(valor: number, maximo: number, etiqueta: string, texto: string): HTMLElement {
-  const barra = h('span', { class: valor === 0 ? 'mz-grafica__barra mz-grafica__barra--vacia' : 'mz-grafica__barra', 'aria-hidden': 'true' });
-  barra.style.height = `${String(maximo === 0 ? 0 : Math.round((100 * valor) / maximo))}%`;
-  return h('li', { class: 'mz-grafica__columna' }, h('span', { class: 'mz-grafica__pista', 'aria-hidden': 'true' }, barra), h('span', { class: 'mz-grafica__etiqueta', 'aria-hidden': 'true' }, etiqueta), soloLector(texto));
+/** «12 min», «1 h 20 min»: el tiempo de estudio, como lo cuenta Anki. */
+function duracion(ms: number): string {
+  const minutos = ms <= 0 ? 0 : Math.max(1, Math.round(ms / 60_000));
+  if (minutos < 60) {
+    return `${String(minutos)} min`;
+  }
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return resto === 0 ? `${String(horas)} h` : `${String(horas)} h ${String(resto)} min`;
+}
+
+function porcentaje(parte: number, total: number): number {
+  return total === 0 ? 0 : Math.round((100 * parte) / total);
+}
+
+/** Una cifra cuyo valor ya viene formado («82 %», «1 h 20 min»), con su etiqueta debajo. */
+function cifraTexto(valor: string, texto: string): HTMLElement {
+  return h('p', { class: 'mz-cifra' }, h('span', { class: 'mz-cifra__valor' }, valor), ' ', h('span', { class: 'mz-cifra__texto' }, texto));
+}
+
+/** Etiqueta de las gráficas de 30 columnas: el día del mes cada cinco, para no amontonar. */
+function etiquetaDia(dia: string, indice: number, total: number): string {
+  return indice % 5 === 0 || indice === total - 1 ? String(Number(dia.slice(8, 10))) : '';
+}
+
+/** Barra de una gráfica de columnas: la altura es la proporción del máximo (CSSOM, ADR-0027). */
+function columnaDeBarra(p: { valor: number; maximo: number; etiqueta: string; texto: string; parte?: number }): HTMLElement {
+  const barra = h('span', { class: 'mz-barras__barra', 'aria-hidden': 'true' });
+  if (p.valor === 0) {
+    barra.classList.add('mz-barras__barra--vacia');
+  } else {
+    barra.style.height = `${String(porcentaje(p.valor, p.maximo))}%`;
+  }
+  if (p.parte === undefined) {
+    barra.classList.add('mz-barras__barra--llena');
+  } else {
+    const bien = h('span', { class: 'mz-barras__parte mz-barras__parte--bien', 'aria-hidden': 'true' });
+    bien.style.height = `${String(porcentaje(p.parte, p.valor))}%`;
+    const resto = h('span', { class: 'mz-barras__parte mz-barras__parte--resto', 'aria-hidden': 'true' });
+    resto.style.height = `${String(p.valor === 0 ? 0 : 100 - porcentaje(p.parte, p.valor))}%`;
+    barra.append(bien, resto);
+  }
+  return h(
+    'li',
+    { class: 'mz-barras__columna', title: p.texto },
+    h('span', { class: 'mz-barras__pista', 'aria-hidden': 'true' }, barra),
+    h('span', { class: 'mz-barras__etiqueta', 'aria-hidden': 'true' }, p.etiqueta),
+    soloLector(p.texto),
+  );
+}
+
+/** «Repasos» de Anki: una columna por día, partida entre los repasos con y sin «otra vez». */
+function graficaRepasos(dias: readonly DailyReviews[]): HTMLElement {
+  const maximo = Math.max(1, ...dias.map((d) => d.repasos));
+  return h(
+    'ol',
+    { class: 'mz-barras' },
+    ...dias.map((d, i) =>
+      columnaDeBarra({
+        valor: d.repasos,
+        maximo,
+        parte: d.retenidos,
+        etiqueta: etiquetaDia(d.dia, i, dias.length),
+        texto: format(es.avances.dia, { fecha: diaCorto.format(fechaDeClave(d.dia)), repasos: plural(d.repasos, es.avances.repasos) }),
+      }),
+    ),
+  );
+}
+
+/** «Future due» de Anki: las tarjetas que vencen cada día de los próximos treinta. */
+function graficaPrevision(dias: readonly { readonly dia: string; readonly repasos: number }[]): HTMLElement {
+  const maximo = Math.max(1, ...dias.map((d) => d.repasos));
+  return h(
+    'ol',
+    { class: 'mz-barras' },
+    ...dias.map((d, i) =>
+      columnaDeBarra({
+        valor: d.repasos,
+        maximo,
+        etiqueta: etiquetaDia(d.dia, i, dias.length),
+        texto: format(es.avances.dia, { fecha: diaCorto.format(fechaDeClave(d.dia)), repasos: plural(d.repasos, es.avances.repasos) }),
+      }),
+    ),
+  );
 }
 
 /** Penpot «Avances · sin datos» (HU-09): la primera sesión es lo que llena esta pantalla. */
@@ -191,10 +335,62 @@ export function avancesVacioView(p: { onEmpezar: () => void }): HTMLElement {
 }
 
 /**
- * Penpot «Avances» (HU-09, RF-11, §3.5; ADR-0031): aprendidos por nivel, racha con los 30 días de
- * actividad, previsión de repasos y aciertos por semana. Cada gráfica se lee como texto.
+ * Penpot «Avances» (HU-09, RF-11, §3.5; ADR-0031) con la mirada de las estadísticas de Anki
+ * con las estadísticas esenciales: hoy, colección, actividad, previsión y niveles.
+ * Cada gráfica se lee como texto.
  */
 export function avancesView(d: AvancesDatos): HTMLElement {
+  const totalPalabras = d.niveles.reduce((sum, n) => sum + n.total, 0);
+  const aprendidas = d.niveles.reduce((sum, n) => sum + n.aprendidas, 0);
+  const pctRetencion = porcentaje(d.totales.retenidos, d.totales.repasos);
+  const ancho = (el: HTMLElement): HTMLElement => {
+    el.classList.add('mz-avances__ancho');
+    return el;
+  };
+
+  const hoy = tarjeta(
+    { rotulo: es.avances.hoy, region: true },
+    h(
+      'div',
+      { class: 'mz-cifras mz-cifras--dos' },
+      cifra(d.hoy.repasos, es.avances.repasos),
+      cifra(d.hoy.retenidos, es.avances.sinOtraVezCifra),
+    ),
+  );
+
+  const coleccion = tarjeta(
+    { rotulo: es.avances.coleccion, region: true },
+    h(
+      'div',
+      { class: 'mz-cifras mz-cifras--tres' },
+      cifra(aprendidas, es.avances.aprendidas),
+      cifraTexto(d.totales.repasos === 0 ? '—' : `${String(pctRetencion)} %`, es.avances.retencionDe),
+      cifraTexto(duracion(d.totales.ms), es.avances.tiempo),
+    ),
+    h('p', { class: 'mz-avances__nota' }, format(es.avances.deTotal, { n: aprendidas, total: totalPalabras })),
+    h('p', { class: 'mz-avances__nota' }, es.avances.retencionExplicacion),
+  );
+
+  const repasosDelDia = d.actividad.reduce((sum, dia) => sum + dia.repasos, 0);
+  const diasActivos = d.actividad.filter((dia) => dia.repasos > 0).length;
+  const actividad = ancho(
+    tarjeta(
+      { rotulo: es.avances.actividad, region: true },
+      graficaRepasos(d.actividad),
+      h(
+        'p',
+        { class: 'mz-leyenda', 'aria-hidden': 'true' },
+        h('span', { class: 'mz-leyenda__marca mz-leyenda__marca--bien' }),
+        es.avances.sinOtraVez,
+        h('span', { class: 'mz-leyenda__marca mz-leyenda__marca--resto' }),
+        es.avances.conOtraVez,
+      ),
+      h('p', { class: 'mz-avances__nota' }, format(es.avances.actividadResumen, { repasos: plural(repasosDelDia, es.avances.repasos), dias: plural(diasActivos, es.avances.dias) })),
+    ),
+  );
+
+  const prevision = ancho(tarjeta({ rotulo: es.avances.prevision, region: true }, graficaPrevision(d.prevision)));
+
   const niveles = tarjeta(
     { rotulo: es.avances.porNivel, region: true },
     h(
@@ -214,58 +410,11 @@ export function avancesView(d: AvancesDatos): HTMLElement {
     ),
   );
 
-  const celdas = d.actividad.map((a, i) => {
-    const celda = h('li', { class: a.repasos > 0 ? 'mz-dia mz-dia--hecho' : 'mz-dia' }, soloLector(format(es.avances.dia, { fecha: diaCorto.format(fechaDeClave(a.dia)), repasos: plural(a.repasos, es.avances.repasos) })));
-    if (i === 0) {
-      // La cuadrícula va de lunes a domingo: el primer día empieza en su columna.
-      celda.style.gridColumnStart = String(columnaDia(a.dia));
-    }
-    return celda;
-  });
-  const racha = tarjeta(
-    { rotulo: es.avances.racha, region: true },
-    h('p', { class: 'mz-racha' }, icono('flame'), h('span', { class: 'mz-racha__valor' }, plural(d.racha, es.avances.dias)), ' ', h('span', { class: 'mz-racha__texto' }, es.avances.deRacha)),
-    h('p', { class: 'mz-solo-lector' }, es.avances.actividad),
-    // Evaluación heurística A-02: las iniciales de los días sobre la cuadrícula (lunes a domingo).
-    h('div', { class: 'mz-semana', 'aria-hidden': 'true' }, ...Array.from({ length: 7 }, (_, i) => h('span', {}, inicialDia.format(new Date(Date.UTC(2026, 10, 30 + i, 12))).toUpperCase()))),
-    h('ol', { class: 'mz-actividad' }, ...celdas),
-  );
-
-  const maxPrevision = Math.max(0, ...d.prevision.map((x) => x.repasos));
-  const prevision = tarjeta(
-    { rotulo: es.avances.prevision, region: true },
-    h(
-      'ol',
-      { class: 'mz-grafica' },
-      ...d.prevision.map((x) => {
-        const fecha = fechaDeClave(x.dia);
-        return barraVertical(x.repasos, maxPrevision, inicialDia.format(fecha).toUpperCase(), format(es.avances.dia, { fecha: diaCorto.format(fecha), repasos: plural(x.repasos, es.avances.repasos) }));
-      }),
-    ),
-  );
-
-  const aciertos = tarjeta(
-    { rotulo: es.avances.aciertos, region: true },
-    h(
-      'ol',
-      { class: 'mz-grafica' },
-      ...d.aciertos.map((w, i) =>
-        // ADR-0031: la barra es el porcentaje de aciertos; una semana sin repasos queda vacía.
-        barraVertical(w.aciertos, w.repasos, format(es.avances.semana, { n: i + 1 }), format(es.avances.semanaDetalle, {
-          desde: diaCorto.format(fechaDeClave(w.desde)),
-          hasta: diaCorto.format(fechaDeClave(w.hasta)),
-          aciertos: plural(w.aciertos, es.avances.aciertosDe),
-          repasos: plural(w.repasos, es.avances.repasos),
-        })),
-      ),
-    ),
-  );
-
   return h(
     'section',
     { class: 'mz-pantalla mz-avances', 'aria-labelledby': 'titulo-avances' },
     h('h1', { id: 'titulo-avances', class: 'mz-t-titulo-de-panel' }, es.avances.titulo),
-    h('div', { class: 'mz-avances__tarjetas' }, niveles, racha, prevision, aciertos),
+    h('div', { class: 'mz-avances__tarjetas' }, hoy, coleccion, actividad, prevision, niveles),
   );
 }
 

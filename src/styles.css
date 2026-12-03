@@ -232,11 +232,11 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-inicio__cuerpo { flex: 1; }
 .mz-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .mz-cifras--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.75rem 0; }
-.mz-cifra { display: flex; flex-direction: column; margin: 0; }
-.mz-cifras--tres .mz-cifra { padding: 0.75rem; background: var(--mz-surface); border: var(--mz-border) solid var(--mz-control); border-radius: var(--mz-radius-lg); }
-.mz-cifras--tres .mz-cifra--destacada { background: var(--mz-accent); color: var(--mz-on-accent); border-color: var(--mz-accent-edge); }
-.mz-cifra__valor { font-family: var(--mz-font-numeral); font-weight: var(--mz-weight-display); font-size: calc(34px * var(--mz-escala)); line-height: 1.1; }
-.mz-cifra__texto { font-size: calc(14px * var(--mz-escala)); overflow-wrap: anywhere; }
+.mz-cifras--dos { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0.75rem 0; }
+.mz-cifra { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.mz-cifras--tres .mz-cifra, .mz-cifras--dos .mz-cifra { padding: 0.5rem 0; }
+.mz-cifra__valor { font-family: var(--mz-font-numeral); font-weight: var(--mz-weight-display); font-size: calc(30px * var(--mz-escala)); line-height: 1.2; white-space: nowrap; }
+.mz-cifra__texto { color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); line-height: 1.35; }
 .mz-al-dia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center; padding: 2rem 0.5rem; }
 .mz-al-dia__marca { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--mz-surface); color: var(--mz-text-muted); }
 .mz-al-dia__titulo { margin: 0.5rem 0 0; font-family: var(--mz-font-display); font-size: calc(26px * var(--mz-escala)); }
@@ -385,30 +385,56 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-nivel__nombre { font-weight: 700; }
 .mz-nivel__cifra { color: var(--mz-text-muted); font-size: calc(14px * var(--mz-escala)); font-variant-numeric: tabular-nums; }
 .mz-nivel__detalle { grid-column: 2 / -1; color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); }
-.mz-racha { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.6rem; }
-.mz-racha .mz-icono { align-self: center; }
-.mz-racha__valor { font-family: var(--mz-font-display); font-weight: var(--mz-weight-display); font-size: calc(24px * var(--mz-escala)); }
-.mz-racha__texto { color: var(--mz-text-muted); }
-.mz-semana { display: grid; grid-template-columns: repeat(7, minmax(0, 2.25rem)); gap: 0.35rem; margin-bottom: 0.3rem; font-size: calc(12px * var(--mz-escala)); color: var(--mz-text-muted); text-align: center; }
-.mz-actividad { display: grid; grid-template-columns: repeat(7, minmax(0, 2.25rem)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-.mz-dia { height: 1.1rem; border-radius: var(--mz-radius-control); background: var(--mz-bar-empty); }
-.mz-dia--hecho { background: var(--mz-success); }
-.mz-grafica { display: flex; justify-content: space-between; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.mz-grafica__columna { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; max-width: 2.5rem; }
-.mz-grafica__pista { display: flex; align-items: flex-end; width: 100%; height: 4rem; }
-.mz-grafica__barra { display: block; width: 100%; min-height: 0.35rem; background: var(--mz-success); border-radius: var(--mz-radius); }
-.mz-grafica__barra--vacia { background: var(--mz-bar-empty); }
-.mz-grafica__etiqueta { font-size: calc(13px * var(--mz-escala)); color: var(--mz-text-muted); }
-.mz-puntos { display: flex; gap: 0.5rem; margin: 0; }
-.mz-punto { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--mz-success); }
-.mz-punto--hecho { background: var(--mz-success); }
-.mz-ultimos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.mz-ultimos .mz-casilla { width: 100%; margin: 0; }
+/* Inicio: cada mapa ocupa todo el ancho disponible, también en «Todo al día». */
+.mz-inicio__rachas { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; text-align: left; }
+.mz-mapa--semana { gap: 0.5rem; max-width: 24rem; margin: 0 auto; }
+.mz-mapa--semana .mz-mapa__dia { padding: 0; text-align: center; font-weight: var(--mz-weight-label); }
+.mz-mapa--semana .mz-mapa__celda { border-radius: var(--mz-radius-xs); }
+/* Gráficas de Avances, con la mirada de Anki (ADR-0049). */
+.mz-avances__nota { margin: 0.5rem 0 0; color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); }
+.mz-barras { display: flex; align-items: flex-end; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.mz-barras__columna { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; min-width: 0; }
+.mz-barras__pista { display: flex; align-items: flex-end; width: 100%; height: 5rem; }
+.mz-barras__barra { display: flex; flex-direction: column-reverse; width: 100%; min-height: 2px; overflow: hidden; border-radius: 3px; }
+.mz-barras__barra--vacia { height: 3px; background: var(--mz-bar-empty); }
+.mz-barras__barra--llena { background: var(--mz-success); }
+.mz-barras__parte { display: block; width: 100%; }
+.mz-barras__parte--bien { background: var(--mz-success); }
+.mz-barras__parte--resto { background: var(--mz-error); }
+.mz-barras__etiqueta { min-height: 1em; color: var(--mz-text-muted); font-size: calc(11px * var(--mz-escala)); line-height: 1; font-variant-numeric: tabular-nums; }
+.mz-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; margin: 0.6rem 0 0; color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); }
+.mz-leyenda__marca { width: 10px; height: 10px; border-radius: 2px; }
+.mz-leyenda__marca--bien { background: var(--mz-success); }
+.mz-leyenda__marca--resto { margin-left: 0.5rem; background: var(--mz-error); }
+.mz-filas-barra { display: flex; flex-direction: column; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.mz-filas-barra__fila { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; }
+.mz-filas-barra__nombre { font-size: calc(13px * var(--mz-escala)); }
+.mz-filas-barra__pista { height: 0.6rem; overflow: hidden; background: var(--mz-bar-empty); border-radius: 999px; }
+.mz-filas-barra__relleno { display: block; height: 100%; min-width: 2px; background: var(--mz-text-muted); border-radius: inherit; }
+.mz-filas-barra__relleno--again { background: var(--mz-brand); }
+.mz-filas-barra__relleno--hard { background: var(--mz-error); }
+.mz-filas-barra__relleno--good, .mz-filas-barra__relleno--easy { background: var(--mz-success); }
+.mz-filas-barra__cifra { color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mz-dificiles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.mz-dificil { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.4rem 0.7rem; cursor: pointer; color: var(--mz-text); background: var(--mz-canvas); border: var(--mz-border) solid var(--mz-opt-border); border-radius: var(--mz-radius-control); }
+.mz-dificil:hover { border-color: var(--mz-control); }
+.mz-dificil__hanzi { font-size: calc(20px * var(--mz-escala)); }
+.mz-dificil__pinyin { color: var(--mz-text-muted); }
+.mz-dificil__detalle { color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); }
+/* Mapa de calor de Inicio: semanas en columnas, de lunes a domingo en filas. */
+.mz-mapa__marco { display: grid; gap: 0.75rem; min-width: 0; overflow-x: auto; }
+.mz-mapa { display: grid; gap: 5px; align-items: center; }
+.mz-mapa:not(.mz-mapa--semana) { min-width: max-content; }
+.mz-mapa__dia { padding-right: 0.35rem; color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); line-height: 1.2; text-align: right; }
+.mz-mapa__celda { aspect-ratio: 1; min-width: 0; border-radius: calc(var(--mz-radius-xs) / 2); background: var(--mz-bar-empty); }
+:is(.mz-mapa__celda, .mz-mapa__muestra)[data-nivel='1'] { background: color-mix(in oklab, var(--mz-success) 30%, var(--mz-bar-empty)); }
+:is(.mz-mapa__celda, .mz-mapa__muestra)[data-nivel='2'] { background: color-mix(in oklab, var(--mz-success) 50%, var(--mz-bar-empty)); }
+:is(.mz-mapa__celda, .mz-mapa__muestra)[data-nivel='3'] { background: color-mix(in oklab, var(--mz-success) 75%, var(--mz-bar-empty)); }
+:is(.mz-mapa__celda, .mz-mapa__muestra)[data-nivel='4'] { background: var(--mz-success); }
+.mz-mapa__celda--futuro { background: transparent; box-shadow: inset 0 0 0 1px var(--mz-bar-empty); }
+.mz-mapa__leyenda { display: flex; align-items: center; justify-content: flex-end; gap: 5px; color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); }
+.mz-mapa__muestra { width: 14px; height: 14px; border-radius: calc(var(--mz-radius-xs) / 2); background: var(--mz-bar-empty); }
 .mz-al-dia .mz-tarjeta { align-self: stretch; text-align: left; }
-@media (min-width: 60rem) {
-  .mz-avances__tarjetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
-  .mz-avances__tarjetas > :first-child, .mz-avances__tarjetas > :last-child { grid-column: 1 / -1; }
-}
 
 /* ---------- Ajustes, cuenta y acerca de (Penpot; HU-11, ADR-0028) ---------- */
 .mz-ajustes__cuerpo { display: flex; flex-direction: column; gap: 0; padding-top: 0.75rem; }
