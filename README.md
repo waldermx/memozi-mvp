@@ -90,9 +90,13 @@ Regla de dependencias (ADR-0003): el dominio no importa nada externo; la aplicac
 
 Ver [`docs/adr/`](docs/adr/README.md). Las principales: local primero (ADR-0001), arquitectura limpia (ADR-0003), repasos inmutables (ADR-0004), calificación derivada del trazo (ADR-0005), FSRS-6 (ADR-0010).
 
+## Privacidad
+
+Sin cuenta, sin analítica y sin servidor: el progreso se guarda solo en el dispositivo, y en el APK la copia automática de Android está desactivada. Ver la [política de privacidad](docs/privacidad.md).
+
 ## Licencias
 
-- Código: AGPLv3 (ver `LICENSE`).
+- Código: AGPL-3.0-only (GNU Affero General Public License, solo la versión 3; ver `LICENSE`).
 - Datos del paquete: Make Me a Hanzi (trazos bajo Arphic PL; diccionario bajo LGPL 3), CC-CEDICT (CC BY-SA 4.0) y complete-hsk-vocabulary (MIT). Las definiciones en español son traducción propia a partir de CC-CEDICT y se publican con CC BY-SA 4.0. Ver `public/content/hsk1/licencias/` (igual en cada nivel).
 
 ## Pendiente

@@ -231,7 +231,13 @@ export const es = {
     volver: 'Volver a la cuenta',
     texto: 'MemoZi es software libre para aprender a escribir los caracteres de HSK 1 a 6. Funciona sin conexión y no recopila datos.',
     codigo: 'Código de MemoZi',
-    codigoLicencia: 'AGPLv3',
+    // H-05: la misma licencia que package.json y LICENSE, sin «o posterior».
+    codigoLicencia: 'AGPL-3.0-only (GNU Affero General Public License, solo la versión 3)',
+    // HU-17 y ADR-0009: resumen de la política de privacidad (docs/privacidad.md).
+    privacidad: 'Privacidad',
+    privacidadTexto:
+      'Tu progreso no sale de tu dispositivo: se guarda solo aquí, sin cuentas, analítica ni rastreo. En Android, la copia automática está desactivada. El respaldo es un archivo que guardas tú.',
+    privacidadDetalle: 'La política completa está en docs/privacidad.md, en el repositorio del código.',
     datos: 'Datos y tipografías',
     fuentes: [
       { nombre: 'Definiciones en español (traducción propia a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },

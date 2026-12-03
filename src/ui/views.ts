@@ -577,6 +577,12 @@ export function acercaView(p: { onVolver: () => void }): HTMLElement {
       { class: 'mz-ajustes__cuerpo' },
       h('p', { class: 'mz-t-cuerpo' }, es.acerca.texto),
       tarjeta({ rotulo: es.acerca.codigo }, h('p', { class: 'mz-licencia' }, es.acerca.codigoLicencia)),
+      // HU-17 (H-14 de la revisión del 2026-12-03): la política de privacidad, resumida.
+      tarjeta(
+        { rotulo: es.acerca.privacidad },
+        h('p', { class: 'mz-t-cuerpo' }, es.acerca.privacidadTexto),
+        h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.acerca.privacidadDetalle),
+      ),
       tarjeta(
         { rotulo: es.acerca.datos },
         h(
