@@ -27,7 +27,6 @@ export const es = {
     aprendizajeExtraAviso: 'Aprender más palabras hoy incrementará considerablemente el número de repasos de los próximos días.',
     aprendizajeExtraDisponibles: 'Hay {n} palabras disponibles.',
     aprendizajeExtraIniciar: 'Empezar a aprender',
-    cancelar: 'Cancelar',
     /** ADR-0042: sin niveles en práctica ni palabras agregadas pendientes. */
     sinNuevas: 'Agrega un nivel o palabras desde el diccionario.',
     abrirDiccionario: 'Abrir el diccionario',
@@ -89,7 +88,6 @@ export const es = {
     conocidaTexto: 'Se programará para un repaso posterior.',
     ordenTrazos: 'Orden de trazos',
     ordenMiniatura: '{caracter}, trazo {n} de {total}',
-    sinDatos: 'Falta el trazo de este carácter en el paquete.',
     verSignificadoCaracter: 'Ver significado por carácter',
   },
   resumen: {
@@ -105,9 +103,7 @@ export const es = {
     volver: 'Volver al inicio',
   },
   lecciones: {
-    titulo: 'Lecciones',
     leccion: 'HSK {nivel} · Lección {n}',
-    volver: 'Volver al inicio',
   },
   errores: {
     palabraInexistente: 'Palabra inexistente en el catálogo: {id}',
@@ -195,7 +191,6 @@ export const es = {
     restablecer: 'Restablecer valores',
     restablecerTitulo: '¿Restablecer los ajustes?',
     restablecerTexto: 'Los ajustes vuelven a sus valores predeterminados. Tu progreso no cambia.',
-    cancelar: 'Cancelar',
     confirmarRestablecer: 'Restablecer',
     restablecidos: 'Ajustes restablecidos.',
     guardado: 'Cambio guardado. Se aplica a la siguiente sesión.',
@@ -232,10 +227,7 @@ export const es = {
     ],
   },
   respaldo: {
-    titulo: 'Respaldo',
-    descripcion: 'Exporta tu progreso a un archivo para no perderlo si cambias de teléfono o borras el navegador.',
     exportar: 'Exportar respaldo',
-    importar: 'Importar respaldo',
     importado: 'Respaldo importado. Se agregaron {n} repasos nuevos.',
     errorFormato: 'El archivo no es un respaldo de MemoZi o está dañado. No se cambió nada.',
     errorVersion: 'El archivo es de una versión de MemoZi que esta aplicación no conoce. No se cambió nada.',
@@ -325,9 +317,7 @@ export const es = {
     leerMenos: 'Leer menos',
   },
   comun: {
-    volver: 'Volver al inicio',
-    bien: 'bien',
-    otraVez: 'otra vez',
+    cancelar: 'Cancelar',
   },
 } as const;
 

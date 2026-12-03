@@ -402,7 +402,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     };
     const onRestablecer = (): void => {
       void (async () => {
-        if (!(await confirmar({ titulo: es.ajustes.restablecerTitulo, texto: es.ajustes.restablecerTexto, cancelar: es.ajustes.cancelar, aceptar: es.ajustes.confirmarRestablecer }))) {
+        if (!(await confirmar({ titulo: es.ajustes.restablecerTitulo, texto: es.ajustes.restablecerTexto, cancelar: es.comun.cancelar, aceptar: es.ajustes.confirmarRestablecer }))) {
           return;
         }
         const actual = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
@@ -831,7 +831,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       entrada,
       h('p', { id: idDisponibles, class: 'mz-ayuda mz-aprendizaje-extra__disponibles' }, format(es.inicio.aprendizajeExtraDisponibles, { n: disponibles })),
       h('div', { class: 'mz-dialogo__acciones' },
-        boton({ texto: es.inicio.cancelar, variante: 'secundario', onClick: () => { d.close(); } }),
+        boton({ texto: es.comun.cancelar, variante: 'secundario', onClick: () => { d.close(); } }),
         h('button', { type: 'submit', class: 'mz-boton mz-boton--primario' }, es.inicio.aprendizajeExtraIniciar),
       ),
     );
