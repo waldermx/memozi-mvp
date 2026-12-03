@@ -79,4 +79,10 @@ describe('replayCard', () => {
     const a = [rev('x', 1000, 'again'), rev('y', 1000, 'good')];
     expect(replayCard(fakeScheduler, 'w-hao', a)).toEqual(replayCard(fakeScheduler, 'w-hao', [...a].reverse()));
   });
+
+  it('desempata igual que la fusión de repasos, por unidades de código (H-20)', () => {
+    // compareReviews pone «B» antes que «a»: el último repaso es «bien».
+    const mismaFecha = [rev('a', 1000, 'good'), rev('B', 1000, 'again')];
+    expect(replayCard(fakeScheduler, 'w-hao', mismaFecha)?.dueMs).toBe(1000 + 86_400_000);
+  });
 });

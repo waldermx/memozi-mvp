@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from '../../../src/domain/card';
-import { buildQueue as buildQueueWithOffset, isDue, newWordsStartedOn, type QueueInput, type QueueItem } from '../../../src/domain/queue';
+import { buildQueue as buildQueueWithOffset, isDue, newWordsStartedOn, pendingRetries, type QueueInput, type QueueItem } from '../../../src/domain/queue';
+import type { Review } from '../../../src/domain/review';
 import { startingStage } from '../../../src/domain/help-stage';
 
 // HU-03: primero las tarjetas vencidas, de la más atrasada a la más reciente;
@@ -166,5 +167,15 @@ describe('límite de palabras nuevas por día (ADR-0026)', () => {
     const { items } = buildQueue({ cards: [], newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3 });
     expect(items).toEqual([{ wordId: 'n1', kind: 'new' }]);
     expect(startingStage(items[0] as QueueItem)).toBe('guia');
+  });
+});
+
+// H-20: los reintentos usan el mismo orden que la reproducción de la tarjeta (compareReviews).
+describe('pendingRetries (H-20)', () => {
+  const intento = (id: string, grade: Review['grade']): Review => ({ id, wordId: 'w', atMs: NOW, grade, errorsByChar: {}, hints: 0, durationMs: 1000, deviceId: 'd', schedulerVersion: 'fsrs-6' });
+
+  it('con dos intentos en el mismo milisegundo, manda el último según compareReviews', () => {
+    expect(pendingRetries([intento('a', 'good'), intento('B', 'again')])).toEqual(new Set());
+    expect(pendingRetries([intento('a', 'again'), intento('B', 'good')])).toEqual(new Set(['w']));
   });
 });
