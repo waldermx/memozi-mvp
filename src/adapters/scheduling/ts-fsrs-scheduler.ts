@@ -60,9 +60,15 @@ function toFsrsCard(state: ScheduleState): Card {
   };
 }
 
+/** ADR-0045: retención objetivo (Eglington y Pavlik, 2020; parámetro inicial sujeto a validación). */
 export const TARGET_RETENTION = 0.85;
 
-export const SCHEDULER_VERSION: string = 'fsrs-6';
+/**
+ * ADR-0045: versión del planificador que se guarda en cada repaso y en el dispositivo. Nombra el
+ * algoritmo y la retención; si cambia cualquiera de los dos, las tarjetas se recalculan al arrancar.
+ * «fsrs-6» (sin sufijo) fue la retención 0,90 por defecto, de los sprints 1 a 6.
+ */
+export const SCHEDULER_VERSION = `fsrs-6@r${String(TARGET_RETENTION)}`;
 
 export function createTsFsrsScheduler(requestRetention = TARGET_RETENTION): Scheduler {
   const scheduler = fsrs({ request_retention: requestRetention });

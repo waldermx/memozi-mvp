@@ -1,5 +1,5 @@
 import { openProgressStore } from './adapters/storage/indexeddb-progress';
-import { createTsFsrsScheduler } from './adapters/scheduling/ts-fsrs-scheduler';
+import { createTsFsrsScheduler, SCHEDULER_VERSION } from './adapters/scheduling/ts-fsrs-scheduler';
 import type { PackageWordsFile } from './adapters/content/package-catalog';
 import type { CharactersFile } from './adapters/content/character-loader';
 import { createLevelCatalog } from './adapters/content/level-catalog';
@@ -7,6 +7,7 @@ import { ALL_LEVELS, type HskLevel } from './domain/levels';
 import { crearPronunciacion, crearReproductor, guardarAlSonar } from './ui/audio';
 import { crearVoz } from './ui/voz';
 import { ensureDeviceId } from './application/session-use-cases';
+import { migrateScheduler } from './application/scheduler-migration';
 import { startApp } from './ui/app';
 import { escucharInstalacion } from './ui/instalacion';
 import { conectarHistorial, crearAtras } from './ui/atras';
@@ -43,8 +44,6 @@ function borrarCachesDeNiveles(): void {
     void caches.delete(`memozi-hsk${String(nivel)}`).catch(() => false);
   }
 }
-
-const SCHEDULER_VERSION = 'fsrs-6';
 
 async function fetchJson<T>(level: number, file: string): Promise<T> {
   const response = await fetch(`${contentBase(level)}${file}`);
@@ -107,9 +106,12 @@ async function main(): Promise<void> {
     const legacy = localStorage.getItem(LEGACY_DEVICE_KEY);
     const ids = { newId: () => crypto.randomUUID() };
     const deviceId = await ensureDeviceId({ progress, ids: legacy === null ? ids : { newId: () => legacy } });
+    const scheduler = createTsFsrsScheduler();
+    // ADR-0045: si cambió la versión del planificador, las tarjetas se recalculan antes de armar la cola.
+    await migrateScheduler({ progress, scheduler, schedulerVersion: SCHEDULER_VERSION });
     startApp(root, {
       progress,
-      scheduler: createTsFsrsScheduler(),
+      scheduler,
       clock: { nowMs: () => Date.now(), utcOffsetMinutes: (ms) => -new Date(ms).getTimezoneOffset() },
       ids,
       catalog: catalogo,

@@ -110,8 +110,35 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       }
       await tx.done;
     },
-    writeAtomically() {
-      return Promise.reject(new Error('sin implementar'));
+    async writeAtomically(change) {
+      // RNF-06, ADR-0016 y ADR-0045: una sola transacción sobre los cuatro almacenes. Si algo falla,
+      // la transacción se aborta y no queda nada del cambio.
+      const tx = db.transaction(['reviews', 'cards', 'settings', 'meta'], 'readwrite');
+      let added = 0;
+      try {
+        const reviews = tx.objectStore('reviews');
+        for (const review of change.reviews ?? []) {
+          if ((await reviews.get(review.id)) === undefined) {
+            await reviews.put(review);
+            added += 1;
+          }
+        }
+        for (const card of change.cards ?? []) {
+          await tx.objectStore('cards').put(card);
+        }
+        if (change.settings !== undefined) {
+          await tx.objectStore('settings').put(change.settings, SETTINGS_KEY);
+        }
+        for (const [key, value] of change.meta ?? []) {
+          await tx.objectStore('meta').put(value, key);
+        }
+      } catch (error: unknown) {
+        tx.abort();
+        await tx.done.catch(() => undefined);
+        throw error;
+      }
+      await tx.done;
+      return added;
     },
     async getCard(wordId) {
       const stored = await db.get('cards', wordId);
