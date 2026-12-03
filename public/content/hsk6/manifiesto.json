@@ -10771,13 +10771,13 @@
     },
     {
       "ruta": "licencias/LEEME.md",
-      "bytes": 3685,
-      "sha256": "2d8d8fc1c9e5c73dde978646a5c895f7453c0d4bb435e8d0826b5020bc47a0c5"
+      "bytes": 3810,
+      "sha256": "e43c4a6f3f377aafa7704460d9e4030661c7ef040b4d5896b6368f41e35d95d9"
     },
     {
       "ruta": "licencias/audio-cmn.md",
-      "bytes": 524,
-      "sha256": "221ac4e05c77eb4de5a20aeaae44fb90568bafa62baca0d39c48a31a055e0efc"
+      "bytes": 531,
+      "sha256": "01cf7c5bdb101b717da63819fdff21702ffb0f0d13855713cf569b9e45f9158b"
     },
     {
       "ruta": "licencias/complete-hsk-vocabulary-LICENSE.txt",

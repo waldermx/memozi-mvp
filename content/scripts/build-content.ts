@@ -210,6 +210,8 @@ async function main(): Promise<void> {
       `${result.level} ${CONTENT_VERSION}: ${String(result.words.length)} palabras, ${String(Object.keys(result.characters).length)} caracteres, ${String(audio.length)} grabaciones.`,
     );
   }
+  // H-28: desde el ADR-0041 ningún archivo de src/ lee niveles.json (el índice de descarga del ADR-0037).
+  // Se sigue generando, reservado, para no cambiar la precaché ni el paquete en el cierre del sprint 7.
   writeJson(join(ROOT, 'public', 'content', 'niveles.json'), indiceDeNiveles(CONTENT_VERSION, descargables));
 }
 
@@ -266,7 +268,7 @@ const AUDIO_LICENSE = [
   '',
   'Selección y compresión: Hugo Lopez y colaboradores (audio-cmn, https://github.com/hugolpz/audio-cmn, commit f759a0f, carpeta 64k/hsk/). Sin modificaciones: cada archivo se copia byte a byte y se renombra con el número de la palabra.',
   '',
-  'El audio conserva su licencia; el código de MemoZi es AGPLv3. Las dos obras se agregan sin mezclarse.',
+  'El audio conserva su licencia; el código de MemoZi es AGPL-3.0-only. Las dos obras se agregan sin mezclarse.',
   '',
 ].join('\n');
 
@@ -279,15 +281,15 @@ function licenseNotes(level: string, sources: readonly SourceEntry[]): string {
   return [
     `# Licencias de los datos del paquete ${level}`,
     '',
-    'El código de MemoZi es AGPLv3. Los datos tienen licencias propias que se conservan aparte (ADR-0006):',
+    'El código de MemoZi es AGPL-3.0-only (GNU Affero General Public License, solo la versión 3). Los datos tienen licencias propias que se conservan aparte (ADR-0006):',
     '',
     ...lines,
     '',
-    'Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador pendiente de revisión; las de HSK 4 a 6, un borrador escrito con IA (ADR-0037), también pendiente de revisión.',
+    'Las definiciones en español son una traducción propia a partir de CC-CEDICT y se publican bajo CC BY-SA 4.0. Las de HSK 2 y 3 son un borrador hecho con asistencia de IA (ADR-0019); las de HSK 4 a 6, un borrador escrito con IA (ADR-0037). Ninguna de las dos tiene todavía revisión humana (ADR-0051).',
     '',
     'Las lecciones por tema (reparto y títulos) son propias y se publican bajo CC BY-SA 4.0. Se guiaron por el HSK Standard Course (Jiang Liping, Beijing Language and Culture University Press) y por el mazo de Anki mandarin-hsk-standardcourse-anki de RoelTim, solo como referencia (ADR-0038). Las grabaciones tienen su propia licencia: ver audio-cmn.md (ADR-0036).',
     '',
-    'En caracteres.json, el significado de cada radical (radicalMeaning) es un borrador propio escrito con IA a partir de CC-CEDICT, bajo CC BY-SA 4.0. El significado de cada carácter (meaning) sigue la misma fuente y licencia. El origen de cada carácter (etymology) es la pista de Make Me a Hanzi (dictionary.txt) traducida al español con IA; como su fuente, se publica bajo LGPL-3.0 o posterior (ver COPYING). Los tres están pendientes de revisión (ADR-0039 y ADR-0048).',
+    'En caracteres.json, el significado de cada radical (radicalMeaning) es un borrador propio escrito con IA a partir de CC-CEDICT, bajo CC BY-SA 4.0. El significado de cada carácter (meaning) sigue la misma fuente y licencia. El origen de cada carácter (etymology) es la pista de Make Me a Hanzi (dictionary.txt) traducida al español con IA; como su fuente, se publica bajo LGPL-3.0 o posterior (ver COPYING). Los tres están pendientes de revisión humana (ADR-0039, ADR-0048 y ADR-0051).',
     '',
   ].join('\n');
 }
