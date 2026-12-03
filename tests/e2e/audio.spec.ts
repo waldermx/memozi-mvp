@@ -46,7 +46,9 @@ test('sin voz del sistema, la ficha y el repaso reproducen la grabación', async
   await sembrarUnRepaso(page, '八');
   await page.goto('/');
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
+  await expect.poll(() => sonados(page)).toHaveLength(1);
   await page.getByRole('button', { name: 'Audio' }).click();
+  await expect.poll(() => sonados(page)).toHaveLength(2);
   expect((await sonados(page)).at(-1)).toMatch(/^\/content\/hsk1\/audio\/\d+\.mp3$/);
 });
 

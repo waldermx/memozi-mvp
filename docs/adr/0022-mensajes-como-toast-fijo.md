@@ -41,7 +41,7 @@ El autor pidió mensajes como *toast*: fijos abajo al centro, opacos, sin mover 
 ## Consecuencias
 - Se aparta de la Penpot, que no tiene componente de mensaje: hay que agregarlo al archivo de diseño (registrado como cambio propuesto, junto a los del sprint 3).
 - Las tres pantallas con mensajes comparten una sola implementación y una sola prueba unitaria; el aviso ámbar en línea queda solo para el recordatorio de respaldo.
-- `trazoView` deja de pintar el aviso y su callback pasa a ser `rotulo({ pista })`; `ajustesView` y `respaldoView` dejan de tener su propio `role="status"`.
+- `trazoView` deja de pintar el aviso; el callback `rotulo({ pista })` se retiró en el sprint 7, cuando también se quitó el aviso de texto de la pista. `ajustesView` y `respaldoView` dejan de tener su propio `role="status"`.
 - **Hueco fijo medido a ojo respecto al borde de la pantalla.** Con la barra de herramientas a 94 px y 6 rem de relleno, cualquier valor dejaba el mensaje a media pantalla en los tamaños en que el marco desborda el viewport; la medición se adapta sin números nuevos.
 - Las E2E comprueban que hay una sola región `role="status"` para mensajes, que es `position: fixed`, que no tapa la barra inferior y que el lienzo no se mueve al aparecer. Una prueba recorre además nueve tamaños de pantalla típicos (320×568 a 1920×1080) y verifica que el mensaje quepa, quede centrado, no se corte y no tape la barra ni las herramientas.
-- En pantallas cortas el mensaje puede tapar el rótulo de la etapa mientras dura (las herramientas y el rótulo viven en la misma franja): se acepta porque el propio mensaje explica lo que pasa y se retira con el siguiente acierto.
+- En pantallas cortas el mensaje podía tapar el rótulo de la etapa mientras duraba (las herramientas y el rótulo viven en la misma franja); desde el sprint 7 el repaso de memoria no tiene rótulo y la pista no tiene aviso de texto.

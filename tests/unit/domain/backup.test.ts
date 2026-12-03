@@ -42,8 +42,22 @@ describe('respaldo', () => {
 
   it('ADR-0023: el formato 2 admite la calificación «difícil»', () => {
     const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'hard' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
-    expect(BACKUP_VERSION).toBe(2);
+    expect(parseBackup({ ...backup, version: 2 })).toEqual({ ok: true, backup });
+  });
+
+  it('el formato 3 admite «excelente», pero el 2 no', () => {
+    const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'easy' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(BACKUP_VERSION).toBe(4);
+    expect(parseBackup({ ...backup, version: 3 })).toEqual({ ok: true, backup });
     expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
+    expect(parseBackup({ ...backup, version: 2 })).toEqual({ ok: false, error: 'repaso-invalido' });
+  });
+
+  it('conserva la marca de palabra conocida y rechaza el marcador en formatos antiguos', () => {
+    const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'easy', origen: 'omitida' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
+    expect(parseBackup({ ...backup, version: 3 })).toEqual({ ok: false, error: 'repaso-invalido' });
+    expect(parseBackup({ ...backup, reviews: [{ ...backup.reviews[0], origen: 'desconocido' }] })).toEqual({ ok: false, error: 'repaso-invalido' });
   });
 
   it('ADR-0023: un respaldo de formato 1 (solo «otra vez» y «bien») se sigue leyendo', () => {

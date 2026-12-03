@@ -48,7 +48,7 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
   const medianas = await medianasDe(page, '一');
   for (const etapa of ['Trazos guía', 'Contorno', 'En blanco']) {
-    await expect(page.getByText(etapa, { exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: new RegExp(`Paso \\d+ de \\d+: ${etapa}$`) })).toBeVisible();
     await dibujarCaracter(page, lienzoDe(page), medianas);
   }
   await continuar(page);

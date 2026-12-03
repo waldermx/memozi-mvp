@@ -15,6 +15,8 @@ export interface Review {
   readonly durationMs: number;
   readonly deviceId: string;
   readonly schedulerVersion: string;
+  /** La persona marcó la palabra como conocida sin escribirla. */
+  readonly origen?: 'omitida';
 }
 
 function compareReviews(a: Review, b: Review): number {

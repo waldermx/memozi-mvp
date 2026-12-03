@@ -165,11 +165,12 @@ export async function trazarMal(page: Page, lienzo: Locator): Promise<void> {
 export async function abrirInicio(page: Page): Promise<void> {
   await page.goto('/');
   const omitir = page.getByRole('button', { name: 'Saltar' });
-  const aparece = await omitir.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
-  if (aparece) {
+  const inicio = page.getByRole('heading', { name: 'Hola de nuevo' });
+  await omitir.or(inicio).first().waitFor({ state: 'visible' });
+  if (await omitir.isVisible()) {
     await omitir.click();
   }
-  await page.getByRole('heading', { name: 'Hola de nuevo' }).waitFor();
+  await inicio.waitFor();
 }
 
 /** Abre el diccionario desde la barra de navegación. */

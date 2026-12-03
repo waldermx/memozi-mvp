@@ -23,7 +23,7 @@ describe('inyección de marcado (RNF-11)', () => {
   });
 
   it('la ficha de la sesión pinta la definición como texto', () => {
-    sinMarcado(fichaSesionView({ palabra, piezas: [], onVerTrazos: () => undefined, onVolver: () => undefined }).view);
+    sinMarcado(fichaSesionView({ palabra, piezas: [], proximo: { kind: 'sin-estudiar' }, relacionadas: [], onVerTrazos: () => undefined, onVolver: () => undefined, onAbrir: () => undefined }).view);
   });
 
   it('el resumen pinta las palabras nuevas como texto', () => {

@@ -1,6 +1,6 @@
 import HanziWriter from 'hanzi-writer';
 import type { CharacterStrokes } from '../../application/ports';
-import { applyAttempt, attemptResult, hintVisible, HINT_AFTER_MISTAKES, isComplete, startAttempt, type AttemptEvent, type CharacterAttempt } from '../../domain/character-attempt';
+import { applyAttempt, attemptResult, HINT_AFTER_MISTAKES, isComplete, startAttempt, type AttemptEvent, type CharacterAttempt } from '../../domain/character-attempt';
 import type { HelpStage } from '../../domain/help-stage';
 import type { Animacion } from './cadena';
 import { cuadricula, type Grid } from './dibujo';
@@ -62,7 +62,7 @@ export interface QuizOptions {
   /** Si la etapa se califica (Tabla 6): lienzo en blanco o repaso. */
   readonly evaluated: boolean;
   readonly grid: Grid;
-  readonly onChange: (attempt: CharacterAttempt, event: AttemptEvent) => void;
+  readonly onChange?: (attempt: CharacterAttempt, event: AttemptEvent) => void;
 }
 
 interface ThemeColors {
@@ -126,7 +126,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
 
   const apply = (event: AttemptEvent): void => {
     attempt = applyAttempt(attempt, event);
-    options.onChange(attempt, event);
+    options.onChange?.(attempt, event);
   };
 
   // Guía (Penpot «Trazos guía»): el siguiente trazo se marca en el color de marca y se repite
@@ -267,4 +267,3 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
 }
 
 export type { AttemptEvent, CharacterAttempt };
-export { hintVisible };

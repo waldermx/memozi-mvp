@@ -91,10 +91,11 @@ export function buildQueue(input: QueueInput): QueueResult {
  * ADR-0026: palabras cuyo primer repaso registrado cae en el día local `today`. Una palabra nueva
  * empezada y abandonada antes del lienzo en blanco no deja repaso (Tabla 6), así que no cuenta.
  */
-export function newWordsStartedOn(reviews: readonly { readonly wordId: string; readonly atMs: number }[], dayKey: (ms: number) => string, today: string): number {
-  const first = new Map<string, number>();
+export function newWordsStartedOn(reviews: readonly { readonly wordId: string; readonly atMs: number; readonly origen?: 'omitida' }[], dayKey: (ms: number) => string, today: string): number {
+  const first = new Map<string, { readonly atMs: number; readonly origen?: 'omitida' }>();
   for (const r of reviews) {
-    first.set(r.wordId, Math.min(first.get(r.wordId) ?? Infinity, r.atMs));
+    const previous = first.get(r.wordId);
+    if (previous === undefined || r.atMs < previous.atMs) { first.set(r.wordId, r); }
   }
-  return [...first.values()].filter((atMs) => dayKey(atMs) === today).length;
+  return [...first.values()].filter((r) => r.origen !== 'omitida' && dayKey(r.atMs) === today).length;
 }

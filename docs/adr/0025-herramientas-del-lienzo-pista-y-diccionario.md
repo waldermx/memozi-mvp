@@ -27,7 +27,7 @@ La calificación de la pista y del diccionario ya la fijó el ADR-0023. Falta de
    - En la guía no hay Pista, porque el siguiente trazo ya está marcado.
    - Al practicar desde la ficha no hay Diccionario, porque se viene de él.
    - Audio sigue esperando a HU-18.
-2. **Pista.** Marca el siguiente trazo en el color de marca y repite el resaltado hasta el siguiente acierto, como la guía. Bajo el lienzo se lee «Pista: el siguiente trazo».
+2. **Pista.** Marca el siguiente trazo en el color de marca y repite el resaltado hasta el siguiente acierto, como la guía. Solo se marca en el lienzo: el aviso de texto se quitó en el sprint 7.
    - En la etapa evaluada cuenta como pista, una vez por trazo. ADR-0023: da «difícil», sin importar cuántas.
    - En el contorno se muestra, pero no cuenta.
    - La pista automática al tercer error se mantiene (HU-02). Si el trazo ya tenía una pista, no suma otra.

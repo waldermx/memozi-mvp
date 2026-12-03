@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../../../src/domain/settings';
-import { prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
+import { markKnownWord, prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
 import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
@@ -178,6 +178,19 @@ describe('prepareSession en el cambio de día', () => {
 
   it('a las 00:01 del día en que vence ya se presenta', async () => {
     expect(await queueAt('2026-11-28T06:01:00.000Z')).toEqual(['听']);
+  });
+});
+
+describe('markKnownWord', () => {
+  it('programa la palabra sin registrar un intento escrito y evita duplicados', async () => {
+    const deps = makeDeps();
+    await markKnownWord(deps, '八');
+    await markKnownWord(deps, '八');
+    const reviews = [...deps.progress.reviews.values()];
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0]).toMatchObject({ wordId: '八', grade: 'easy', origen: 'omitida' });
+    expect(deps.progress.cards.get('八')?.dueMs).toBeGreaterThan(NOW);
+    expect((await prepareSession(deps)).session.queue.some((item) => item.wordId === '八')).toBe(false);
   });
 });
 

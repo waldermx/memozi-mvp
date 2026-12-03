@@ -51,6 +51,7 @@ export function overviewOf(input: OverviewInput): Overview {
   const days = Array.from({ length: WINDOW_DAYS }, (_, i) => addDaysToKey(today, i - (WINDOW_DAYS - 1)));
   const counts = new Map<string, number>();
   for (const review of reviews) {
+    if (review.origen === 'omitida') { continue; }
     const key = dayKey(review.atMs);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }

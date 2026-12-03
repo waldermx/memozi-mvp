@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso, trazarMal } from './helpers';
+import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNueva, sembrarUnRepaso } from './helpers';
 
 /**
  * ADR-0022: el mensaje es fijo y opaco, así que tiene que caber y no tapar la navegación en los
@@ -99,7 +99,7 @@ test('el mensaje de los ajustes cabe y no tapa la barra en los tamaños típicos
   await expect(page.locator('[role="status"]')).toHaveCount(1);
 });
 
-test('el mensaje del lienzo cabe y no tapa las herramientas en los tamaños típicos', async ({ page }) => {
+test('la calificación cabe y no tapa el pie en los tamaños típicos', async ({ page }) => {
   sinPixel7();
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirInicio(page);
@@ -107,8 +107,8 @@ test('el mensaje del lienzo cabe y no tapa las herramientas en los tamaños típ
   await page.reload();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
   await expect(lienzoDe(page)).toBeVisible();
-  await trazarMal(page, lienzoDe(page));
-  await expect(page.getByRole('status').filter({ hasText: 'Ese trazo no coincide. Inténtalo otra vez.' })).toBeVisible();
+  await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, '八'));
+  await expect(page.getByRole('status')).toHaveText('Excelente');
 
   for (const pantalla of PANTALLAS) {
     await cambiarPantalla(page, pantalla);
@@ -123,7 +123,7 @@ test('el mensaje del lienzo cabe y no tapa las herramientas en los tamaños típ
       }
     }
   }
-  // Un solo mensaje: el trazo equivocado no se acumula al cambiar de tamaño.
+  // Una sola región de mensaje después de cambiar de tamaño.
   await expect(page.locator('.mz-mensajes')).toHaveCount(1);
 });
 

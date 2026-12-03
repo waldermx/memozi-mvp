@@ -55,6 +55,11 @@ export function currentItem(session: StudySession): SessionItem | undefined {
   return session.queue[0];
 }
 
+/** Una palabra declarada conocida no es un intento escrito. */
+export function skipItem(session: StudySession): StudySession {
+  return { ...session, queue: session.queue.slice(1) };
+}
+
 /** ADR-0024: termina un turno de guía o contorno; la palabra vuelve con la etapa siguiente. */
 export function advanceStage(session: StudySession): StudySession {
   const [head, ...rest] = session.queue;

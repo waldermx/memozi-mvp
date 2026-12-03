@@ -110,6 +110,20 @@ export interface WordOutcomeInput {
   readonly durationMs: number;
 }
 
+/** Programa una palabra conocida sin registrar un acierto escrito. */
+export async function markKnownWord(deps: StudyDeps, wordId: string): Promise<void> {
+  if (await deps.progress.getCard(wordId) !== undefined) { return; }
+  const review: Review = {
+    id: deps.ids.newId(), wordId, atMs: deps.clock.nowMs(), grade: 'easy',
+    errorsByChar: {}, hints: 0, durationMs: 0, deviceId: deps.deviceId,
+    schedulerVersion: deps.schedulerVersion, origen: 'omitida',
+  };
+  const previous = await deps.progress.listReviewsForWord(wordId);
+  const card = replayCard(deps.scheduler, wordId, [...previous, review]);
+  if (card === null) { throw new Error(`No se pudo recalcular la tarjeta de ${wordId}`); }
+  await deps.progress.recordReview(review, card);
+}
+
 export interface WordOutcomeResult {
   readonly grade: Grade | null;
   readonly card: CardState | undefined;

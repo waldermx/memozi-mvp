@@ -227,8 +227,6 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-significado { margin: 0; color: var(--mz-text-muted); }
 .mz-tarjeta--acento .mz-pinyin { color: var(--mz-on-accent); }
 .mz-tarjeta--acento .mz-significado { color: var(--mz-on-accent-muted); }
-.mz-rotulo-etapa { margin: 0.25rem 0 0; text-align: center; color: var(--mz-text-muted); }
-
 /* ---------- Inicio, «Todo al día» y resumen (Penpot; HU-03 y HU-07) ---------- */
 .mz-inicio, .mz-resumen, .mz-avances { min-height: calc(100dvh - 9rem); }
 .mz-inicio__cuerpo { flex: 1; }
@@ -255,7 +253,7 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 }
 .mz-lienzo__escritura { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .mz-cuadricula { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mz-cuadricula line { stroke: var(--mz-guide); stroke-width: 1.2; stroke-dasharray: 6 6; opacity: var(--mz-guide-opacity); }
+.mz-cuadricula line { stroke: var(--mz-guide); stroke-width: 1.2; stroke-dasharray: 6 6; opacity: max(0.45, var(--mz-guide-opacity)); }
 .mz-lienzo--modelo { width: 120px; height: 120px; max-width: none; border-width: var(--mz-border); border-radius: var(--mz-radius); flex: none; }
 /* ADR-0044: la palabra completa en el lienzo, un modelo por carácter en una fila. */
 .mz-palabra-completa { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px; }
@@ -337,14 +335,15 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 
 /* ---------- Ficha ---------- */
 .mz-ficha__cuerpo { flex: 1; }
+.mz-ficha__ver-trazos { margin: 0.25rem 0 1rem; }
 .mz-filas { margin: 0; padding: 0; list-style: none; }
 .mz-fila {
-  display: flex; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 48px; margin: 0; padding: 0.25rem 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; width: 100%; min-height: 48px; margin: 0; padding: 0.25rem 0;
   font-weight: 400; text-align: left; background: transparent; border: 0; border-radius: var(--mz-radius-xs);
 }
-.mz-fila__hanzi { font-size: 26px; }
-.mz-fila__pinyin { font-family: var(--mz-font-serif); color: var(--mz-text-muted); }
-.mz-fila__significado { margin-left: auto; font-family: var(--mz-font-serif); font-weight: 500; text-align: right; }
+.mz-fila__hanzi { flex: none; font-size: 26px; white-space: nowrap; }
+.mz-fila__pinyin { flex: none; font-family: var(--mz-font-serif); color: var(--mz-text-muted); white-space: nowrap; }
+.mz-fila__significado { flex: 1 1 10rem; min-width: 0; font-family: var(--mz-font-serif); font-weight: 500; text-align: right; }
 /* ADR-0039: radical y origen de cada carácter en la ficha. */
 .mz-caracteres { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 .mz-caracter { display: flex; align-items: flex-start; gap: 0.75rem; }

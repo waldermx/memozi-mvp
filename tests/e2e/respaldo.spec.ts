@@ -21,7 +21,7 @@ test('tras 14 días sin respaldo avisa en Inicio y en Cuenta, y exportar descarg
   const texto = await (await archivo.createReadStream()).toArray();
   const respaldo = JSON.parse(Buffer.concat(texto as Buffer[]).toString('utf8')) as { format: string; version: number; reviews: unknown[]; settings: unknown };
   expect(respaldo.format).toBe('memozi-respaldo');
-  expect(respaldo.version).toBe(2);
+  expect(respaldo.version).toBe(4);
   expect(respaldo.reviews).toHaveLength(2);
   expect(respaldo.settings).toBeTruthy();
 

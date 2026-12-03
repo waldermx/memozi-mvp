@@ -7,12 +7,14 @@ import { normalizeSettings, type Settings } from './settings';
  */
 
 export const BACKUP_FORMAT = 'memozi-respaldo';
-/** ADR-0023: el formato 2 admite «difícil». El 1 solo traía «otra vez» y «bien» y se sigue leyendo. */
-export const BACKUP_VERSION = 2;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2];
+/** El formato 4 distingue las palabras marcadas como conocidas de los repasos escritos. */
+export const BACKUP_VERSION = 4;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 3, 4];
 const GRADES_BY_VERSION: Readonly<Record<number, readonly unknown[]>> = {
   1: ['again', 'good'],
   2: ['again', 'hard', 'good'],
+  3: ['again', 'hard', 'good', 'easy'],
+  4: ['again', 'hard', 'good', 'easy'],
 };
 
 export interface Backup {
@@ -40,7 +42,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isReview(value: unknown, grades: readonly unknown[]): value is Review {
+function isReview(value: unknown, grades: readonly unknown[], version: number): value is Review {
   if (!isObject(value)) {
     return false;
   }
@@ -54,7 +56,8 @@ function isReview(value: unknown, grades: readonly unknown[]): value is Review {
     typeof value.hints === 'number' &&
     typeof value.durationMs === 'number' &&
     typeof value.deviceId === 'string' &&
-    typeof value.schedulerVersion === 'string'
+    typeof value.schedulerVersion === 'string' &&
+    (value.origen === undefined || (version === 4 && value.origen === 'omitida' && value.grade === 'easy'))
   );
 }
 
@@ -78,7 +81,7 @@ export function parseBackup(input: unknown): ParseResult {
   if (!Array.isArray(value.reviews) || typeof value.exportedAtMs !== 'number') {
     return { ok: false, error: 'formato-invalido' };
   }
-  if (!value.reviews.every((r) => isReview(r, grades))) {
+  if (!value.reviews.every((r) => isReview(r, grades, value.version as number))) {
     return { ok: false, error: 'repaso-invalido' };
   }
   return {

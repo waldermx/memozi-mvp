@@ -47,7 +47,7 @@ export interface Streak {
 }
 
 function studiedDays(reviews: readonly Review[], utcOffset: UtcOffset): Set<string> {
-  return new Set(reviews.map((r) => localDayKey(r.atMs, utcOffset)));
+  return new Set(reviews.filter((r) => r.origen !== 'omitida').map((r) => localDayKey(r.atMs, utcOffset)));
 }
 
 /**
@@ -98,6 +98,7 @@ export function weeklyAccuracy(input: Clocked & { readonly reviews: readonly Rev
     return { desde: addDaysToKey(hasta, -6), hasta, repasos: 0, aciertos: 0 };
   });
   for (const review of input.reviews) {
+    if (review.origen === 'omitida') { continue; }
     const key = localDayKey(review.atMs, input.utcOffset);
     // Las claves AAAA-MM-DD se comparan como texto en orden de calendario.
     const week = weeks.find((w) => w.desde <= key && key <= w.hasta);
@@ -116,7 +117,7 @@ export function weeklyAccuracy(input: Clocked & { readonly reviews: readonly Rev
 export function recentlyLearned(reviews: readonly Review[], n: number): string[] {
   const firstLearned = new Map<string, number>();
   for (const r of reviews) {
-    if (r.grade !== 'again') {
+    if (r.origen !== 'omitida' && r.grade !== 'again') {
       firstLearned.set(r.wordId, Math.min(firstLearned.get(r.wordId) ?? Infinity, r.atMs));
     }
   }

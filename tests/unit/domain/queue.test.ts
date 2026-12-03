@@ -151,6 +151,16 @@ describe('límite de palabras nuevas por día (ADR-0026)', () => {
     expect(newWordsStartedOn(reviews, dia, dia(NOW))).toBe(2);
   });
 
+  it('no descuenta del cupo las palabras declaradas conocidas', () => {
+    const dia = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+    const reviews = [
+      { wordId: 'omitida', atMs: NOW - HOUR, origen: 'omitida' as const },
+      { wordId: 'omitida', atMs: NOW },
+      { wordId: 'estudiada', atMs: NOW },
+    ];
+    expect(newWordsStartedOn(reviews, dia, dia(NOW))).toBe(1);
+  });
+
   // Revisión del ADR-0028 (decisión del autor): sin «nivel de ayuda», la nueva empieza en la guía.
   it('las palabras nuevas no traen etapa y empiezan en la guía (ADR-0018)', () => {
     const { items } = buildQueue({ cards: [], newWordIds: ['n1'], nowMs: NOW, dayEndMs: DAY_END, newPerDay: 3 });

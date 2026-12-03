@@ -4,7 +4,6 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { barraTitulo, boton, botonIcono, casilla, chip, estampa, icono, tarjeta } from './componentes';
 import { h } from './dom';
-import { ordenDeTrazos } from './sesion';
 
 /**
  * Diccionario y ficha según Penpot («Diccionario» y «Ficha del carácter»).
@@ -213,6 +212,12 @@ export function caracteresView(piezas: readonly { character: string; data: Chara
   return card;
 }
 
+function botonVerTrazos(onClick: () => void): HTMLButtonElement {
+  const botonTrazos = boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick });
+  botonTrazos.classList.add('mz-ficha__ver-trazos');
+  return botonTrazos;
+}
+
 /** Penpot «Ficha del carácter», para una palabra de uno o varios caracteres (HU-10). */
 export function fichaView(p: {
   palabra: ContentWord;
@@ -253,15 +258,15 @@ export function fichaView(p: {
             'div',
             { class: 'mz-presentacion__datos' },
             h('h2', { id: 'titulo-ficha', class: 'mz-t-pinyin-de-ficha mz-pinyin' }, p.palabra.pinyin),
+            h('p', { class: 'mz-t-etiqueta mz-dato' }, format(es.diccionario.nivel, { n: p.palabra.level })),
             h('p', { class: 'mz-t-etiqueta mz-dato' }, h('span', { class: 'mz-dato__clave' }, es.ficha.trazos), ' ', h('b', {}, trazos)),
           ),
           p.estado === 'nuevo' ? estampa(es.ficha.estampa, es.ficha.nueva) : null,
         ),
       ),
-      tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas)),
-      boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
       tarjeta({ rotulo: es.ficha.definicion }, h('p', { class: 'mz-t-definicion' }, p.palabra.definition)),
       caracteresView(p.piezas),
+      botonVerTrazos(p.onVerTrazos),
       p.relacionadas.length > 0
         ? tarjeta(
             { rotulo: es.ficha.palabras },
@@ -299,14 +304,17 @@ export function fichaView(p: {
 
 /**
  * Ficha dentro de la sesión (pedido n.º 8, ADR-0025): se abre en un diálogo sobre el ejercicio, que
- * queda intacto en el mismo trazo. Solo muestra lo que ayuda a escribir: el carácter con su orden,
- * el pinyin y la definición; sin navegación a otras palabras ni «Practicar».
+ * queda intacto en el mismo trazo. Muestra también radicales, origen y datos del repaso.
  */
 export function fichaSesionView(p: {
   palabra: ContentWord;
   piezas: readonly { character: string; data: CharacterStrokes }[];
+  proximo: NextReview;
+  relacionadas: readonly ContentWord[];
+  onEscuchar?: () => void;
   onVerTrazos: () => void;
   onVolver: () => void;
+  onAbrir: (id: string) => void;
 }): { view: HTMLElement; modelos: HTMLElement[] } {
   const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
   const view = h(
@@ -322,12 +330,23 @@ export function fichaSesionView(p: {
           'div',
           { class: 'mz-presentacion__datos' },
           h('p', { class: 'mz-t-pinyin-de-ficha mz-pinyin' }, p.palabra.pinyin),
+          h('p', { class: 'mz-t-etiqueta' }, format(es.diccionario.nivel, { n: p.palabra.level })),
+          h('p', { class: 'mz-t-etiqueta' }, `${es.ficha.trazos} ${p.piezas.map((x) => x.data.strokes.length).join(' + ')}`),
           h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition),
         ),
       ),
     ),
-    tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas)),
-    boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
+    p.onEscuchar === undefined ? null : boton({ texto: es.sesion.audio, variante: 'secundario', onClick: p.onEscuchar }),
+    caracteresView(p.piezas),
+    botonVerTrazos(p.onVerTrazos),
+    p.relacionadas.length === 0 ? null : tarjeta(
+      { rotulo: es.ficha.palabras },
+      h('ul', { class: 'mz-filas' }, ...p.relacionadas.map((w) => h('li', {}, h('button', { type: 'button', class: 'mz-fila', onclick: () => { p.onAbrir(w.id); } },
+        h('span', { class: 'mz-fila__hanzi', lang: 'zh-Hans' }, w.simplified),
+        h('span', { class: 'mz-fila__pinyin' }, w.pinyin),
+        h('span', { class: 'mz-fila__significado' }, w.definition))))),
+    ),
+    tarjeta({ rotulo: es.ficha.proximoRepaso }, h('p', { class: 'mz-t-valor-destacado mz-proximo' }, proximoTexto(p.proximo))),
     boton({ texto: es.sesion.volverEjercicio, variante: 'primario', onClick: p.onVolver }),
   );
   return { view, modelos };

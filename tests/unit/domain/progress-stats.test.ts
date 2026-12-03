@@ -30,6 +30,12 @@ describe('avances por nivel (HU-09, ADR-0031)', () => {
 });
 
 describe('racha (§3.5, ADR-0031)', () => {
+  it('marcar una palabra conocida no cuenta como día estudiado ni como acierto', () => {
+    const omitida: Review = { ...rev('a', NOW, 'easy'), origen: 'omitida' };
+    expect(streakOf({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).dias).toBe(0);
+    expect(weeklyAccuracy({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).at(-1)).toMatchObject({ repasos: 0, aciertos: 0 });
+    expect(recentlyLearned([omitida], 4)).toEqual([]);
+  });
   it('cuenta los días locales seguidos con repasos hasta hoy', () => {
     const s = streakOf({ reviews: [rev('a', NOW), rev('b', NOW - DAY), rev('c', NOW - 2 * DAY), rev('d', NOW - 4 * DAY)], nowMs: NOW, utcOffset: utc });
     expect(s.dias).toBe(3);
