@@ -16,4 +16,16 @@ describe('Acerca de y licencias', () => {
   it('nombra la licencia del código como AGPL-3.0-only', () => {
     expect(vista.textContent).toContain('AGPL-3.0-only');
   });
+
+  // ADR-0051 (decisión del cierre del sprint 7): el contenido escrito con IA se muestra y se dice que
+  // falta su revisión humana; no se esconde.
+  it('dice qué contenido se escribió con IA y que falta su revisión humana', () => {
+    const ia = [...vista.querySelectorAll('.mz-tarjeta')].find((n) => n.querySelector('h2')?.textContent === 'Contenido escrito con IA');
+    expect(ia?.textContent).toContain('pendiente de revisión humana');
+    expect(ia?.textContent).toContain('HSK 2 a 6');
+  });
+
+  it('lista el significado de los caracteres entre los datos (ADR-0048)', () => {
+    expect(vista.textContent).toContain('Significado de los caracteres');
+  });
 });

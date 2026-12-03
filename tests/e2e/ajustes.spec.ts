@@ -102,5 +102,8 @@ test('la cuenta no pide datos personales, tiene el respaldo y las licencias', as
   await expect(page.getByText('CC BY-SA 4.0').first()).toBeVisible();
   await expect(page.getByText('Arphic Public License')).toBeVisible();
   await expect(page.getByText('SIL Open Font License 1.1')).toBeVisible();
-  await expect(page.getByText('AGPLv3').first()).toBeVisible();
+  // H-05: la licencia del código se nombra como AGPL-3.0-only, sin «o posterior».
+  await expect(page.getByText(/AGPL-3\.0-only/).first()).toBeVisible();
+  // ADR-0051: el contenido escrito con IA se declara.
+  await expect(page.getByRole('heading', { name: 'Contenido escrito con IA' })).toBeVisible();
 });
