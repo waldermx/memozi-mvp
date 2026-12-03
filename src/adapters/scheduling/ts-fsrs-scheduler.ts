@@ -59,8 +59,10 @@ function toFsrsCard(state: ScheduleState): Card {
   };
 }
 
-export function createTsFsrsScheduler(): Scheduler {
-  const scheduler = fsrs();
+export const TARGET_RETENTION = 0.85;
+
+export function createTsFsrsScheduler(requestRetention = TARGET_RETENTION): Scheduler {
+  const scheduler = fsrs({ request_retention: requestRetention });
   return {
     initialState(wordId, nowMs) {
       return toScheduleState(wordId, createEmptyCard(new Date(nowMs)));
