@@ -37,7 +37,7 @@ const dueCard: CardState = {
   stability: 3,
   difficulty: 5,
   dueMs: NOW - HOUR,
-  lastReviewMs: NOW - 5 * HOUR,
+  lastReviewMs: NOW - 24 * HOUR,
   reps: 2,
   lapses: 0,
   scheduledDays: 1,

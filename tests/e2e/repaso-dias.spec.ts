@@ -35,7 +35,7 @@ async function recorrerSesion(page: Page, conPista: readonly string[] = []): Pro
     } else {
       const pinyin = (await page.locator('.mz-consigna .mz-pinyin').textContent()) ?? '';
       turnos.push(pinyin);
-      if (conPista.includes(pinyin)) {
+      if (conPista.includes(pinyin) && await page.getByRole('button', { name: 'Pista' }).isVisible()) {
         await page.getByRole('button', { name: 'Pista' }).click();
       }
       await dibujarCaracter(page, lienzoDe(page), await medianasDe(page, CARACTER[pinyin] ?? ''));
@@ -63,18 +63,20 @@ test('con historial de varios días, la cola trae las vencidas de la más atrasa
 
   // Día 0: dos palabras nuevas, intercaladas por etapa (ADR-0024).
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  expect(await recorrerSesion(page)).toEqual(['bā', 'yī', 'bā', 'yī', 'bā', 'yī']);
+  // Una pista en la etapa evaluada produce pasos FSRS de minutos.
+  expect(await recorrerSesion(page, ['bā', 'yī'])).toEqual(['bā', 'yī', 'bā', 'yī', 'bā', 'yī']);
   await page.getByRole('button', { name: 'Volver al inicio' }).click();
 
-  // HU-03: sin nada pendiente se dice cuándo vence el siguiente; los pasos de aprendizaje son de minutos.
+  // Una sesión terminada no genera otra unos minutos después.
   await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
-  await expect(page.getByText(/El siguiente es hoy a las \d{1,2}:\d{2}/)).toBeVisible();
+  await expect(page.getByText(/El siguiente es (mañana|en \d+ días)/)).toBeVisible();
   // ADR-0026: no quedan palabras nuevas sin tarjeta, así que no se ofrece otro bloque.
   await expect(page.getByRole('button', { name: 'Aprender caracteres nuevos' })).toHaveCount(0);
 
-  // Dos horas después vencen los dos pasos de aprendizaje. El reloj fijo hace que venzan en el mismo
-  // instante, así que aquí el orden no dice nada: solo se comprueba que estén las dos.
+  // Aunque transcurran los pasos de minutos, hoy sigue todo al día.
   await irA(page, DIA0 + 2 * HORA);
+  await expect(page.getByRole('heading', { name: 'Todo al día' })).toBeVisible();
+  await irA(page, DIA0 + DIA);
   await expect(page.getByText('2 repasos pendientes', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
   // 八 se escribe con pista: «difícil» programa un intervalo más corto que «bien» (ADR-0023).

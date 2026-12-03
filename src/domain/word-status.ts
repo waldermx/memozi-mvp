@@ -4,6 +4,7 @@
  */
 import type { CardState } from './card';
 import { localDaysBetween, type UtcOffset } from './calendar';
+import { availableAtMs } from './queue';
 
 export type WordStatus = 'nuevo' | 'aprendiendo' | 'aprendido';
 
@@ -35,11 +36,11 @@ export type NextReview = { readonly kind: 'sin-estudiar' } | { readonly kind: 'd
 
 
 /** HU-10: el próximo repaso en días de calendario local (ADR-0017). Lo atrasado toca hoy. */
-export function nextReviewOf(card: CardState | undefined, nowMs: number, offset: UtcOffset): NextReview {
+export function nextReviewOf(card: CardState | undefined, nowMs: number, offset: UtcOffset, retry = false): NextReview {
   if (card === undefined) {
     return { kind: 'sin-estudiar' };
   }
-  return { kind: 'dias', dias: localDaysBetween(nowMs, card.dueMs, offset) };
+  return { kind: 'dias', dias: localDaysBetween(nowMs, availableAtMs(card, offset, retry), offset) };
 }
 
 /** Otras palabras del catálogo que contienen el carácter, en su orden. */

@@ -1,5 +1,7 @@
 import type { CardState } from './card';
+import { endOfLocalDayMs, type UtcOffset } from './calendar';
 import type { HelpStage } from './help-stage';
+import type { Review } from './review';
 
 /**
  * Armado de la cola de una sesión de estudio (HU-03, Figura 3).
@@ -22,6 +24,9 @@ export interface QueueInput {
   readonly nowMs: number;
   /** Último milisegundo del día local del estudiante (ver calendar.ts). */
   readonly dayEndMs: number;
+  readonly utcOffset: UtcOffset;
+  /** Palabras cuyo último intento quedó en «otra vez» al interrumpir una sesión. */
+  readonly retryWordIds?: ReadonlySet<string>;
   /** ADR-0026: palabras nuevas por día local que fija el ritmo (ADR-0011). */
   readonly newPerDay: number;
   /** ADR-0026: palabras nuevas ya empezadas hoy; descuentan del cupo. */
@@ -35,21 +40,38 @@ export interface QueueResult {
 }
 
 /**
- * ¿La tarjeta toca hoy? ADR-0017; Espec. RF-02: «presentar cada día las palabras vencidas». En la etapa
- * de repaso, FSRS programa en días, así que la tarjeta vence durante todo su día local (una que
- * vence a las 15:00 se presenta desde la mañana). En aprendizaje y reaprendizaje los pasos son
- * de minutos y se respeta la hora exacta.
+ * Disponibilidad diaria sin alterar el estado FSRS: una tarjeta trabajada no vuelve a estar
+ * disponible hasta el día local siguiente, incluso si FSRS calculó un intervalo de minutos.
  */
-export function isDue(card: CardState, nowMs: number, dayEndMs: number): boolean {
-  return card.stage === 'review' ? card.dueMs <= dayEndMs : card.dueMs <= nowMs;
+export function availableAtMs(card: CardState, offset: UtcOffset, retry = false): number {
+  if (retry && card.lastReviewMs !== null) { return card.lastReviewMs; }
+  return card.lastReviewMs === null ? card.dueMs : Math.max(card.dueMs, endOfLocalDayMs(card.lastReviewMs, offset) + 1);
+}
+
+/** Los vencimientos de todas las etapas se presentan desde el inicio de su día local. */
+export function isDue(card: CardState, dayEndMs: number, offset: UtcOffset, retry = false): boolean {
+  return availableAtMs(card, offset, retry) <= dayEndMs;
+}
+
+/** El mismo desempate que replayCard, también si dos intentos tienen el mismo milisegundo. */
+export function pendingRetries(reviews: readonly Review[]): Set<string> {
+  const latest = new Map<string, Review>();
+  for (const review of reviews) {
+    const previous = latest.get(review.wordId);
+    if (previous === undefined || review.atMs > previous.atMs || (review.atMs === previous.atMs && review.id.localeCompare(previous.id) > 0)) {
+      latest.set(review.wordId, review);
+    }
+  }
+  return new Set([...latest.values()].filter((review) => review.grade === 'again').map((review) => review.wordId));
 }
 
 export function buildQueue(input: QueueInput): QueueResult {
-  const { cards, newWordIds, nowMs, dayEndMs, newPerDay, newStartedToday = 0 } = input;
+  const { cards, newWordIds, dayEndMs, utcOffset, newPerDay, newStartedToday = 0, retryWordIds = new Set<string>() } = input;
+  const available = (card: CardState): number => availableAtMs(card, utcOffset, retryWordIds.has(card.wordId));
 
   const due = cards
-    .filter((c) => isDue(c, nowMs, dayEndMs))
-    .sort((a, b) => a.dueMs - b.dueMs)
+    .filter((c) => available(c) <= dayEndMs)
+    .sort((a, b) => available(a) - available(b))
     // §3.4: el repaso se escribe de memoria, en blanco, sea cual sea la etapa de la tarjeta.
     .map<QueueItem>((c) => ({ wordId: c.wordId, kind: 'review', helpStage: 'lienzo' }));
 
@@ -59,7 +81,7 @@ export function buildQueue(input: QueueInput): QueueResult {
     .slice(0, Math.max(0, newPerDay - newStartedToday))
     .map<QueueItem>((id) => ({ wordId: id, kind: 'new' }));
 
-  const futureDues = cards.filter((c) => !isDue(c, nowMs, dayEndMs)).map((c) => c.dueMs);
+  const futureDues = cards.map(available).filter((due) => due > dayEndMs);
   const nextDueMs = futureDues.length === 0 ? null : Math.min(...futureDues);
 
   return { items: [...due, ...newItems], nextDueMs };

@@ -1,6 +1,6 @@
 import type { CardState } from './card';
 import { addDaysToKey, endOfLocalDayMs, localDayKey, type UtcOffset } from './calendar';
-import { isDue } from './queue';
+import { isDue, pendingRetries } from './queue';
 import type { Review } from './review';
 
 /**
@@ -41,7 +41,8 @@ export function overviewOf(input: OverviewInput): Overview {
   const withCard = new Set(cards.map((c) => c.wordId));
   const aprendidas = cards.filter((c) => c.stage === 'review').length;
   // RF-02: la misma regla que la cola, para que Inicio, Avances y la sesión coincidan.
-  const porRepasar = cards.filter((c) => isDue(c, nowMs, dayEndMs)).length;
+  const retries = pendingRetries(reviews);
+  const porRepasar = cards.filter((c) => isDue(c, dayEndMs, utcOffset, retries.has(c.wordId))).length;
   const nuevas = words.filter((w) => !withCard.has(w)).length;
 
   // Tabla 14: días de calendario local, no bloques de 24 h, para no saltar ni repetir un día

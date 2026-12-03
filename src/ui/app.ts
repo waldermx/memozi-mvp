@@ -7,6 +7,7 @@ import { groupByLesson } from '../domain/lessons';
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../application/ports';
 import { overviewOf } from '../domain/progress-overview';
 import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../domain/progress-stats';
+import { pendingRetries } from '../domain/queue';
 import { advanceStage, completeItem, currentItem, repeatStage, remainingWords, sessionProgress, startSession, summarizeSession, type SessionItem, type StudySession } from '../domain/session';
 import { changeSetting, DEFAULT_SETTINGS, newWordsPerDay, resetSettings, themeAttribute, type HskLevel, type Pace, type SettingField, type Settings, type SettingValues, type Theme, type ThemeMode } from '../domain/settings';
 import { encadenar } from './escritura/cadena';
@@ -67,7 +68,6 @@ const ULTIMOS_APRENDIDOS = 4;
 const PASOS_APRENDIZAJE = 4;
 const PASO_DE_ETAPA: Readonly<Record<HelpStage, number>> = { guia: 2, contorno: 3, lienzo: 4 };
 
-const fechaCorta = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
 const horaFormat = new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' });
 
 
@@ -174,17 +174,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
   // ADR-0028: con el modo «Sistema», el tema sigue al dispositivo sin recargar.
   oscuroDelSistema.addEventListener('change', () => { void applyStoredSettings(); });
 
-  /** Penpot «Inicio · todo al día»: «mañana a las 08:30», en el día local del estudiante (ADR-0017). */
-  function cuandoConHora(ms: number | null): string | null {
+  /** Los repasos están disponibles durante todo el día local. */
+  function cuando(ms: number | null): string | null {
     if (ms === null) {
       return null;
     }
-    const hora = horaFormat.format(new Date(ms));
     const dias = localDaysBetween(deps.clock.nowMs(), ms, (at) => deps.clock.utcOffsetMinutes(at));
-    if (dias === 0) {
-      return format(es.fechas.hoyALas, { hora });
-    }
-    return dias === 1 ? format(es.fechas.mananaALas, { hora }) : format(es.fechas.elDiaALas, { fecha: fechaCorta.format(new Date(ms)), hora });
+    return proximoTexto({ kind: 'dias', dias });
   }
 
   async function showInicio(): Promise<void> {
@@ -207,7 +203,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       homeView({
         pendientes: session.queue.filter((i) => i.kind === 'review').length,
         nuevas: session.queue.filter((i) => i.kind === 'new').length,
-        siguiente: cuandoConHora(nextDueMs),
+        siguiente: cuando(nextDueMs),
         puedeAprenderMas: newAvailable,
         racha: racha.ultimosSiete.some(Boolean) ? racha : null,
         ultimos,
@@ -311,6 +307,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     await deps.trazosDe(word.level);
     const cards = await cardsById();
     const card = cards.get(id);
+    const retry = pendingRetries(await deps.progress.listReviewsForWord(id)).has(id);
     const piezas = piezasDe(word);
     const audio = await audioActivo(word);
     const agregada = (await addedWords(deps.progress)).includes(id);
@@ -319,7 +316,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       palabra: word,
       piezas,
       estado: wordStatusOf(card),
-      proximo: nextReviewOf(card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at)),
+      proximo: nextReviewOf(card, deps.clock.nowMs(), (at) => deps.clock.utcOffsetMinutes(at), retry),
       relacionadas,
       onVolver: () => { void showDiccionario(); },
       onVerTrazos: () => { animar(); },
@@ -674,7 +671,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         newWords: summary.newWords,
         firstTryCorrect: summary.firstTryCorrect,
         nuevas: summary.newWordIds.flatMap((id) => wordsById().get(id) ?? []),
-        proximo: cuandoConHora(summary.nextDueMs),
+        proximo: cuando(summary.nextDueMs),
         onVolver: () => { void showInicio(); },
       }),
       null,

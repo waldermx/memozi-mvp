@@ -4,7 +4,7 @@ import { parseLearningStages, serializeLearningStages, withStageReached } from '
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
 import { newWordQueue } from '../domain/lessons';
-import { buildQueue, newWordsStartedOn } from '../domain/queue';
+import { buildQueue, newWordsStartedOn, pendingRetries } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
 import { startSession, type StudySession } from '../domain/session';
@@ -45,7 +45,8 @@ export async function prepareSession(
   const offset = (ms: number): number => deps.clock.utcOffsetMinutes(ms);
   const dayKey = (ms: number): string => localDayKey(ms, offset);
   const newPerDay = newWordsPerDay(settings.pace);
-  const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
+  const reviews = await deps.progress.listReviews();
+  const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(reviews, dayKey, dayKey(nowMs));
   // ADR-0042: las palabras nuevas salen de los niveles en práctica.
   // ADR-0032: las agregadas desde la ficha van primero (Tabla 7), sea cual sea su nivel.
   // Pedido n.º 29 y ADR-0034: antes aún, las que ya pasaron alguna etapa, para terminarlas.
@@ -58,6 +59,8 @@ export async function prepareSession(
     nowMs,
     // RF-02 y Tabla 14: el día es el del reloj local del estudiante.
     dayEndMs: endOfLocalDayMs(nowMs, offset),
+    utcOffset: offset,
+    retryWordIds: pendingRetries(reviews),
     newPerDay,
     newStartedToday: startedToday,
   });

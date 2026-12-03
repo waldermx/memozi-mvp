@@ -58,6 +58,11 @@ describe('racha (§3.5, ADR-0031)', () => {
 });
 
 describe('previsión de repasos a 7 días (Penpot, ADR-0031)', () => {
+  it('muestra mañana la tarjeta estudiada hoy, igual que la cola', () => {
+    const cards = [{ ...card('a', 'learning', NOW + 60_000), lastReviewMs: NOW }];
+    expect(levelBreakdown({ words: [{ id: 'a', level: 1 }], cards, nowMs: NOW, utcOffset: utc })[0]?.porRepasar).toBe(0);
+    expect(reviewForecast({ cards, nowMs: NOW, utcOffset: utc }).map((d) => d.repasos)).toEqual([0, 1, 0, 0, 0, 0, 0]);
+  });
   it('cuenta las tarjetas que vencen cada día desde hoy; las atrasadas, hoy', () => {
     const cards = [card('a', 'review', NOW - 3 * DAY), card('b', 'review', NOW + HOUR), card('c', 'review', NOW + 2 * DAY), card('d', 'review', NOW + 9 * DAY)];
     const f = reviewForecast({ cards, nowMs: NOW, utcOffset: utc });

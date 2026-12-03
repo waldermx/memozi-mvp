@@ -1,6 +1,6 @@
 import type { CardState } from './card';
 import { addDaysToKey, endOfLocalDayMs, localDayKey, type UtcOffset } from './calendar';
-import { isDue } from './queue';
+import { availableAtMs, isDue } from './queue';
 import type { Review } from './review';
 
 /**
@@ -22,7 +22,7 @@ interface Clocked {
 }
 
 /** HU-09: «aprendidas, por repasar y nuevas por nivel». */
-export function levelBreakdown(input: Clocked & { readonly words: readonly { readonly id: string; readonly level: number }[]; readonly cards: readonly CardState[] }): LevelStats[] {
+export function levelBreakdown(input: Clocked & { readonly words: readonly { readonly id: string; readonly level: number }[]; readonly cards: readonly CardState[]; readonly retryWordIds?: ReadonlySet<string> }): LevelStats[] {
   const dayEndMs = endOfLocalDayMs(input.nowMs, input.utcOffset);
   const cards = new Map(input.cards.map((c) => [c.wordId, c]));
   const levels = [...new Set(input.words.map((w) => w.level))].sort((a, b) => a - b);
@@ -34,7 +34,7 @@ export function levelBreakdown(input: Clocked & { readonly words: readonly { rea
       total: own.length,
       aprendidas: withCard.filter((c) => c.stage === 'review').length,
       // RF-02: la misma regla que la cola, para que Avances y la sesión coincidan.
-      porRepasar: withCard.filter((c) => isDue(c, input.nowMs, dayEndMs)).length,
+      porRepasar: withCard.filter((c) => isDue(c, dayEndMs, input.utcOffset, input.retryWordIds?.has(c.wordId))).length,
       nuevas: own.length - withCard.length,
     };
   });
@@ -68,12 +68,13 @@ export function streakOf(input: Clocked & { readonly reviews: readonly Review[] 
 }
 
 /** Penpot «Previsión de repasos · 7 días»: las atrasadas cuentan hoy, porque ahí se repasan. */
-export function reviewForecast(input: Clocked & { readonly cards: readonly CardState[] }): { dia: string; repasos: number }[] {
+export function reviewForecast(input: Clocked & { readonly cards: readonly CardState[]; readonly retryWordIds?: ReadonlySet<string>; readonly dias?: number }): { dia: string; repasos: number }[] {
   const today = localDayKey(input.nowMs, input.utcOffset);
-  const dias = Array.from({ length: 7 }, (_, i) => addDaysToKey(today, i));
+  const dias = Array.from({ length: input.dias ?? 7 }, (_, i) => addDaysToKey(today, i));
   const counts = new Map<string, number>();
   for (const card of input.cards) {
-    const key = card.dueMs <= input.nowMs ? today : localDayKey(card.dueMs, input.utcOffset);
+    const due = availableAtMs(card, input.utcOffset, input.retryWordIds?.has(card.wordId));
+    const key = due <= input.nowMs ? today : localDayKey(due, input.utcOffset);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return dias.map((dia) => ({ dia, repasos: counts.get(dia) ?? 0 }));
