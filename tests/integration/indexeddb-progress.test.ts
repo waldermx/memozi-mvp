@@ -124,6 +124,49 @@ describe('guardado atómico (HU-05, RNF-06)', () => {
   });
 });
 
+// RNF-06, ADR-0016 y ADR-0045: importar un respaldo y recalcular las tarjetas al cambiar el planificador
+// escriben repasos, tarjetas, ajustes y datos del dispositivo en una sola transacción.
+describe('escritura atómica de varios almacenes (RNF-06)', () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+  });
+
+  it('guarda repasos nuevos, tarjetas, ajustes y datos del dispositivo juntos', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.appendReviews([review('a', 10)]);
+    const added = await store.writeAtomically({
+      reviews: [review('a', 10), review('b', 20)],
+      cards: [card],
+      settings: { ...DEFAULT_SETTINGS, pace: 'intensivo' },
+      meta: [['agregadas', '["八"]'], ['schedulerVersion', 'fsrs-6@r0.85']],
+    });
+    expect(added).toBe(1);
+    expect((await store.listReviews()).map((r) => r.id)).toEqual(['a', 'b']);
+    expect(await store.getCard('爱')).toEqual(card);
+    expect((await store.getSettings())?.pace).toBe('intensivo');
+    expect(await store.getMeta('agregadas')).toBe('["八"]');
+    expect(await store.getMeta('schedulerVersion')).toBe('fsrs-6@r0.85');
+    store.close();
+  });
+
+  it('si una tarjeta no se puede guardar, no queda nada del cambio', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.saveSettings(DEFAULT_SETTINGS);
+    const sinClave = { ...card, wordId: undefined } as unknown as CardState;
+    await expect(store.writeAtomically({
+      reviews: [review('a', 10)],
+      cards: [card, sinClave],
+      settings: { ...DEFAULT_SETTINGS, pace: 'intensivo' },
+      meta: [['schedulerVersion', 'fsrs-6@r0.85']],
+    })).rejects.toThrow();
+    expect(await store.listReviews()).toEqual([]);
+    expect(await store.getCard('爱')).toBeUndefined();
+    expect((await store.getSettings())?.pace).toBe(DEFAULT_SETTINGS.pace);
+    expect(await store.getMeta('schedulerVersion')).toBeUndefined();
+    store.close();
+  });
+});
+
 describe('sesiones y datos del dispositivo (Tabla 9)', () => {
   beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();

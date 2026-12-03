@@ -110,6 +110,9 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
       }
       await tx.done;
     },
+    writeAtomically() {
+      return Promise.reject(new Error('sin implementar'));
+    },
     async getCard(wordId) {
       const stored = await db.get('cards', wordId);
       return stored === undefined ? undefined : withHelpStage(stored);

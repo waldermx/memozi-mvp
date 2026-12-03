@@ -73,8 +73,23 @@ export interface Etymology {
 /** Puerto de trazos: devuelve undefined si el paquete no trae el carácter. */
 export type StrokeSource = (character: string) => CharacterStrokes | undefined;
 
-/** ADR-0032: «agregadas» es la lista de palabras agregadas a mi estudio (JSON). */
-export type MetaKey = 'deviceId' | 'lastBackupMs' | 'agregadas' | 'etapas';
+/**
+ * ADR-0032: «agregadas» es la lista de palabras agregadas a mi estudio (JSON). ADR-0045:
+ * «schedulerVersion» es la versión del planificador con la que se calcularon las tarjetas guardadas.
+ */
+export type MetaKey = 'deviceId' | 'lastBackupMs' | 'agregadas' | 'etapas' | 'schedulerVersion';
+
+/**
+ * RNF-06: cambios en varios almacenes que se guardan todos o ninguno (ADR-0016 e importación de un
+ * respaldo; ADR-0045 y recálculo de las tarjetas al cambiar el planificador).
+ */
+export interface AtomicChange {
+  /** Repasos que se agregan si no existen (idempotencia por identificador, ADR-0004). */
+  readonly reviews?: readonly Review[];
+  readonly cards?: readonly CardState[];
+  readonly settings?: Settings;
+  readonly meta?: readonly (readonly [MetaKey, string])[];
+}
 
 /** Puerto del progreso guardado en el dispositivo (ADR-0001, ADR-0004). */
 export interface ProgressRepository {
@@ -88,6 +103,8 @@ export interface ProgressRepository {
    * Si algo falla, no queda ninguno de los dos: un cierre forzado pierde, a lo sumo, la palabra.
    */
   recordReview(review: Review, card: CardState): Promise<void>;
+  /** Escribe todo el cambio en una sola transacción. Devuelve cuántos repasos se agregaron. */
+  writeAtomically(change: AtomicChange): Promise<number>;
   getCard(wordId: string): Promise<CardState | undefined>;
   listCards(): Promise<CardState[]>;
   putCard(card: CardState): Promise<void>;

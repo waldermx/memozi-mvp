@@ -1,4 +1,4 @@
-import type { ProgressRepository } from '../../src/application/ports';
+import type { AtomicChange, ProgressRepository } from '../../src/application/ports';
 import type { CardState } from '../../src/domain/card';
 import type { Review } from '../../src/domain/review';
 import type { SessionRecord } from '../../src/domain/session-record';
@@ -37,6 +37,27 @@ export class MemoryProgress implements ProgressRepository {
     }
     this.cards.set(card.wordId, card);
     return Promise.resolve();
+  }
+  /** Una sola escritura: el núcleo no puede dejar el cambio a medias (RNF-06). */
+  writeAtomically(change: AtomicChange): Promise<number> {
+    this.writes.push('writeAtomically');
+    let added = 0;
+    for (const r of change.reviews ?? []) {
+      if (!this.reviews.has(r.id)) {
+        this.reviews.set(r.id, r);
+        added += 1;
+      }
+    }
+    for (const card of change.cards ?? []) {
+      this.cards.set(card.wordId, card);
+    }
+    if (change.settings !== undefined) {
+      this.settings = change.settings;
+    }
+    for (const [key, value] of change.meta ?? []) {
+      this.meta.set(key, value);
+    }
+    return Promise.resolve(added);
   }
   getCard(wordId: string): Promise<CardState | undefined> {
     return Promise.resolve(this.cards.get(wordId));

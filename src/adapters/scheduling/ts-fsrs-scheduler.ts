@@ -62,6 +62,8 @@ function toFsrsCard(state: ScheduleState): Card {
 
 export const TARGET_RETENTION = 0.85;
 
+export const SCHEDULER_VERSION: string = 'fsrs-6';
+
 export function createTsFsrsScheduler(requestRetention = TARGET_RETENTION): Scheduler {
   const scheduler = fsrs({ request_retention: requestRetention });
   return {
