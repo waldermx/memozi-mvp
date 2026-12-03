@@ -14,6 +14,8 @@ export const es = {
   },
   inicio: {
     titulo: 'Hola de nuevo',
+    // H-25: la primera vez, sin repasos, no se dice «de nuevo».
+    tituloPrimeraVez: 'Hola',
     hoy: 'Hoy',
     repasos: { uno: 'repaso pendiente', varios: 'repasos pendientes' },
     nuevas: { uno: 'nueva de hoy', varios: 'nuevas de hoy' },

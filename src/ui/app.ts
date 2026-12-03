@@ -213,6 +213,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           })();
         },
         respaldo: (await respaldoPendiente(reviews)) ? { onExportar: () => { void exportarArchivo(showInicio); } } : null,
+        primeraVez: reviews.length === 0,
       }),
       'inicio',
     );

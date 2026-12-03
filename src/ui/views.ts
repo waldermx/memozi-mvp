@@ -81,7 +81,7 @@ export function homeView(p: {
   return h(
     'section',
     { class: 'mz-pantalla mz-inicio', 'aria-labelledby': 'titulo-inicio' },
-    h('h1', { id: 'titulo-inicio', class: 'mz-t-titulo-de-panel' }, es.inicio.titulo),
+    h('h1', { id: 'titulo-inicio', class: 'mz-t-titulo-de-panel' }, p.primeraVez === true ? es.inicio.tituloPrimeraVez : es.inicio.titulo),
     respaldo,
     cuerpo,
     alDia ? null : h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.inicio.empezar, variante: 'primario', onClick: p.onEmpezar })),
