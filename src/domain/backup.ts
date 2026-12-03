@@ -1,3 +1,5 @@
+import type { HelpStage } from './help-stage';
+import type { LearningStages } from './learning-progress';
 import { mergeReviews, type Review } from './review';
 import { normalizeSettings, type Settings } from './settings';
 
@@ -23,18 +25,28 @@ export interface Backup {
   readonly exportedAtMs: number;
   readonly settings: Settings;
   readonly reviews: readonly Review[];
+  readonly addedWords: readonly string[];
+  readonly learningStages: Readonly<Record<string, HelpStage>>;
 }
 
 export type BackupError = 'formato-invalido' | 'version-no-soportada' | 'repaso-invalido';
 export type ParseResult = { readonly ok: true; readonly backup: Backup } | { readonly ok: false; readonly error: BackupError };
 
-export function createBackup(input: { reviews: readonly Review[]; settings: Settings; exportedAtMs: number }): Backup {
+export function createBackup(input: {
+  reviews: readonly Review[];
+  settings: Settings;
+  exportedAtMs: number;
+  addedWords?: readonly string[];
+  learningStages?: LearningStages;
+}): Backup {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAtMs: input.exportedAtMs,
     settings: input.settings,
     reviews: mergeReviews([], input.reviews),
+    addedWords: [],
+    learningStages: {},
   };
 }
 
@@ -92,6 +104,8 @@ export function parseBackup(input: unknown): ParseResult {
       exportedAtMs: value.exportedAtMs,
       settings: normalizeSettings(value.settings),
       reviews: value.reviews,
+      addedWords: [],
+      learningStages: {},
     },
   };
 }

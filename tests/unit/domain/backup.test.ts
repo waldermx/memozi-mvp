@@ -45,19 +45,53 @@ describe('respaldo', () => {
     expect(parseBackup({ ...backup, version: 2 })).toEqual({ ok: true, backup });
   });
 
-  it('el formato 3 admite «excelente», pero el 2 no', () => {
+  it('el formato 4 admite «excelente», pero el 2 no', () => {
     const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'easy' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
     expect(BACKUP_VERSION).toBe(4);
-    expect(parseBackup({ ...backup, version: 3 })).toEqual({ ok: true, backup });
     expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
     expect(parseBackup({ ...backup, version: 2 })).toEqual({ ok: false, error: 'repaso-invalido' });
+  });
+
+  // ADR-0046: el formato 3 se anunció en el ADR-0023 revisado, pero ninguna compilación lo produjo.
+  it('el formato 3 quedó reservado sin uso y no se acepta', () => {
+    const backup = createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(parseBackup({ ...backup, version: 3 })).toEqual({ ok: false, error: 'version-no-soportada' });
   });
 
   it('conserva la marca de palabra conocida y rechaza el marcador en formatos antiguos', () => {
     const backup = createBackup({ reviews: [{ ...review('a', 10), grade: 'easy', origen: 'omitida' }], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
     expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
-    expect(parseBackup({ ...backup, version: 3 })).toEqual({ ok: false, error: 'repaso-invalido' });
+    expect(parseBackup({ ...backup, version: 2, reviews: [{ ...review('a', 10), origen: 'omitida' }] })).toEqual({ ok: false, error: 'repaso-invalido' });
     expect(parseBackup({ ...backup, reviews: [{ ...backup.reviews[0], origen: 'desconocido' }] })).toEqual({ ok: false, error: 'repaso-invalido' });
+  });
+
+  // H-10 de la revisión del 2026-12-03: al cambiar de teléfono no se pierden las palabras agregadas a
+  // mi estudio (ADR-0032) ni las etapas alcanzadas por las palabras nuevas (ADR-0034).
+  it('el formato 4 incluye las palabras agregadas y las etapas de aprendizaje (ida y vuelta)', () => {
+    const backup = createBackup({
+      reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1,
+      addedWords: ['八', '爱'], learningStages: new Map([['八', 'contorno'], ['一', 'lienzo']]),
+    });
+    expect(backup.addedWords).toEqual(['八', '爱']);
+    expect(backup.learningStages).toEqual({ 八: 'contorno', 一: 'lienzo' });
+    expect(parseBackup(JSON.parse(JSON.stringify(backup)) as unknown)).toEqual({ ok: true, backup });
+  });
+
+  it('un formato 4 sin agregadas ni etapas, o uno anterior, se lee con las dos listas vacías', () => {
+    const backup = createBackup({ reviews: [review('a', 10)], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    const sinListas: Record<string, unknown> = { ...backup };
+    delete sinListas.addedWords;
+    delete sinListas.learningStages;
+    expect(parseBackup(sinListas)).toEqual({ ok: true, backup: { ...backup, addedWords: [], learningStages: {} } });
+    expect(parseBackup({ ...sinListas, version: 2 })).toEqual({ ok: true, backup: { ...backup, addedWords: [], learningStages: {} } });
+  });
+
+  it('rechaza agregadas o etapas mal formadas', () => {
+    const backup = createBackup({ reviews: [], settings: DEFAULT_SETTINGS, exportedAtMs: 1 });
+    expect(parseBackup({ ...backup, addedWords: '八' })).toEqual({ ok: false, error: 'formato-invalido' });
+    expect(parseBackup({ ...backup, addedWords: ['八', 3] })).toEqual({ ok: false, error: 'formato-invalido' });
+    expect(parseBackup({ ...backup, learningStages: { 八: 'repaso' } })).toEqual({ ok: false, error: 'formato-invalido' });
+    expect(parseBackup({ ...backup, learningStages: ['guia'] })).toEqual({ ok: false, error: 'formato-invalido' });
   });
 
   it('ADR-0023: un respaldo de formato 1 (solo «otra vez» y «bien») se sigue leyendo', () => {
