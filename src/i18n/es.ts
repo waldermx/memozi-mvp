@@ -8,6 +8,9 @@ export const es = {
     descripcion: 'Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión.',
     cargando: 'Cargando…',
     errorCarga: 'No se pudo cargar el contenido. Revisa tu conexión la primera vez y recarga la página.',
+    // H-21: dos pestañas abiertas durante una actualización del esquema de datos.
+    otraPestana: 'MemoZi está abierta en otra pestaña con una versión anterior. Ciérrala para terminar de actualizar.',
+    recargar: 'Esta pestaña perdió la conexión con tus datos, quizá porque MemoZi se actualizó en otra. Recarga la página para seguir.',
   },
   inicio: {
     titulo: 'Hola de nuevo',

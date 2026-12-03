@@ -57,7 +57,7 @@ export interface StoreNotices {
   readonly cerrada?: () => void;
 }
 
-export async function openProgressStore(name = 'memozi', _avisos: StoreNotices = {}): Promise<ProgressStore> {
+export async function openProgressStore(name = 'memozi', avisos: StoreNotices = {}): Promise<ProgressStore> {
   const db: IDBPDatabase<MemozDB> = await openDB<MemozDB>(name, SCHEMA_VERSION, {
     upgrade(database, oldVersion, _newVersion, tx) {
       // Migraciones acumulativas: cada paso lleva el esquema de la versión anterior a la
@@ -77,6 +77,20 @@ export async function openProgressStore(name = 'memozi', _avisos: StoreNotices =
         // Tabla 9 y ADR-0018: las tarjetas del borrador no traían la etapa de ayuda.
         void addHelpStages(tx);
       }
+    },
+    // H-21: otra pestaña con una conexión vieja impide la migración; se avisa en vez de quedarse en
+    // «Cargando…». Cuando esa pestaña cierre, la apertura sigue sola.
+    blocked() {
+      avisos.bloqueada?.();
+    },
+    // H-21: otra pestaña abre una versión nueva del esquema. Esta conexión se cierra para no
+    // bloquearla, y la interfaz pide recargar.
+    blocking() {
+      db.close();
+      avisos.cerrada?.();
+    },
+    terminated() {
+      avisos.cerrada?.();
     },
   });
 

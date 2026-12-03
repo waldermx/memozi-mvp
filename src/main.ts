@@ -91,7 +91,11 @@ async function main(): Promise<void> {
     const [words, characters, progress] = await Promise.all([
       Promise.all(ALL_LEVELS.map((level) => fetchJson<PackageWordsFile>(level, 'palabras.json'))),
       Promise.all(TRAZOS_AL_ARRANCAR.map((level) => fetchJson<CharactersFile>(level, 'caracteres.json'))),
-      openProgressStore(),
+      // H-21: con otra pestaña abierta, avisar en vez de quedarse en «Cargando…».
+      openProgressStore('memozi', {
+        bloqueada: () => { root.textContent = es.app.otraPestana; },
+        cerrada: () => { root.textContent = es.app.recargar; },
+      }),
     ]);
     borrarCachesDeNiveles();
     const catalogo = createLevelCatalog(words, characters);
