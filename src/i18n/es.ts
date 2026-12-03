@@ -85,7 +85,8 @@ export const es = {
     continuar: 'Continuar',
     lienzo: 'Lienzo de escritura: carácter {n} de {total}',
     empezarTrazar: 'Empezar a trazar',
-    yaMeLaSe: 'Ya me la sé',
+    // H-25: la misma forma que «No me lo sé».
+    yaMeLaSe: 'Ya me lo sé',
     conocidaTitulo: '¿Ya te sabes esta palabra?',
     conocidaTexto: 'Se programará para un repaso posterior.',
     ordenTrazos: 'Orden de trazos',
