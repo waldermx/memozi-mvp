@@ -212,12 +212,18 @@ export const es = {
     privacidadTexto:
       'Tu progreso no sale de tu dispositivo: se guarda solo aquí, sin cuentas, analítica ni rastreo. En Android, la copia automática está desactivada. El respaldo es un archivo que guardas tú.',
     privacidadDetalle: 'La política completa está en docs/privacidad.md, en el repositorio del código.',
+    // ADR-0051: el contenido escrito con IA se declara y no se esconde.
+    ia: 'Contenido escrito con IA',
+    iaTexto:
+      'Parte del contenido es un borrador escrito con IA y está pendiente de revisión humana: las definiciones de HSK 2 a 6, el significado de cada carácter y de cada radical, y el origen de los caracteres. Puede tener errores. Si encuentras uno, repórtalo en un issue del repositorio.',
     datos: 'Datos y tipografías',
     fuentes: [
-      { nombre: 'Definiciones en español (traducción propia a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },
+      { nombre: 'Definiciones en español de HSK 1 (traducción propia a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },
+      { nombre: 'Definiciones de HSK 2 y 3 (borrador hecho con asistencia de IA a partir de CC-CEDICT, pendiente de revisión)', licencia: 'CC BY-SA 4.0' },
       { nombre: 'Trazos y medianas de Make Me a Hanzi', licencia: 'Arphic Public License' },
       { nombre: 'Radicales de Make Me a Hanzi', licencia: 'LGPL 3.0 o posterior' },
       { nombre: 'Significado de los radicales (borrador con IA a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },
+      { nombre: 'Significado de los caracteres (borrador con IA a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },
       { nombre: 'Origen de los caracteres (pistas de Make Me a Hanzi traducidas con IA)', licencia: 'LGPL 3.0 o posterior' },
       { nombre: 'Definiciones de HSK 4 a 6 (borrador escrito con IA a partir de CC-CEDICT, pendiente de revisión)', licencia: 'CC BY-SA 4.0' },
       { nombre: 'Listas de HSK 1 a 6 de complete-hsk-vocabulary', licencia: 'MIT; significados de CC-CEDICT, CC BY-SA 4.0' },

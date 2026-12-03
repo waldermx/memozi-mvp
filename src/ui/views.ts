@@ -585,6 +585,8 @@ export function acercaView(p: { onVolver: () => void }): HTMLElement {
         h('p', { class: 'mz-t-cuerpo' }, es.acerca.privacidadTexto),
         h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.acerca.privacidadDetalle),
       ),
+      // ADR-0051: qué contenido se escribió con IA y que falta su revisión humana.
+      tarjeta({ rotulo: es.acerca.ia }, h('p', { class: 'mz-t-cuerpo' }, es.acerca.iaTexto)),
       tarjeta(
         { rotulo: es.acerca.datos },
         h(
