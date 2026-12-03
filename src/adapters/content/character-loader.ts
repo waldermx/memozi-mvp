@@ -17,6 +17,8 @@ export interface CharactersFile {
         readonly radical: string | null;
         /** ADR-0039. */
         readonly radicalMeaning?: string;
+        /** ADR-0048. */
+        readonly meaning?: string;
         readonly etymology?: Etymology;
       }
     >
@@ -35,6 +37,7 @@ export function createCharacterLoader(file: CharactersFile): StrokeSource {
       medians: entry.medians,
       ...(entry.radical === null ? {} : { radical: entry.radical }),
       ...(entry.radicalMeaning === undefined ? {} : { radicalMeaning: entry.radicalMeaning }),
+      ...(entry.meaning === undefined ? {} : { meaning: entry.meaning }),
       ...(entry.etymology === undefined ? {} : { etymology: entry.etymology }),
     };
     return strokes;

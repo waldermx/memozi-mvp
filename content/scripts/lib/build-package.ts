@@ -35,6 +35,8 @@ export interface BuildInput {
   readonly radicalMeanings?: ReadonlyMap<string, string>;
   /** ADR-0039: pista de etimología traducida al español, por carácter. */
   readonly origins?: ReadonlyMap<string, string>;
+  /** ADR-0048: significado del carácter solo, en español. */
+  readonly characterMeanings?: ReadonlyMap<string, string>;
 }
 
 /** RF-15 y ADR-0037: HSK 1 a 3 van precacheados; HSK 4 a 6 se descargan por nivel. */
@@ -62,6 +64,8 @@ export interface PackageCharacter {
   readonly radical: string | null;
   /** ADR-0039: significado del radical en español. */
   readonly radicalMeaning?: string;
+  /** ADR-0048: significado del carácter solo, en español. */
+  readonly meaning?: string;
   /** ADR-0039: origen del carácter, con la pista en español. */
   readonly etymology?: { readonly type: EtymologyType; readonly hint: string; readonly semantic?: string; readonly phonetic?: string };
 }
@@ -201,14 +205,15 @@ function checkLessons(
 const ETYMOLOGY_TYPES: readonly string[] = ['pictographic', 'ideographic', 'pictophonetic'];
 
 /**
- * ADR-0039: los trazos y el radical de Make Me a Hanzi, más el significado del radical y el origen
- * en español cuando el generador recibe las tablas. Sin tablas (pruebas antiguas), solo lo primero.
+ * ADR-0039 y ADR-0048: los trazos y el radical de Make Me a Hanzi, más el significado del radical,
+ * el significado del carácter y el origen en español cuando el generador recibe las tablas. Sin
+ * tablas (pruebas antiguas), solo lo primero.
  */
 function packageCharacter(ch: string, graphic: GraphicsEntry, input: BuildInput, errors: string[]): PackageCharacter {
   const entry = input.dictionary.get(ch);
   const radical = entry?.radical ?? null;
   const base = { strokes: graphic.strokes, medians: graphic.medians, radical };
-  if (input.radicalMeanings === undefined && input.origins === undefined) {
+  if (input.radicalMeanings === undefined && input.origins === undefined && input.characterMeanings === undefined) {
     return base;
   }
   let radicalMeaning: string | undefined;
@@ -216,6 +221,13 @@ function packageCharacter(ch: string, graphic: GraphicsEntry, input: BuildInput,
     radicalMeaning = input.radicalMeanings.get(radical);
     if (radicalMeaning === undefined) {
       errors.push(`${radical} (radical de ${ch}): sin significado (ADR-0039)`);
+    }
+  }
+  let meaning: string | undefined;
+  if (input.characterMeanings !== undefined) {
+    meaning = input.characterMeanings.get(ch);
+    if (meaning === undefined) {
+      errors.push(`${ch}: sin significado propio (ADR-0048)`);
     }
   }
   const ety = entry?.etymology;
@@ -236,6 +248,7 @@ function packageCharacter(ch: string, graphic: GraphicsEntry, input: BuildInput,
   return {
     ...base,
     ...(radicalMeaning === undefined ? {} : { radicalMeaning }),
+    ...(meaning === undefined ? {} : { meaning }),
     ...(etymology === undefined ? {} : { etymology }),
   };
 }

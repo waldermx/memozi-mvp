@@ -290,8 +290,9 @@ export const es = {
     noRegistra: 'Practicar no cambia tu programación de repasos.',
     agregar: 'Agregar a mi estudio',
     agregada: 'Está en tu estudio: sale en tu siguiente sesión.',
-    // ADR-0039: radical con su significado y origen de cada carácter.
+    // ADR-0039 y ADR-0048: significado del carácter, radical con su significado y origen.
     caracteres: 'Caracteres',
+    significado: 'Significado',
     radical: 'Radical',
     origen: 'Origen',
     tipos: { pictographic: 'Pictograma', ideographic: 'Ideograma', pictophonetic: 'Pictofonético' },

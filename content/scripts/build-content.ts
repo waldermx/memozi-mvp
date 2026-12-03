@@ -21,7 +21,7 @@ import { indiceDeNiveles, manifiestoDeArchivos, type ArchivoDeNivel } from './li
 import { parseDictionary, parseGraphics } from './lib/makemeahanzi';
 import { enParalelo } from './lib/en-paralelo';
 import { parseLecciones, parseTitulos } from './lib/lecciones';
-import { parseOrigen, parseRadicales } from './lib/ficha';
+import { parseOrigen, parseRadicales, parseSignificados } from './lib/ficha';
 import { asignarAudio, audioSourceFile, audioSourceUrl, parseAudioManifest, parseAudioRevision, type AudioAsignado } from './lib/audio';
 
 /**
@@ -151,10 +151,11 @@ async function main(): Promise<void> {
   const parsedGraphics = parseGraphics(graphics.toString('utf8'));
   const parsedDictionary = parseDictionary(dictionary.toString('utf8'));
 
-  // ADR-0039: significado de los radicales y origen de los caracteres, en español.
+  // ADR-0039 y ADR-0048: significado de los radicales, significado de cada carácter y su origen.
   const radicales = parseRadicales(readFileSync(join(CONTENT_DIR, 'data', 'radicales.psv'), 'utf8'));
   const origen = parseOrigen(readFileSync(join(CONTENT_DIR, 'data', 'origen.psv'), 'utf8'));
-  const fichaErrors = [...radicales.errors, ...origen.errors];
+  const significados = parseSignificados(readFileSync(join(CONTENT_DIR, 'data', 'significados.psv'), 'utf8'));
+  const fichaErrors = [...radicales.errors, ...origen.errors, ...significados.errors];
   if (fichaErrors.length > 0) {
     throw new Error(`Errores en las tablas de la ficha:\n  - ${fichaErrors.join('\n  - ')}`);
   }
@@ -178,6 +179,7 @@ async function main(): Promise<void> {
       lessons: { of: lecciones.of, titles: titulos.titulos.get(level) ?? new Map<number, string>() },
       radicalMeanings: radicales.radicales,
       origins: origen.origen,
+      characterMeanings: significados.significados,
     });
     results.push({ ...pkg, errors: [...pkg.errors, ...lecciones.errors] });
   }
@@ -285,7 +287,7 @@ function licenseNotes(level: string, sources: readonly SourceEntry[]): string {
     '',
     'Las lecciones por tema (reparto y títulos) son propias y se publican bajo CC BY-SA 4.0. Se guiaron por el HSK Standard Course (Jiang Liping, Beijing Language and Culture University Press) y por el mazo de Anki mandarin-hsk-standardcourse-anki de RoelTim, solo como referencia (ADR-0038). Las grabaciones tienen su propia licencia: ver audio-cmn.md (ADR-0036).',
     '',
-    'En caracteres.json, el significado de cada radical (radicalMeaning) es un borrador propio escrito con IA a partir de CC-CEDICT, bajo CC BY-SA 4.0. El origen de cada carácter (etymology) es la pista de Make Me a Hanzi (dictionary.txt) traducida al español con IA; como su fuente, se publica bajo LGPL-3.0 o posterior (ver COPYING). Los dos están pendientes de revisión (ADR-0039).',
+    'En caracteres.json, el significado de cada radical (radicalMeaning) es un borrador propio escrito con IA a partir de CC-CEDICT, bajo CC BY-SA 4.0. El significado de cada carácter (meaning) sigue la misma fuente y licencia. El origen de cada carácter (etymology) es la pista de Make Me a Hanzi (dictionary.txt) traducida al español con IA; como su fuente, se publica bajo LGPL-3.0 o posterior (ver COPYING). Los tres están pendientes de revisión (ADR-0039 y ADR-0048).',
     '',
   ].join('\n');
 }

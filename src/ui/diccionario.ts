@@ -140,25 +140,41 @@ export const LARGO_ORIGEN = 140;
 let siguienteOrigen = 0;
 
 /**
- * ADR-0039 (B1 y B2 de Penpot): por cada carácter distinto de la palabra, su radical con el
- * significado y, si Make Me a Hanzi trae pista, el «Origen». Sin nada que mostrar, no hay tarjeta.
+ * ADR-0039 y ADR-0048 (B1 y B2 de Penpot): por cada carácter distinto de la palabra, su significado
+ * solo, su radical con el significado y, si Make Me a Hanzi trae pista, el «Origen». Sin nada que
+ * mostrar, no hay tarjeta.
  */
 export function caracteresView(piezas: readonly { character: string; data: CharacterStrokes }[]): HTMLElement | null {
   const vistos = new Set<string>();
   const items = piezas.flatMap(({ character, data }) => {
-    if (vistos.has(character) || (data.radical === undefined && data.etymology === undefined)) {
+    if (vistos.has(character) || (data.radical === undefined && data.etymology === undefined && data.meaning === undefined)) {
       return [];
     }
     vistos.add(character);
+    const significado =
+      data.meaning === undefined
+        ? null
+        : h(
+            'p',
+            { class: 'mz-caracter__significado' },
+            h('span', { class: 'mz-caracter__clave' }, es.ficha.significado),
+            ' ',
+            h('span', { class: 'mz-caracter__valor' }, data.meaning),
+          );
     const radical =
       data.radical === undefined
         ? null
         : h(
             'p',
             { class: 'mz-caracter__radical' },
-            `${es.ficha.radical} `,
-            h('span', { lang: 'zh-Hans' }, data.radical),
-            data.radicalMeaning === undefined ? '' : ` · ${data.radicalMeaning}`,
+            h('span', { class: 'mz-caracter__clave' }, es.ficha.radical),
+            ' ',
+            h(
+              'span',
+              { class: 'mz-caracter__valor' },
+              h('span', { lang: 'zh-Hans' }, data.radical),
+              data.radicalMeaning === undefined ? '' : ` · ${data.radicalMeaning}`,
+            ),
           );
     let origen: HTMLElement | null = null;
     const ety = data.etymology;
@@ -189,7 +205,7 @@ export function caracteresView(piezas: readonly { character: string; data: Chara
       origen = h(
         'div',
         { class: 'mz-caracter__origen' },
-        h('p', { class: 'mz-caracter__rotulo mz-t-etiqueta' }, h('span', {}, es.ficha.origen), ' · ', h('span', {}, es.ficha.tipos[ety.type])),
+        h('h4', { class: 'mz-caracter__rotulo mz-t-etiqueta' }, h('span', {}, es.ficha.origen), ' · ', h('span', {}, es.ficha.tipos[ety.type])),
         texto,
         leer,
       );
@@ -198,8 +214,8 @@ export function caracteresView(piezas: readonly { character: string; data: Chara
       h(
         'li',
         { class: 'mz-caracter' },
-        h('span', { class: 'mz-caracter__hanzi', lang: 'zh-Hans' }, character),
-        h('div', { class: 'mz-caracter__datos' }, radical, origen),
+        h('h3', { class: 'mz-caracter__hanzi', lang: 'zh-Hans' }, character),
+        h('div', { class: 'mz-caracter__datos' }, significado, radical, origen),
       ),
     ];
   });

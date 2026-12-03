@@ -1,9 +1,10 @@
 /**
- * Redacta el borrador de las dos tablas de la ficha (ADR-0039):
+ * Redacta el borrador de las tablas de la ficha (ADR-0039 y ADR-0048):
  * - content/data/radicales.psv: el significado en español de cada radical que usan los caracteres
  *   de HSK 1 a 6, a partir de CC-CEDICT (CC BY-SA 4.0). Las formas variantes sin entrada propia se
  *   explican con la entrada de su forma plena (礻 → 示).
  * - content/data/origen.psv: la pista de etimología de Make Me a Hanzi (LGPL-3.0) traducida.
+ * - content/data/significados.psv: el significado del carácter solo, a partir de CC-CEDICT.
  *
  *   npx tsx content/scripts/borrador-fichas.ts [--modelo anthropic/claude-sonnet-5.5]
  *
@@ -21,6 +22,8 @@ const CONTENT_DIR = join(ROOT, 'content');
 const CONCURRENCIA = 4;
 const LARGO_RADICAL = 40;
 const LARGO_ORIGEN = 220;
+/** ADR-0048: una glosa corta, como la del radical; tres acepciones caben en este largo. */
+const LARGO_SIGNIFICADO = 60;
 const HAN = /\p{Script=Han}/u;
 
 /** Formas variantes que CC-CEDICT no registra solas, con la forma plena que sí registra. */
@@ -63,12 +66,24 @@ Reglas:
 Responde solo con una línea por carácter, en el mismo orden, con este formato exacto:
 carácter|pista en español`;
 
+const ESTILO_SIGNIFICADOS = `Eres lexicógrafo de chino y español. Para una app que enseña a escribir caracteres chinos, das el significado en español de México de cada carácter por separado, tal como se entiende al verlo solo (好 es «bueno», 子 es «hijo», 学 es «estudiar»).
+
+Reglas:
+- Parte de las definiciones en inglés de CC-CEDICT que se dan; no inventes.
+- Hasta tres acepciones, de la más común a la menos común, separadas con «; ».
+- En minúsculas, sin artículo, sin punto final, sin comillas. Si la entrada es un apellido, empieza por «apellido».
+- Sin caracteres chinos, sin pinyin y sin notas gramaticales como «(before a verb)». Nunca uses el carácter «|».
+- Como máximo ${String(LARGO_SIGNIFICADO)} caracteres.
+
+Responde solo con una línea por carácter, en el mismo orden, con este formato exacto:
+carácter|significado`;
+
 interface Elemento {
   readonly clave: string;
   readonly descripcion: string;
 }
 
-export function parsearPares(texto: string, claves: readonly string[], largo: number, sinChino: boolean): { pares: Map<string, string>; errores: string[] } {
+export function parsearPares(texto: string, claves: readonly string[], largo: number, sinChino: boolean, sinPinyin = false): { pares: Map<string, string>; errores: string[] } {
   const esperadas = new Set(claves);
   const pares = new Map<string, string>();
   const errores: string[] = [];
@@ -90,6 +105,8 @@ export function parsearPares(texto: string, claves: readonly string[], largo: nu
       errores.push(`${clave}: más de ${String(largo)} caracteres`);
     } else if (sinChino && HAN.test(valor)) {
       errores.push(`${clave}: tiene chino`);
+    } else if (sinPinyin && /[āǎēěīǐōǒūǔǖǘǚǜ]|[a-zü]+[1-5]/i.test(valor)) {
+      errores.push(`${clave}: tiene pinyin`);
     } else {
       pares.set(clave, valor);
     }
@@ -109,6 +126,7 @@ async function porLotes(
   estilo: string,
   largo: number,
   sinChino: boolean,
+  sinPinyin: boolean,
   modelo: string,
 ): Promise<{ pares: Map<string, string>; costo: number }> {
   const llave = leerLlave();
@@ -125,7 +143,7 @@ async function porLotes(
     for (let lote = pendientes.shift(); lote !== undefined; lote = pendientes.shift()) {
       const archivo = join(cache, `lote-${String(lote.indice).padStart(3, '0')}.txt`);
       const claves = lote.elementos.map((e) => e.clave);
-      let resultado = parsearPares(existsSync(archivo) ? readFileSync(archivo, 'utf8') : '', claves, largo, sinChino);
+      let resultado = parsearPares(existsSync(archivo) ? readFileSync(archivo, 'utf8') : '', claves, largo, sinChino, sinPinyin);
       for (let intento = 0; resultado.errores.length > 0 && intento < 3; intento += 1) {
         let respuesta: { texto: string; costo: number };
         try {
@@ -135,7 +153,7 @@ async function porLotes(
           continue;
         }
         costo += respuesta.costo;
-        resultado = parsearPares(respuesta.texto, claves, largo, sinChino);
+        resultado = parsearPares(respuesta.texto, claves, largo, sinChino, sinPinyin);
         if (resultado.errores.length === 0) {
           writeFileSync(archivo, respuesta.texto);
         } else {
@@ -221,8 +239,18 @@ async function main(): Promise<void> {
     return [{ clave: c, descripcion: `${c}|${ety.type}${partes}|${limpiar(ety.hint)}` }];
   });
 
-  const r = await porLotes('radicales', elementosRadical, 60, ESTILO_RADICALES, LARGO_RADICAL, true, modelo);
-  const o = await porLotes('origen', elementosOrigen, 80, ESTILO_ORIGEN, LARGO_ORIGEN, false, modelo);
+  const r = await porLotes('radicales', elementosRadical, 60, ESTILO_RADICALES, LARGO_RADICAL, true, false, modelo);
+  const o = await porLotes('origen', elementosOrigen, 80, ESTILO_ORIGEN, LARGO_ORIGEN, false, false, modelo);
+  // ADR-0048: la glosa del carácter solo. Todos los caracteres de HSK 1 a 6 tienen entrada propia
+  // en CC-CEDICT (medido el 2026-12-02), así que la tabla cubre los 2 632.
+  const elementosSignificado = caracteres.map((c) => {
+    const defs = cedict.get(c);
+    if (defs === undefined) {
+      throw new Error(`${c}: sin entrada en CC-CEDICT`);
+    }
+    return { clave: c, descripcion: `${c}|${defs.slice(0, 4).join(' || ')}` };
+  });
+  const s = await porLotes('significados', elementosSignificado, 60, ESTILO_SIGNIFICADOS, LARGO_SIGNIFICADO, true, true, modelo);
   const fecha = new Date().toISOString().slice(0, 10);
   writeFileSync(
     join(CONTENT_DIR, 'data', 'radicales.psv'),
@@ -244,7 +272,17 @@ async function main(): Promise<void> {
       '',
     ].join('\n'),
   );
-  console.log(`${String(radicales.length)} radicales y ${String(elementosOrigen.length)} orígenes escritos. Costo: ${(r.costo + o.costo).toFixed(4)} USD.`);
+  writeFileSync(
+    join(CONTENT_DIR, 'data', 'significados.psv'),
+    [
+      `# Significado de ${String(elementosSignificado.length)} caracteres de HSK 1 a 6 por separado (ADR-0048). Columnas: caracter|significado`,
+      `# Borrador escrito con IA (${modelo}, por OpenRouter, ${fecha}) a partir de CC-CEDICT con`,
+      '# content/scripts/borrador-fichas.ts. Licencia CC BY-SA 4.0. Pendiente de revisión.',
+      ...elementosSignificado.map((e) => `${e.clave}|${s.pares.get(e.clave) ?? ''}`),
+      '',
+    ].join('\n'),
+  );
+  console.log(`${String(radicales.length)} radicales, ${String(elementosOrigen.length)} orígenes y ${String(elementosSignificado.length)} significados escritos. Costo: ${(r.costo + o.costo + s.costo).toFixed(4)} USD.`);
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {

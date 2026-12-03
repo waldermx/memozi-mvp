@@ -50,3 +50,14 @@ export function parseOrigen(psv: string): { origen: Map<string, string>; errors:
   const { mapa, errors } = leerPares(psv, 'origen', () => null);
   return { origen: mapa, errors };
 }
+
+/** ADR-0048: la glosa del carácter va sin chino ni pinyin, como la del radical. */
+/** Solo las vocales con macrón o carón y las sílabas con número: á, é, í, ó y ú son del español («té», «papá»). */
+const PINYIN = /[āǎēěīǐōǒūǔǖǘǚǜ]|[a-zü]+[1-5]/i;
+
+export function parseSignificados(psv: string): { significados: Map<string, string>; errors: string[] } {
+  const { mapa, errors } = leerPares(psv, 'significados', (_caracter, significado) =>
+    HAN.test(significado) ? 'tiene chino en el significado' : PINYIN.test(significado) ? 'tiene pinyin en el significado' : null,
+  );
+  return { significados: mapa, errors };
+}

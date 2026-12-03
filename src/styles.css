@@ -345,12 +345,16 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-fila__pinyin { flex: none; font-family: var(--mz-font-serif); color: var(--mz-text-muted); white-space: nowrap; }
 .mz-fila__significado { flex: 1 1 10rem; min-width: 0; font-family: var(--mz-font-serif); font-weight: 500; text-align: right; }
 /* ADR-0039: radical y origen de cada carácter en la ficha. */
-.mz-caracteres { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
-.mz-caracter { display: flex; align-items: flex-start; gap: 0.75rem; }
-.mz-caracter + .mz-caracter { padding-top: 0.75rem; border-top: var(--mz-border) solid var(--mz-line); }
-.mz-caracter__hanzi { font-size: calc(32px * var(--mz-escala)); line-height: 1.1; }
-.mz-caracter__datos { display: grid; gap: 0.35rem; min-width: 0; }
-.mz-caracter__radical, .mz-caracter__rotulo, .mz-caracter__pista { margin: 0; }
+.mz-caracteres { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.mz-caracter { display: flex; align-items: flex-start; gap: 0.9rem; }
+.mz-caracter + .mz-caracter { padding-top: 1rem; border-top: var(--mz-border) solid var(--mz-line); }
+.mz-caracter__hanzi { flex: none; margin: 0; font-size: calc(38px * var(--mz-escala)); font-weight: 400; line-height: 1.1; }
+.mz-caracter__datos { display: grid; gap: 0.65rem; min-width: 0; }
+.mz-caracter__significado, .mz-caracter__radical { display: grid; gap: 0.1rem; }
+.mz-caracter__significado, .mz-caracter__radical, .mz-caracter__rotulo, .mz-caracter__pista { margin: 0; }
+.mz-caracter__clave { color: var(--mz-text-muted); font-size: calc(12px * var(--mz-escala)); font-weight: var(--mz-weight-label); text-transform: var(--mz-case-label); letter-spacing: var(--mz-tracking-label); }
+.mz-caracter__valor { font-family: var(--mz-font-serif); font-size: calc(16px * var(--mz-escala)); line-height: 1.35; }
+.mz-caracter__origen { display: grid; gap: 0.25rem; margin-top: 0.15rem; padding-top: 0.65rem; border-top: var(--mz-border) solid var(--mz-line); }
 .mz-caracter__rotulo { color: var(--mz-text-muted); }
 .mz-caracter__pista { font-family: var(--mz-font-serif); }
 .mz-caracter__origen .mz-saltar { justify-self: start; padding: 0; }

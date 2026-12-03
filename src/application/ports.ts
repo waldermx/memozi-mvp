@@ -56,6 +56,8 @@ export interface CharacterStrokes {
   readonly radical?: string;
   /** ADR-0039: significado del radical en español. */
   readonly radicalMeaning?: string;
+  /** ADR-0048: significado del carácter solo, en español. */
+  readonly meaning?: string;
   /** ADR-0039: origen del carácter (Make Me a Hanzi, pista traducida). */
   readonly etymology?: Etymology;
 }
