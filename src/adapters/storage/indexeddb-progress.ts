@@ -49,7 +49,15 @@ export interface ProgressStore extends ProgressRepository {
   close(): void;
 }
 
-export async function openProgressStore(name = 'memozi'): Promise<ProgressStore> {
+/** Avisos de la conexión para la interfaz (H-21). */
+export interface StoreNotices {
+  /** Otra pestaña con una versión anterior impide actualizar el esquema. */
+  readonly bloqueada?: () => void;
+  /** Esta conexión se cerró: otra pestaña actualizó el esquema o el navegador la terminó. */
+  readonly cerrada?: () => void;
+}
+
+export async function openProgressStore(name = 'memozi', _avisos: StoreNotices = {}): Promise<ProgressStore> {
   const db: IDBPDatabase<MemozDB> = await openDB<MemozDB>(name, SCHEMA_VERSION, {
     upgrade(database, oldVersion, _newVersion, tx) {
       // Migraciones acumulativas: cada paso lleva el esquema de la versión anterior a la

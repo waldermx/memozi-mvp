@@ -233,3 +233,36 @@ describe('migración del esquema v1 al actual', () => {
     store.close();
   });
 });
+
+// H-21 de la revisión del 2026-12-03: con dos pestañas abiertas, una actualización del esquema no
+// debe quedarse colgada en «Cargando…». La pestaña vieja cierra su conexión y avisa; la nueva avisa
+// mientras espera.
+describe('dos pestañas y un cambio de esquema (H-21)', () => {
+  it('la pestaña abierta cierra su conexión y avisa cuando otra abre una versión nueva', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const { openDB } = await import('idb');
+    let cerrada = 0;
+    await openProgressStore('memozi-test', { cerrada: () => { cerrada += 1; } });
+    const nueva = await openDB('memozi-test', 99);
+    expect(cerrada).toBe(1);
+    nueva.close();
+  });
+
+  it('la pestaña nueva avisa mientras otra conexión vieja la bloquea', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const { openDB } = await import('idb');
+    // Una pestaña con el esquema v1 que no cierra su conexión.
+    const vieja = await openDB('memozi-test', 1, {
+      upgrade(database) {
+        database.createObjectStore('reviews', { keyPath: 'id' }).createIndex('by-time', 'atMs');
+        database.createObjectStore('cards', { keyPath: 'wordId' });
+        database.createObjectStore('settings');
+      },
+    });
+    let bloqueada = 0;
+    const abriendo = openProgressStore('memozi-test', { bloqueada: () => { bloqueada += 1; vieja.close(); } });
+    const store = await abriendo;
+    expect(bloqueada).toBe(1);
+    store.close();
+  });
+});
