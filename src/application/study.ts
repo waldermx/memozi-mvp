@@ -48,7 +48,7 @@ export async function prepareSession(
   const dayKey = (ms: number): string => localDayKey(ms, offset);
   const extraNewWords = options.extraNewWords;
   if (extraNewWords !== undefined && (!Number.isSafeInteger(extraNewWords) || extraNewWords < 1)) {
-    throw new RangeError('extraNewWords debe ser un entero positivo');
+    throw new RangeError('extraNewWords must be a positive integer');
   }
   const newPerDay = extraNewWords ?? newWordsPerDay(settings.pace);
   const reviews = await deps.progress.listReviews();
