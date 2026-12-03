@@ -30,4 +30,13 @@ describe('Acerca de y licencias', () => {
   it('lista el significado de los caracteres entre los datos (ADR-0048)', () => {
     expect(vista.textContent).toContain('Significado de los caracteres');
   });
+
+  // RNF-09: las dependencias que viajan en la app (npm run licencias --production) conservan su aviso.
+  it('nombra todas las dependencias que van en la app con su licencia', () => {
+    for (const nombre of ['Hanzi Writer', 'ts-fsrs', 'srs-kit', 'idb', 'tslib', 'Capacitor', 'Workbox']) {
+      expect(vista.textContent).toContain(nombre);
+    }
+    expect(vista.textContent).toContain('BSD-3-Clause');
+    expect(vista.textContent).toContain('0BSD');
+  });
 });
