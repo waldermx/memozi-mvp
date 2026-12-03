@@ -231,7 +231,11 @@ export const es = {
         licencia: 'CC BY-SA 4.0',
       },
       { nombre: 'DM Serif Display, Archivo, Source Serif 4, ZCOOL QingKe HuangYou y Noto Serif SC', licencia: 'SIL Open Font License 1.1' },
-      { nombre: 'Hanzi Writer, ts-fsrs e idb', licencia: 'MIT e ISC' },
+      // RNF-09: lo que lista «npm run licencias» para producción, más Workbox, que vite-plugin-pwa agrega al service worker.
+      {
+        nombre: 'Hanzi Writer, ts-fsrs, Workbox (service worker de la PWA) y Capacitor (APK); @open-spaced-repetition/srs-kit; idb; tslib',
+        licencia: 'MIT; BSD-3-Clause; ISC; 0BSD',
+      },
     ],
   },
   respaldo: {
