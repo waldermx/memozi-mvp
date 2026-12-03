@@ -9,7 +9,7 @@ export type LearningStages = ReadonlyMap<string, HelpStage>;
 
 const ORDER: readonly HelpStage[] = ['guia', 'contorno', 'lienzo'];
 
-function isStage(value: unknown): value is HelpStage {
+export function isStage(value: unknown): value is HelpStage {
   return (ORDER as readonly unknown[]).includes(value);
 }
 
@@ -31,6 +31,18 @@ export function parseLearningStages(json: string | undefined): LearningStages {
 
 export function serializeLearningStages(stages: LearningStages): string {
   return JSON.stringify(Object.fromEntries(stages));
+}
+
+/**
+ * H-10 de la revisión del 2026-12-03: al importar un respaldo, cada palabra queda en la etapa más
+ * avanzada de las dos fuentes; ninguna retrocede.
+ */
+export function mergeLearningStages(local: LearningStages, incoming: LearningStages): LearningStages {
+  let merged = local;
+  for (const [wordId, stage] of incoming) {
+    merged = withStageReached(merged, wordId, stage);
+  }
+  return merged;
 }
 
 /** Registra la etapa a la que pasó la palabra. Nunca retrocede: el contorno no vuelve a la guía. */

@@ -51,6 +51,6 @@ Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse
   - Anexo B, HU-04.
   - Anexo C, ADR-05.
 - El resumen de sesión y los avances cuentan aciertos solo cuando no hubo errores ni pistas ni se reveló la respuesta. Por tanto, «excelente» con un error no es un acierto a la primera.
-- El respaldo pasa a versión 3 para incluir `easy`: se siguen importando las versiones 1 y 2, pero las versiones anteriores de la app no pueden leer el formato 3.
+- El respaldo cambia de formato para incluir `easy`. Este texto decía «versión 3», pero ninguna compilación produjo ese formato: el cambio salió junto con el del ADR-0046 como **versión 4**, y la 3 quedó reservada sin uso (corrección del 2026-12-03, H-10). Se siguen importando las versiones 1 y 2; las versiones anteriores de la app no pueden leer la 4.
 - `word-outcome` recibe un resultado por carácter, pero `TraceOutcome` solo guarda la suma de errores. Habrá que pasar también el máximo por posición. En 爸爸 cada 爸 cuenta aparte, aunque `errorsByChar` los sume para el registro (Tabla 9).
 - Una palabra nueva con «difícil» pasa a repaso con un intervalo corto, en vez de repetirse en la sesión. Habrá que ver con datos de uso si conviene subir o bajar el umbral.
