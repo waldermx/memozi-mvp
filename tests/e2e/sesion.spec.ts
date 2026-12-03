@@ -150,9 +150,10 @@ test('marcar una palabra nueva como conocida la programa sin contar un acierto e
   await sembrarSoloNueva(page, '八');
   await page.reload();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  await page.getByRole('button', { name: 'Ya me la sé' }).click();
+  // H-25: «Ya me lo sé», en la misma forma que «No me lo sé» (ADR-0044).
+  await page.getByRole('button', { name: 'Ya me lo sé' }).click();
   const confirmar = page.getByRole('dialog', { name: '¿Ya te sabes esta palabra?' });
-  await confirmar.getByRole('button', { name: 'Ya me la sé' }).click();
+  await confirmar.getByRole('button', { name: 'Ya me lo sé' }).click();
   await expect(page.getByRole('heading', { name: '¡Buena sesión!' })).toBeVisible();
   await expect(page.getByText('0 aciertos a la primera', { exact: true })).toBeVisible();
   const datos = await page.evaluate(async () => {
