@@ -184,7 +184,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       return;
     }
     await applyStoredSettings();
-    const { session, nextDueMs, newAvailable } = await prepareSession(deps);
+    const { session, nextDueMs, newAvailable, newAvailableCount } = await prepareSession(deps);
     // HU-09 y ADR-0031: los dos mapas de actividad, como en Penpot «Inicio».
     const reloj = { nowMs: deps.clock.nowMs(), utcOffset: (at: number) => deps.clock.utcOffsetMinutes(at) };
     const racha = streakOf({ reviews, ...reloj });
@@ -198,8 +198,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
         racha: mapa.some((semana) => semana.some((d) => d.repasos > 0)) ? { dias: racha.dias, mapa } : null,
         onDiccionario: () => { void showDiccionario(); },
         onEmpezar: () => { void runSession(session); },
-        // ADR-0026: otro bloque del ritmo aunque el cupo de hoy esté cumplido.
-        onAprenderMas: () => { void prepareSession(deps, { extraNew: true }).then((extra) => runSession(extra.session)); },
+        // El aprendizaje extra pide una cantidad y advierte sobre los repasos que generará.
+        onAprenderMas: () => {
+          void (async () => {
+            const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
+            const cantidad = await pedirPalabrasExtra(newAvailableCount, newWordsPerDay(settings.pace));
+            if (cantidad === null) { return; }
+            const extra = await prepareSession(deps, { extraNewWords: cantidad });
+            if (extra.session.queue.length === 0) {
+              await showInicio();
+              return;
+            }
+            await runSession(extra.session);
+          })();
+        },
         respaldo: (await respaldoPendiente(reviews)) ? { onExportar: () => { void exportarArchivo(showInicio); } } : null,
       }),
       'inicio',
@@ -776,6 +788,56 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
       d.addEventListener('close', () => { d.remove(); resolve(); }, { once: true });
       d.showModal();
     });
+  }
+
+  /** HU de aprendizaje extra: el estudiante elige la cantidad y ve el aviso antes de empezar. */
+  async function pedirPalabrasExtra(disponibles: number, sugeridas: number): Promise<number | null> {
+    const idCantidad = 'mz-aprendizaje-extra-cantidad';
+    const idAviso = 'mz-aprendizaje-extra-aviso';
+    const idDisponibles = 'mz-aprendizaje-extra-disponibles';
+    const entrada = h('input', {
+      id: idCantidad,
+      class: 'mz-aprendizaje-extra__cantidad',
+      type: 'number',
+      min: '1',
+      max: String(disponibles),
+      step: '1',
+      value: String(Math.min(disponibles, Math.max(1, sugeridas))),
+      required: true,
+      autofocus: true,
+      'aria-describedby': `${idAviso} ${idDisponibles}`,
+    });
+    let cantidad: number | null = null;
+    const d = dialogo(
+      { etiqueta: es.inicio.aprendizajeExtraTitulo },
+      h('h2', { class: 'mz-dialogo__titulo' }, es.inicio.aprendizajeExtraTitulo),
+      h('p', { id: idAviso, class: 'mz-t-cuerpo mz-aprendizaje-extra__aviso', role: 'note' }, es.inicio.aprendizajeExtraAviso),
+    );
+    const formulario = h('form', {
+      class: 'mz-aprendizaje-extra',
+      onsubmit: (evento: Event) => {
+        evento.preventDefault();
+        const valor = entrada.valueAsNumber;
+        if (!entrada.checkValidity() || !Number.isSafeInteger(valor)) {
+          entrada.reportValidity();
+          return;
+        }
+        cantidad = valor;
+        d.close();
+      },
+    });
+    formulario.append(
+      h('label', { class: 'mz-aprendizaje-extra__etiqueta', for: idCantidad }, es.inicio.aprendizajeExtraPregunta),
+      entrada,
+      h('p', { id: idDisponibles, class: 'mz-ayuda mz-aprendizaje-extra__disponibles' }, format(es.inicio.aprendizajeExtraDisponibles, { n: disponibles })),
+      h('div', { class: 'mz-dialogo__acciones' },
+        boton({ texto: es.inicio.cancelar, variante: 'secundario', onClick: () => { d.close(); } }),
+        h('button', { type: 'submit', class: 'mz-boton mz-boton--primario' }, es.inicio.aprendizajeExtraIniciar),
+      ),
+    );
+    d.append(formulario);
+    await abrirDialogo(d);
+    return cantidad;
   }
 
   async function ventanaTrazos(word: ContentWord, piezas: readonly { character: string; data: CharacterStrokes }[]): Promise<void> {

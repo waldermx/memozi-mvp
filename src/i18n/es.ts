@@ -19,6 +19,12 @@ export const es = {
     sinPendientes: 'No tienes repasos pendientes.',
     siguiente: 'No tienes repasos pendientes. El siguiente es {cuando}.',
     aprenderNuevas: 'Aprender caracteres nuevos',
+    aprendizajeExtraTitulo: 'Aprendizaje extra',
+    aprendizajeExtraPregunta: '¿Cuántas palabras nuevas quieres aprender?',
+    aprendizajeExtraAviso: 'Aprender más palabras hoy incrementará considerablemente el número de repasos de los próximos días.',
+    aprendizajeExtraDisponibles: 'Hay {n} palabras disponibles.',
+    aprendizajeExtraIniciar: 'Empezar a aprender',
+    cancelar: 'Cancelar',
     /** ADR-0042: sin niveles en práctica ni palabras agregadas pendientes. */
     sinNuevas: 'Agrega un nivel o palabras desde el diccionario.',
     abrirDiccionario: 'Abrir el diccionario',

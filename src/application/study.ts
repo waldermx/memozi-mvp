@@ -28,31 +28,38 @@ export interface PreparedSession {
   readonly newLeftToday: number;
   /** Quedan palabras del catálogo sin empezar: Penpot ofrece «Aprender caracteres nuevos». */
   readonly newAvailable: boolean;
+  /** Cantidad de palabras que todavía se pueden añadir al aprendizaje extra. */
+  readonly newAvailableCount: number;
 }
 
 /**
  * Arma la cola de la sesión: repasos vencidos y palabras nuevas según el ritmo (HU-03). El cupo de
- * nuevas es por día local (ADR-0026); con `extraNew` el estudiante pide otro bloque del ritmo
- * aunque el de hoy esté cumplido (Penpot, «Inicio · todo al día»).
+ * nuevas es por día local (ADR-0026); con `extraNewWords` el estudiante elige cuántas palabras
+ * adicionales quiere aprender aunque el cupo de hoy esté cumplido (Penpot, «Inicio · todo al día»).
  */
 export async function prepareSession(
   deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>,
-  options: { readonly extraNew?: boolean } = {},
+  options: { readonly extraNewWords?: number } = {},
 ): Promise<PreparedSession> {
   const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
   const cards = await deps.progress.listCards();
   const nowMs = deps.clock.nowMs();
   const offset = (ms: number): number => deps.clock.utcOffsetMinutes(ms);
   const dayKey = (ms: number): string => localDayKey(ms, offset);
-  const newPerDay = newWordsPerDay(settings.pace);
+  const extraNewWords = options.extraNewWords;
+  if (extraNewWords !== undefined && (!Number.isSafeInteger(extraNewWords) || extraNewWords < 1)) {
+    throw new RangeError('extraNewWords debe ser un entero positivo');
+  }
+  const newPerDay = extraNewWords ?? newWordsPerDay(settings.pace);
   const reviews = await deps.progress.listReviews();
-  const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(reviews, dayKey, dayKey(nowMs));
+  const startedToday = extraNewWords === undefined ? newWordsStartedOn(reviews, dayKey, dayKey(nowMs)) : 0;
   // ADR-0042: las palabras nuevas salen de los niveles en práctica.
   // ADR-0032: las agregadas desde la ficha van primero (Tabla 7), sea cual sea su nivel.
   // Pedido n.º 29 y ADR-0034: antes aún, las que ya pasaron alguna etapa, para terminarlas.
   const known = new Set(cards.map((c) => c.wordId));
   const stages = new Map([...parseLearningStages(await deps.progress.getMeta('etapas'))].filter(([id]) => !known.has(id)));
   const newWordIds = newWordQueue({ words: deps.catalog.words(), levels: settings.practiceLevels, added: await addedWords(deps.progress), inProgress: [...stages.keys()] });
+  const newAvailableCount = newWordIds.filter((id) => !known.has(id)).length;
   const queue = buildQueue({
     cards,
     newWordIds,
@@ -71,7 +78,8 @@ export async function prepareSession(
     })),
     nextDueMs: queue.nextDueMs,
     newLeftToday: Math.max(0, newPerDay - startedToday),
-    newAvailable: newWordIds.some((id) => !known.has(id)),
+    newAvailable: newAvailableCount > 0,
+    newAvailableCount,
   };
 }
 

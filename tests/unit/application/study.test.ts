@@ -62,7 +62,7 @@ describe('prepareSession', () => {
 });
 
 // HU-03 y ADR-0026: el cupo de palabras nuevas es por día local; «Aprender caracteres nuevos»
-// (Penpot, «Inicio · todo al día») pide otro bloque cuando el estudiante lo elige.
+// (Penpot, «Inicio · todo al día») permite elegir cuántas palabras adicionales estudiar.
 describe('prepareSession con el cupo diario (ADR-0026)', () => {
   const doce: ContentWord[] = Array.from({ length: 12 }, (_, i) => ({
     id: `w${String(i + 1)}`, number: i + 1, level: 1, lesson: 1, simplified: `w${String(i + 1)}`, pinyin: 'x', characters: ['一'], definition: 'x',
@@ -70,13 +70,13 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   const repaso = (wordId: string, atMs: number) => ({
     id: `r-${wordId}-${String(atMs)}`, wordId, atMs, grade: 'good' as const, errorsByChar: {}, hints: 0, durationMs: 1, deviceId: 'd', schedulerVersion: 'fsrs-6',
   });
-  async function preparar(reviews: { wordId: string; atMs: number }[], extraNew = false) {
+  async function preparar(reviews: { wordId: string; atMs: number }[], extraNewWords?: number) {
     const progress = new MemoryProgress();
     for (const r of reviews) {
       await progress.recordReview(repaso(r.wordId, r.atMs), { ...dueCard, wordId: r.wordId, dueMs: NOW + 48 * HOUR });
     }
     const deps = { ...makeDeps(progress), catalog: { words: () => doce } };
-    return prepareSession(deps, { extraNew });
+    return extraNewWords === undefined ? prepareSession(deps) : prepareSession(deps, { extraNewWords });
   }
 
   it('una segunda sesión del mismo día trae solo lo que falta del cupo (estándar: 10)', async () => {
@@ -90,12 +90,19 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
     expect(session.queue).toHaveLength(10);
   });
 
-  it('«Aprender caracteres nuevos» trae otro bloque del ritmo aunque el cupo de hoy esté cumplido', async () => {
+  it('el aprendizaje extra respeta la cantidad elegida aunque el cupo de hoy esté cumplido', async () => {
     const hoy = Array.from({ length: 10 }, (_, i) => ({ wordId: `w${String(i + 1)}`, atMs: NOW - HOUR }));
     expect((await preparar(hoy)).session.queue).toEqual([]);
-    const extra = await preparar(hoy, true);
-    expect(extra.session.queue.map((i) => i.wordId)).toEqual(['w11', 'w12']);
+    const extra = await preparar(hoy, 1);
+    expect(extra.session.queue.map((i) => i.wordId)).toEqual(['w11']);
     expect(extra.newAvailable).toBe(true);
+    expect(extra.newAvailableCount).toBe(2);
+  });
+
+  it('rechaza una cantidad de aprendizaje extra que no sea un entero positivo', async () => {
+    const progress = new MemoryProgress();
+    const deps = { ...makeDeps(progress), catalog: { words: () => doce } };
+    await expect(prepareSession(deps, { extraNewWords: 0 })).rejects.toThrow('extraNewWords debe ser un entero positivo');
   });
 });
 
