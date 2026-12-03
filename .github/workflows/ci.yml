@@ -21,8 +21,8 @@ jobs:
         with:
           path: content/sources
           key: fuentes-${{ hashFiles('content/sources.json', 'content/data/audio-*.psv') }}
-      # HU-15 y ADR-0013: el paquete publicado debe salir idéntico de las fuentes fijadas. HSK 4 a 6
-      # no se versionan (ADR-0037): se generan aquí y las E2E los usan.
+      # HU-15 y ADR-0013: el paquete publicado debe salir idéntico de las fuentes fijadas. Los seis
+      # niveles se versionan desde el ADR-0041; aquí se comprueba que regenerarlos no cambia nada.
       - name: Paquete de contenido reproducible
         run: |
           npm run content:build

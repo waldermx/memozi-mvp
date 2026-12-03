@@ -8,7 +8,7 @@ Este documento describe cómo se construyó MemoZi a partir de su especificació
 |---|---|---|
 | Especificación | Requisitos (Tablas 1 y 2), backlog y criterios (Tabla 3), definición de terminado (Tabla 4), sprints (Tabla 5), flujos (Figuras 1 a 3, Tabla 7), datos (Tabla 9), decisiones (Tabla 12), pruebas (Tablas 14 y 15) | «Diseño de la app - bosquejo (2026-11-27).docx», en el vault de la tesis |
 | Diseño visual | Tokens `mz-*`, cuatro temas (Calma, Calma oscuro, Pop y Té), componentes y pantallas de teléfono, tableta y escritorio | Archivo de Penpot del proyecto |
-| Guía de estilo | Reglas de color (ámbar para el error y nunca rojo), 48 px, tipografías, movimiento | `~/Desarrollo/memozi/design/temas/GUIA-DE-ESTILO.md` (solo lectura) |
+| Guía de estilo | Reglas de color (ámbar para el error y nunca rojo), 48 px, tipografías, movimiento | [`design/GUIA-DE-ESTILO.md`](../design/GUIA-DE-ESTILO.md), copia del repositorio anterior (H-27) |
 
 **Regla de precedencia.** Si el código y la especificación no coinciden, se corrige el código. Si la especificación tiene un error o un hueco, no se corrige en silencio: se registra en un ADR y en la sección 6 de este documento, para que el autor decida si cambia el documento.
 
