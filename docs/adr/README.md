@@ -60,3 +60,4 @@ Este índice se regenera completo a partir de la primera línea y del estado de 
 | [0048](0048-significado-del-caracter.md) | El significado del carácter por separado en la ficha | Aceptada |
 | [0049](0049-avances-con-la-mirada-de-anki.md) | Avances con la mirada de las estadísticas de Anki | Aceptada al cerrar el sprint 7; falta ratificación |
 | [0050](0050-aprendizaje-extra-sin-tope.md) | Aprendizaje extra con cantidad libre y sin tope diario | Aceptada al cerrar el sprint 7; choca con la Tabla 9 de la tesis |
+| [0051](0051-contenido-escrito-con-ia-visible.md) | El contenido escrito con IA se muestra, se marca y espera revisión humana | Aceptada al cerrar el sprint 7; falta ratificación |
