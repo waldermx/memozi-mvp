@@ -1,6 +1,6 @@
 import type { CardState, ScheduleState } from '../domain/card';
 import { helpStageOf } from '../domain/help-stage';
-import type { Review } from '../domain/review';
+import { compareReviews, type Review } from '../domain/review';
 import type { Scheduler } from './ports';
 
 /**
@@ -10,7 +10,7 @@ import type { Scheduler } from './ports';
  */
 export function replayCard(scheduler: Scheduler, wordId: string, reviews: readonly Review[]): CardState | null {
   const own = reviews.filter((r) => r.wordId === wordId);
-  const ordered = [...own].sort((a, b) => (a.atMs !== b.atMs ? a.atMs - b.atMs : a.id.localeCompare(b.id)));
+  const ordered = [...own].sort(compareReviews);
   const first = ordered[0];
   if (first === undefined) {
     return null;

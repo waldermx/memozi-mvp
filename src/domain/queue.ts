@@ -1,7 +1,7 @@
 import type { CardState } from './card';
 import { endOfLocalDayMs, type UtcOffset } from './calendar';
 import type { HelpStage } from './help-stage';
-import type { Review } from './review';
+import { compareReviews, type Review } from './review';
 
 /**
  * Armado de la cola de una sesión de estudio (HU-03, Figura 3).
@@ -53,12 +53,12 @@ export function isDue(card: CardState, dayEndMs: number, offset: UtcOffset, retr
   return availableAtMs(card, offset, retry) <= dayEndMs;
 }
 
-/** El mismo desempate que replayCard, también si dos intentos tienen el mismo milisegundo. */
+/** El mismo orden que replayCard (compareReviews, H-20), también si dos intentos tienen el mismo milisegundo. */
 export function pendingRetries(reviews: readonly Review[]): Set<string> {
   const latest = new Map<string, Review>();
   for (const review of reviews) {
     const previous = latest.get(review.wordId);
-    if (previous === undefined || review.atMs > previous.atMs || (review.atMs === previous.atMs && review.id.localeCompare(previous.id) > 0)) {
+    if (previous === undefined || compareReviews(review, previous) > 0) {
       latest.set(review.wordId, review);
     }
   }

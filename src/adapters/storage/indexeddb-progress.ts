@@ -2,7 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type St
 import type { MetaKey, ProgressRepository } from '../../application/ports';
 import type { CardState } from '../../domain/card';
 import { helpStageOf } from '../../domain/help-stage';
-import type { Review } from '../../domain/review';
+import { compareReviews, type Review } from '../../domain/review';
 import type { SessionRecord } from '../../domain/session-record';
 import { normalizeSettings, type Settings } from '../../domain/settings';
 
@@ -90,7 +90,7 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     },
     async listReviewsForWord(wordId) {
       const reviews = await db.getAllFromIndex('reviews', 'by-word', wordId);
-      return reviews.sort((a, b) => a.atMs - b.atMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      return reviews.sort(compareReviews);
     },
     async recordReview(review, card) {
       // HU-05 y RNF-06: una sola transacción sobre los dos almacenes. Si la tarjeta falla, la
