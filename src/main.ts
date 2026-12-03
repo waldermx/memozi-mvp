@@ -48,7 +48,7 @@ function borrarCachesDeNiveles(): void {
 async function fetchJson<T>(level: number, file: string): Promise<T> {
   const response = await fetch(`${contentBase(level)}${file}`);
   if (!response.ok) {
-    throw new Error(`HTTP ${String(response.status)} al leer ${file}`);
+    throw new Error(`HTTP ${String(response.status)} while reading ${file}`);
   }
   return (await response.json()) as T;
 }
@@ -84,7 +84,7 @@ if (nativo) {
 async function main(): Promise<void> {
   const root = document.getElementById('app');
   if (root === null) {
-    throw new Error('Falta el contenedor #app');
+    throw new Error('Missing #app container');
   }
   root.textContent = es.app.cargando;
   try {

@@ -128,7 +128,7 @@ export async function markKnownWord(deps: StudyDeps, wordId: string): Promise<vo
   };
   const previous = await deps.progress.listReviewsForWord(wordId);
   const card = replayCard(deps.scheduler, wordId, [...previous, review]);
-  if (card === null) { throw new Error(`No se pudo recalcular la tarjeta de ${wordId}`); }
+  if (card === null) { throw new Error(`Could not replay the card of ${wordId}`); }
   await deps.progress.recordReview(review, card);
 }
 
@@ -162,7 +162,7 @@ export async function recordWordOutcome(deps: StudyDeps, input: WordOutcomeInput
   const previous = await deps.progress.listReviewsForWord(input.wordId);
   const card = replayCard(deps.scheduler, input.wordId, [...previous, review]);
   if (card === null) {
-    throw new Error(`No se pudo recalcular la tarjeta de ${input.wordId}`);
+    throw new Error(`Could not replay the card of ${input.wordId}`);
   }
   // HU-05 y RNF-06: el repaso y la tarjeta se guardan en una sola operación atómica.
   await deps.progress.recordReview(review, card);

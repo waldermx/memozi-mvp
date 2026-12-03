@@ -88,7 +88,7 @@ export function guardarAlSonar(reproductor: Reproductor, traer: (url: string) =>
       if (AUDIO_FUERA_DE_LA_PRECACHE.test(url)) {
         const respuesta = await traer(url);
         if (!respuesta.ok) {
-          throw new Error(`No se pudo traer ${url}`);
+          throw new Error(`Could not fetch ${url}`);
         }
       }
       await reproductor.reproducir(url);
