@@ -23,11 +23,12 @@ const FSRS_FROM_STAGE: Record<CardStage, State> = {
   relearning: State.Relearning,
 };
 
-/** ADR-0023: «fácil» no se usa; el estudiante no se autoevalúa. */
+/** Las notas se asignan automáticamente; «excelente» corresponde a Easy. */
 const RATING: Record<Grade, FsrsGrade> = {
   again: Rating.Again,
   hard: Rating.Hard,
   good: Rating.Good,
+  easy: Rating.Easy,
 };
 
 function toScheduleState(wordId: string, card: Card): ScheduleState {

@@ -154,6 +154,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     ready(false);
     void writer.quiz({
       quizStartStrokeNum: stroke,
+      leniency: 1.15,
       showHintAfterMisses: HINT_AFTER_MISTAKES,
       highlightOnComplete: true,
       onCorrectStroke: () => {

@@ -25,6 +25,15 @@ describe('TsFsrsScheduler (adaptador del puerto Scheduler)', () => {
     expect(good.stability).toBeGreaterThan(0);
   });
 
+  it('traduce «excelente» a Easy y programa después de «bien»', () => {
+    const scheduler = createTsFsrsScheduler();
+    const state = scheduler.initialState('w-hao', T0);
+    const good = scheduler.schedule(state, 'good', T0);
+    const easy = scheduler.schedule(state, 'easy', T0);
+    expect(easy.dueMs).toBeGreaterThan(good.dueMs);
+    expect(easy.stage).toBe('review');
+  });
+
   it('ADR-0023: «difícil» (Rating.Hard) programa entre «otra vez» y «bien»', () => {
     const scheduler = createTsFsrsScheduler();
     let state = scheduler.initialState('w-hao', T0);

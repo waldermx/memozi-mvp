@@ -67,17 +67,7 @@ export const es = {
     etapaRepetida: 'Viste los trazos: esta etapa se repite más adelante',
     fichaDe: 'Ficha de {palabra}',
     volverEjercicio: 'Volver al ejercicio',
-    motivo: {
-      sinErrores: 'Sin errores',
-      pista: 'Con pista',
-      diccionario: 'Con el diccionario',
-      /** ADR-0044. */
-      noLaSe: 'No te la sabías',
-      unError: '1 error',
-      errores: '{n} errores',
-    },
-    valorado: '{motivo} · valorado como «{nota}»',
-    nota: { again: 'Otra vez', hard: 'Difícil', good: 'Bien' },
+    nota: { again: 'Otra vez', hard: 'Difícil', good: 'Bien', easy: 'Excelente' },
     proximo: 'Próximo repaso: {cuando}',
     proximoHoy: 'Próximo repaso: hoy a las {hora}',
     vuelve: 'Vuelve a practicarse en esta sesión.',

@@ -25,7 +25,7 @@ import type { Pronunciacion } from './audio';
 import type { Instalacion } from './instalacion';
 import { h } from './dom';
 import { canvasTools } from '../domain/canvas-tools';
-import { gradeFromTrace, gradeReason, type Grade, type TraceOutcome } from '../domain/grading';
+import { gradeFromTrace, type Grade } from '../domain/grading';
 import { contenidoDiccionario, diccionarioView, fichaSesionView, fichaView, proximoTexto, type Filtros } from './diccionario';
 import { montarMensajes } from './mensajes';
 import { etiquetaEtapa, palabraCompleta, presentacionView, trazoView, type Progreso, type TrazoView } from './sesion';
@@ -93,12 +93,8 @@ interface WordResult {
  */
 const PAUSA_CARACTER_MS = 1500;
 
-/** Pedido n.º 9 y Penpot «Repaso · carácter terminado»: «Sin errores · valorado como “Bien”». */
-function mensajeDe(outcome: TraceOutcome, grade: Grade | null): string {
-  const { reason, errors } = gradeReason(outcome);
-  const motivo =
-    reason !== 'errores' ? es.sesion.motivo[reason] : errors === 1 ? es.sesion.motivo.unError : format(es.sesion.motivo.errores, { n: errors });
-  return grade === null ? motivo : format(es.sesion.valorado, { motivo, nota: es.sesion.nota[grade] });
+function mensajeDe(grade: Grade | null): string | null {
+  return grade === null ? null : es.sesion.nota[grade];
 }
 
 export function startApp(root: HTMLElement, deps: AppDeps): void {
@@ -659,7 +655,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
             ? format(es.sesion.proximoHoy, { hora: horaFormat.format(new Date(recorded.card.dueMs)) })
             : format(es.sesion.proximo, { cuando: proximoTexto(proximo) });
       const continuar = result.pantalla.cerrar(detalle);
-      mensajes.mostrar(mensajeDe(result.result.outcome, grade), { aviso: grade === 'again' });
+      mensajes.mostrar(mensajeDe(grade), { aviso: grade === 'again' });
       await continuar;
       // ADR-0018: si vuelve, la palabra retoma en la etapa de su tarjeta recién recalculada.
       session = completeItem(session, grade, recorded.card?.helpStage);
@@ -920,7 +916,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
           // guía y el contorno no se califica, así que solo se nombra el motivo.
           const unCaracter = wordOutcome(p.item.kind, [p.pieza.character], [r]).outcome;
           const grade = p.evaluada && !p.practica ? gradeFromTrace(unCaracter) : null;
-          mensajes.mostrar(p.turno.vioTrazos ? es.sesion.etapaRepetida : mensajeDe(unCaracter, grade), { aviso: grade === 'again' });
+          mensajes.mostrar(p.turno.vioTrazos ? es.sesion.etapaRepetida : mensajeDe(grade), { aviso: grade === 'again' });
           await new Promise((espera) => setTimeout(espera, PAUSA_CARACTER_MS));
         }
         resolve({ result: r, pantalla });
