@@ -40,11 +40,11 @@ describe('textos de la interfaz', () => {
   });
 });
 
-// H-23 de la revisión del 2026-12-03: los mensajes técnicos de Error (consola, nunca la pantalla) van
+// H-23 de la revisión del 2026-12-03: los mensajes técnicos de Error, RangeError, etc. (consola, nunca la pantalla) van
 // en inglés; los que ve la persona salen de src/i18n con format(). La prueba de acentos no veía
 // «No se pudo traer…», que no lleva ninguno.
-const ERROR_LITERAL_RE = /new Error\((['"`])((?:\\.|(?!\1).)*)\1/gu;
-const PALABRAS_EN_ESPANOL = /\b(no|se|de|del|la|el|al|falta|leer|pudo|traer|tarjeta)\b/iu;
+const ERROR_LITERAL_RE = /new \w*Error\((['"`])((?:\\.|(?!\1).)*)\1/gu;
+const PALABRAS_EN_ESPANOL = /\b(no|se|de|del|la|el|al|un|una|debe|ser|falta|leer|pudo|traer|tarjeta)\b/iu;
 
 describe('mensajes técnicos (H-23)', () => {
   it('los Error escritos a mano en src/ están en inglés', () => {

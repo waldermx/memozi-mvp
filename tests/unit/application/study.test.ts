@@ -102,7 +102,7 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   it('rechaza una cantidad de aprendizaje extra que no sea un entero positivo', async () => {
     const progress = new MemoryProgress();
     const deps = { ...makeDeps(progress), catalog: { words: () => doce } };
-    await expect(prepareSession(deps, { extraNewWords: 0 })).rejects.toThrow('extraNewWords debe ser un entero positivo');
+    await expect(prepareSession(deps, { extraNewWords: 0 })).rejects.toThrow(RangeError);
   });
 });
 
