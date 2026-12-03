@@ -1,7 +1,7 @@
 # HSK 2 (lista de 2010; 147 palabras que no están en HSK 1, según complete-hsk-vocabulary,
 # commit 4ce901f). Columnas separadas por «|»:
 # número | forma simplificada | pinyin con tonos (sílabas separadas por espacio) | significado en español
-# Las glosas en español son un borrador a partir de CC-CEDICT, pendiente de la revisión del autor.
+# Las glosas en español son un borrador hecho con asistencia de IA a partir de CC-CEDICT (ADR-0019), pendiente de revisión humana (ADR-0051).
 1|吧|ba|partícula de sugerencia o suposición: ¿no?, ¿verdad?
 2|白|bái|blanco
 3|百|bǎi|cien

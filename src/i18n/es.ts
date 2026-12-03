@@ -215,7 +215,7 @@ export const es = {
     // ADR-0051: el contenido escrito con IA se declara y no se esconde.
     ia: 'Contenido escrito con IA',
     iaTexto:
-      'Parte del contenido es un borrador escrito con IA y está pendiente de revisión humana: las definiciones de HSK 2 a 6, el significado de cada carácter y de cada radical, y el origen de los caracteres. Puede tener errores. Si encuentras uno, repórtalo en un issue del repositorio.',
+      'Parte del contenido es un borrador escrito con IA y está pendiente de revisión humana: las definiciones de HSK 2 a 6, el significado de cada carácter y de cada radical, el origen de los caracteres, los títulos de las lecciones de HSK 5 y 6 y la lección de las palabras de HSK 4 a 6 que no siguen al libro. Puede tener errores. Si encuentras uno, repórtalo en un issue del repositorio.',
     datos: 'Datos y tipografías',
     fuentes: [
       { nombre: 'Definiciones en español de HSK 1 (traducción propia a partir de CC-CEDICT)', licencia: 'CC BY-SA 4.0' },

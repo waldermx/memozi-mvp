@@ -15,8 +15,10 @@ Buena parte del texto en español del paquete es un borrador escrito con IA:
 | Significado de los radicales | `content/data/radicales.psv` | El mismo modelo, con `content/scripts/borrador-fichas.ts` | 0039 |
 | Origen de los caracteres | `content/data/origen.psv` | Traducción con IA de las pistas de Make Me a Hanzi | 0039 |
 | Significado de cada carácter | `content/data/significados.psv` | Claude Code (Haiku), con `content/scripts/borrador-fichas.ts` | 0048 |
+| Títulos de las lecciones de HSK 5 y 6 | `content/data/lecciones/titulos.psv` | Con IA, a partir del vocabulario y de los títulos del libro | 0038 |
+| Lección de las palabras que no siguen al libro (origen «tema») | `content/data/lecciones/hsk1.psv` a `hsk6.psv` | Con IA; revisado en HSK 1 a 3, no en HSK 4 a 6 | 0038 |
 
-Ninguna de estas tablas ha tenido revisión humana completa; solo se corrigieron a mano 示, 礻 y 斤 en `radicales.psv`. La revisión del 2026-12-03 encontró, en una muestra, significados que confunden al estudiante:
+Ninguna de estas tablas ha tenido revisión humana completa. Solo se corrigieron a mano 示, 礻 y 斤 en `radicales.psv`, y se revisó el reparto por tema de HSK 1 a 3. La revisión del 2026-12-03 encontró, en una muestra, significados que confunden al estudiante:
 - 子: «hijo; semilla; huevo»;
 - 菜: «verdura; platillo; malo»;
 - 北: «norte; ser derrotado»;
