@@ -49,3 +49,17 @@ describe('Inicio (HU-03)', () => {
     expect(semana.getAttribute('aria-label')).toBe('Esta semana: 1 de 5 días con repasos.');
   });
 });
+
+// H-25 de la revisión del 2026-12-03: «Hola de nuevo» salía también la primera vez.
+describe('saludo de Inicio (H-25)', () => {
+  const base = { pendientes: 0, nuevas: 3, siguiente: null, puedeAprenderMas: false, onEmpezar: () => undefined, onAprenderMas: () => undefined, onDiccionario: () => undefined, racha: null, respaldo: null };
+  const titulo = (vista: HTMLElement): string | null | undefined => vista.querySelector('h1')?.textContent;
+
+  it('la primera vez, sin repasos, saluda sin «de nuevo»', () => {
+    expect(titulo(homeView({ ...base, primeraVez: true }))).toBe('Hola');
+  });
+
+  it('con repasos ya hechos, «Hola de nuevo»', () => {
+    expect(titulo(homeView({ ...base, primeraVez: false }))).toBe('Hola de nuevo');
+  });
+});

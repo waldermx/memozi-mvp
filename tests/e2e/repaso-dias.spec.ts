@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirInicio, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNuevas } from './helpers';
+import { abrirInicio, dibujarCaracter, lienzoDe, medianasDe, saludoInicio, sembrarSoloNuevas } from './helpers';
 
 // Tabla 15, criterio 3: «Repaso conforme al algoritmo», con datos de días anteriores. El reloj de la
 // página se fija y se adelanta (Playwright clock); el planificador es el real (FSRS-6) y los
@@ -48,7 +48,7 @@ async function recorrerSesion(page: Page, conPista: readonly string[] = []): Pro
 async function irA(page: Page, ms: number): Promise<void> {
   await page.clock.setFixedTime(ms);
   await page.reload();
-  await page.getByRole('heading', { name: 'Hola de nuevo' }).waitFor();
+  await saludoInicio(page).waitFor();
 }
 
 test('con historial de varios días, la cola trae las vencidas de la más atrasada a la más reciente', async ({ page }) => {

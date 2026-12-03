@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirInicio, dibujarCaracter, lienzoDe, medianasDe, sembrarSoloNuevas, sembrarUnRepaso } from './helpers';
+import { abrirInicio, dibujarCaracter, lienzoDe, medianasDe, saludoInicio, sembrarSoloNuevas, sembrarUnRepaso } from './helpers';
 
 // Pedido n.º 12 del autor: al tocar la X de la sesión se pregunta si de verdad quiere salir, con las
 // palabras que faltan. «Continuar sesión» es el predeterminado y también responde a Escape.
@@ -25,7 +25,7 @@ test('la X pide confirmación; Escape y «Continuar sesión» siguen, «Guardar 
 
   await page.getByRole('button', { name: 'Salir de la sesión' }).click();
   await page.getByRole('button', { name: 'Guardar y salir' }).click();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
 });
 
 test('con una sola palabra pendiente, el aviso va en singular', async ({ page }) => {
@@ -59,7 +59,7 @@ for (const medio of ['X', 'Atrás'] as const) {
       await page.goBack();
     }
     await page.getByRole('button', { name: 'Guardar y salir' }).click();
-    await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+    await expect(saludoInicio(page)).toBeVisible();
     const sessions = await page.evaluate(() => new Promise<{ attempts: number; reviewedWordIds: string[] }[]>((resolve, reject) => {
       const req = indexedDB.open('memozi');
       req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };

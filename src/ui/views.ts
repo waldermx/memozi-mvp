@@ -37,6 +37,8 @@ export function homeView(p: {
   onDiccionario: () => void;
   /** Tabla 7: tras 14 días sin respaldo, el aviso de Inicio es una entrada al respaldo; null sin aviso. */
   respaldo: { readonly onExportar: () => void } | null;
+  /** H-25: todavía no hay ningún repaso. */
+  primeraVez?: boolean;
 }): HTMLElement {
   const alDia = p.pendientes + p.nuevas === 0;
   const respaldo =

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { abrirInicio, sembrarHistorial } from './helpers';
+import { abrirInicio, saludoInicio, sembrarHistorial } from './helpers';
 
 // HU-12 y Tabla 7 (Exportar respaldo): «Cuenta → respaldo, o aviso tras 14 días sin respaldo»;
 // «generar el archivo con el registro de repasos, los ajustes y la versión del formato; guardarlo».
@@ -38,7 +38,7 @@ test('con repasos de los últimos 14 días y sin respaldo todavía no avisa', as
   await abrirInicio(page);
   await sembrarHistorial(page, [{ wordId: '爱', diasAtras: 10, grade: 'good' }]);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   await expect(page.getByText(AVISO)).toHaveCount(0);
 
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Cuenta' }).click();

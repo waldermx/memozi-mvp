@@ -161,11 +161,19 @@ export async function trazarMal(page: Page, lienzo: Locator): Promise<void> {
   await page.mouse.up();
 }
 
+/**
+ * El título de Inicio: «Hola» la primera vez y «Hola de nuevo» cuando ya hay repasos (H-25 de la
+ * revisión del 2026-12-03).
+ */
+export function saludoInicio(page: Page): Locator {
+  return page.getByRole('heading', { level: 1, name: /^Hola( de nuevo)?$/ });
+}
+
 /** Abre la aplicación y, si aparece la bienvenida del primer uso, la salta (Penpot «Saltar»). */
 export async function abrirInicio(page: Page): Promise<void> {
   await page.goto('/');
   const omitir = page.getByRole('button', { name: 'Saltar' });
-  const inicio = page.getByRole('heading', { name: 'Hola de nuevo' });
+  const inicio = saludoInicio(page);
   await omitir.or(inicio).first().waitFor({ state: 'visible' });
   if (await omitir.isVisible()) {
     await omitir.click();

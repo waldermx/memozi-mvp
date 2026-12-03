@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { continuar, dibujarCaracter, lienzoDe, medianasDe } from './helpers';
+import { continuar, dibujarCaracter, lienzoDe, medianasDe, saludoInicio } from './helpers';
 
 // HU-08, RF-10 y Figura 2: bienvenida, niveles en práctica (ADR-0042) y ritmo, práctica guiada con 一, sugerencia de
 // instalar y almacenamiento persistente. «Como máximo tres pantallas antes de la primera práctica. Se
@@ -58,12 +58,12 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
   expect(await page.evaluate(() => (window as unknown as { persistencia: { llamadas: number } }).persistencia.llamadas)).toBe(1);
   await page.getByRole('button', { name: 'Ir al inicio' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   // ADR-0026: 一 ya ocupó uno de los 15 del día.
   await expect(page.getByText('14 nuevas de hoy')).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'te-oscuro');
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   // ADR-0042: solo HSK 2 en práctica; su lección 1 empieza por 觉得 (ADR-0038).
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
   await expect(page.getByRole('img', { name: '觉得' })).toBeVisible();
@@ -72,11 +72,12 @@ test('el primer uso completo: tres pantallas, práctica con 一, instalación y 
 test('«Saltar» en la primera pantalla aplica los valores predeterminados (HU-08, Pressman, p. 315)', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Saltar' }).click();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  // H-25: sin repasos todavía, el saludo no dice «de nuevo».
+  await expect(saludoInicio(page)).toHaveText('Hola');
   await expect(page.getByText('10 nuevas de hoy')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'calma');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
 });
 
 test('«Saltar» después de elegir conserva lo elegido y completa el resto con los predeterminados', async ({ page }) => {
@@ -107,7 +108,7 @@ test('desde la bienvenida se importa un respaldo y se entra directo al inicio', 
     reviews: [{ id: 'r-1', wordId: '爱', atMs: ahora - 3 * 86_400_000, grade: 'good', errorsByChar: { 爱: 0 }, hints: 0, durationMs: 1000, deviceId: 'otro', schedulerVersion: 'fsrs-6' }],
   };
   await page.locator('input[type=file]').setInputFiles({ name: 'respaldo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(respaldo)) });
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   await expect(page.getByText('1 repaso pendiente', { exact: true })).toBeVisible();
   // El ritmo del respaldo (relajado) manda: 5 nuevas.
   await expect(page.getByText('5 nuevas de hoy')).toBeVisible();

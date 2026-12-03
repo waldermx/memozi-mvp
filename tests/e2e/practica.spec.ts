@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirDiccionario, abrirInicio } from './helpers';
+import { abrirDiccionario, abrirInicio, saludoInicio } from './helpers';
 
 // ADR-0042: los niveles en práctica se eligen en la bienvenida o en el diccionario, nivel por nivel;
 // las palabras sueltas se agregan desde su ficha (ADR-0032). Ajustes ya no tiene el nivel.
 
 async function irAInicio(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
 }
 
 test('desde el diccionario se agrega HSK 2 a la práctica, se quita HSK 1 y la sesión empieza por HSK 2', async ({ page }) => {
