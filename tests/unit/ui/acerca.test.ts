@@ -23,6 +23,8 @@ describe('Acerca de y licencias', () => {
     const ia = [...vista.querySelectorAll('.mz-tarjeta')].find((n) => n.querySelector('h2')?.textContent === 'Contenido escrito con IA');
     expect(ia?.textContent).toContain('pendiente de revisión humana');
     expect(ia?.textContent).toContain('HSK 2 a 6');
+    // Las cabeceras de content/data/lecciones/: los títulos de HSK 5 y 6 y el reparto por tema de HSK 4 a 6.
+    expect(ia?.textContent).toContain('títulos de las lecciones de HSK 5 y 6');
   });
 
   it('lista el significado de los caracteres entre los datos (ADR-0048)', () => {
