@@ -4,7 +4,7 @@
 - **Fecha:** 2026-12-03 (cierre del sprint 7)
 
 ## Contexto
-El plan del sprint 7 (`docs/sprints/sprint-7-plan.md`, punto 5 del alcance y punto 6 del orden por riesgo) reservó este número para la decisión B9: llevar a la app los diseños de tableta y escritorio de Penpot y comparar las capturas de las pruebas E2E contra Penpot, pantalla por pantalla. El sprint terminó sin hacerlo. Los ADR siguientes (0041 a 0049) ya estaban numerados, así que el hueco se deja marcado en lugar de renumerar.
+El plan del sprint 7 (`docs/sprints/sprint-7-plan.md`, hoy en `docs/sprints/sprint-7.md`; punto 5 del alcance y punto 6 del orden por riesgo) reservó este número para la decisión B9: llevar a la app los diseños de tableta y escritorio de Penpot y comparar las capturas de las pruebas E2E contra Penpot, pantalla por pantalla. El sprint terminó sin hacerlo. Los ADR siguientes (0041 a 0049) ya estaban numerados, así que el hueco se deja marcado en lugar de renumerar.
 
 ## Decisión
 - El número 0040 queda reservado para esa decisión. Hoy no hay ninguna.
