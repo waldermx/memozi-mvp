@@ -1,4 +1,4 @@
-import type { StudySession } from './session';
+import { isCleanAttempt, type AttemptLogEntry, type StudySession } from './session';
 
 /**
  * Registro de una sesión (Tabla 9, Sesión: «Inicio, fin, palabras nuevas y repasos»). Se guarda
@@ -13,7 +13,7 @@ export interface SessionRecord {
   readonly reviewedWordIds: readonly string[];
   /** Palabras terminadas, contando las repeticiones por «otra vez». */
   readonly attempts: number;
-  /** Palabras cuyo primer intento fue «bien». */
+  /** Palabras cuyo primer intento fue sin errores ni pistas. */
   readonly firstTryCorrect: number;
 }
 
@@ -22,14 +22,14 @@ export function sessionRecordOf(session: StudySession, when: { id: string; start
   if (session.log.length === 0) {
     return null;
   }
-  const firstGrade = new Map<string, string>();
+  const firstGrade = new Map<string, AttemptLogEntry>();
   const newWordIds: string[] = [];
   const reviewedWordIds: string[] = [];
   for (const entry of session.log) {
     if (firstGrade.has(entry.wordId)) {
       continue;
     }
-    firstGrade.set(entry.wordId, entry.grade);
+    firstGrade.set(entry.wordId, entry);
     (entry.kind === 'new' ? newWordIds : reviewedWordIds).push(entry.wordId);
   }
   return {
@@ -37,6 +37,6 @@ export function sessionRecordOf(session: StudySession, when: { id: string; start
     newWordIds,
     reviewedWordIds,
     attempts: session.log.length,
-    firstTryCorrect: [...firstGrade.values()].filter((g) => g === 'good').length,
+    firstTryCorrect: [...firstGrade.values()].filter(isCleanAttempt).length,
   };
 }

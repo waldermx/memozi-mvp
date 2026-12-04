@@ -48,7 +48,7 @@ Se usan las diez heurísticas de Nielsen (1994), una lista de principios general
 | A-07 | Instalación | H1 | Si el navegador no concede el almacenamiento persistente (lo común en Chromium antes de instalar), la pantalla dice que podría borrar los datos. Es cierto, pero llega justo después de la primera práctica | 1 | Mantenerlo: es la defensa de RNF-06. Revisarlo con la prueba de personas | Para el autor |
 | A-08 | Ajustes | H2 | «Repetición · espaciado» es jerga de la repetición espaciada; sin la línea «N nuevas al día» no se entiende qué cambia | 1 | Se agregó la línea con las palabras nuevas por día. Considerar «Ritmo» como rótulo | Mitigado; rótulo para el autor |
 | A-09 | Ficha | H3 | «Agregar a mi estudio» no se puede deshacer | 1 | Un «Quitar de mi estudio» mientras la palabra no se haya empezado | Para el autor |
-| A-10 | Sesión | H10 | Las tres calificaciones (ADR-0023) solo se explican en el diálogo del diccionario y en el mensaje al terminar cada carácter | 1 | Revisarlo con personas: si la tarea 4 se entiende sin explicación, no hace falta más | Para el autor |
+| A-10 | Sesión | H10 | Las calificaciones (ADR-0023; revisado a cuatro niveles) solo se explican en el diálogo del diccionario y en el mensaje al terminar cada carácter | 1 | Revisarlo con personas: si la tarea 4 se entiende sin explicación, no hace falta más | Para el autor |
 
 **Lo que se revisó y no tiene problemas a la vista:**
 - **H3:** «Atrás» y «Saltar» en las tres pantallas, confirmación al salir, cancelar al restablecer y Escape en los diálogos.

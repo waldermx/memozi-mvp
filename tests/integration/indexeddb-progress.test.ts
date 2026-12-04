@@ -124,6 +124,49 @@ describe('guardado atómico (HU-05, RNF-06)', () => {
   });
 });
 
+// RNF-06, ADR-0016 y ADR-0045: importar un respaldo y recalcular las tarjetas al cambiar el planificador
+// escriben repasos, tarjetas, ajustes y datos del dispositivo en una sola transacción.
+describe('escritura atómica de varios almacenes (RNF-06)', () => {
+  beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory();
+  });
+
+  it('guarda repasos nuevos, tarjetas, ajustes y datos del dispositivo juntos', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.appendReviews([review('a', 10)]);
+    const added = await store.writeAtomically({
+      reviews: [review('a', 10), review('b', 20)],
+      cards: [card],
+      settings: { ...DEFAULT_SETTINGS, pace: 'intensivo' },
+      meta: [['agregadas', '["八"]'], ['schedulerVersion', 'fsrs-6@r0.85']],
+    });
+    expect(added).toBe(1);
+    expect((await store.listReviews()).map((r) => r.id)).toEqual(['a', 'b']);
+    expect(await store.getCard('爱')).toEqual(card);
+    expect((await store.getSettings())?.pace).toBe('intensivo');
+    expect(await store.getMeta('agregadas')).toBe('["八"]');
+    expect(await store.getMeta('schedulerVersion')).toBe('fsrs-6@r0.85');
+    store.close();
+  });
+
+  it('si una tarjeta no se puede guardar, no queda nada del cambio', async () => {
+    const store = await openProgressStore('memozi-test');
+    await store.saveSettings(DEFAULT_SETTINGS);
+    const sinClave = { ...card, wordId: undefined } as unknown as CardState;
+    await expect(store.writeAtomically({
+      reviews: [review('a', 10)],
+      cards: [card, sinClave],
+      settings: { ...DEFAULT_SETTINGS, pace: 'intensivo' },
+      meta: [['schedulerVersion', 'fsrs-6@r0.85']],
+    })).rejects.toThrow();
+    expect(await store.listReviews()).toEqual([]);
+    expect(await store.getCard('爱')).toBeUndefined();
+    expect((await store.getSettings())?.pace).toBe(DEFAULT_SETTINGS.pace);
+    expect(await store.getMeta('schedulerVersion')).toBeUndefined();
+    store.close();
+  });
+});
+
 describe('sesiones y datos del dispositivo (Tabla 9)', () => {
   beforeEach(() => {
     globalThis.indexedDB = new IDBFactory();
@@ -187,6 +230,39 @@ describe('migración del esquema v1 al actual', () => {
     expect(settings?.updatedAtMs.pace).toBe(0);
     expect(await store.listSessions()).toEqual([]);
     expect(await store.getMeta('deviceId')).toBeUndefined();
+    store.close();
+  });
+});
+
+// H-21 de la revisión del 2026-12-03: con dos pestañas abiertas, una actualización del esquema no
+// debe quedarse colgada en «Cargando…». La pestaña vieja cierra su conexión y avisa; la nueva avisa
+// mientras espera.
+describe('dos pestañas y un cambio de esquema (H-21)', () => {
+  it('la pestaña abierta cierra su conexión y avisa cuando otra abre una versión nueva', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const { openDB } = await import('idb');
+    let cerrada = 0;
+    await openProgressStore('memozi-test', { cerrada: () => { cerrada += 1; } });
+    const nueva = await openDB('memozi-test', 99);
+    expect(cerrada).toBe(1);
+    nueva.close();
+  });
+
+  it('la pestaña nueva avisa mientras otra conexión vieja la bloquea', async () => {
+    globalThis.indexedDB = new IDBFactory();
+    const { openDB } = await import('idb');
+    // Una pestaña con el esquema v1 que no cierra su conexión.
+    const vieja = await openDB('memozi-test', 1, {
+      upgrade(database) {
+        database.createObjectStore('reviews', { keyPath: 'id' }).createIndex('by-time', 'atMs');
+        database.createObjectStore('cards', { keyPath: 'wordId' });
+        database.createObjectStore('settings');
+      },
+    });
+    let bloqueada = 0;
+    const abriendo = openProgressStore('memozi-test', { bloqueada: () => { bloqueada += 1; vieja.close(); } });
+    const store = await abriendo;
+    expect(bloqueada).toBe(1);
     store.close();
   });
 });

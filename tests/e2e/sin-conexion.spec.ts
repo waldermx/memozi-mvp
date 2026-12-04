@@ -1,18 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarUnRepaso } from './helpers';
+import { abrirDiccionario, abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, saludoInicio, sembrarUnRepaso } from './helpers';
 
 // RNF-01 y HU-06: tras la primera carga, el recorrido funciona en modo avión.
 // RNF-05: ninguna petición sale del propio origen.
 test('la aplicación funciona sin conexión después de la primera carga', async ({ page, context, baseURL }) => {
   await abrirInicio(page);
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 30_000 });
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
 
   await abrirDiccionario(page);
   await expect(page.getByText('HSK 1 · Lección 15')).toBeVisible();
@@ -30,7 +30,7 @@ test('ninguna petición de red sale del propio origen (privacidad)', async ({ pa
   });
 
   await abrirInicio(page);
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   await abrirDiccionario(page);
   await expect(page.getByText('HSK 1 · Lección 1', { exact: true })).toBeVisible();
 

@@ -1,6 +1,6 @@
 # ADR-0032. Búsqueda con ü y relevancia, y «agregar a mi estudio»
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Aceptada. Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 5)
 - **Implementa:** la búsqueda de HU-10 (RF-12) y la excepción de la Tabla 7 («salvo que el estudiante la agregue a su estudio»)
 

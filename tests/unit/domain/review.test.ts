@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeReviews, type Review } from '../../../src/domain/review';
+import { compareReviews, mergeReviews, type Review } from '../../../src/domain/review';
 
 // ADR-0004 y ADR-0007: la fusión une conjuntos por identificador, es idempotente
 // y no depende del orden en que llegan los conjuntos.
@@ -40,5 +40,12 @@ describe('mergeReviews', () => {
   it('acepta conjuntos vacíos', () => {
     expect(mergeReviews([], [r('1', 1)])).toEqual([r('1', 1)]);
     expect(mergeReviews([], [])).toEqual([]);
+  });
+});
+
+// H-20: un solo orden de repasos para toda la app.
+describe('compareReviews (H-20)', () => {
+  it('ordena por fecha y desempata por unidades de código, no según el idioma', () => {
+    expect([r('a', 10), r('B', 10), r('c', 5)].sort(compareReviews).map((x) => x.id)).toEqual(['c', 'B', 'a']);
   });
 });

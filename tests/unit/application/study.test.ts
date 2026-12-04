@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../../../src/domain/settings';
-import { prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
+import { markKnownWord, prepareSession, recordStageReached, recordWordOutcome, type StudyDeps } from '../../../src/application/study';
 import type { CardState } from '../../../src/domain/card';
 import type { ContentWord } from '../../../src/application/ports';
 import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
@@ -37,7 +37,7 @@ const dueCard: CardState = {
   stability: 3,
   difficulty: 5,
   dueMs: NOW - HOUR,
-  lastReviewMs: NOW - 5 * HOUR,
+  lastReviewMs: NOW - 24 * HOUR,
   reps: 2,
   lapses: 0,
   scheduledDays: 1,
@@ -62,7 +62,7 @@ describe('prepareSession', () => {
 });
 
 // HU-03 y ADR-0026: el cupo de palabras nuevas es por día local; «Aprender caracteres nuevos»
-// (Penpot, «Inicio · todo al día») pide otro bloque cuando el estudiante lo elige.
+// (Penpot, «Inicio · todo al día») permite elegir cuántas palabras adicionales estudiar.
 describe('prepareSession con el cupo diario (ADR-0026)', () => {
   const doce: ContentWord[] = Array.from({ length: 12 }, (_, i) => ({
     id: `w${String(i + 1)}`, number: i + 1, level: 1, lesson: 1, simplified: `w${String(i + 1)}`, pinyin: 'x', characters: ['一'], definition: 'x',
@@ -70,13 +70,13 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
   const repaso = (wordId: string, atMs: number) => ({
     id: `r-${wordId}-${String(atMs)}`, wordId, atMs, grade: 'good' as const, errorsByChar: {}, hints: 0, durationMs: 1, deviceId: 'd', schedulerVersion: 'fsrs-6',
   });
-  async function preparar(reviews: { wordId: string; atMs: number }[], extraNew = false) {
+  async function preparar(reviews: { wordId: string; atMs: number }[], extraNewWords?: number) {
     const progress = new MemoryProgress();
     for (const r of reviews) {
       await progress.recordReview(repaso(r.wordId, r.atMs), { ...dueCard, wordId: r.wordId, dueMs: NOW + 48 * HOUR });
     }
     const deps = { ...makeDeps(progress), catalog: { words: () => doce } };
-    return prepareSession(deps, { extraNew });
+    return extraNewWords === undefined ? prepareSession(deps) : prepareSession(deps, { extraNewWords });
   }
 
   it('una segunda sesión del mismo día trae solo lo que falta del cupo (estándar: 10)', async () => {
@@ -90,40 +90,60 @@ describe('prepareSession con el cupo diario (ADR-0026)', () => {
     expect(session.queue).toHaveLength(10);
   });
 
-  it('«Aprender caracteres nuevos» trae otro bloque del ritmo aunque el cupo de hoy esté cumplido', async () => {
+  it('el aprendizaje extra respeta la cantidad elegida aunque el cupo de hoy esté cumplido', async () => {
     const hoy = Array.from({ length: 10 }, (_, i) => ({ wordId: `w${String(i + 1)}`, atMs: NOW - HOUR }));
     expect((await preparar(hoy)).session.queue).toEqual([]);
-    const extra = await preparar(hoy, true);
-    expect(extra.session.queue.map((i) => i.wordId)).toEqual(['w11', 'w12']);
+    const extra = await preparar(hoy, 1);
+    expect(extra.session.queue.map((i) => i.wordId)).toEqual(['w11']);
     expect(extra.newAvailable).toBe(true);
+    expect(extra.newAvailableCount).toBe(2);
+  });
+
+  it('rechaza una cantidad de aprendizaje extra que no sea un entero positivo', async () => {
+    const progress = new MemoryProgress();
+    const deps = { ...makeDeps(progress), catalog: { words: () => doce } };
+    await expect(prepareSession(deps, { extraNewWords: 0 })).rejects.toThrow(RangeError);
   });
 });
 
-// ADR-0028: el punto de partida viene de los ajustes. El «nivel de ayuda» se quitó al revisar el ADR
-// (decisión del autor, 2026-11-30): las nuevas empiezan siempre en la guía (ADR-0018).
-describe('prepareSession con el nivel elegido (ADR-0028)', () => {
+// ADR-0042: las nuevas salen de los niveles en práctica. El «nivel de ayuda» se quitó al revisar el
+// ADR-0028 (decisión del autor, 2026-11-30): las nuevas empiezan siempre en la guía (ADR-0018).
+describe('prepareSession con los niveles en práctica (ADR-0042)', () => {
   const mezcla: ContentWord[] = [
     { id: '爱', number: 1, level: 1, lesson: 1, simplified: '爱', pinyin: 'ài', characters: ['爱'], definition: 'amar' },
     { id: '吧', number: 1, level: 2, lesson: 1, simplified: '吧', pinyin: 'ba', characters: ['吧'], definition: 'partícula' },
     { id: '啊', number: 1, level: 3, lesson: 1, simplified: '啊', pinyin: 'a', characters: ['啊'], definition: 'ah' },
   ];
 
-  it('las nuevas salen primero del nivel elegido y empiezan en la guía, aunque un ajuste viejo pida otra etapa', async () => {
+  it('las nuevas salen solo de los niveles en práctica y empiezan en la guía, aunque un ajuste viejo pida otra etapa', async () => {
     const progress = new MemoryProgress();
     // Alternativa descartada al revisar el ADR-0028: el nivel de ayuda guardado ya no cambia nada.
-    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 2, initialHelp: 'contorno' } as Settings);
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [3, 2], initialHelp: 'contorno' } as Settings);
     const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
-    const { session } = await prepareSession(deps);
-    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:guia', '啊:guia', '爱:guia']);
+    const { session, newAvailable } = await prepareSession(deps);
+    expect(session.queue.map((i) => `${i.wordId}:${i.helpStage}`)).toEqual(['吧:guia', '啊:guia']);
+    expect(newAvailable).toBe(true);
   });
 
-  it('los repasos vencidos entran sea cual sea el nivel elegido', async () => {
+  it('los repasos vencidos entran aunque su nivel no esté en práctica', async () => {
     const progress = new MemoryProgress();
     await progress.putCard({ ...dueCard, wordId: '爱' });
-    await progress.saveSettings({ ...DEFAULT_SETTINGS, newWordsLevel: 3 });
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [3] });
     const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
     const { session } = await prepareSession(deps);
-    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['爱:review', '啊:new', '吧:new']);
+    expect(session.queue.map((i) => `${i.wordId}:${i.kind}`)).toEqual(['爱:review', '啊:new']);
+  });
+
+  it('sin niveles ni palabras agregadas no hay nuevas disponibles; una agregada sí entra', async () => {
+    const progress = new MemoryProgress();
+    await progress.saveSettings({ ...DEFAULT_SETTINGS, practiceLevels: [] });
+    const deps = { ...makeDeps(progress), catalog: { words: () => mezcla } };
+    const vacia = await prepareSession(deps);
+    expect(vacia.session.queue).toEqual([]);
+    expect(vacia.newAvailable).toBe(false);
+    await progress.setMeta('agregadas', JSON.stringify(['吧']));
+    const conAgregada = await prepareSession(deps);
+    expect(conAgregada.session.queue.map((i) => i.wordId)).toEqual(['吧']);
   });
 });
 
@@ -168,6 +188,19 @@ describe('prepareSession en el cambio de día', () => {
   });
 });
 
+describe('markKnownWord', () => {
+  it('programa la palabra sin registrar un intento escrito y evita duplicados', async () => {
+    const deps = makeDeps();
+    await markKnownWord(deps, '八');
+    await markKnownWord(deps, '八');
+    const reviews = [...deps.progress.reviews.values()];
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0]).toMatchObject({ wordId: '八', grade: 'easy', origen: 'omitida' });
+    expect(deps.progress.cards.get('八')?.dueMs).toBeGreaterThan(NOW);
+    expect((await prepareSession(deps)).session.queue.some((item) => item.wordId === '八')).toBe(false);
+  });
+});
+
 describe('recordWordOutcome', () => {
   it('guarda un repaso «bien» y recalcula la tarjeta con el planificador', async () => {
     const deps = makeDeps();
@@ -177,7 +210,7 @@ describe('recordWordOutcome', () => {
       errorsByChar: {},
       durationMs: 9000,
     });
-    expect(result.grade).toBe('good');
+    expect(result.grade).toBe('easy');
     expect(deps.progress.reviews.size).toBe(1);
     expect(deps.progress.cards.get('爱')?.reps).toBe(1);
   });
@@ -195,26 +228,26 @@ describe('recordWordOutcome', () => {
     expect(deps.progress.cards.size).toBe(0);
   });
 
-  it('ADR-0023: dos errores en el carácter registran «difícil» con los errores por carácter', async () => {
+  it('ADR-0023: cuatro errores en el carácter registran «difícil» con los errores por carácter', async () => {
     const deps = makeDeps();
     const result = await recordWordOutcome(deps, {
       wordId: '八',
-      outcome: { kind: 'review', completed: true, errors: 2, maxErrorsPerChar: 2, hints: 0, dictionaryOpened: false },
-      errorsByChar: { 八: 2 },
+      outcome: { kind: 'review', completed: true, errors: 4, maxErrorsPerChar: 4, hints: 1, dictionaryOpened: false },
+      errorsByChar: { 八: 4 },
       durationMs: 5000,
     });
     expect(result.grade).toBe('hard');
     const [stored] = [...deps.progress.reviews.values()];
-    expect(stored?.errorsByChar).toEqual({ 八: 2 });
+    expect(stored?.errorsByChar).toEqual({ 八: 4 });
     expect(stored?.grade).toBe('hard');
   });
 
-  it('ADR-0023: tres errores en el carácter registran «otra vez»', async () => {
+  it('ADR-0023: cinco errores en el carácter registran «otra vez»', async () => {
     const deps = makeDeps();
     const result = await recordWordOutcome(deps, {
       wordId: '八',
-      outcome: { kind: 'review', completed: true, errors: 3, maxErrorsPerChar: 3, hints: 1, dictionaryOpened: false },
-      errorsByChar: { 八: 3 },
+      outcome: { kind: 'review', completed: true, errors: 5, maxErrorsPerChar: 5, hints: 1, dictionaryOpened: false },
+      errorsByChar: { 八: 5 },
       durationMs: 5000,
     });
     expect(result.grade).toBe('again');

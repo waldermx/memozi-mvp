@@ -2,6 +2,41 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 7 (etiqueta `sprint-7`), 2026-12-03
+
+### Agregado
+- HSK 4 a 6 integrados y versionados desde la instalación, con contenido 1.2.0: manifiesto con el SHA-256 de cada archivo y trazos compactos (ADR-0037 y ADR-0041). Sus glosas son un borrador escrito con IA.
+- Pronunciación con las grabaciones de audio-cmn en los paquetes, en la PWA y en el APK. La voz del sistema queda como alternativa (ADR-0036).
+- Lecciones por tema guiadas por el HSK Standard Course (ADR-0038).
+- Ficha con el radical y su significado, el «Origen» de cada carácter y el significado de cada carácter por separado (ADR-0039 y ADR-0048).
+- «No me lo sé» en el lienzo en blanco de los repasos (ADR-0044) y «Ya me lo sé» en la presentación de una palabra nueva (ADR-0046, respaldo v4).
+- Niveles en la práctica en lugar del nivel de las nuevas: casillas en la bienvenida, botón del nivel en el diccionario y cola de nuevas por niveles (ADR-0042).
+- Avances con la mirada de las estadísticas de Anki: Hoy, Tu colección, Repasos por día, Previsión a 30 días y Por nivel, más el mapa de calor en Inicio (ADR-0049).
+- Aprendizaje extra: pregunta cuántas palabras nuevas estudiar, avisa de los repasos que generarán y no tiene tope diario (ADR-0050).
+- «Acerca de» resume la política de privacidad (`docs/privacidad.md`) y tiene la tarjeta «Contenido escrito con IA» (ADR-0051).
+- Avisos cuando otra pestaña tiene abierta una versión anterior de la base de datos, o cuando hay que recargar (H-21).
+- `npm run test:coverage:capas` reporta aparte la cobertura de los adaptadores y de la interfaz (H-26).
+- Guía de estilo copiada a `design/GUIA-DE-ESTILO.md` (H-27).
+
+### Cambiado
+- Calificación con cuatro notas, incluida «Excelente» (Easy de FSRS). «Otra vez» llega a los cinco errores por carácter (ADR-0023 revisado).
+- Retención objetivo de FSRS en 0,85. El planificador se versiona como `fsrs-6@r0.85` y, si la versión cambia, recalcula todas las tarjetas al arrancar (ADR-0045).
+- Una palabra trabajada no vuelve hasta el día local siguiente, y el último «otra vez» interrumpido queda pendiente (ADR-0047).
+- La importación de un respaldo escribe todo en una sola transacción. El formato 4 incluye las agregadas y las etapas (H-09, H-10).
+- El APK desactiva la copia automática de Android (H-14).
+- Desempate de repasos con el mismo instante unificado en `compareReviews` (H-20).
+- «Hola» la primera vez y «Hola de nuevo» después. La descripción de la PWA dice HSK 1 a 6 (H-25).
+- Los mensajes técnicos de error están en inglés (H-23).
+- La licencia del código se nombra como AGPL-3.0-only en todos lados, y el `LEEME.md` de cada paquete dice qué texto se escribió con IA (H-05, ADR-0051).
+- Las cifras de «Hoy» en Inicio contrastan con el acento en los seis temas (RNF-04).
+
+### Quitado
+- La descarga por nivel de HSK 4 a 6, «Más niveles» en Ajustes (revisión del ADR-0037 por el ADR-0041). `niveles.json` se sigue generando, reservado (H-28).
+- El código muerto de Avances (`progress-overview.ts`, cifras sin pantalla y `gradeReason`) y los textos sin uso (H-12).
+
+### Pendiente
+- La revisión humana del contenido escrito con IA (ADR-0051), el renombre de `origen` (H-19) y los diseños de tableta y escritorio (ADR-0040), y medir otra vez el arranque con HSK 1 a 6 (RNF-03). Ver `docs/pendientes.md` y `docs/sprints/sprint-7.md`.
+
 ## Sprint 6 (etiqueta `sprint-6`), 2026-12-01
 
 ### Agregado

@@ -1,7 +1,8 @@
-# ADR-0023. Calificación en tres niveles: pocos errores o una pista dan «difícil», varios errores o el diccionario dan «otra vez»
+# ADR-0023. Calificación automática de trazos en cuatro niveles
 
 - **Estado:** Aceptada por el autor (2026-11-30, revisión del sprint 3). Se implementa en el sprint 4
 - **Fecha:** 2026-11-30
+- **Revisión (2026-12-02, pedido n.º 36):** se amplía el margen de errores, se relaja el reconocimiento del trazo y se añade «excelente» por decisión del autor.
 - **Modifica:** Tabla 6 y Figura 3 de la especificación; ADR-05 de la especificación; ADR-0021, regla 3
 
 ## Contexto
@@ -14,18 +15,18 @@ Al revisar el sprint 3, el autor pidió cambiar las herramientas del lienzo (`do
 Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse, y abrir el diccionario no tendría regla. Además, el autor considera que un solo error no indica haber olvidado el carácter. La tesis ya lo anticipaba en §3.10.2: «un solo error pesa igual que varios, por lo que deberá revisarse cuando haya datos».
 
 ## Decisión
-1. **Sin errores ni pistas da «bien»**, como ahora.
-2. **Uno o dos errores en un carácter, o una pista pedida, dan «difícil»** (`Rating.Hard` de FSRS). La tarjeta avanza, pero con un intervalo menor que «bien». Un error suelto no significa haber olvidado el carácter. Da igual cuántas pistas se pidan.
-3. **Tres errores o más en un mismo carácter dan «otra vez»** y la palabra vuelve a la cola.
-   - El umbral coincide con la pista automática (`HINT_AFTER_MISTAKES = 3`): si el estudiante llegó a necesitarla, no recordaba el carácter.
-   - Se cuenta por carácter, no por palabra. Una palabra de tres caracteres con un error en cada uno da «difícil», no «otra vez».
-   - El autor pidió «por lo menos 3 o 4». Se elige 3 para alinearlo con la pista. Es una constante del dominio y se revisará con datos de uso.
+1. **Sin pistas, cero o un error en toda la palabra dan «excelente»** (`Rating.Easy` de FSRS); dos errores en toda la palabra dan **«bien»** (`Rating.Good`), salvo que se cumpla una regla de «otra vez».
+2. **Tres o más errores en toda la palabra, o cualquier pista, dan «difícil»** (`Rating.Hard`), salvo que se cumpla una regla de «otra vez».
+3. **Cinco errores o más en un mismo carácter dan «otra vez»** y la palabra vuelve a la cola.
+   - Se cuenta por carácter, no por palabra. Cinco errores repartidos entre dos caracteres dan «difícil» si ninguno acumula los cinco.
+   - El umbral original era de tres errores por carácter. Se sube a cinco sin retrasar la pista y se revisará con datos de uso.
 4. **Abrir el diccionario en la etapa evaluada cuenta como no saber la palabra** y la califica «otra vez», aunque después se escriba sin errores.
    - La regla se explica al empezar la sesión.
    - Cada vez que se pulsa el botón, un modal pregunta si está seguro y recuerda que la palabra contará como no sabida.
    - En la guía y el contorno no se califica, así que no pregunta.
-5. **La pista automática al tercer error se mantiene.** Como llega con tres errores, la palabra ya es «otra vez».
-6. `Grade` del dominio pasa de dos valores a tres: `again`, `hard` y `good`. El adaptador de FSRS traduce `hard` a `Rating.Hard`. «Fácil» sigue sin usarse.
+5. **La pista automática al tercer error del mismo trazo se mantiene.** Mostrarla no fuerza «otra vez».
+6. `Grade` tiene cuatro valores: `again`, `hard`, `good` y `easy`. El adaptador traduce «excelente» a `Rating.Easy`: puede programar un intervalo mayor y graduar una tarjeta nueva antes que «bien». Estos umbrales son una decisión de diseño por validar con datos de uso, no un resultado empírico demostrado.
+7. El cuestionario de Hanzi Writer usa `leniency: 1.15` en vez del valor predeterminado `1`, para aceptar algo más de variación sin desactivar la comprobación de orden ni dirección.
 
 ## Alternativas descartadas
 - **Que un error dé «otra vez»** (la Tabla 6 vigente). Un trazo equivocado por descuido reinicia la tarjeta igual que haberla olvidado.
@@ -49,6 +50,13 @@ Con la Tabla 6 tal como está, pedir una pista valdría lo mismo que equivocarse
   - Tabla 8: es la Tabla 6 de la especificación.
   - Anexo B, HU-04.
   - Anexo C, ADR-05.
-- El resumen de sesión cuenta «aciertos a la primera» solo con «bien». Una palabra con pista o con algún error no es acierto a la primera.
+- El resumen de sesión y los avances cuentan aciertos solo cuando no hubo errores ni pistas ni se reveló la respuesta. Por tanto, «excelente» con un error no es un acierto a la primera.
+- El respaldo cambia de formato para incluir `easy`. Este texto decía «versión 3», pero ninguna compilación produjo ese formato: el cambio salió junto con el del ADR-0046 como **versión 4**, y la 3 quedó reservada sin uso (corrección del 2026-12-03, H-10). Se siguen importando las versiones 1 y 2; las versiones anteriores de la app no pueden leer la 4.
 - `word-outcome` recibe un resultado por carácter, pero `TraceOutcome` solo guarda la suma de errores. Habrá que pasar también el máximo por posición. En 爸爸 cada 爸 cuenta aparte, aunque `errorsByChar` los sume para el registro (Tabla 9).
 - Una palabra nueva con «difícil» pasa a repaso con un intervalo corto, en vez de repetirse en la sesión. Habrá que ver con datos de uso si conviene subir o bajar el umbral.
+
+## Pregunta abierta para el autor (revisión del 2026-12-03)
+La regla de cuatro notas no cambia: es la decisión del pedido n.º 36. La revisión señala una limitación que conviene decir en la tesis o reconsiderar con datos:
+- **«Excelente» con un error.** Una palabra escrita con un trazo equivocado recibe la nota más alta de FSRS (`Rating.Easy`). Su intervalo puede ser mayor que el de «bien», aunque el estudiante se equivocó y la misma palabra no cuenta como acierto a la primera en el resumen ni en Avances.
+- Opciones: dejarlo así y decirlo en el §3.10.2 y la Tabla 8 de la tesis; reservar «excelente» para cero errores (un error daría «bien»); o medir con datos de uso antes de decidir.
+- Hasta que el autor decida, la app y las pruebas (`tests/unit/domain/grading.test.ts`) siguen la regla tal como está.

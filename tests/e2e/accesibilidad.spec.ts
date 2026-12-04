@@ -98,6 +98,10 @@ for (const tema of TEMAS) {
     await page.reload();
     const tematizar = (): Promise<void> => page.evaluate((t) => { document.documentElement.dataset['theme'] = t; }, tema);
     await tematizar();
+    // Sprint 7 (revisión del cierre): Inicio con un repaso pendiente muestra las cifras de «Hoy» sobre
+    // la tarjeta de acento; su texto debe contrastar con el acento en cada tema (RNF-04).
+    await expect(page.getByRole('button', { name: 'Empezar sesión' })).toBeVisible();
+    await revisar(page);
     await page.getByRole('button', { name: 'Empezar sesión' }).click();
     await expect(lienzoDe(page)).toHaveAttribute('data-listo', 'true');
     await revisar(page);

@@ -1,3 +1,5 @@
+import type { HelpStage } from './help-stage';
+import { isStage, type LearningStages } from './learning-progress';
 import { mergeReviews, type Review } from './review';
 import { normalizeSettings, type Settings } from './settings';
 
@@ -7,12 +9,18 @@ import { normalizeSettings, type Settings } from './settings';
  */
 
 export const BACKUP_FORMAT = 'memozi-respaldo';
-/** ADR-0023: el formato 2 admite «difícil». El 1 solo traía «otra vez» y «bien» y se sigue leyendo. */
-export const BACKUP_VERSION = 2;
-const READABLE_VERSIONS: readonly unknown[] = [1, 2];
+/**
+ * ADR-0046: el formato 4 admite «excelente» (ADR-0023 revisado), distingue las palabras marcadas como
+ * conocidas de los repasos escritos y lleva las palabras agregadas (ADR-0032) y las etapas de las
+ * palabras nuevas (ADR-0034). El 3 quedó reservado sin uso: se anunció en el ADR-0023 revisado, pero
+ * ninguna compilación lo produjo. Se siguen leyendo el 1 y el 2.
+ */
+export const BACKUP_VERSION = 4;
+const READABLE_VERSIONS: readonly unknown[] = [1, 2, 4];
 const GRADES_BY_VERSION: Readonly<Record<number, readonly unknown[]>> = {
   1: ['again', 'good'],
   2: ['again', 'hard', 'good'],
+  4: ['again', 'hard', 'good', 'easy'],
 };
 
 export interface Backup {
@@ -21,18 +29,28 @@ export interface Backup {
   readonly exportedAtMs: number;
   readonly settings: Settings;
   readonly reviews: readonly Review[];
+  readonly addedWords: readonly string[];
+  readonly learningStages: Readonly<Record<string, HelpStage>>;
 }
 
 export type BackupError = 'formato-invalido' | 'version-no-soportada' | 'repaso-invalido';
 export type ParseResult = { readonly ok: true; readonly backup: Backup } | { readonly ok: false; readonly error: BackupError };
 
-export function createBackup(input: { reviews: readonly Review[]; settings: Settings; exportedAtMs: number }): Backup {
+export function createBackup(input: {
+  reviews: readonly Review[];
+  settings: Settings;
+  exportedAtMs: number;
+  addedWords?: readonly string[];
+  learningStages?: LearningStages;
+}): Backup {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAtMs: input.exportedAtMs,
     settings: input.settings,
     reviews: mergeReviews([], input.reviews),
+    addedWords: [...(input.addedWords ?? [])],
+    learningStages: Object.fromEntries(input.learningStages ?? []),
   };
 }
 
@@ -40,7 +58,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isReview(value: unknown, grades: readonly unknown[]): value is Review {
+function isReview(value: unknown, grades: readonly unknown[], version: number): value is Review {
   if (!isObject(value)) {
     return false;
   }
@@ -54,8 +72,27 @@ function isReview(value: unknown, grades: readonly unknown[]): value is Review {
     typeof value.hints === 'number' &&
     typeof value.durationMs === 'number' &&
     typeof value.deviceId === 'string' &&
-    typeof value.schedulerVersion === 'string'
+    typeof value.schedulerVersion === 'string' &&
+    (value.origen === undefined || (version === 4 && value.origen === 'omitida' && value.grade === 'easy'))
   );
+}
+
+/** Agregadas del formato 4; un archivo 4 anterior a la revisión del 2026-12-03 no las trae. */
+function readAddedWords(value: unknown): string[] | null {
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) && value.every((x) => typeof x === 'string') ? value : null;
+}
+
+function readLearningStages(value: unknown): Record<string, HelpStage> | null {
+  if (value === undefined) {
+    return {};
+  }
+  if (!isObject(value) || !Object.values(value).every(isStage)) {
+    return null;
+  }
+  return value as Record<string, HelpStage>;
 }
 
 /** Valida un archivo antes de tocar cualquier dato: formato, versión y cada repaso. */
@@ -78,8 +115,13 @@ export function parseBackup(input: unknown): ParseResult {
   if (!Array.isArray(value.reviews) || typeof value.exportedAtMs !== 'number') {
     return { ok: false, error: 'formato-invalido' };
   }
-  if (!value.reviews.every((r) => isReview(r, grades))) {
+  if (!value.reviews.every((r) => isReview(r, grades, value.version as number))) {
     return { ok: false, error: 'repaso-invalido' };
+  }
+  const addedWords = value.version === 4 ? readAddedWords(value.addedWords) : [];
+  const learningStages = value.version === 4 ? readLearningStages(value.learningStages) : {};
+  if (addedWords === null || learningStages === null) {
+    return { ok: false, error: 'formato-invalido' };
   }
   return {
     ok: true,
@@ -89,6 +131,8 @@ export function parseBackup(input: unknown): ParseResult {
       exportedAtMs: value.exportedAtMs,
       settings: normalizeSettings(value.settings),
       reviews: value.reviews,
+      addedWords,
+      learningStages,
     },
   };
 }

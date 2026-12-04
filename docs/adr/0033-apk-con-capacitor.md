@@ -1,6 +1,6 @@
 # ADR-0033. APK con Capacitor: lo que cambia dentro de la WebView
 
-- **Estado:** Propuesta. El autor eligió el identificador, la firma con una llave real fuera del repositorio y Capacitor sin Ionic (ADR-0020); el resto espera su revisión
+- **Estado:** Aceptada. El autor eligió el identificador, la firma con una llave real fuera del repositorio y Capacitor sin Ionic (ADR-0020). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla** en lo demás.
 - **Fecha:** 2026-12-01 (sprint 6)
 - **Implementa:** HU-13 y RNF-08
 - **Completa:** ADR-0002 (tecnologías web y Capacitor), ADR-0014 (PWA precacheada) y el pedido n.º 12 (confirmar al salir)

@@ -2,7 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type St
 import type { MetaKey, ProgressRepository } from '../../application/ports';
 import type { CardState } from '../../domain/card';
 import { helpStageOf } from '../../domain/help-stage';
-import type { Review } from '../../domain/review';
+import { compareReviews, type Review } from '../../domain/review';
 import type { SessionRecord } from '../../domain/session-record';
 import { normalizeSettings, type Settings } from '../../domain/settings';
 
@@ -49,7 +49,15 @@ export interface ProgressStore extends ProgressRepository {
   close(): void;
 }
 
-export async function openProgressStore(name = 'memozi'): Promise<ProgressStore> {
+/** Avisos de la conexión para la interfaz (H-21). */
+export interface StoreNotices {
+  /** Otra pestaña con una versión anterior impide actualizar el esquema. */
+  readonly bloqueada?: () => void;
+  /** Esta conexión se cerró: otra pestaña actualizó el esquema o el navegador la terminó. */
+  readonly cerrada?: () => void;
+}
+
+export async function openProgressStore(name = 'memozi', avisos: StoreNotices = {}): Promise<ProgressStore> {
   const db: IDBPDatabase<MemozDB> = await openDB<MemozDB>(name, SCHEMA_VERSION, {
     upgrade(database, oldVersion, _newVersion, tx) {
       // Migraciones acumulativas: cada paso lleva el esquema de la versión anterior a la
@@ -69,6 +77,20 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
         // Tabla 9 y ADR-0018: las tarjetas del borrador no traían la etapa de ayuda.
         void addHelpStages(tx);
       }
+    },
+    // H-21: otra pestaña con una conexión vieja impide la migración; se avisa en vez de quedarse en
+    // «Cargando…». Cuando esa pestaña cierre, la apertura sigue sola.
+    blocked() {
+      avisos.bloqueada?.();
+    },
+    // H-21: otra pestaña abre una versión nueva del esquema. Esta conexión se cierra para no
+    // bloquearla, y la interfaz pide recargar.
+    blocking() {
+      db.close();
+      avisos.cerrada?.();
+    },
+    terminated() {
+      avisos.cerrada?.();
     },
   });
 
@@ -90,7 +112,7 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
     },
     async listReviewsForWord(wordId) {
       const reviews = await db.getAllFromIndex('reviews', 'by-word', wordId);
-      return reviews.sort((a, b) => a.atMs - b.atMs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      return reviews.sort(compareReviews);
     },
     async recordReview(review, card) {
       // HU-05 y RNF-06: una sola transacción sobre los dos almacenes. Si la tarjeta falla, la
@@ -109,6 +131,36 @@ export async function openProgressStore(name = 'memozi'): Promise<ProgressStore>
         throw error;
       }
       await tx.done;
+    },
+    async writeAtomically(change) {
+      // RNF-06, ADR-0016 y ADR-0045: una sola transacción sobre los cuatro almacenes. Si algo falla,
+      // la transacción se aborta y no queda nada del cambio.
+      const tx = db.transaction(['reviews', 'cards', 'settings', 'meta'], 'readwrite');
+      let added = 0;
+      try {
+        const reviews = tx.objectStore('reviews');
+        for (const review of change.reviews ?? []) {
+          if ((await reviews.get(review.id)) === undefined) {
+            await reviews.put(review);
+            added += 1;
+          }
+        }
+        for (const card of change.cards ?? []) {
+          await tx.objectStore('cards').put(card);
+        }
+        if (change.settings !== undefined) {
+          await tx.objectStore('settings').put(change.settings, SETTINGS_KEY);
+        }
+        for (const [key, value] of change.meta ?? []) {
+          await tx.objectStore('meta').put(value, key);
+        }
+      } catch (error: unknown) {
+        tx.abort();
+        await tx.done.catch(() => undefined);
+        throw error;
+      }
+      await tx.done;
+      return added;
     },
     async getCard(wordId) {
       const stored = await db.get('cards', wordId);

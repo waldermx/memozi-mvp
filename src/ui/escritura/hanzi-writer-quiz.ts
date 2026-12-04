@@ -1,6 +1,6 @@
 import HanziWriter from 'hanzi-writer';
 import type { CharacterStrokes } from '../../application/ports';
-import { applyAttempt, attemptResult, hintVisible, HINT_AFTER_MISTAKES, isComplete, startAttempt, type AttemptEvent, type CharacterAttempt } from '../../domain/character-attempt';
+import { applyAttempt, attemptResult, HINT_AFTER_MISTAKES, isComplete, startAttempt, type AttemptEvent, type CharacterAttempt } from '../../domain/character-attempt';
 import type { HelpStage } from '../../domain/help-stage';
 import type { Animacion } from './cadena';
 import { cuadricula, type Grid } from './dibujo';
@@ -41,6 +41,8 @@ export interface QuizResult {
   readonly hints: number;
   /** ADR-0023, regla 4: se abrió el diccionario en la etapa evaluada. */
   readonly dictionaryOpened: boolean;
+  /** ADR-0044: se pulsó «No me lo sé». */
+  readonly gaveUp?: boolean;
 }
 
 export interface QuizHandle {
@@ -51,6 +53,8 @@ export interface QuizHandle {
   hint(): void;
   /** ADR-0023: el estudiante abrió el diccionario; el lienzo queda en el mismo trazo. */
   dictionary(): void;
+  /** ADR-0044: «No me lo sé»: termina el carácter sin escribirlo y lo muestra completo. */
+  giveUp(): void;
 }
 
 export interface QuizOptions {
@@ -58,7 +62,7 @@ export interface QuizOptions {
   /** Si la etapa se califica (Tabla 6): lienzo en blanco o repaso. */
   readonly evaluated: boolean;
   readonly grid: Grid;
-  readonly onChange: (attempt: CharacterAttempt, event: AttemptEvent) => void;
+  readonly onChange?: (attempt: CharacterAttempt, event: AttemptEvent) => void;
 }
 
 interface ThemeColors {
@@ -122,7 +126,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
 
   const apply = (event: AttemptEvent): void => {
     attempt = applyAttempt(attempt, event);
-    options.onChange(attempt, event);
+    options.onChange?.(attempt, event);
   };
 
   // Guía (Penpot «Trazos guía»): el siguiente trazo se marca en el color de marca y se repite
@@ -150,6 +154,7 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     ready(false);
     void writer.quiz({
       quizStartStrokeNum: stroke,
+      leniency: 1.15,
       showHintAfterMisses: HINT_AFTER_MISTAKES,
       highlightOnComplete: true,
       onCorrectStroke: () => {
@@ -205,6 +210,17 @@ export function startQuiz(container: HTMLElement, character: string, data: Chara
     dictionary: () => {
       apply('dictionary');
     },
+    giveUp: () => {
+      if (isComplete(attempt)) {
+        return;
+      }
+      window.clearInterval(timer);
+      animating = false;
+      ready(false);
+      writer.cancelQuiz();
+      void writer.showCharacter();
+      finish({ ...attemptResult(attempt), gaveUp: true });
+    },
   };
 }
 
@@ -251,4 +267,3 @@ export function mountAnimated(container: HTMLElement, character: string, data: C
 }
 
 export type { AttemptEvent, CharacterAttempt };
-export { hintVisible };

@@ -32,4 +32,11 @@ describe('registro de la sesión (Tabla 9)', () => {
   it('una sesión sin palabras terminadas no produce registro', () => {
     expect(sessionRecordOf(startSession([{ wordId: 'a', kind: 'review' }]), { id: 's', startedAtMs: 1, endedAtMs: 2 })).toBeNull();
   });
+
+  it('cuenta solo el primer intento sin errores ni pistas aunque ambos tengan «excelente»', () => {
+    let s = startSession([{ wordId: 'a', kind: 'review' }, { wordId: 'b', kind: 'review' }]);
+    s = completeItem(s, 'easy', undefined, true);
+    s = completeItem(s, 'easy', undefined, false);
+    expect(sessionRecordOf(s, { id: 's', startedAtMs: 1, endedAtMs: 2 })?.firstTryCorrect).toBe(1);
+  });
 });

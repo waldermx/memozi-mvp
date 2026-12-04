@@ -3,8 +3,8 @@ import type { HelpStage } from '../domain/help-stage';
 import { parseLearningStages, serializeLearningStages, withStageReached } from '../domain/learning-progress';
 import type { CardState } from '../domain/card';
 import { endOfLocalDayMs, localDayKey } from '../domain/calendar';
-import { newWordOrder, prioritize } from '../domain/lessons';
-import { buildQueue, newWordsStartedOn } from '../domain/queue';
+import { newWordQueue } from '../domain/lessons';
+import { buildQueue, newWordsStartedOn, pendingRetries } from '../domain/queue';
 import type { Review } from '../domain/review';
 import { newWordsPerDay, DEFAULT_SETTINGS } from '../domain/settings';
 import { startSession, type StudySession } from '../domain/session';
@@ -28,36 +28,46 @@ export interface PreparedSession {
   readonly newLeftToday: number;
   /** Quedan palabras del catálogo sin empezar: Penpot ofrece «Aprender caracteres nuevos». */
   readonly newAvailable: boolean;
+  /** Cantidad de palabras que todavía se pueden añadir al aprendizaje extra. */
+  readonly newAvailableCount: number;
 }
 
 /**
  * Arma la cola de la sesión: repasos vencidos y palabras nuevas según el ritmo (HU-03). El cupo de
- * nuevas es por día local (ADR-0026); con `extraNew` el estudiante pide otro bloque del ritmo
- * aunque el de hoy esté cumplido (Penpot, «Inicio · todo al día»).
+ * nuevas es por día local (ADR-0026); con `extraNewWords` el estudiante elige cuántas palabras
+ * adicionales quiere aprender aunque el cupo de hoy esté cumplido (Penpot, «Inicio · todo al día»).
  */
 export async function prepareSession(
   deps: Pick<StudyDeps, 'progress' | 'clock' | 'catalog'>,
-  options: { readonly extraNew?: boolean } = {},
+  options: { readonly extraNewWords?: number } = {},
 ): Promise<PreparedSession> {
   const settings = (await deps.progress.getSettings()) ?? DEFAULT_SETTINGS;
   const cards = await deps.progress.listCards();
   const nowMs = deps.clock.nowMs();
   const offset = (ms: number): number => deps.clock.utcOffsetMinutes(ms);
   const dayKey = (ms: number): string => localDayKey(ms, offset);
-  const newPerDay = newWordsPerDay(settings.pace);
-  const startedToday = options.extraNew === true ? 0 : newWordsStartedOn(await deps.progress.listReviews(), dayKey, dayKey(nowMs));
-  // ADR-0028: las palabras nuevas salen primero del nivel elegido, como de un mazo.
-  // ADR-0032: las agregadas desde la ficha van primero (Tabla 7).
+  const extraNewWords = options.extraNewWords;
+  if (extraNewWords !== undefined && (!Number.isSafeInteger(extraNewWords) || extraNewWords < 1)) {
+    throw new RangeError('extraNewWords must be a positive integer');
+  }
+  const newPerDay = extraNewWords ?? newWordsPerDay(settings.pace);
+  const reviews = await deps.progress.listReviews();
+  const startedToday = extraNewWords === undefined ? newWordsStartedOn(reviews, dayKey, dayKey(nowMs)) : 0;
+  // ADR-0042: las palabras nuevas salen de los niveles en práctica.
+  // ADR-0032: las agregadas desde la ficha van primero (Tabla 7), sea cual sea su nivel.
   // Pedido n.º 29 y ADR-0034: antes aún, las que ya pasaron alguna etapa, para terminarlas.
   const known = new Set(cards.map((c) => c.wordId));
   const stages = new Map([...parseLearningStages(await deps.progress.getMeta('etapas'))].filter(([id]) => !known.has(id)));
-  const newWordIds = prioritize(prioritize(newWordOrder(deps.catalog.words(), settings.newWordsLevel), await addedWords(deps.progress)), [...stages.keys()]);
+  const newWordIds = newWordQueue({ words: deps.catalog.words(), levels: settings.practiceLevels, added: await addedWords(deps.progress), inProgress: [...stages.keys()] });
+  const newAvailableCount = newWordIds.filter((id) => !known.has(id)).length;
   const queue = buildQueue({
     cards,
     newWordIds,
     nowMs,
     // RF-02 y Tabla 14: el día es el del reloj local del estudiante.
     dayEndMs: endOfLocalDayMs(nowMs, offset),
+    utcOffset: offset,
+    retryWordIds: pendingRetries(reviews),
     newPerDay,
     newStartedToday: startedToday,
   });
@@ -68,7 +78,8 @@ export async function prepareSession(
     })),
     nextDueMs: queue.nextDueMs,
     newLeftToday: Math.max(0, newPerDay - startedToday),
-    newAvailable: newWordIds.some((id) => !known.has(id)),
+    newAvailable: newAvailableCount > 0,
+    newAvailableCount,
   };
 }
 
@@ -107,6 +118,20 @@ export interface WordOutcomeInput {
   readonly durationMs: number;
 }
 
+/** Programa una palabra conocida sin registrar un acierto escrito. */
+export async function markKnownWord(deps: StudyDeps, wordId: string): Promise<void> {
+  if (await deps.progress.getCard(wordId) !== undefined) { return; }
+  const review: Review = {
+    id: deps.ids.newId(), wordId, atMs: deps.clock.nowMs(), grade: 'easy',
+    errorsByChar: {}, hints: 0, durationMs: 0, deviceId: deps.deviceId,
+    schedulerVersion: deps.schedulerVersion, origen: 'omitida',
+  };
+  const previous = await deps.progress.listReviewsForWord(wordId);
+  const card = replayCard(deps.scheduler, wordId, [...previous, review]);
+  if (card === null) { throw new Error(`Could not replay the card of ${wordId}`); }
+  await deps.progress.recordReview(review, card);
+}
+
 export interface WordOutcomeResult {
   readonly grade: Grade | null;
   readonly card: CardState | undefined;
@@ -137,7 +162,7 @@ export async function recordWordOutcome(deps: StudyDeps, input: WordOutcomeInput
   const previous = await deps.progress.listReviewsForWord(input.wordId);
   const card = replayCard(deps.scheduler, input.wordId, [...previous, review]);
   if (card === null) {
-    throw new Error(`No se pudo recalcular la tarjeta de ${input.wordId}`);
+    throw new Error(`Could not replay the card of ${input.wordId}`);
   }
   // HU-05 y RNF-06: el repaso y la tarjeta se guardan en una sola operación atómica.
   await deps.progress.recordReview(review, card);

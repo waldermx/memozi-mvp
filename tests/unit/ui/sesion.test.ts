@@ -30,7 +30,7 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
     onSalir: () => undefined,
     onVerTrazos: () => undefined,
     onPista: () => undefined,
-    onDiccionario: () => undefined, onAudio: () => undefined,
+    onDiccionario: () => undefined, onAudio: () => undefined, onNoLaSe: () => undefined,
   };
   const modo = (view: HTMLElement): string | null | undefined => view.querySelector('header .mz-modo')?.textContent;
 
@@ -43,9 +43,39 @@ describe('modo de la palabra en la barra superior (pedido n.º 10)', () => {
     expect(modo(trazoView({ ...comun, tipo: 'review', stage: 'contorno' }).view)).toBe('Repaso');
   });
 
+  it('no muestra la etapa bajo las barras de progreso en ninguna etapa', () => {
+    for (const tipo of ['new', 'review'] as const) {
+      for (const stage of ['guia', 'contorno', 'lienzo'] as const) {
+        const view = trazoView({ ...comun, tipo, stage }).view;
+        expect(view.querySelector('.mz-rotulo-etapa')).toBeNull();
+        expect(view.textContent).not.toContain('De memoria');
+        expect(view.textContent).not.toContain('Contorno');
+      }
+    }
+    // La barra superior sí sigue diciendo el modo.
+    expect(trazoView({ ...comun, tipo: 'new', stage: 'contorno' }).view.querySelector('header .mz-modo')?.textContent).toBe('Aprendizaje');
+  });
+
   it('la presentación es parte del aprendizaje', () => {
-    const { view } = presentacionView({ palabra, piezas: [], progreso: { actual: 1, total: 3 }, pasos: { total: 4, actual: 1, nombre: 'Presentación' }, onSalir: () => undefined, onVerTrazos: () => undefined, onEmpezar: () => undefined });
+    const { view } = presentacionView({ palabra, piezas: [], progreso: { actual: 1, total: 3 }, pasos: { total: 4, actual: 1, nombre: 'Presentación' }, onSalir: () => undefined, onYaMeLaSe: () => undefined, onEmpezar: () => undefined });
     expect(modo(view)).toBe('Aprendizaje');
+  });
+
+  it('la presentación contrae el significado por carácter hasta que se solicita', () => {
+    const piezas = [{ character: '八', data: { strokes: [], medians: [], radical: '八', radicalMeaning: 'ocho', etymology: { type: 'pictographic' as const, hint: 'Dos partes separadas' } } }];
+    const { view, modelos } = presentacionView({ palabra, piezas, progreso: { actual: 1, total: 3 }, pasos: { total: 4, actual: 1, nombre: 'Presentación' }, onSalir: () => undefined, onYaMeLaSe: () => undefined, onEmpezar: () => undefined });
+    expect(modelos).toHaveLength(1);
+    const detalles = view.querySelector<HTMLElement>('.mz-caracteres')?.parentElement;
+    const botonSignificado = view.querySelector<HTMLButtonElement>('.mz-sesion__ver-significado');
+    expect(botonSignificado?.textContent).toBe('Ver significado por carácter');
+    expect(botonSignificado?.getAttribute('aria-expanded')).toBe('false');
+    expect(detalles?.hidden).toBe(true);
+    botonSignificado?.click();
+    expect(botonSignificado?.getAttribute('aria-expanded')).toBe('true');
+    expect(detalles?.hidden).toBe(false);
+    expect(view.textContent).toContain('Radical 八 · ocho');
+    expect(view.textContent).toContain('Origen');
+    expect(view.textContent).toContain('Dos partes separadas');
   });
 });
 
@@ -56,7 +86,7 @@ describe('consigna del lienzo en blanco (pedido del autor, sprint 5)', () => {
   const palabra = { id: '八', number: 2, simplified: '八', pinyin: 'bā', definition: 'ocho', level: 1 as const, lesson: 1, characters: ['八'] };
   const comun = {
     palabra, indice: 0, progreso: { actual: 1, total: 2 }, pasos: { total: 4, actual: 4, nombre: 'En blanco' }, herramientas: [],
-    onSalir: () => undefined, onVerTrazos: () => undefined, onPista: () => undefined, onDiccionario: () => undefined, onAudio: () => undefined,
+    onSalir: () => undefined, onVerTrazos: () => undefined, onPista: () => undefined, onDiccionario: () => undefined, onAudio: () => undefined, onNoLaSe: () => undefined,
   };
   const hanzi = (view: HTMLElement): number => view.querySelectorAll('.mz-consigna__hanzi').length;
 

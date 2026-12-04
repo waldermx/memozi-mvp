@@ -12,6 +12,8 @@ export interface CharacterResult {
   readonly hints: number;
   /** ADR-0023, regla 4: se abrió el diccionario mientras se escribía este carácter. */
   readonly dictionaryOpened?: boolean;
+  /** ADR-0044: se pulsó «No me lo sé» en este carácter; los siguientes no se escriben. */
+  readonly gaveUp?: boolean;
 }
 
 export interface WordOutcome {
@@ -37,8 +39,10 @@ export function wordOutcome(kind: TraceOutcome['kind'], characters: readonly str
     hints += result.hints;
     dictionaryOpened ||= result.dictionaryOpened === true;
   });
+  const gaveUp = results.some((result) => result.gaveUp === true);
   return {
-    outcome: { kind, completed: results.length >= characters.length, errors, maxErrorsPerChar, hints, dictionaryOpened },
+    // ADR-0044: rendirse termina la palabra aunque falten caracteres.
+    outcome: { kind, completed: gaveUp || results.length >= characters.length, errors, maxErrorsPerChar, hints, dictionaryOpened, ...(gaveUp ? { gaveUp } : {}) },
     errorsByChar,
   };
 }

@@ -10,7 +10,7 @@ const cuenta = (importar: OrigenImportar): HTMLElement =>
 const bienvenida = (importar: OrigenImportar): HTMLElement =>
   bienvenidaView({
     paso: 1,
-    eleccion: { newWordsLevel: 1, pace: 'estandar', theme: 'calma', mode: 'claro' },
+    eleccion: { practiceLevels: [1], pace: 'estandar', theme: 'calma', mode: 'claro' },
     porDia: { relajado: 5, estandar: 10, intensivo: 15 },
     onElegir: () => undefined, onSiguiente: () => undefined, onAtras: () => undefined, onSaltar: () => undefined,
     importar,

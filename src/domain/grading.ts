@@ -1,19 +1,17 @@
-import { HINT_AFTER_MISTAKES } from './character-attempt';
-
 /**
  * Calificación del repaso a partir de los trazos (ADR-0005, Tabla 6 del diseño, ADR-0023).
  * Función pura: no conoce FSRS ni la interfaz. El adaptador del planificador traduce
- * «otra vez», «difícil» y «bien» a sus calificaciones.
+ * las cuatro notas a sus calificaciones.
  */
 
-/** ADR-0023: tres calificaciones; «fácil» sigue sin usarse. */
-export type Grade = 'again' | 'hard' | 'good';
+/** «Excelente» corresponde a Easy de FSRS. */
+export type Grade = 'again' | 'hard' | 'good' | 'easy';
 
 /**
- * ADR-0023, regla 3: con tres errores en un mismo carácter, la palabra no se recordaba. Coincide
- * con la pista automática (HU-02): si el estudiante llegó a necesitarla, no la sabía.
+ * ADR-0023: el umbral de «otra vez» es por carácter e independiente del de la pista
+ * automática, que se cuenta por trazo.
  */
-export const AGAIN_AFTER_MISTAKES = HINT_AFTER_MISTAKES;
+export const AGAIN_AFTER_MISTAKES = 5;
 
 export interface TraceOutcome {
   /** review: palabra ya aprendida. new: palabra nueva (se evalúa el lienzo en blanco). */
@@ -28,27 +26,21 @@ export interface TraceOutcome {
   readonly hints: number;
   /** ADR-0023, regla 4: si se abrió el diccionario en la etapa evaluada. */
   readonly dictionaryOpened: boolean;
+  /** ADR-0044: se pulsó «No me lo sé» en el repaso. */
+  readonly gaveUp?: boolean;
 }
 
 export function gradeFromTrace(outcome: TraceOutcome): Grade | null {
   if (!outcome.completed) {
     return null;
   }
-  // ADR-0023, reglas 3 y 4: ver la ficha o fallar tres veces un carácter es no saber la palabra.
-  if (outcome.dictionaryOpened || outcome.maxErrorsPerChar >= AGAIN_AFTER_MISTAKES) {
+  // ADR-0023, reglas 3 y 4: ver la ficha o fallar cinco veces un carácter es no saber la palabra.
+  // ADR-0044: «No me lo sé» también.
+  if (outcome.gaveUp === true || outcome.dictionaryOpened || outcome.maxErrorsPerChar >= AGAIN_AFTER_MISTAKES) {
     return 'again';
   }
-  // ADR-0023, regla 2: un error suelto o una pista pedida bajan a «difícil», pero la tarjeta avanza.
-  return outcome.errors === 0 && outcome.hints === 0 ? 'good' : 'hard';
-}
-
-export type GradeReason = 'sinErrores' | 'errores' | 'pista' | 'diccionario';
-
-/**
- * Pedido n.º 9: el motivo de la calificación que se nombra en el mensaje al terminar. Se nombra el
- * de más peso en la regla del ADR-0023: el diccionario, después los errores y al final la pista.
- */
-export function gradeReason(outcome: TraceOutcome): { reason: GradeReason; errors: number } {
-  const reason: GradeReason = outcome.dictionaryOpened ? 'diccionario' : outcome.errors > 0 ? 'errores' : outcome.hints > 0 ? 'pista' : 'sinErrores';
-  return { reason, errors: outcome.errors };
+  if (outcome.hints > 0 || outcome.errors >= 3) {
+    return 'hard';
+  }
+  return outcome.errors <= 1 ? 'easy' : 'good';
 }

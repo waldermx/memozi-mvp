@@ -42,3 +42,17 @@ describe('herramientas del lienzo (ADR-0025)', () => {
     expect(todas).not.toContain('audio');
   });
 });
+
+// ADR-0044: «No me lo sé» solo en el lienzo en blanco de un repaso, al final de las herramientas.
+describe('«No me lo sé» (ADR-0044)', () => {
+  it('en el lienzo en blanco de un repaso va al final, después de Audio', () => {
+    expect(canvasTools('lienzo', { practice: false, review: true, audio: true }).map((t) => t.tool)).toEqual(['pista', 'diccionario', 'audio', 'noLaSe']);
+  });
+
+  it('no aparece en una palabra nueva, en la guía, en el contorno ni al practicar desde la ficha', () => {
+    expect(canvasTools('lienzo', { practice: false, review: false }).map((t) => t.tool)).not.toContain('noLaSe');
+    expect(canvasTools('guia', { practice: false, review: true }).map((t) => t.tool)).not.toContain('noLaSe');
+    expect(canvasTools('contorno', { practice: false, review: true }).map((t) => t.tool)).not.toContain('noLaSe');
+    expect(canvasTools('lienzo', { practice: true, review: true }).map((t) => t.tool)).not.toContain('noLaSe');
+  });
+});

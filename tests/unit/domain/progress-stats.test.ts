@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardState } from '../../../src/domain/card';
 import type { Grade } from '../../../src/domain/grading';
-import { levelBreakdown, recentlyLearned, reviewForecast, streakOf, weeklyAccuracy } from '../../../src/domain/progress-stats';
+import { dailyReviews, heatmapOf, HEATMAP_WEEKS, levelBreakdown, reviewForecast, streakOf, studyTotals } from '../../../src/domain/progress-stats';
 import type { Review } from '../../../src/domain/review';
 
 // HU-09, RF-11 y §3.5: avances calculados solo con el registro local. ADR-0031 fija cada cifra.
@@ -30,6 +30,11 @@ describe('avances por nivel (HU-09, ADR-0031)', () => {
 });
 
 describe('racha (§3.5, ADR-0031)', () => {
+  it('marcar una palabra conocida no cuenta como día estudiado ni como acierto', () => {
+    const omitida: Review = { ...rev('a', NOW, 'easy'), origen: 'omitida' };
+    expect(streakOf({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).dias).toBe(0);
+    expect(studyTotals({ reviews: [omitida], nowMs: NOW, utcOffset: utc })).toMatchObject({ repasos: 0, retenidos: 0 });
+  });
   it('cuenta los días locales seguidos con repasos hasta hoy', () => {
     const s = streakOf({ reviews: [rev('a', NOW), rev('b', NOW - DAY), rev('c', NOW - 2 * DAY), rev('d', NOW - 4 * DAY)], nowMs: NOW, utcOffset: utc });
     expect(s.dias).toBe(3);
@@ -58,6 +63,11 @@ describe('racha (§3.5, ADR-0031)', () => {
 });
 
 describe('previsión de repasos a 7 días (Penpot, ADR-0031)', () => {
+  it('muestra mañana la tarjeta estudiada hoy, igual que la cola', () => {
+    const cards = [{ ...card('a', 'learning', NOW + 60_000), lastReviewMs: NOW }];
+    expect(levelBreakdown({ words: [{ id: 'a', level: 1 }], cards, nowMs: NOW, utcOffset: utc })[0]?.porRepasar).toBe(0);
+    expect(reviewForecast({ cards, nowMs: NOW, utcOffset: utc }).map((d) => d.repasos)).toEqual([0, 1, 0, 0, 0, 0, 0]);
+  });
   it('cuenta las tarjetas que vencen cada día desde hoy; las atrasadas, hoy', () => {
     const cards = [card('a', 'review', NOW - 3 * DAY), card('b', 'review', NOW + HOUR), card('c', 'review', NOW + 2 * DAY), card('d', 'review', NOW + 9 * DAY)];
     const f = reviewForecast({ cards, nowMs: NOW, utcOffset: utc });
@@ -67,32 +77,44 @@ describe('previsión de repasos a 7 días (Penpot, ADR-0031)', () => {
   });
 });
 
-describe('aciertos por semana (Penpot, ADR-0031)', () => {
-  it('cuatro semanas que terminan hoy, de la más antigua a la más reciente, con repasos y «bien»', () => {
-    const reviews = [rev('a', NOW, 'good'), rev('b', NOW - DAY, 'hard'), rev('c', NOW - 8 * DAY, 'again'), rev('d', NOW - 30 * DAY, 'good')];
-    const w = weeklyAccuracy({ reviews, nowMs: NOW, utcOffset: utc });
-    expect(w.map((s) => [s.repasos, s.aciertos])).toEqual([[0, 0], [0, 0], [1, 0], [2, 1]]);
-    expect(w.at(-1)?.desde).toBe('2026-11-21');
-    expect(w.at(-1)?.hasta).toBe('2026-11-27');
+describe('mapa de calor de Inicio (ADR-0031)', () => {
+  it('va de lunes a domingo, termina en la semana actual y deja vacío el futuro', () => {
+    const mapa = heatmapOf({ reviews: [rev('a', NOW), rev('b', NOW - DAY)], nowMs: NOW, utcOffset: utc });
+    expect(mapa).toHaveLength(HEATMAP_WEEKS);
+    expect(mapa.every((semana) => semana.length === 7)).toBe(true);
+    expect(mapa[0]?.[0]?.dia).toBe('2026-08-31');
+    expect(mapa.at(-1)?.map((d) => d.dia)).toEqual(['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29']);
+    expect(mapa.at(-1)?.[4]).toMatchObject({ repasos: 1, futuro: false });
+    expect(mapa.at(-1)?.[5]).toMatchObject({ repasos: 0, futuro: true });
   });
 
-  // ADR-0031, alternativa descartada: «difícil» no es un acierto (lleva errores o una pista).
-  it('«difícil» no cuenta como acierto', () => {
-    const w = weeklyAccuracy({ reviews: [rev('a', NOW, 'hard')], nowMs: NOW, utcOffset: utc });
-    expect(w.at(-1)).toMatchObject({ repasos: 1, aciertos: 0 });
+  it('no cuenta las palabras marcadas como conocidas', () => {
+    const omitida: Review = { ...rev('a', NOW, 'easy'), origen: 'omitida' };
+    expect(heatmapOf({ reviews: [omitida], nowMs: NOW, utcOffset: utc }).flat().every((d) => d.repasos === 0)).toBe(true);
   });
 });
 
-describe('últimos caracteres aprendidos (Penpot «Inicio», ADR-0031)', () => {
-  it('las cuatro palabras escritas de memoria por primera vez más recientemente', () => {
-    const reviews = [
-      rev('a', NOW - 5 * HOUR), rev('b', NOW - 4 * HOUR), rev('c', NOW - 3 * HOUR, 'again'), rev('d', NOW - 2 * HOUR, 'hard'),
-      rev('e', NOW - HOUR), rev('f', NOW - 30 * HOUR), rev('a', NOW),
-    ];
-    expect(recentlyLearned(reviews, 4)).toEqual(['e', 'd', 'b', 'a']);
+// ADR-0049: estadísticas estilo Anki, con las cifras que sí mide MemoZi.
+describe('repasos por día (ADR-0049)', () => {
+  it('llena los 30 días locales y separa los repasos con y sin «otra vez»', () => {
+    const conError: Review = { ...rev('c', NOW - 26 * HOUR, 'hard'), errorsByChar: { 学: 2 }, durationMs: 60_000 };
+    const omitida: Review = { ...rev('d', NOW, 'easy'), origen: 'omitida' };
+    const dias = dailyReviews({ reviews: [rev('a', NOW, 'good'), rev('b', NOW, 'again'), conError, omitida], nowMs: NOW, utcOffset: utc });
+    expect(dias).toHaveLength(30);
+    expect(dias.at(-1)).toEqual({ dia: '2026-11-27', repasos: 2, retenidos: 1, limpios: 1, ms: 2 });
+    expect(dias.at(-2)).toEqual({ dia: '2026-11-26', repasos: 1, retenidos: 1, limpios: 0, ms: 60_000 });
   });
+});
 
-  it('una palabra que solo tuvo «otra vez» no está aprendida', () => {
-    expect(recentlyLearned([rev('c', NOW, 'again')], 4)).toEqual([]);
+describe('totales (ADR-0049)', () => {
+  it('suma repasos, aciertos, tiempo y días distintos', () => {
+    const lento: Review = { ...rev('b', NOW - DAY, 'again'), durationMs: 120_000 };
+    expect(studyTotals({ reviews: [rev('a', NOW), lento, rev('a', NOW)], nowMs: NOW, utcOffset: utc })).toEqual({ repasos: 3, retenidos: 2, ms: 120_002, dias: 2 });
+  });
+});
+
+describe('previsión a 30 días (ADR-0049)', () => {
+  it('devuelve tantas columnas como días se piden', () => {
+    expect(reviewForecast({ cards: [card('a', 'review', NOW + 20 * DAY)], nowMs: NOW, utcOffset: utc, dias: 30 })).toHaveLength(30);
   });
 });

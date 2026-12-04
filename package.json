@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:coverage:capas": "vitest run --coverage --coverage.include=src/adapters/**/*.ts --coverage.include=src/ui/**/*.ts --coverage.thresholds.lines=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0 --coverage.reportsDirectory=coverage/capas",
     "test:e2e": "playwright test",
     "medir:latencia": "MEDIR_LATENCIA=1 playwright test tests/e2e/latencia.spec.ts",
     "medir:telefono": "tsx scripts/medir/telefono.ts",

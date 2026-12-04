@@ -15,9 +15,16 @@ export interface Review {
   readonly durationMs: number;
   readonly deviceId: string;
   readonly schedulerVersion: string;
+  /** La persona marcó la palabra como conocida sin escribirla. */
+  readonly origen?: 'omitida';
 }
 
-function compareReviews(a: Review, b: Review): number {
+/**
+ * H-20 de la revisión del 2026-12-03: el único orden de repasos de la app (ADR-0004). Por fecha y,
+ * en empate, por identificador comparado por unidades de código, no según el idioma, para que la
+ * fusión, la reproducción de la tarjeta, los reintentos y el almacén den el mismo último repaso.
+ */
+export function compareReviews(a: Review, b: Review): number {
   if (a.atMs !== b.atMs) {
     return a.atMs - b.atMs;
   }

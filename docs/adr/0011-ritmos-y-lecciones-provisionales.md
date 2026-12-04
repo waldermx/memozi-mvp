@@ -1,6 +1,6 @@
 # ADR-0011. Ritmos de estudio y lecciones de 10 palabras (valores provisionales)
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada e implementada en el sprint 1; después **sustituida**: los ritmos los fija el [ADR-0028](0028-ajustes-y-punto-de-partida.md) y las lecciones, el [ADR-0038](0038-lecciones-por-tema-del-standard-course.md). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-27
 
 ## Contexto
@@ -25,3 +25,10 @@ El diseño exige tres ritmos (relajado, estándar, intensivo) que fijan el lími
 
 ## Revisión del sprint 5 (2026-11-30)
 - Los ritmos pasan a **5, 10 y 15** palabras nuevas por día, los de Penpot (decisión del autor; ADR-0028, propuesta n.º 9). Las lecciones no cambian.
+
+## Revisión del 2026-12-01
+- El autor decidió agrupar las lecciones **por tema**, como los libros de HSK, al contestar la propuesta n.º 7 de «Cambios propuestos a la especificación». Sustituye los bloques de 10 en el orden de la lista (alfabético por pinyin).
+- Falta definir los temas y repartir las 595 palabras de HSK 1-3 con el asesor de contenido; hasta entonces el generador sigue igual. El cambio toca `content/scripts/build-content.ts` y los paquetes, no el progreso guardado (es por palabra).
+
+## Revisión del sprint 7 (2026-12-01)
+- Las lecciones por tema quedan definidas en el **ADR-0038**: una por lección del HSK Standard Course (15, 15, 20, 20, 36 y 40), sin partir, con un reparto y unos títulos propios en `content/data/lecciones/`. Sustituyen los bloques de 10.

@@ -68,9 +68,9 @@ export async function sembrarUnRepaso(page: Page, palabraVencida: string): Promi
 /** Como sembrarUnRepaso, con varias palabras vencidas a la vez. */
 export async function sembrarRepasos(page: Page, palabrasVencidas: readonly string[]): Promise<void> {
   await page.evaluate(async (vencidas) => {
-    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    // RF-15 y ADR-0041: el catálogo incluye HSK 1 a 6.
     const words = { words: [] as { id: string }[] };
-    for (const nivel of [1, 2, 3]) {
+    for (const nivel of [1, 2, 3, 4, 5, 6]) {
       const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
       words.words.push(...file.words);
     }
@@ -109,12 +109,16 @@ export async function sembrarSoloNueva(page: Page, nueva: string): Promise<void>
   await sembrarSoloNuevas(page, [nueva]);
 }
 
-/** Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año. */
+/**
+ * Deja pendientes solo estas palabras nuevas; el resto del catálogo queda programado a un año.
+ * ADR-0042: se guardan como agregadas desde el diccionario, para que entren aunque su nivel no
+ * esté en la práctica.
+ */
 export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): Promise<void> {
   await page.evaluate(async (palabras) => {
-    // RF-15: el catálogo incluye HSK 1, 2 y 3.
+    // RF-15 y ADR-0041: el catálogo incluye HSK 1 a 6.
     const words = { words: [] as { id: string }[] };
-    for (const nivel of [1, 2, 3]) {
+    for (const nivel of [1, 2, 3, 4, 5, 6]) {
       const file = (await (await fetch(`/content/hsk${String(nivel)}/palabras.json`)).json()) as { words: { id: string }[] };
       words.words.push(...file.words);
     }
@@ -123,8 +127,9 @@ export async function sembrarSoloNuevas(page: Page, nuevas: readonly string[]): 
       req.onerror = () => { reject(req.error ?? new Error('IndexedDB')); };
       req.onsuccess = () => {
         const db = req.result;
-        const tx = db.transaction('cards', 'readwrite');
+        const tx = db.transaction(['cards', 'meta'], 'readwrite');
         const now = Date.now();
+        tx.objectStore('meta').put(JSON.stringify(palabras), 'agregadas');
         for (const w of words.words) {
           if (palabras.includes(w.id)) {
             continue;
@@ -156,15 +161,24 @@ export async function trazarMal(page: Page, lienzo: Locator): Promise<void> {
   await page.mouse.up();
 }
 
+/**
+ * El título de Inicio: «Hola» la primera vez y «Hola de nuevo» cuando ya hay repasos (H-25 de la
+ * revisión del 2026-12-03).
+ */
+export function saludoInicio(page: Page): Locator {
+  return page.getByRole('heading', { level: 1, name: /^Hola( de nuevo)?$/ });
+}
+
 /** Abre la aplicación y, si aparece la bienvenida del primer uso, la salta (Penpot «Saltar»). */
 export async function abrirInicio(page: Page): Promise<void> {
   await page.goto('/');
   const omitir = page.getByRole('button', { name: 'Saltar' });
-  const aparece = await omitir.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
-  if (aparece) {
+  const inicio = saludoInicio(page);
+  await omitir.or(inicio).first().waitFor({ state: 'visible' });
+  if (await omitir.isVisible()) {
     await omitir.click();
   }
-  await page.getByRole('heading', { name: 'Hola de nuevo' }).waitFor();
+  await inicio.waitFor();
 }
 
 /** Abre el diccionario desde la barra de navegación. */

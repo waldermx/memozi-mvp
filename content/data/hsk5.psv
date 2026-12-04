@@ -1,0 +1,1305 @@
+# HSK 5 (lista de 2010; 1300 palabras que no están en un nivel inferior, según complete-hsk-vocabulary,
+# commit 4ce901f). Columnas separadas por «|»:
+# número | forma simplificada | pinyin con tonos (sílabas separadas por espacio) | significado en español
+# Las glosas en español son un borrador escrito con IA (anthropic/claude-sonnet-5.5, por OpenRouter, 2026-12-01) a partir de los
+# significados de CC-CEDICT, con content/scripts/borrador-glosas.ts; están pendientes de la revisión del autor (ADR-0037).
+1|唉|āi|interjección de asentimiento o reconocimiento (¡sí!, ¡soy yo!); suspirar
+2|爱护|ài hù|cuidar, proteger con cariño; apreciar
+3|爱惜|ài xī|apreciar, valorar; aprovechar con moderación
+4|爱心|ài xīn|compasión, bondad; amor al prójimo; corazón (símbolo ♥)
+5|安慰|ān wèi|consolar, reconfortar
+6|安装|ān zhuāng|instalar; montar; instalación
+7|岸|àn|orilla, ribera; playa; costa
+8|把握|bǎ wò|asir, aprehender; seguridad, certeza; tener la seguridad (de algo)
+9|摆|bǎi|colocar, disponer; exhibir; mover de un lado a otro
+10|班主任|bān zhǔ rèn|profesor titular (de un grupo)
+11|办理|bàn lǐ|gestionar, tramitar; encargarse de
+12|傍晚|bàng wǎn|al anochecer, al caer la tarde, hacia el atardecer
+13|棒|bàng|bueno, excelente; hábil, capaz; fuerte
+14|包裹|bāo guǒ|paquete, bulto; envolver, empacar
+15|包含|bāo hán|contener, incluir; encerrar
+16|包子|bāo zi|baozi (pan relleno al vapor)
+17|薄|báo|delgado, fino; frío (en el trato), indiferente; débil
+18|宝贝|bǎo bèi|tesoro; cariño, bebé (apelativo); objeto preciado
+19|宝贵|bǎo guì|valioso, precioso; apreciar, valorar
+20|保持|bǎo chí|mantener, conservar; guardar
+21|保存|bǎo cún|conservar, preservar; guardar (un archivo)
+22|保留|bǎo liú|conservar, mantener; tener reservas (sobre algo); reservar
+23|保险|bǎo xiǎn|seguro (de cobertura); asegurar; seguro, confiable
+24|报告|bào gào|informar, reportar; informe, reporte; conferencia, charla
+25|悲观|bēi guān|pesimista
+26|背|bèi|espalda, dorso; dar la espalda; memorizar, recitar de memoria
+27|背景|bèi jǐng|fondo, trasfondo; contexto; respaldo (persona influyente)
+28|被子|bèi zi|cobija, edredón
+29|本科|běn kē|licenciatura; de licenciatura
+30|本领|běn lǐng|habilidad, capacidad; destreza
+31|本质|běn zhì|esencia, naturaleza; cualidad intrínseca
+32|比例|bǐ lì|proporción; escala
+33|比如|bǐ rú|por ejemplo, como
+34|彼此|bǐ cǐ|ambos, mutuamente; uno a otro
+35|必然|bì rán|inevitable, ineludible; seguro; necesidad
+36|必需|bì xū|necesitar, requerir; indispensable
+37|必要|bì yào|necesario, indispensable, imprescindible
+38|毕竟|bì jìng|a fin de cuentas, después de todo, al fin y al cabo
+39|避免|bì miǎn|evitar; impedir, prevenir; abstenerse de
+40|编辑|biān jí|editar; compilar; editor
+41|鞭炮|biān pào|petardos, cohetones; tira de petardos
+42|便|biàn|fácil, conveniente; informal, sencillo; entonces
+43|辩论|biàn lùn|debatir, discutir; debate, discusión
+44|标点|biāo diǎn|signo de puntuación; puntuación; puntuar
+45|标志|biāo zhì|señal, marca; símbolo, logotipo; simbolizar, indicar
+46|表面|biǎo miàn|superficie; cara externa; apariencia
+47|表明|biǎo míng|dejar claro, dar a conocer; indicar, manifestar
+48|表情|biǎo qíng|expresión (facial); expresar sentimientos
+49|表现|biǎo xiàn|mostrar, manifestar; lucirse; desempeño, comportamiento
+50|丙|bǐng|tercero de los diez troncos celestes; tercero (en orden); letra C
+51|病毒|bìng dú|virus
+52|玻璃|bō li|vidrio, cristal
+53|脖子|bó zi|cuello
+54|博物馆|bó wù guǎn|museo
+55|补充|bǔ chōng|complementar, añadir; adicional
+56|不安|bù ān|inquieto, intranquilo; preocupado
+57|不必|bù bì|no hacer falta, no tener que; no necesariamente
+58|不得了|bù dé liǎo|gravísimo, terrible; sumamente
+59|不断|bù duàn|continuo, constante, sin cesar
+60|不好意思|bù hǎo yì si|sentir vergüenza, dar pena; sentirse apenado (por causar molestias)
+61|不见得|bù jiàn de|no necesariamente; poco probable
+62|不免|bù miǎn|inevitablemente, ser inevitable
+63|不耐烦|bù nài fán|impaciente; perder la paciencia
+64|不然|bù rán|si no, de lo contrario; no es así; ¿y si...?
+65|不如|bù rú|no ser tan bueno como, ser inferior a; más vale
+66|不要紧|bù yào jǐn|no ser grave, no importar; no pasa nada
+67|不足|bù zú|insuficiente, escaso; deficiencia; no valer la pena
+68|布|bù|tela; anunciar, declarar; difundir
+69|步骤|bù zhòu|procedimiento, paso
+70|部门|bù mén|departamento, sección
+71|财产|cái chǎn|propiedad, bienes, patrimonio
+72|采访|cǎi fǎng|entrevistar; recopilar noticias; cubrir (una noticia)
+73|采取|cǎi qǔ|adoptar, tomar (medidas, políticas)
+74|彩虹|cǎi hóng|arcoíris
+75|踩|cǎi|pisar; pedalear; presionar (un pedal)
+76|参考|cān kǎo|consultar; referencia
+77|参与|cān yù|participar (en algo)
+78|餐厅|cān tīng|restaurante, comedor
+79|残疾|cán jí|discapacitado; discapacidad
+80|惭愧|cán kuì|avergonzado
+81|操场|cāo chǎng|patio de recreo, campo deportivo
+82|操心|cāo xīn|preocuparse por
+83|册|cè|libro, cuaderno; tomo (clasificador)
+84|厕所|cè suǒ|baño, sanitario
+85|测验|cè yàn|examen, prueba; evaluar, hacer un examen
+86|曾经|céng jīng|alguna vez, ya; anteriormente
+87|叉子|chā zi|tenedor
+88|插|chā|insertar, meter; clavar; intervenir
+89|差别|chā bié|diferencia, distinción
+90|拆|chāi|desarmar, derribar; abrir (rasgando)
+91|产品|chǎn pǐn|producto, mercancía
+92|产生|chǎn shēng|surgir, aparecer; producir, generar
+93|常识|cháng shí|sentido común, conocimientos generales
+94|抄|chāo|copiar; plagiar; allanar, confiscar
+95|朝|cháo|dinastía; corte imperial; hacia (preposición)
+96|朝代|cháo dài|dinastía
+97|吵架|chǎo jià|pelear, discutir
+98|炒|chǎo|saltear, freír revolviendo; especular; despedir (a alguien)
+99|车库|chē kù|garaje, cochera
+100|车厢|chē xiāng|vagón
+101|彻底|chè dǐ|total, completo; por completo, a fondo
+102|沉默|chén mò|callado, taciturno; silencioso
+103|趁|chèn|aprovechar (una oportunidad), aprovechar que
+104|称|chēng|pesar; llamar, nombrar; elogiar
+105|称呼|chēng hu|llamar (a alguien) de cierta manera; forma de tratamiento
+106|称赞|chēng zàn|elogiar, alabar, felicitar
+107|成分|chéng fèn|componente, ingrediente; origen social
+108|成果|chéng guǒ|resultado, fruto, logro
+109|成就|chéng jiù|logro, éxito; lograr, conseguir
+110|成立|chéng lì|establecer, fundar; ser válido, tener sustento
+111|成语|chéng yǔ|modismo de cuatro caracteres; proverbio, dicho
+112|成长|chéng zhǎng|crecer, madurar; crecimiento
+113|承担|chéng dān|asumir (una responsabilidad), encargarse de
+114|承认|chéng rèn|admitir, reconocer; aceptar
+115|承受|chéng shòu|soportar, aguantar; heredar
+116|诚恳|chéng kěn|sincero, honesto, cordial
+117|乘|chéng|viajar en, subir a (un vehículo); aprovechar; multiplicar
+118|程度|chéng dù|grado, nivel, medida
+119|程序|chéng xù|procedimiento, trámite; orden, secuencia; programa (de cómputo)
+120|吃亏|chī kuī|salir perdiendo, llevar la peor parte; estar en desventaja
+121|池子|chí zi|estanque; alberca (de baños públicos); pista de baile
+122|持续|chí xù|continuar, persistir; durar
+123|尺子|chǐ zi|regla (instrumento de medición)
+124|翅膀|chì bǎng|ala
+125|充电器|chōng diàn qì|cargador (de baterías)
+126|充分|chōng fèn|suficiente, amplio, pleno; plenamente
+127|充满|chōng mǎn|estar lleno de, rebosar de, impregnar
+128|冲|chōng|enjuagar, lavar con agua; mezclar con agua, preparar (una infusión); embestir, arremeter
+129|宠物|chǒng wù|mascota
+130|抽屉|chōu ti|cajón
+131|抽象|chōu xiàng|abstracto
+132|丑|chǒu|feo; vergonzoso
+133|臭|chòu|apestoso, maloliente; repugnante; pésimo
+134|出版|chū bǎn|publicar, editar
+135|出口|chū kǒu|exportar; salida; hablar
+136|出色|chū sè|destacado, sobresaliente, notable
+137|出席|chū xí|asistir, estar presente, participar
+138|初级|chū jí|elemental, básico, de nivel inicial
+139|除|chú|quitar, eliminar; dividir; excepto
+140|除非|chú fēi|a menos que, solo si
+141|除夕|Chú xī|Nochevieja del calendario lunar
+142|处理|chǔ lǐ|manejar, tratar, resolver; castigar; rematar (con descuento)
+143|传播|chuán bō|difundir, propagar, diseminar
+144|传递|chuán dì|transmitir, hacer llegar, pasar
+145|传染|chuán rǎn|contagiar, infectar; contagioso
+146|传说|chuán shuō|leyenda; decirse, rumorarse
+147|传统|chuán tǒng|tradición; tradicional
+148|窗帘|chuāng lián|cortina
+149|闯|chuǎng|irrumpir, lanzarse; abrirse paso; forjarse (a través de dificultades)
+150|创造|chuàng zào|crear, producir; establecer (un récord)
+151|吹|chuī|soplar; tocar (un instrumento de viento); presumir, fanfarronear
+152|辞职|cí zhí|renunciar (a un puesto), dimitir
+153|磁带|cí dài|cinta magnética, cinta de audio
+154|此外|cǐ wài|además, aparte de eso
+155|次要|cì yào|secundario
+156|刺激|cì jī|estimular; provocar, irritar; estímulo
+157|匆忙|cōng máng|apresurado, presuroso
+158|从此|cóng cǐ|a partir de entonces, desde entonces
+159|从而|cóng ér|de modo que, con lo cual
+160|从前|cóng qián|antes, antiguamente; érase una vez
+161|从事|cóng shì|dedicarse a, ejercer; realizar
+162|促进|cù jìn|promover, impulsar; fomentar
+163|促使|cù shǐ|impulsar, provocar; propiciar
+164|醋|cù|vinagre; celos (en el amor)
+165|催|cuī|apremiar, presionar; apurar
+166|存|cún|depositar (dinero); guardar, almacenar; existir
+167|存在|cún zài|existir, haber; existencia
+168|措施|cuò shī|medida, disposición (clasificador)
+169|错误|cuò wù|error, equivocación (clasificador); equivocado, incorrecto
+170|达到|dá dào|alcanzar, lograr; llegar a
+171|答应|dā ying|contestar, responder; aceptar, acceder; prometer
+172|打工|dǎ gōng|trabajar de manera temporal, hacer trabajos eventuales; trabajar (durante vacaciones)
+173|打交道|dǎ jiāo dào|tratar con, relacionarse con
+174|打喷嚏|dǎ pēn tì|estornudar
+175|打听|dǎ ting|preguntar por, indagar; informarse
+176|打招呼|dǎ zhāo hu|saludar; avisar con anticipación
+177|大方|dà fang|generoso; elegante, de buen gusto; natural, desenvuelto
+178|大象|dà xiàng|elefante (clasificador)
+179|大型|dà xíng|grande, de gran escala
+180|呆|dāi|tonto, bobo; inexpresivo; quedarse
+181|待遇|dài yù|trato; sueldo, salario; condición, rango
+182|贷款|dài kuǎn|préstamo (clasificador); otorgar un préstamo, pedir un préstamo
+183|单纯|dān chún|simple, ingenuo; puro; meramente
+184|单调|dān diào|monótono
+185|单独|dān dú|solo, por sí mismo; de forma independiente
+186|单位|dān wèi|unidad (de medida); unidad de trabajo, centro de trabajo (clasificador)
+187|单元|dān yuán|unidad, módulo; entrada o escalera (de un edificio)
+188|担任|dān rèn|desempeñar (un cargo); ocupar un puesto; encargarse de
+189|耽误|dān wu|retrasar, demorar; perder el tiempo; estorbar
+190|胆小鬼|dǎn xiǎo guǐ|cobarde, miedoso
+191|淡|dàn|insípido, desabrido; diluido; claro (color)
+192|当代|dāng dài|época actual, era contemporánea
+193|挡|dǎng|bloquear, obstruir; detener (un golpe); marcha (de un carro)
+194|导演|dǎo yǎn|dirigir (una película); director (de cine)
+195|导致|dǎo zhì|conducir a, provocar; causar, ocasionar
+196|岛|dǎo|isla (clasificador)
+197|到达|dào dá|llegar, alcanzar
+198|倒|dǎo|caer, derrumbarse; quebrar; revender
+199|倒霉|dǎo méi|tener mala suerte, ser desafortunado
+200|道德|dào dé|moral, moralidad; ética; virtud (clasificador)
+201|道理|dào li|razón, argumento; principio
+202|地道|dì dao|auténtico, genuino; típico (de un lugar)
+203|地理|dì lǐ|geografía
+204|地区|dì qū|región, zona; distrito
+205|地毯|dì tǎn|alfombra, tapete
+206|地位|dì wèi|posición, estatus; lugar
+207|地震|dì zhèn|terremoto, temblor
+208|的确|dí què|en efecto, de veras
+209|登机牌|dēng jī pái|pase de abordar
+210|登记|dēng jì|registrar(se), inscribir(se)
+211|等待|děng dài|esperar
+212|等候|děng hòu|esperar, aguardar
+213|等于|děng yú|equivaler a, ser igual a; ser lo mismo que
+214|滴|dī|gotear; gota (clasificador)
+215|敌人|dí rén|enemigo
+216|递|dì|pasar, entregar; transmitir
+217|点头|diǎn tóu|asentir con la cabeza
+218|点心|diǎn xin|bocadillo, refrigerio; pastelito; postre
+219|电池|diàn chí|batería, pila
+220|电台|diàn tái|estación de radio, radiodifusora; transmisor-receptor
+221|钓|diào|pescar con anzuelo
+222|调皮|tiáo pí|travieso, pícaro, desobediente
+223|调整|tiáo zhěng|ajustar; ajuste, revisión
+224|丁|dīng|varón adulto; cuarto de los diez troncos celestes; cubito (de carne o verdura)
+225|顶|dǐng|cima, parte superior; techo; aguantar, resistir
+226|动画片|dòng huà piàn|película animada, caricatura
+227|冻|dòng|congelar(se); sentir mucho frío; gelatina
+228|洞|dòng|cueva; agujero, hoyo; cero (al decir números)
+229|豆腐|dòu fu|tofu
+230|逗|dòu|bromear; hacer reír, burlarse (de forma juguetona); gracioso
+231|独立|dú lì|independiente; independencia; valerse por sí mismo
+232|独特|dú tè|único, distintivo
+233|度过|dù guò|pasar (el tiempo); superar
+234|短信|duǎn xìn|mensaje de texto, SMS
+235|堆|duī|amontonar, apilar; montón, pila
+236|对比|duì bǐ|contrastar; contraste; proporción
+237|对待|duì dài|tratar; trato
+238|对方|duì fāng|la otra parte, el otro; la contraparte
+239|对手|duì shǒu|oponente, rival; competidor
+240|对象|duì xiàng|objetivo, objeto; pareja (novio o novia)
+241|对于|duì yú|con respecto a, en cuanto a
+242|吨|dūn|tonelada
+243|蹲|dūn|ponerse en cuclillas, agacharse; quedarse (en un lugar)
+244|多亏|duō kuī|gracias a; por suerte
+245|多余|duō yú|sobrante, innecesario; superfluo
+246|躲藏|duǒ cáng|esconderse, ocultarse; refugiarse
+247|恶劣|è liè|malo, pésimo; desagradable
+248|发表|fā biǎo|publicar; emitir
+249|发愁|fā chóu|preocuparse, angustiarse; entristecerse
+250|发达|fā dá|desarrollado, próspero; desarrollar, promover; alcanzar fama y fortuna
+251|发抖|fā dǒu|temblar, estremecerse
+252|发挥|fā huī|desplegar, aprovechar al máximo (cualidades); expresar (una idea); desarrollar (un tema)
+253|发明|fā míng|inventar; invento
+254|发票|fā piào|factura; recibo de compra
+255|发言|fā yán|hacer un discurso, intervenir (al hablar); declaración
+256|罚款|fá kuǎn|multar; multa
+257|法院|fǎ yuàn|tribunal, juzgado
+258|翻|fān|voltear, dar vuelta; hurgar, revolver; traducir
+259|凡是|fán shì|todo, cualquier, todo aquel que
+260|繁荣|fán róng|próspero, floreciente (economía)
+261|反而|fǎn ér|al contrario, en cambio
+262|反复|fǎn fù|repetidamente, una y otra vez; reaparecer (una enfermedad); inestable
+263|反应|fǎn yìng|reaccionar, responder; reacción, respuesta
+264|反正|fǎn zhèng|de todos modos, en cualquier caso
+265|方|fāng|cuadrado; lado, parte (de un contrato o disputa); método
+266|方案|fāng àn|plan, programa; propuesta
+267|方式|fāng shì|manera, forma, modo
+268|妨碍|fáng ài|estorbar, obstaculizar, impedir
+269|房东|fáng dōng|casero (dueño de una vivienda), arrendador
+270|仿佛|fǎng fú|parecer, como si; semejante
+271|放松|fàng sōng|relajar, relajarse; aflojar
+272|非|fēi|no ser, no; incorrecto; no- (prefijo negativo)
+273|肥皂|féi zào|jabón
+274|废话|fèi huà|tonterías, palabras innecesarias; ¡no me digas! (con sarcasmo)
+275|肺|fèi|pulmón
+276|费用|fèi yòng|costo, gasto
+277|分别|fēn bié|por separado, respectivamente; distinguir; diferencia
+278|分布|fēn bù|distribuir, estar distribuido (en un área); distribución
+279|分配|fēn pèi|distribuir, repartir; asignar
+280|分析|fēn xī|analizar; análisis
+281|纷纷|fēn fēn|uno tras otro, sucesivamente; en gran cantidad
+282|奋斗|fèn dòu|luchar, esforzarse
+283|愤怒|fèn nù|enojado, indignado; ira
+284|风格|fēng gé|estilo
+285|风俗|fēng sú|costumbre social
+286|风险|fēng xiǎn|riesgo, peligro
+287|疯狂|fēng kuáng|loco, frenético; desenfrenado
+288|讽刺|fěng cì|satirizar, burlarse de; ironía, sátira
+289|否定|fǒu dìng|negar, rechazar; negativo, negación
+290|否认|fǒu rèn|negar, desmentir
+291|扶|fú|apoyar con la mano, ayudar a levantar; ayudar
+292|服从|fú cóng|obedecer (una orden), acatar
+293|服装|fú zhuāng|ropa, vestimenta, traje
+294|幅|fú|ancho (de una tela); rollo; cuadro (clasificador de pinturas y telas)
+295|辅导|fǔ dǎo|asesorar, orientar, dar tutoría
+296|付款|fù kuǎn|pagar, pagar una suma; pago
+297|妇女|fù nǚ|mujer
+298|复制|fù zhì|duplicar, copiar, reproducir, clonar
+299|改革|gǎi gé|reformar; reforma
+300|改进|gǎi jìn|mejorar; mejora
+301|改善|gǎi shàn|mejorar
+302|改正|gǎi zhèng|corregir, rectificar; corrección
+303|盖|gài|cubrir, tapar; tapa; construir
+304|概括|gài kuò|resumir, sintetizar; generalizar
+305|概念|gài niàn|concepto, idea
+306|赶紧|gǎn jǐn|apresuradamente, sin demora
+307|赶快|gǎn kuài|rápido, enseguida
+308|感激|gǎn jī|agradecer, estar agradecido
+309|感受|gǎn shòu|sentir, experimentar; sensación, vivencia
+310|感想|gǎn xiǎng|impresiones, reflexiones, opiniones
+311|干脆|gān cuì|directo, franco; simplemente; más vale
+312|干活儿|gàn huó r|trabajar, hacer una labor
+313|钢铁|gāng tiě|acero
+314|高档|gāo dàng|de alta calidad, de gama alta
+315|高速|gāo sù|alta velocidad; autopista
+316|搞|gǎo|hacer; armar, organizar; conseguir
+317|告别|gào bié|despedirse, decir adiós
+318|胳膊|gē bo|brazo
+319|鸽子|gē zi|paloma
+320|革命|gé mìng|revolución; revolucionario; rebelarse
+321|格外|gé wài|especialmente, particularmente
+322|隔壁|gé bì|de al lado; vecino
+323|个别|gè bié|individual, uno por uno; contado, excepcional
+324|个人|gè rén|individuo; personal; uno mismo
+325|个性|gè xìng|personalidad, individualidad
+326|各自|gè zì|cada uno, respectivo
+327|根|gēn|raíz, base; (clasificador de objetos largos y delgados)
+328|根本|gēn běn|fundamental, básico; en absoluto, para nada
+329|更加|gèng jiā|aún más, todavía más
+330|工厂|gōng chǎng|fábrica
+331|工程师|gōng chéng shī|ingeniero
+332|工人|gōng rén|obrero, trabajador
+333|工业|gōng yè|industria
+334|公布|gōng bù|anunciar, hacer público, publicar
+335|公开|gōng kāi|abierto, público; hacer público
+336|公平|gōng píng|justo, equitativo, imparcial
+337|公寓|gōng yù|edificio de departamentos
+338|公元|gōng yuán|era cristiana, d. C
+339|公主|gōng zhǔ|princesa
+340|功夫|gōng fu|habilidad, arte; kung fu; esfuerzo, tiempo
+341|功能|gōng néng|función, capacidad
+342|贡献|gòng xiàn|contribuir, dedicar; contribución, aportación
+343|沟通|gōu tōng|comunicar, comunicarse; conectar
+344|构成|gòu chéng|constituir, formar, componer
+345|姑姑|gū gu|tía (hermana del padre)
+346|姑娘|gū niang|muchacha, joven; hija
+347|古代|gǔ dài|antigüedad, tiempos antiguos
+348|古典|gǔ diǎn|clásico
+349|古老|gǔ lǎo|antiguo, milenario
+350|股票|gǔ piào|acción (bursátil), valores
+351|骨头|gǔ tou|hueso; carácter, temple (fig.); amargura
+352|鼓舞|gǔ wǔ|alentar, animar; alentador
+353|固定|gù dìng|fijar, sujetar; fijo, establecido; regular
+354|固体|gù tǐ|sólido (cuerpo sólido)
+355|雇佣|gù yōng|contratar, emplear
+356|挂号|guà hào|registrarse (en un hospital, etc.); enviar por correo certificado
+357|乖|guāi|obediente, bien portado (niño); listo, astuto; travieso
+358|拐弯|guǎi wān|dar vuelta, doblar en una esquina; cambiar de rumbo (fig.)
+359|怪不得|guài bu de|con razón; por eso
+360|关闭|guān bì|cerrar; clausurar (un negocio, escuela, etc.)
+361|关怀|guān huái|cuidado, interés; mostrar interés por, preocuparse por
+362|观察|guān chá|observar, vigilar; examinar
+363|观点|guān diǎn|punto de vista, postura
+364|观念|guān niàn|noción, concepto, idea
+365|官|guān|funcionario, oficial; gubernamental, oficial; órgano (del cuerpo)
+366|冠军|guàn jūn|campeón
+367|管子|guǎn zi|tubo, caño; popote
+368|罐头|guàn tou|lata, conserva
+369|光滑|guāng huá|liso, suave; brillante
+370|光临|guāng lín|honrar con su presencia (formal); asistir
+371|光明|guāng míng|luz, claridad; prometedor (fig.); franco, abierto
+372|光盘|guāng pán|disco compacto, CD; DVD; CD-ROM
+373|光荣|guāng róng|honor, gloria; glorioso, honroso
+374|广场|guǎng chǎng|plaza, explanada
+375|广大|guǎng dà|vasto, extenso; de gran escala; numeroso (personas)
+376|广泛|guǎng fàn|amplio, extenso; muy difundido
+377|规矩|guī ju|regla, norma; costumbre; honesto, formal; bien portado
+378|规律|guī lǜ|ley (científica), regularidad; patrón regular; ritmo
+379|规模|guī mó|escala, magnitud; alcance
+380|规则|guī zé|regla, reglamento, normas
+381|柜台|guì tái|mostrador; recepción; barra
+382|滚|gǔn|rodar; hervir; largarse, irse (coloquial)
+383|锅|guō|olla, sartén; wok; cazuela
+384|国籍|guó jí|nacionalidad
+385|国庆节|Guó qìng jié|Día Nacional de China (1 de octubre)
+386|果实|guǒ shí|fruto; fruto (de un esfuerzo), resultado, logro
+387|过分|guò fèn|excesivo, demasiado; indebido
+388|过敏|guò mǐn|alérgico; alergia; hipersensible
+389|过期|guò qī|vencer, caducar (fecha de vencimiento); pasar el plazo
+390|哈|hā|ja (risa); ¡ja! (interjección); adorar, estar fascinado (coloquial)
+391|海关|hǎi guān|aduana
+392|海鲜|hǎi xiān|mariscos
+393|喊|hǎn|gritar; llamar a voces
+394|豪华|háo huá|lujoso, suntuoso
+395|好奇|hào qí|curioso; curiosidad
+396|合法|hé fǎ|legal, lícito; legítimo
+397|合理|hé lǐ|razonable, sensato; racional; justo
+398|合同|hé tong|contrato
+399|合影|hé yǐng|tomarse una foto juntos; foto de grupo
+400|合作|hé zuò|cooperar, colaborar; trabajar juntos; cooperación
+401|何必|hé bì|para qué, no hace falta (en preguntas retóricas)
+402|何况|hé kuàng|y más aún, no digamos; además
+403|和平|hé píng|paz; pacífico
+404|核心|hé xīn|núcleo, centro
+405|恨|hèn|odiar; lamentar
+406|横|héng|horizontal, a lo ancho; trazo horizontal; colocar a lo largo
+407|后果|hòu guǒ|consecuencias, secuelas
+408|呼吸|hū xī|respirar
+409|忽视|hū shì|descuidar, pasar por alto, ignorar
+410|胡说|hú shuō|decir tonterías, disparatar
+411|胡同|hú tòng|callejón, callejuela
+412|胡须|hú xū|barba
+413|壶|hú|jarra, tetera; (clasificador de líquidos en jarra o botella)
+414|蝴蝶|hú dié|mariposa
+415|糊涂|hú tu|confundido, tonto; desconcertado
+416|花生|huā shēng|cacahuate
+417|华裔|Huá yì|descendiente de chinos, persona de origen chino
+418|滑冰|huá bīng|patinar sobre hielo; patinaje
+419|化学|huà xué|química; químico
+420|划船|huá chuán|remar; remo (deporte)
+421|话题|huà tí|tema, tema de conversación
+422|怀念|huái niàn|añorar, recordar con cariño, evocar
+423|缓解|huǎn jiě|aliviar, mitigar; atenuar (un dolor)
+424|幻想|huàn xiǎng|fantasía, ilusión; fantasear
+425|慌张|huāng zhāng|nervioso, agitado, atolondrado
+426|皇帝|huáng dì|emperador
+427|皇后|huáng hòu|emperatriz, consorte imperial
+428|黄瓜|huáng guā|pepino
+429|黄金|huáng jīn|oro; dorado (oportunidad); mejor (horario)
+430|灰|huī|ceniza; polvo; gris
+431|灰尘|huī chén|polvo
+432|灰心|huī xīn|desanimarse, perder el ánimo
+433|恢复|huī fù|restablecer, reanudar; recuperar(se)
+434|挥|huī|agitar, blandir; dirigir; dispersar
+435|汇率|huì lǜ|tipo de cambio
+436|会计|kuài jì|contador; contabilidad
+437|婚礼|hūn lǐ|boda, ceremonia de boda
+438|婚姻|hūn yīn|matrimonio, boda
+439|活跃|huó yuè|activo, animado; avivar
+440|火柴|huǒ chái|cerillo, fósforo
+441|伙伴|huǒ bàn|compañero, socio
+442|机器|jī qì|máquina
+443|肌肉|jī ròu|músculo; carne
+444|基本|jī běn|básico, fundamental; principal
+445|激烈|jī liè|intenso, encarnizado; vehemente; drástico
+446|及格|jí gé|aprobar (un examen); cumplir el mínimo
+447|急忙|jí máng|apresuradamente, a toda prisa
+448|集体|jí tǐ|colectivo; grupo, equipo; en conjunto
+449|集中|jí zhōng|concentrar, centralizar; enfocar; concentrado
+450|计算|jì suàn|contar, calcular
+451|记录|jì lù|registro, constancia; registrar, anotar; récord (deportivo)
+452|记忆|jì yì|memoria; recordar, acordarse de
+453|纪录|jì lù|registro, constancia; récord
+454|纪律|jì lǜ|disciplina
+455|纪念|jì niàn|conmemorar, honrar la memoria de; recuerdo, souvenir
+456|寂寞|jì mò|solitario, solo; (un lugar) silencioso, tranquilo
+457|夹子|jiā zi|clip, pinza; carpeta; cartera
+458|家庭|jiā tíng|familia; hogar
+459|家务|jiā wù|quehaceres domésticos, tareas del hogar
+460|家乡|jiā xiāng|tierra natal, pueblo natal
+461|嘉宾|jiā bīn|invitado de honor, invitado distinguido; invitado (en un programa)
+462|甲|jiǎ|primero (en una lista); fulano (persona o cosa sin especificar); primero de los diez troncos celestes
+463|假如|jiǎ rú|si (condicional)
+464|假装|jiǎ zhuāng|fingir, aparentar
+465|价值|jià zhí|valor; valores (éticos, culturales)
+466|驾驶|jià shǐ|pilotar (barco, avión); conducir, manejar
+467|嫁|jià|(una mujer) casarse; casar a una hija; transferir (la culpa)
+468|尖锐|jiān ruì|agudo, afilado; intenso, penetrante
+469|坚决|jiān jué|firme, resuelto, decidido
+470|坚强|jiān qiáng|firme, fuerte
+471|肩膀|jiān bǎng|hombro
+472|艰巨|jiān jù|arduo, difícil; formidable
+473|艰苦|jiān kǔ|difícil, duro, arduo
+474|煎|jiān|freír en sartén, saltear
+475|捡|jiǎn|recoger (del suelo); juntar
+476|剪刀|jiǎn dāo|tijeras
+477|简历|jiǎn lì|currículum, currículum vitae; reseña biográfica
+478|简直|jiǎn zhí|simplemente; realmente
+479|建立|jiàn lì|establecer, fundar, crear
+480|建设|jiàn shè|construir, edificar; establecer; desarrollar
+481|建议|jiàn yì|proponer, sugerir, recomendar; propuesta, sugerencia
+482|建筑|jiàn zhù|construir; edificio
+483|健身房|jiàn shēn fáng|gimnasio
+484|键盘|jiàn pán|teclado
+485|讲究|jiǎng jiu|prestar especial atención a; ser de calidad selecta; ser de buen gusto
+486|讲座|jiǎng zuò|ciclo de conferencias, conferencia
+487|降落|jiàng luò|descender; aterrizar
+488|酱油|jiàng yóu|salsa de soya
+489|交换|jiāo huàn|intercambiar, cambiar; conmutar
+490|交际|jiāo jì|comunicación, trato social
+491|郊区|jiāo qū|suburbio, afueras, zona suburbana
+492|浇|jiāo|verter (un líquido); regar; fundir (metal)
+493|胶水|jiāo shuǐ|pegamento, resistol
+494|角度|jiǎo dù|ángulo; punto de vista
+495|角色|jué sè|papel, personaje; rol
+496|狡猾|jiǎo huá|astuto, taimado, ladino
+497|教材|jiào cái|material didáctico
+498|教练|jiào liàn|entrenador, instructor
+499|教训|jiào xun|dar una lección, regañar; lección amarga, escarmiento
+500|阶段|jiē duàn|etapa, fase; periodo
+501|接触|jiē chù|tener contacto, entrar en contacto con; tocar; acceder a
+502|接待|jiē dài|recibir (a un visitante), atender (a invitados)
+503|接近|jiē jìn|acercarse, aproximarse
+504|接着|jiē zhe|continuar, seguir; luego, después (adverbio)
+505|节|jié|sección, tramo; festividad, fiesta; ahorrar; (clasificador de clases, vagones)
+506|节省|jié shěng|ahorrar, economizar; usar con moderación
+507|结构|jié gòu|estructura, composición
+508|结合|jié hé|combinar, unir; integrar
+509|结论|jié lùn|conclusión; veredicto; concluir
+510|结实|jiē shi|fuerte, resistente, robusto; durable
+511|结账|jié zhàng|pagar la cuenta, saldar cuentas
+512|解放|jiě fàng|liberar, emancipar; liberación
+513|解说员|jiě shuō yuán|comentarista
+514|戒烟|jiè yān|dejar de fumar
+515|戒指|jiè zhi|anillo (de dedo)
+516|届|jiè|(clasificador de eventos, reuniones, generaciones); período; llegar a
+517|借口|jiè kǒu|excusa, pretexto; poner como pretexto
+518|金属|jīn shǔ|metal
+519|尽力|jìn lì|esforzarse al máximo, hacer todo lo posible
+520|尽量|jǐn liàng|en lo posible, lo más posible
+521|紧|jǐn|apretado; estricto; urgente
+522|紧急|jǐn jí|urgente; de emergencia
+523|谨慎|jǐn shèn|cauteloso, prudente
+524|近代|jìn dài|época moderna; historia reciente
+525|进步|jìn bù|progreso, mejora; progresar, mejorar
+526|进口|jìn kǒu|importar; entrada
+527|经典|jīng diǎn|clásicos, obras clásicas; clásico; típico
+528|经营|jīng yíng|administrar, operar (un negocio); dedicarse a
+529|精力|jīng lì|energía, vitalidad
+530|景色|jǐng sè|paisaje, vista
+531|敬爱|jìng ài|respetar y querer; tener en alta estima
+532|酒吧|jiǔ bā|bar
+533|救|jiù|salvar, rescatar; ayudar
+534|救护车|jiù hù chē|ambulancia
+535|舅舅|jiù jiu|tío materno (hermano de la madre)
+536|居然|jū rán|inesperadamente, sorprendentemente; llegar al extremo de
+537|桔子|jú zi|mandarina
+538|举|jǔ|levantar, alzar; citar, mencionar; elegir
+539|巨大|jù dà|enorme, inmenso, gigantesco
+540|具备|jù bèi|poseer, tener; contar con
+541|具体|jù tǐ|concreto, específico; definido
+542|俱乐部|jù lè bù|club
+543|据说|jù shuō|según dicen, se dice que
+544|聚会|jù huì|reunión, fiesta; reunirse
+545|捐|juān|donar, contribuir; abandonar
+546|卷|juǎn|enrollar; rollo (clasificador de rollos)
+547|决赛|jué sài|final (de una competencia)
+548|决心|jué xīn|determinación, resolución; estar decidido
+549|绝对|jué duì|absoluto, incondicional; absolutamente
+550|军事|jūn shì|asuntos militares; militar
+551|均匀|jūn yún|uniforme, parejo; bien distribuido
+552|卡车|kǎ chē|camión (de carga)
+553|开发|kāi fā|explotar (un recurso); desarrollar; abrir (a la explotación)
+554|开放|kāi fàng|abrir; estar abierto (al público); tener mente abierta
+555|开幕式|kāi mù shì|ceremonia de inauguración
+556|开心|kāi xīn|sentirse feliz, divertirse; burlarse de alguien
+557|砍|kǎn|cortar, talar; lanzar algo a alguien
+558|看不起|kàn bu qǐ|menospreciar, despreciar
+559|看来|kàn lai|al parecer, parece que
+560|抗议|kàng yì|protestar; protesta
+561|烤鸭|kǎo yā|pato asado
+562|颗|kē|clasificador de objetos esféricos pequeños (perlas, granos, dientes, corazones)
+563|可见|kě jiàn|por lo tanto se ve que; claro; visible
+564|可靠|kě kào|confiable
+565|可怕|kě pà|terrible, espantoso; horrible
+566|克|kè|gramo; poder; vencer, superar
+567|克服|kè fú|superar (dificultades); vencer; soportar
+568|刻苦|kè kǔ|trabajador, aplicado; esforzado
+569|客观|kè guān|objetivo; imparcial
+570|客厅|kè tīng|sala de estar; sala de visitas
+571|课程|kè chéng|curso; programa académico
+572|空间|kōng jiān|espacio; margen (figurado); espacio exterior
+573|空闲|kòng xián|desocupado; tiempo libre; sin usar (lugar)
+574|恐怖|kǒng bù|terrible, aterrador; terror; terrorista
+575|控制|kòng zhì|controlar
+576|口味|kǒu wèi|gusto, preferencias (en comida); sabor
+577|夸|kuā|alardear, exagerar; elogiar, alabar
+578|矿泉水|kuàng quán shuǐ|agua mineral
+579|蜡烛|là zhú|vela, veladora
+580|辣椒|là jiāo|chile, ají picante
+581|来自|lái zì|venir de, provenir de
+582|拦|lán|bloquear el paso; obstruir; parar (un taxi)
+583|烂|làn|podrido; blando, muy cocido; desordenado
+584|狼|láng|lobo
+585|劳动|láo dòng|trabajo; labor física
+586|劳驾|láo jià|disculpe, con permiso; por favor (pedir un favor)
+587|老百姓|lǎo bǎi xìng|gente común, pueblo
+588|老板|lǎo bǎn|jefe; dueño (de un negocio)
+589|老实|lǎo shi|honesto, sincero; obediente; ingenuo
+590|老鼠|lǎo shǔ|rata; ratón
+591|姥姥|lǎo lao|abuela materna
+592|乐观|lè guān|optimista, esperanzado
+593|了不起|liǎo bu qǐ|increíble, extraordinario; admirable
+594|雷|léi|trueno; mina (explosivo); impactar, dejar atónito
+595|类|lèi|tipo, clase, categoría; parecerse
+596|厘米|lí mǐ|centímetro
+597|离婚|lí hūn|divorciarse
+598|梨|lí|pera
+599|礼拜天|Lǐ bài tiān|domingo
+600|理论|lǐ lùn|teoría; discutir, argumentar; hacer caso
+601|理由|lǐ yóu|razón, motivo; justificación
+602|力量|lì liang|fuerza, poder
+603|立方|lì fāng|cubo (matemáticas); metro cúbico
+604|立即|lì jí|de inmediato, enseguida
+605|立刻|lì kè|de inmediato, enseguida, al instante
+606|利润|lì rùn|ganancias, utilidades
+607|利息|lì xī|interés (de un préstamo)
+608|利益|lì yì|beneficio, provecho; interés
+609|利用|lì yòng|aprovechar, utilizar, usar
+610|粒|lì|grano; gránulo (clasificador de cosas pequeñas y redondas)
+611|连忙|lián máng|apresuradamente, de inmediato
+612|连续剧|lián xù jù|serie (de televisión), teleserie
+613|联合|lián hé|unir, combinar; aliarse; alianza
+614|恋爱|liàn ài|estar enamorado, tener una relación amorosa; noviazgo
+615|良好|liáng hǎo|bueno, favorable, satisfactorio
+616|粮食|liáng shi|alimentos básicos, cereales, granos
+617|临时|lín shí|a último momento; temporal, provisional
+618|灵活|líng huó|flexible, ágil
+619|铃|líng|campana pequeña, timbre, cascabel
+620|零件|líng jiàn|pieza, componente, refacción
+621|零钱|líng qián|cambio (dinero), monedas; dinero de bolsillo
+622|零食|líng shí|botana, bocadillo, snack
+623|领导|lǐng dǎo|dirigir, liderar; liderazgo; líder, jefe
+624|领域|lǐng yù|ámbito, campo, área
+625|浏览|liú lǎn|hojear, echar un vistazo; navegar (en internet)
+626|流传|liú chuán|difundirse, circular; transmitirse (de generación en generación)
+627|龙|lóng|dragón
+628|漏|lòu|gotear, filtrarse; divulgar; omitir por error
+629|陆地|lù dì|tierra firme
+630|陆续|lù xù|sucesivamente, uno tras otro, poco a poco
+631|录取|lù qǔ|admitir (a un candidato), aceptar (a un aspirante); contratar
+632|录音|lù yīn|grabar (sonido); grabación de audio
+633|露|lòu|mostrar, dejar ver; revelar, delatar
+634|轮流|lún liú|turnarse, alternarse
+635|论文|lùn wén|artículo académico, ensayo; tesis
+636|逻辑|luó ji|lógica
+637|落后|luò hòu|quedarse atrás, rezagarse; atrasado
+638|骂|mà|regañar, insultar, maldecir
+639|麦克风|mài kè fēng|micrófono
+640|馒头|mán tou|pan al vapor, bollo al vapor
+641|满足|mǎn zú|satisfacer, cubrir (necesidades); satisfecho, contento
+642|毛|máo|pelo, pluma; moho; mao (décima parte de un yuan)
+643|毛病|máo bìng|defecto, falla; problema, achaque
+644|矛盾|máo dùn|contradicción; contradictorio
+645|冒险|mào xiǎn|arriesgarse, correr riesgos; aventura
+646|贸易|mào yì|comercio
+647|眉毛|méi mao|ceja
+648|煤炭|méi tàn|carbón
+649|美术|měi shù|artes plásticas, bellas artes; pintura
+650|魅力|mèi lì|encanto, atractivo, carisma
+651|迷路|mí lù|perderse, extraviarse; laberinto
+652|谜语|mí yǔ|adivinanza, acertijo
+653|秘密|mì mì|secreto; confidencial, clandestino
+654|秘书|mì shū|secretario, secretaria
+655|密切|mì qiè|estrecho, íntimo; de cerca; prestar mucha atención
+656|蜜蜂|mì fēng|abeja
+657|棉花|mián hua|algodón
+658|面对|miàn duì|enfrentar, afrontar
+659|面积|miàn jī|área, superficie
+660|面临|miàn lín|enfrentarse a, estar ante
+661|苗条|miáo tiao|esbelta, delgada, de figura elegante
+662|描写|miáo xiě|describir, retratar; descripción
+663|秒|miǎo|segundo (unidad de tiempo); al instante (coloquial)
+664|民主|mín zhǔ|democracia
+665|名牌|míng pái|marca famosa
+666|名片|míng piàn|tarjeta de presentación
+667|名胜|míng shèng|lugar pintoresco, sitio famoso (por su paisaje o historia)
+668|明确|míng què|claro, preciso, explícito; aclarar, precisar
+669|明显|míng xiǎn|claro, evidente, obvio
+670|明信片|míng xìn piàn|postal, tarjeta postal
+671|明星|míng xīng|estrella, celebridad
+672|命令|mìng lìng|orden, mandato; ordenar
+673|命运|mìng yùn|destino, suerte
+674|摸|mō|tocar, palpar; tantear; robar
+675|模仿|mó fǎng|imitar, copiar, emular
+676|模糊|mó hu|vago, borroso, impreciso
+677|摩托车|mó tuō chē|motocicleta, moto
+678|陌生|mò shēng|extraño, desconocido
+679|某|mǒu|cierto, algún; fulano
+680|木头|mù tou|madera, tronco; zoquete, tonto
+681|目标|mù biāo|meta, objetivo, blanco
+682|目录|mù lù|índice, lista, catálogo; directorio
+683|目前|mù qián|actualmente, por ahora
+684|哪怕|nǎ pà|aunque, incluso si, por más que
+685|难怪|nán guài|con razón, no es de extrañar
+686|难看|nán kàn|feo; desagradable a la vista
+687|脑袋|nǎo dai|cabeza, cerebro; capacidad mental
+688|内科|nèi kē|medicina interna
+689|嫩|nèn|tierno; suave (color); inexperto
+690|能干|néng gàn|capaz, competente, hábil
+691|能源|néng yuán|energía, fuente de energía
+692|年代|nián dài|década; época, era
+693|年纪|nián jì|edad
+694|念|niàn|leer, leer en voz alta; estudiar, cursar; extrañar
+695|宁可|nìng kě|preferir, más vale; más bien
+696|牛仔裤|niú zǎi kù|jeans, pantalón de mezclilla
+697|农民|nóng mín|campesino, agricultor
+698|农业|nóng yè|agricultura
+699|浓|nóng|concentrado, denso; fuerte (olor)
+700|女士|nǚ shì|señora, señorita (trato de cortesía)
+701|偶然|ǒu rán|casual, fortuito; por casualidad, de manera casual
+702|拍|pāi|dar palmadas, aplaudir; golpear; tomar (una foto), filmar
+703|排队|pái duì|hacer fila
+704|排球|pái qiú|voleibol
+705|派|pài|enviar, mandar; asignar, nombrar; grupo, facción
+706|盼望|pàn wàng|esperar con ansias, anhelar
+707|培养|péi yǎng|cultivar, formar; educar; criar
+708|赔偿|péi cháng|indemnizar, compensar
+709|佩服|pèi fú|admirar
+710|配合|pèi hé|coordinarse con, cooperar; combinar; encajar, ser compatible
+711|盆|pén|tazón, recipiente; maceta
+712|碰见|pèng jiàn|toparse con, encontrarse (por casualidad)
+713|批|pī|lote (clasificador); criticar; aprobar
+714|批准|pī zhǔn|aprobar, autorizar; ratificar
+715|披|pī|echarse sobre los hombros, cubrirse con; abrir; extender
+716|皮鞋|pí xié|zapatos de piel
+717|疲劳|pí láo|cansado, fatigado; fatiga, cansancio
+718|匹|pǐ|clasificador de caballos, mulas; clasificador de rollos de tela; caballo de fuerza
+719|片|piàn|rebanada, trozo; clasificador de rebanadas, películas, extensiones; película
+720|片面|piàn miàn|unilateral, parcial
+721|飘|piāo|flotar, ondear
+722|频道|pín dào|canal (de televisión); frecuencia
+723|品种|pǐn zhǒng|variedad, especie; raza
+724|平|píng|plano, llano; igual, parejo; empatar
+725|平常|píng cháng|común, ordinario; normalmente, generalmente
+726|平等|píng děng|igual; igualdad
+727|平方|píng fāng|cuadrado (unidad de medida); metro cuadrado
+728|平衡|píng héng|equilibrio; equilibrado
+729|平静|píng jìng|tranquilo, sereno
+730|平均|píng jūn|promedio; en promedio, equitativamente
+731|评价|píng jià|evaluar, valorar
+732|凭|píng|apoyarse en; depender de; basándose en
+733|迫切|pò qiè|urgente, apremiante
+734|破产|pò chǎn|quebrar, declararse en bancarrota; bancarrota
+735|破坏|pò huài|destruir, dañar; romper; destrucción
+736|朴素|pǔ sù|sencillo, sobrio; austero, sin adornos
+737|期待|qī dài|esperar con ansias; aguardar; expectativa
+738|期间|qī jiān|periodo, lapso; durante
+739|其余|qí yú|el resto, los demás; restante
+740|奇迹|qí jì|milagro; maravilla
+741|企图|qǐ tú|intentar, tratar de; intento
+742|企业|qǐ yè|empresa, compañía
+743|启发|qǐ fā|inspirar, iluminar; estimular; revelación
+744|气氛|qì fēn|ambiente, atmósfera
+745|汽油|qì yóu|gasolina
+746|牵|qiān|llevar de la mano, jalar (a un animal); involucrar
+747|谦虚|qiān xū|modesto, humilde
+748|签字|qiān zì|firmar; firma
+749|前途|qián tú|futuro, perspectivas; porvenir
+750|浅|qiǎn|poco profundo; claro (color)
+751|欠|qiàn|deber (dinero); faltar; bostezar
+752|枪|qiāng|arma de fuego, rifle; lanza; (clasificador de disparos)
+753|强调|qiáng diào|enfatizar, subrayar
+754|强烈|qiáng liè|fuerte, intenso
+755|抢|qiǎng|disputarse, arrebatar; robar; apresurarse para ganar
+756|悄悄|qiāo qiāo|silenciosamente, a escondidas
+757|瞧|qiáo|mirar, ver; consultar (al médico); visitar
+758|巧妙|qiǎo miào|ingenioso, astuto
+759|切|qiē|cortar, rebanar; tallar
+760|亲爱|qīn ài|querido, amado
+761|亲切|qīn qiè|cordial, afable; cercano
+762|亲自|qīn zì|personalmente, en persona
+763|侵略|qīn lüè|invadir; invasión
+764|勤奋|qín fèn|trabajador, diligente
+765|勤劳|qín láo|trabajador, laborioso
+766|青|qīng|verde, azul; negro; juventud
+767|青春|qīng chūn|juventud
+768|青少年|qīng shào nián|adolescentes, jóvenes
+769|轻视|qīng shì|menospreciar, despreciar; desprecio
+770|清淡|qīng dàn|ligero (comida); insípido; flojo (ventas)
+771|情景|qíng jǐng|escena; circunstancias, situación
+772|情绪|qíng xù|estado de ánimo, humor
+773|请求|qǐng qiú|solicitar, pedir; petición
+774|庆祝|qìng zhù|celebrar
+775|球迷|qiú mí|aficionado (a deportes de pelota)
+776|趋势|qū shì|tendencia
+777|取消|qǔ xiāo|cancelar; cancelación
+778|娶|qǔ|casarse (con una mujer), tomar esposa
+779|去世|qù shì|fallecer, morir
+780|圈|quān|círculo, aro; (clasificador de vueltas); rodear
+781|全面|quán miàn|integral, completo; total
+782|权力|quán lì|poder, autoridad
+783|权利|quán lì|derecho (facultad); (clásico) poder y riqueza
+784|劝|quàn|aconsejar, persuadir; exhortar; consolar
+785|缺乏|quē fá|carecer de, faltar
+786|确定|què dìng|determinar, fijar; confirmar; cierto, definido
+787|确认|què rèn|confirmar, verificar; confirmación
+788|燃烧|rán shāo|arder, quemar; combustión
+789|嚷|rǎng|gritar, vociferar; armar alboroto
+790|绕|rào|enrollar, dar vueltas alrededor; rodear, dar un rodeo; confundir
+791|热爱|rè ài|amar apasionadamente, adorar
+792|热烈|rè liè|entusiasta, ferviente; cálido
+793|热心|rè xīn|entusiasta, fervoroso; atento
+794|人才|rén cái|talento, persona talentosa; buena presencia
+795|人口|rén kǒu|población, habitantes
+796|人类|rén lèi|humanidad, género humano
+797|人生|rén shēng|vida (existencia humana)
+798|人事|rén shì|personal, recursos humanos; asuntos humanos
+799|人物|rén wù|personaje, figura; (en obras) personaje
+800|人员|rén yuán|personal, empleados; tripulación
+801|忍不住|rěn bu zhù|no poder evitar, no poder contenerse
+802|日常|rì cháng|cotidiano, diario
+803|日程|rì chéng|programa, itinerario
+804|日历|rì lì|calendario
+805|日期|rì qī|fecha
+806|日用品|rì yòng pǐn|artículos de uso diario
+807|荣幸|róng xìng|sentirse honrado, tener el honor de
+808|荣誉|róng yù|honor, gloria; reputación
+809|融化|róng huà|derretirse, fundirse; disolverse
+810|如何|rú hé|cómo; de qué manera
+811|如今|rú jīn|hoy en día, ahora
+812|软件|ruǎn jiàn|software
+813|弱|ruò|débil; inferior; un poco menos de
+814|洒|sǎ|rociar, salpicar; derramar
+815|嗓子|sǎng zi|garganta; voz
+816|杀|shā|matar; atacar; reducir
+817|沙漠|shā mò|desierto
+818|沙滩|shā tān|playa
+819|傻|shǎ|tonto, bobo
+820|晒|shài|dar el sol, asolearse; secar al sol; compartir en internet
+821|删除|shān chú|borrar, eliminar; cancelar
+822|闪电|shǎn diàn|relámpago
+823|扇子|shàn zi|abanico
+824|善良|shàn liáng|bondadoso, de buen corazón
+825|善于|shàn yú|ser bueno para, tener habilidad para
+826|商品|shāng pǐn|mercancía, producto
+827|商业|shāng yè|comercio, negocios
+828|上当|shàng dàng|caer en un engaño, ser engañado
+829|勺子|sháo zi|cuchara, cucharón
+830|舌头|shé tou|lengua; prisionero para interrogar
+831|蛇|shé|serpiente, víbora
+832|舍不得|shě bu de|no querer separarse de; no querer hacer algo; escatimar
+833|设备|shè bèi|equipo, instalaciones
+834|设计|shè jì|diseñar, planear; diseño
+835|设施|shè shī|instalaciones, infraestructura
+836|射击|shè jī|disparar, tirar
+837|摄影|shè yǐng|fotografiar; fotografía; filmar
+838|伸|shēn|estirar, extender
+839|身材|shēn cái|figura, complexión, estatura
+840|身份|shēn fèn|identidad; condición, estatus; cargo
+841|深刻|shēn kè|profundo, hondo
+842|神话|shén huà|mito, leyenda; cuento de hadas
+843|神经|shén jīng|nervio; estado mental; chiflado (coloquial)
+844|神秘|shén mì|misterioso; misterio
+845|升|shēng|subir, ascender; ascender de rango; litro
+846|生产|shēng chǎn|producir, fabricar; dar a luz
+847|生动|shēng dòng|vívido, animado
+848|声调|shēng diào|tono (del chino); entonación
+849|绳子|shéng zi|cuerda, soga
+850|省略|shěng lüè|omitir, suprimir; omisión
+851|胜利|shèng lì|victoria, triunfo
+852|失眠|shī mián|padecer insomnio
+853|失去|shī qù|perder
+854|失业|shī yè|perder el empleo; desempleo
+855|诗|shī|poema, poesía
+856|石头|shí tou|piedra
+857|时代|shí dài|época, era, período
+858|时刻|shí kè|momento; siempre, constantemente
+859|时髦|shí máo|de moda, a la moda
+860|时期|shí qī|período, etapa
+861|时尚|shí shàng|moda; de moda
+862|实话|shí huà|verdad
+863|实践|shí jiàn|practicar, poner en práctica; cumplir (una promesa)
+864|实习|shí xí|hacer prácticas, pasantía; prácticas profesionales
+865|实现|shí xiàn|lograr, realizar, hacer realidad
+866|实行|shí xíng|aplicar, poner en práctica, llevar a cabo
+867|实验|shí yàn|experimento; prueba; experimentar
+868|实用|shí yòng|práctico, funcional, pragmático
+869|食物|shí wù|alimento, comida
+870|使劲儿|shǐ jìn r|hacer fuerza, esforzarse
+871|始终|shǐ zhōng|desde el principio hasta el fin, siempre
+872|士兵|shì bīng|soldado
+873|似的|shì de|como si, parecido a
+874|似乎|sì hū|parecer, al parecer, como si
+875|事实|shì shí|hecho, realidad
+876|事物|shì wù|cosa, objeto
+877|事先|shì xiān|de antemano, con anticipación, previamente
+878|试卷|shì juàn|examen (hoja de examen), hoja de examen
+879|是否|shì fǒu|si (o no), si acaso
+880|收获|shōu huò|cosechar; obtener, ganar; cosecha, fruto
+881|收据|shōu jù|recibo
+882|手工|shǒu gōng|trabajo manual; hecho a mano, manual
+883|手术|shǒu shù|operación (quirúrgica), cirugía
+884|手套|shǒu tào|guante, manopla
+885|手续|shǒu xù|trámite, procedimiento, formalidades
+886|手指|shǒu zhǐ|dedo (de la mano)
+887|寿命|shòu mìng|vida útil, esperanza de vida, duración de vida
+888|受伤|shòu shāng|lesionarse, herirse; herido
+889|书架|shū jià|librero, estante para libros
+890|梳子|shū zi|peine
+891|舒适|shū shì|cómodo, confortable, acogedor
+892|输入|shū rù|introducir datos, ingresar; importar
+893|蔬菜|shū cài|verduras, vegetales
+894|熟练|shú liàn|hábil, diestro, experto
+895|属于|shǔ yú|pertenecer a, ser parte de
+896|鼠标|shǔ biāo|ratón (de computadora), mouse
+897|数据|shù jù|datos
+898|数码|shù mǎ|digital; número, cifra, código numérico
+899|摔|shuāi|caer, caerse; tirar, arrojar; romperse al caer
+900|甩|shuǎi|lanzar, arrojar; balancear; dejar atrás, deshacerse de
+901|双方|shuāng fāng|ambas partes, los dos lados; bilateral
+902|税|shuì|impuesto, gravamen
+903|说不定|shuō bu dìng|quizás, tal vez; no se sabe
+904|说服|shuō fú|convencer, persuadir
+905|丝绸|sī chóu|seda (tela)
+906|丝毫|sī háo|lo más mínimo, un poco
+907|私人|sī rén|privado, particular; personal
+908|思考|sī kǎo|reflexionar sobre, meditar
+909|思想|sī xiǎng|pensamiento; idea; ideología
+910|撕|sī|rasgar, romper
+911|寺庙|sì miào|templo, monasterio
+912|宿舍|sù shè|dormitorio, residencia (de estudiantes)
+913|随时|suí shí|en cualquier momento; cuando sea necesario
+914|碎|suì|romperse, hacerse pedazos; roto, fragmentado
+915|损失|sǔn shī|pérdida, daño; perder
+916|缩短|suō duǎn|acortar, reducir
+917|缩小|suō xiǎo|reducir, disminuir, encoger
+918|所|suǒ|lugar; (clasificador de edificios, instituciones); lo que (partícula relativa)
+919|所谓|suǒ wèi|llamado, supuesto; lo que se llama
+920|锁|suǒ|cerrar con llave; cerradura, candado
+921|塔|tǎ|pagoda, torre
+922|台阶|tái jiē|escalones, peldaños; salida a una situación embarazosa
+923|太极拳|tài jí quán|taichí, taijiquan
+924|太太|tài tai|señora, esposa
+925|谈判|tán pàn|negociar; negociación, conversaciones
+926|坦率|tǎn shuài|franco, sincero, directo
+927|烫|tàng|escaldar, quemar (con líquido caliente); planchar; hirviendo
+928|逃|táo|escapar, huir
+929|逃避|táo bì|evadir, eludir, evitar
+930|桃|táo|durazno
+931|套|tào|funda, cubierta; juego, conjunto (clasificador); cubrir
+932|特殊|tè shū|especial, particular; inusual
+933|特意|tè yì|a propósito, expresamente
+934|特征|tè zhēng|característica, rasgo distintivo
+935|疼爱|téng ài|querer mucho, mimar
+936|提|tí|llevar (colgando de la mano); levantar; plantear, mencionar
+937|提倡|tí chàng|promover, fomentar
+938|提纲|tí gāng|esquema, bosquejo; notas
+939|提问|tí wèn|hacer preguntas, interrogar
+940|题目|tí mù|tema, título; tópico
+941|体会|tǐ huì|comprender por experiencia, darse cuenta; experiencia
+942|体积|tǐ jī|volumen, tamaño
+943|体贴|tǐ tiē|ser considerado, atento
+944|体现|tǐ xiàn|encarnar, reflejar, manifestar
+945|体验|tǐ yàn|vivir, experimentar por uno mismo
+946|天空|tiān kōng|cielo
+947|天真|tiān zhēn|ingenuo, inocente, cándido
+948|田野|tián yě|campo, terreno abierto
+949|挑战|tiǎo zhàn|desafiar, retar; desafío, reto
+950|通常|tōng cháng|normal, habitual; normalmente, por lo general
+951|通讯|tōng xùn|comunicaciones; reportaje, crónica periodística
+952|同时|tóng shí|al mismo tiempo, simultáneamente
+953|铜|tóng|cobre
+954|统一|tǒng yī|unificar, integrar; unificado
+955|统治|tǒng zhì|gobernar, dominar (un país); régimen
+956|痛苦|tòng kǔ|dolor, sufrimiento; doloroso
+957|痛快|tòng kuài|contento, alegre; con todo gusto; franco, directo
+958|投资|tóu zī|inversión; invertir
+959|透明|tòu míng|transparente; (fig.) abierto, claro
+960|突出|tū chū|destacado, sobresaliente; resaltar, dar relieve; sobresalir
+961|土地|tǔ dì|terreno, tierra; suelo; territorio
+962|土豆|tǔ dòu|papa
+963|吐|tù|vomitar
+964|兔子|tù zi|conejo, liebre
+965|团|tuán|bola, grupo; regimiento; rodar en bola; (clasificador de masas blandas)
+966|推辞|tuī cí|rechazar, declinar (un cargo, una invitación)
+967|推广|tuī guǎng|extender, difundir; popularizar; promoción
+968|推荐|tuī jiàn|recomendar; recomendación
+969|退|tuì|retroceder, retirarse; devolver; rechazar
+970|退步|tuì bù|retroceder, empeorar; ceder, hacer una concesión; margen de maniobra
+971|退休|tuì xiū|jubilarse, retirarse
+972|歪|wāi|torcido, chueco; ladeado; recostarse de lado
+973|外交|wài jiāo|diplomacia; diplomático; relaciones exteriores
+974|弯|wān|doblar, torcer; curvo; curva (de un camino)
+975|完美|wán měi|perfecto
+976|完善|wán shàn|completo, bien desarrollado; perfeccionar, mejorar
+977|完整|wán zhěng|completo, íntegro; intacto
+978|玩具|wán jù|juguete
+979|万一|wàn yī|por si acaso, si llegara a pasar; eventualidad
+980|王子|wáng zǐ|príncipe
+981|往返|wǎng fǎn|ir y venir; hacer un viaje redondo
+982|危害|wēi hài|dañar, poner en peligro; daño, efecto dañino
+983|威胁|wēi xié|amenazar
+984|微笑|wēi xiào|sonrisa; sonreír
+985|围巾|wéi jīn|bufanda, chal
+986|围绕|wéi rào|girar en torno a; centrarse en
+987|违反|wéi fǎn|violar, infringir (una ley)
+988|唯一|wéi yī|único, solo
+989|维护|wéi hù|defender, proteger; mantener, conservar
+990|伟大|wěi dà|grande, grandioso; admirable
+991|尾巴|wěi ba|cola
+992|委屈|wěi qu|sentirse agraviado; hacer sentir agraviado; agravio
+993|委托|wěi tuō|encomendar, confiar; encargar
+994|卫生间|wèi shēng jiān|baño, sanitario
+995|未必|wèi bì|no necesariamente, quizá no
+996|未来|wèi lái|futuro; venidero, próximo
+997|位置|wèi zhi|posición, lugar; asiento
+998|胃|wèi|estómago
+999|温暖|wēn nuǎn|cálido, tibio
+1000|温柔|wēn róu|dulce, tierno, suave
+1001|文件|wén jiàn|documento, archivo
+1002|文具|wén jù|artículos de papelería, útiles escolares
+1003|文明|wén míng|civilizado; civilización, cultura
+1004|文学|wén xué|literatura
+1005|闻|wén|oír; oler; noticia, famoso
+1006|吻|wěn|besar; beso; boca
+1007|稳定|wěn dìng|estable, firme; estabilidad; estabilizar
+1008|问候|wèn hòu|saludar, enviar saludos; presentar los respetos
+1009|卧室|wò shì|recámara, dormitorio
+1010|屋子|wū zi|cuarto, habitación; casa
+1011|无奈|wú nài|no tener alternativa, impotente; frustrado; pero desafortunadamente
+1012|无数|wú shù|incontable, innumerable, sinnúmero
+1013|武器|wǔ qì|arma
+1014|武术|wǔ shù|artes marciales, kung fu; defensa personal
+1015|物理|wù lǐ|física; físico
+1016|物质|wù zhì|materia, sustancia; material
+1017|雾|wù|niebla, neblina
+1018|吸收|xī shōu|absorber; asimilar; reclutar
+1019|戏剧|xì jù|drama, teatro; obra de teatro, guion teatral
+1020|系|xì|sistema; departamento, facultad
+1021|系领带|xì lǐng dài|ponerse una corbata, usar corbata
+1022|系统|xì tǒng|sistema
+1023|细节|xì jié|detalles, pormenores
+1024|瞎|xiā|ciego; a ciegas, sin fundamento; en vano
+1025|下载|xià zǎi|descargar (archivos), bajar
+1026|吓|xià|asustar, espantar
+1027|鲜艳|xiān yàn|de colores vivos, vistoso, brillante
+1028|显得|xiǎn de|parecer, verse, lucir
+1029|显然|xiǎn rán|obviamente, claramente, evidentemente
+1030|显示|xiǎn shì|mostrar, exhibir; demostrar
+1031|县|xiàn|condado
+1032|现金|xiàn jīn|efectivo, dinero en efectivo
+1033|现实|xiàn shí|realidad; real, realista; pragmático
+1034|现象|xiàn xiàng|fenómeno; apariencia
+1035|相处|xiāng chǔ|llevarse (bien o mal), convivir; tratar
+1036|相当|xiāng dāng|bastante, considerablemente; equivalente a; adecuado
+1037|相对|xiāng duì|relativamente; relativo; opuesto
+1038|相关|xiāng guān|relacionado, relevante; estar relacionado; correlación
+1039|相似|xiāng sì|similar, parecido
+1040|享受|xiǎng shòu|disfrutar; placer
+1041|想念|xiǎng niàn|extrañar, echar de menos
+1042|想象|xiǎng xiàng|imaginar; imaginación
+1043|项|xiàng|asunto, apartado (clasificador); nuca; término (matemática)
+1044|项链|xiàng liàn|collar
+1045|项目|xiàng mù|proyecto; rubro, ítem; prueba (deportiva)
+1046|象棋|xiàng qí|ajedrez chino
+1047|象征|xiàng zhēng|símbolo, emblema; simbolizar, representar
+1048|橡皮|xiàng pí|goma de borrar, borrador; hule
+1049|消费|xiāo fèi|consumir; gastar
+1050|消化|xiāo huà|digerir; asimilar, procesar
+1051|消灭|xiāo miè|aniquilar, exterminar; eliminar
+1052|消失|xiāo shī|desaparecer; desvanecerse
+1053|销售|xiāo shòu|vender; comercializar; ventas
+1054|小吃|xiǎo chī|botana, antojito; refrigerio
+1055|小伙子|xiǎo huǒ zi|muchacho, joven
+1056|小麦|xiǎo mài|trigo
+1057|小气|xiǎo qì|tacaño; mezquino, de mente estrecha
+1058|小偷|xiǎo tōu|ladrón
+1059|孝顺|xiào shùn|respetar y cuidar a los padres; ser un buen hijo; piedad filial
+1060|效率|xiào lǜ|eficiencia
+1061|歇|xiē|descansar; hacer una pausa; detenerse
+1062|协调|xié tiáo|coordinar; armonizar; combinar (colores)
+1063|斜|xié|inclinado, oblicuo, ladeado
+1064|心理|xīn lǐ|psicología; mentalidad
+1065|心脏|xīn zàng|corazón
+1066|欣赏|xīn shǎng|apreciar, admirar; disfrutar
+1067|信封|xìn fēng|sobre (de carta)
+1068|信号|xìn hào|señal
+1069|信息|xìn xī|información; noticias; mensaje
+1070|行动|xíng dòng|acción; operación; moverse
+1071|行人|xíng rén|peatón; transeúnte; viajero a pie
+1072|行为|xíng wéi|conducta, comportamiento; acción
+1073|行业|háng yè|industria, sector; profesión; oficio
+1074|形成|xíng chéng|formar(se); tomar forma
+1075|形容|xíng róng|describir; semblante (literario)
+1076|形式|xíng shì|forma; apariencia; formalidad
+1077|形势|xíng shì|situación; circunstancias; terreno
+1078|形象|xíng xiàng|imagen; figura; vívido
+1079|形状|xíng zhuàng|forma; figura
+1080|幸亏|xìng kuī|afortunadamente, por suerte
+1081|幸运|xìng yùn|afortunado; suerte; fortuna
+1082|性质|xìng zhì|naturaleza; carácter, característica
+1083|兄弟|xiōng dì|hermanos; hermano menor; yo (humilde, entre hombres)
+1084|胸|xiōng|pecho; tórax; corazón, mente
+1085|雄伟|xióng wěi|imponente, majestuoso; grandioso
+1086|休闲|xiū xián|ocio; relajación; descansar
+1087|修改|xiū gǎi|modificar, corregir; alterar
+1088|虚心|xū xīn|humilde; abierto a opiniones
+1089|叙述|xù shù|relatar, narrar; contar; narración
+1090|宣布|xuān bù|declarar, anunciar; proclamar
+1091|宣传|xuān chuán|difundir; hacer publicidad; propaganda
+1092|选举|xuǎn jǔ|elegir; elección
+1093|学期|xué qī|semestre; periodo escolar
+1094|学术|xué shù|ciencia; estudios; académico
+1095|学问|xué wèn|conocimiento; saber; erudición
+1096|寻找|xún zhǎo|buscar
+1097|询问|xún wèn|preguntar, indagar
+1098|迅速|xùn sù|rápido, veloz
+1099|训练|xùn liàn|entrenar; capacitar; entrenamiento
+1100|延长|yán cháng|prolongar, alargar; extender; retrasar
+1101|严肃|yán sù|serio, grave; solemne
+1102|宴会|yàn huì|banquete, fiesta (cena de gala)
+1103|阳台|yáng tái|balcón
+1104|痒|yǎng|dar comezón, picar; hacer cosquillas
+1105|样式|yàng shì|estilo, modelo
+1106|腰|yāo|cintura; parte baja de la espalda; bolsillo
+1107|摇|yáo|agitar, sacudir; mecer; remar
+1108|咬|yǎo|morder
+1109|要不|yào bù|de lo contrario; ¿y si...?; o bien
+1110|要是|yào shi|si (coloquial)
+1111|业务|yè wù|negocios, asuntos; trabajo profesional; servicio
+1112|业余|yè yú|en el tiempo libre; amateur, aficionado
+1113|夜|yè|noche
+1114|液体|yè tǐ|líquido
+1115|一辈子|yī bèi zi|toda la vida
+1116|一旦|yī dàn|una vez que, en cuanto; si; en un solo día
+1117|一路|yī lù|todo el camino; durante todo el viaje; en la misma dirección
+1118|一致|yī zhì|unánime; idéntico, coincidente
+1119|依然|yī rán|todavía, aún; como antes
+1120|移动|yí dòng|mover, desplazar; móvil; portátil
+1121|移民|yí mín|emigrar, inmigrar; migrante
+1122|遗憾|yí hàn|lamentar; pena, arrepentimiento; estar apenado por
+1123|疑问|yí wèn|duda; pregunta, interrogante
+1124|乙|yǐ|segundo (de los diez troncos celestiales); segundo en orden; letra B
+1125|以及|yǐ jí|así como, y además; y
+1126|以来|yǐ lái|desde (un hecho previo)
+1127|义务|yì wù|deber, obligación; voluntario (trabajo)
+1128|议论|yì lùn|comentar, opinar; hablar de; discutir
+1129|意外|yì wài|inesperado; accidente, imprevisto
+1130|意义|yì yì|sentido, significado; importancia
+1131|因而|yīn ér|por lo tanto, por eso; así pues
+1132|因素|yīn sù|elemento, factor
+1133|银|yín|plata; plateado; relativo al dinero
+1134|应付|yìng fu|lidiar con, hacer frente a; arreglárselas
+1135|应聘|yìng pìn|aceptar una oferta de trabajo; postularse a un puesto
+1136|应用|yìng yòng|aplicar, utilizar; práctico, aplicado; aplicación (app)
+1137|英俊|yīng jùn|apuesto, guapo
+1138|英雄|yīng xióng|héroe
+1139|迎接|yíng jiē|recibir, dar la bienvenida; saludar
+1140|营养|yíng yǎng|nutrición, nutrientes; alimento
+1141|营业|yíng yè|hacer negocios, comerciar; estar abierto al público
+1142|影子|yǐng zi|sombra; reflejo; indicio, rastro
+1143|硬币|yìng bì|moneda
+1144|硬件|yìng jiàn|hardware
+1145|拥抱|yōng bào|abrazar
+1146|拥挤|yōng jǐ|apretado, abarrotado; amontonarse; congestión
+1147|勇气|yǒng qì|valor, coraje
+1148|用途|yòng tú|uso; aplicación
+1149|优惠|yōu huì|privilegio; favorable, preferencial; descuento
+1150|优美|yōu měi|elegante, gracioso; fino, bello
+1151|优势|yōu shì|ventaja, superioridad; predominio
+1152|悠久|yōu jiǔ|largo, antiguo (tradición, historia)
+1153|犹豫|yóu yù|dudar, vacilar
+1154|邮局|yóu jú|oficina de correos, correo
+1155|油炸|yóu zhá|freír en abundante aceite
+1156|游览|yóu lǎn|hacer turismo, recorrer, visitar
+1157|有利|yǒu lì|ventajoso, favorable
+1158|幼儿园|yòu ér yuán|jardín de niños, kínder
+1159|娱乐|yú lè|entretener, divertir; entretenimiento, diversión
+1160|与其|yǔ qí|en vez de, antes que (…)
+1161|宇宙|yǔ zhòu|universo, cosmos
+1162|语气|yǔ qì|tono (de voz), manera de hablar; modo (gramatical)
+1163|玉米|yù mǐ|maíz, elote
+1164|预报|yù bào|pronosticar; pronóstico
+1165|预订|yù dìng|reservar, pedir por adelantado
+1166|预防|yù fáng|prevenir, tomar precauciones contra; proteger
+1167|元旦|Yuán dàn|Año Nuevo (1 de enero)
+1168|原料|yuán liào|materia prima
+1169|原则|yuán zé|principio, doctrina
+1170|缘故|yuán gù|razón, causa, motivo
+1171|愿望|yuàn wàng|deseo, anhelo
+1172|晕|yūn|marearse, tener vértigo; desmayarse, perder el conocimiento
+1173|运气|yùn qi|suerte (buena o mala)
+1174|运输|yùn shū|transportar, acarrear; transporte
+1175|运用|yùn yòng|usar, emplear, aplicar
+1176|灾害|zāi hài|desastre, calamidad
+1177|再三|zài sān|una y otra vez, repetidamente
+1178|赞成|zàn chéng|aprobar, estar de acuerdo con, respaldar
+1179|赞美|zàn měi|elogiar, alabar, admirar
+1180|糟糕|zāo gāo|qué mal, qué mala suerte; terrible, pésimo
+1181|造成|zào chéng|causar, provocar, ocasionar
+1182|则|zé|entonces, pero (conjunción literaria); norma, regla; (clasificador de textos)
+1183|责备|zé bèi|culpar, reprochar, criticar
+1184|摘|zhāi|cortar, arrancar (flores, frutas); quitarse (lentes, sombrero); seleccionar
+1185|粘贴|zhān tiē|pegar, adherir; pegar (copiar y pegar)
+1186|展开|zhǎn kāi|desplegar, extender; iniciar, llevar a cabo
+1187|展览|zhǎn lǎn|exhibir, exponer; exposición
+1188|占线|zhàn xiàn|estar ocupado (línea telefónica)
+1189|战争|zhàn zhēng|guerra, conflicto
+1190|长途|cháng tú|de larga distancia
+1191|涨|zhǎng|subir (precios, nivel de ríos); hincharse
+1192|掌握|zhǎng wò|dominar, controlar; aprovechar, asir (iniciativa, oportunidad)
+1193|账户|zhàng hù|cuenta (bancaria o en línea)
+1194|招待|zhāo dài|atender, recibir (invitados); agasajar; dar hospitalidad
+1195|召开|zhào kāi|convocar, celebrar (una reunión o conferencia)
+1196|照常|zhào cháng|como de costumbre, como siempre
+1197|哲学|zhé xué|filosofía
+1198|着凉|zháo liáng|resfriarse, enfriarse
+1199|针对|zhēn duì|dirigirse contra, enfocarse en; en respuesta a
+1200|珍惜|zhēn xī|valorar, apreciar, atesorar
+1201|真理|zhēn lǐ|verdad
+1202|真实|zhēn shí|verdadero, real; auténtico
+1203|诊断|zhěn duàn|diagnosticar
+1204|枕头|zhěn tou|almohada
+1205|阵|zhèn|ráfaga, racha (clasificador); rato, momento (clasificador)
+1206|振动|zhèn dòng|vibrar; sacudir; vibración
+1207|争论|zhēng lùn|discutir, debatir; discusión, controversia
+1208|争取|zhēng qǔ|luchar por, esforzarse por; ganarse (a alguien)
+1209|征求|zhēng qiú|solicitar, pedir (opiniones)
+1210|挣钱|zhèng qián|ganar dinero
+1211|睁|zhēng|abrir (los ojos)
+1212|整个|zhěng gè|todo, entero, completo
+1213|整体|zhěng tǐ|conjunto, totalidad; global
+1214|正|zhèng|recto, derecho; correcto; justo, exactamente
+1215|证件|zhèng jiàn|documento, identificación; credencial
+1216|证据|zhèng jù|prueba, evidencia; testimonio
+1217|政策|zhèng cè|política, estrategia (normativa)
+1218|政府|zhèng fǔ|gobierno
+1219|政治|zhèng zhì|política; político
+1220|支|zhī|sostener, apoyar; rama; clasificador (plumas, canciones)
+1221|支票|zhī piào|cheque
+1222|执行|zhí xíng|ejecutar, llevar a cabo; implementar
+1223|执照|zhí zhào|licencia, permiso
+1224|直|zhí|recto, derecho; franco, directo; enderezar
+1225|指导|zhǐ dǎo|guiar, orientar; asesorar; guía, orientación
+1226|指挥|zhǐ huī|dirigir, comandar; director (de orquesta)
+1227|至今|zhì jīn|hasta ahora, hasta la fecha
+1228|至于|zhì yú|en cuanto a; llegar al punto de
+1229|志愿者|zhì yuàn zhě|voluntario
+1230|制定|zhì dìng|elaborar, formular
+1231|制度|zhì dù|sistema, régimen; institución
+1232|制作|zhì zuò|hacer, elaborar; fabricar
+1233|治疗|zhì liáo|tratar (una enfermedad); tratamiento, terapia
+1234|秩序|zhì xù|orden; orden social
+1235|智慧|zhì huì|sabiduría; inteligencia
+1236|中介|zhōng jiè|intermediario; agencia; servir de intermediario
+1237|中心|zhōng xīn|centro; núcleo
+1238|中旬|zhōng xún|mediados de mes (segunda decena)
+1239|钟|zhōng|reloj; campana; hora (en punto)
+1240|重|zhòng|pesado; grave, serio; dar importancia a
+1241|重复|chóng fù|repetir; duplicar
+1242|重量|zhòng liàng|peso
+1243|周到|zhōu dào|atento, considerado; esmerado, minucioso
+1244|竹子|zhú zi|bambú
+1245|逐步|zhú bù|paso a paso, gradualmente
+1246|主持|zhǔ chí|presidir, dirigir; conducir (un programa); sostener
+1247|主观|zhǔ guān|subjetivo
+1248|主人|zhǔ rén|dueño, propietario; anfitrión; amo
+1249|主席|zhǔ xí|presidente, presidenta; presidente (de una reunión)
+1250|主张|zhǔ zhāng|sostener, abogar por; postura, opinión
+1251|煮|zhǔ|cocinar, hervir
+1252|嘱咐|zhǔ fù|encargar, recomendar (algo a alguien); exhortar
+1253|注册|zhù cè|registrarse, inscribirse
+1254|祝福|zhù fú|bendiciones; desear felicidad (a alguien)
+1255|抓紧|zhuā jǐn|aprovechar bien el tiempo, no perder tiempo; prestar mucha atención
+1256|专家|zhuān jiā|experto, especialista
+1257|专心|zhuān xīn|concentrarse, prestar toda la atención (a algo)
+1258|转变|zhuǎn biàn|cambiar, transformar; cambio, transformación
+1259|转告|zhuǎn gào|transmitir (un mensaje), comunicar
+1260|装|zhuāng|instalar; cargar, empacar; fingir
+1261|装饰|zhuāng shì|decorar; decoración, adorno
+1262|状况|zhuàng kuàng|condición, situación, estado
+1263|状态|zhuàng tài|estado, condición
+1264|追求|zhuī qiú|perseguir (una meta), buscar; cortejar
+1265|咨询|zī xún|consultar, pedir asesoría; consulta
+1266|姿势|zī shì|postura, posición
+1267|资格|zī gé|requisitos, calificaciones; antigüedad
+1268|资金|zī jīn|fondos, capital
+1269|资料|zī liào|material, datos, información
+1270|资源|zī yuán|recurso (natural, humano o turístico)
+1271|紫|zǐ|morado, violeta
+1272|字幕|zì mù|subtítulo
+1273|自从|zì cóng|desde, desde que
+1274|自动|zì dòng|automático; voluntariamente
+1275|自豪|zì háo|orgulloso (de los propios logros)
+1276|自觉|zì jué|consciente; por iniciativa propia, consciente de sus deberes
+1277|自私|zì sī|egoísta; egoísmo
+1278|自信|zì xìn|tener confianza en uno mismo; confianza en sí mismo
+1279|自由|zì yóu|libertad; libre
+1280|自愿|zì yuàn|voluntario
+1281|宗教|zōng jiào|religión
+1282|综合|zōng hé|integral, completo; resumir, sintetizar
+1283|总裁|zǒng cái|presidente (de una empresa), director general
+1284|总共|zǒng gòng|en total, en suma
+1285|总理|zǒng lǐ|primer ministro
+1286|总算|zǒng suàn|por fin, finalmente; en general
+1287|总统|zǒng tǒng|presidente (de un país)
+1288|总之|zǒng zhī|en resumen, en pocas palabras
+1289|阻止|zǔ zhǐ|impedir, detener
+1290|组合|zǔ hé|combinar, componer; combinación, conjunto
+1291|祖国|zǔ guó|patria
+1292|祖先|zǔ xiān|antepasados, ancestros
+1293|最初|zuì chū|inicial, original; al principio, en un inicio
+1294|罪犯|zuì fàn|criminal, delincuente
+1295|醉|zuì|embriagado, ebrio
+1296|尊敬|zūn jìng|respetar, admirar; estimado (en fórmulas de cortesía)
+1297|遵守|zūn shǒu|cumplir, acatar, respetar (un acuerdo)
+1298|作品|zuò pǐn|obra (de arte u otra), creación
+1299|作为|zuò wéi|actuar como, considerar como; como (en calidad de); conducta, acción
+1300|作文|zuò wén|escribir una redacción; redacción (escolar)

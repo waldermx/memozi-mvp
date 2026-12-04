@@ -1,6 +1,6 @@
 /**
  * Ajustes del estudiante (RF-13, HU-11, ADR-0028). El ritmo fija cuántas palabras nuevas entran por
- * día y el nivel, de qué nivel HSK salen. Los demás solo cambian la presentación. El «nivel de
+ * día y los niveles en práctica, de qué niveles HSK salen (ADR-0042). Los demás solo cambian la presentación. El «nivel de
  * ayuda» de Penpot se quitó al revisar el ADR-0028 (decisión del autor, 2026-11-30): las palabras
  * nuevas siguen la progresión guía → contorno → en blanco (ADR-0018).
  */
@@ -10,12 +10,14 @@ export type Pace = 'relajado' | 'estandar' | 'intensivo';
 export type Theme = 'calma' | 'pop' | 'te';
 export type ThemeMode = 'claro' | 'oscuro' | 'sistema';
 export type TextSize = 'normal' | 'grande' | 'muy-grande';
-export type HskLevel = 1 | 2 | 3;
+import type { HskLevel } from './levels';
+
+export type { HskLevel };
 
 export interface SettingValues {
   readonly pace: Pace;
-  /** ADR-0028, regla 2: nivel del que salen las palabras nuevas (punto de partida). */
-  readonly newWordsLevel: HskLevel;
+  /** ADR-0042 (revoca la regla 2 del ADR-0028): niveles de los que salen las palabras nuevas, sin repetir y en orden. */
+  readonly practiceLevels: readonly HskLevel[];
   readonly theme: Theme;
   readonly mode: ThemeMode;
   readonly textSize: TextSize;
@@ -30,12 +32,12 @@ export interface Settings extends SettingValues {
   readonly updatedAtMs: Readonly<Record<SettingField, number>>;
 }
 
-const FIELDS: readonly SettingField[] = ['pace', 'newWordsLevel', 'theme', 'mode', 'textSize', 'audio', 'reduceMotion'];
+const FIELDS: readonly SettingField[] = ['pace', 'practiceLevels', 'theme', 'mode', 'textSize', 'audio', 'reduceMotion'];
 
 /** Penpot: HSK 1, estándar, Calma claro y audio activado (Pressman, 2010, p. 315). */
 export const DEFAULT_VALUES: SettingValues = {
   pace: 'estandar',
-  newWordsLevel: 1,
+  practiceLevels: [1],
   theme: 'calma',
   mode: 'claro',
   textSize: 'normal',
@@ -53,9 +55,8 @@ export const DEFAULT_SETTINGS: Settings = datedAll(DEFAULT_VALUES, 0);
  * Valores admitidos por campo; un valor desconocido (datos viejos o dañados) se descarta. Cada
  * ajuste ofrece como máximo tres opciones (HU-11).
  */
-const ALLOWED: { readonly [F in SettingField]: readonly SettingValues[F][] } = {
+const ALLOWED: { readonly [F in Exclude<SettingField, 'practiceLevels'>]: readonly SettingValues[F][] } = {
   pace: ['relajado', 'estandar', 'intensivo'],
-  newWordsLevel: [1, 2, 3],
   theme: ['calma', 'pop', 'te'],
   mode: ['claro', 'oscuro', 'sistema'],
   textSize: ['normal', 'grande', 'muy-grande'],
@@ -102,24 +103,39 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+const LEVELS: readonly HskLevel[] = [1, 2, 3, 4, 5, 6];
+
+/** ADR-0042: una lista de niveles válida, sin repetir y en orden; null si no es válida. */
+function practiceLevelsOf(value: unknown): HskLevel[] | null {
+  if (!Array.isArray(value) || !value.every((n) => (LEVELS as readonly unknown[]).includes(n))) {
+    return null;
+  }
+  return [...new Set(value as HskLevel[])].sort((a, b) => a - b);
+}
+
 /**
- * ADR-0028, regla 9: antes había un solo tema «calma-oscuro». Se lee como Calma en modo oscuro, y el
- * modo hereda la fecha del tema.
+ * Formatos anteriores. ADR-0028, regla 9: antes había un solo tema «calma-oscuro»; se lee como Calma
+ * en modo oscuro, y el modo hereda la fecha del tema. ADR-0042, regla 8: el nivel de las palabras
+ * nuevas pasa a ser el único nivel en práctica, con su fecha.
  */
 function upgradeLegacy(values: Record<string, unknown>, dates: Record<string, unknown>): [Record<string, unknown>, Record<string, unknown>] {
-  if (values.theme !== 'calma-oscuro') {
-    return [values, dates];
+  let v = values;
+  let d = dates;
+  if (v.theme === 'calma-oscuro') {
+    v = { ...v, theme: 'calma', mode: v.mode ?? 'oscuro' };
+    d = { ...d, mode: d.mode ?? d.theme };
   }
-  return [
-    { ...values, theme: 'calma', mode: values.mode ?? 'oscuro' },
-    { ...dates, mode: dates.mode ?? dates.theme },
-  ];
+  if (v.practiceLevels === undefined && (LEVELS as readonly unknown[]).includes(v.newWordsLevel)) {
+    v = { ...v, practiceLevels: [v.newWordsLevel] };
+    d = { ...d, practiceLevels: d.newWordsLevel };
+  }
+  return [v, d];
 }
 
 /**
  * Lee ajustes guardados o importados. Los del borrador no traen fechas: se les asigna 0, de modo
  * que cualquier cambio posterior gana. Un valor desconocido vuelve al predeterminado, y los campos
- * que ya no existen (la mano dominante y el nivel de ayuda, ADR-0028) se descartan.
+ * que ya no existen (la mano dominante, el nivel de ayuda y el nivel de las nuevas) se descartan.
  */
 export function normalizeSettings(stored: unknown): Settings {
   const raw = isRecord(stored) ? stored : {};
@@ -129,8 +145,9 @@ export function normalizeSettings(stored: unknown): Settings {
   for (const field of FIELDS) {
     const value = values[field];
     const date = dates[field];
-    const allowed = (ALLOWED[field] as readonly unknown[]).includes(value);
-    result[field] = allowed ? value : DEFAULT_VALUES[field];
+    const levels = field === 'practiceLevels' ? practiceLevelsOf(value) : null;
+    const allowed = field === 'practiceLevels' ? levels !== null : (ALLOWED[field] as readonly unknown[]).includes(value);
+    result[field] = allowed ? (levels ?? value) : DEFAULT_VALUES[field];
     updatedAtMs[field] = allowed && typeof date === 'number' && Number.isFinite(date) ? date : 0;
   }
   return { ...(result as unknown as SettingValues), updatedAtMs: updatedAtMs as Record<SettingField, number> };

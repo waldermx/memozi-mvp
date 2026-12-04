@@ -3,7 +3,7 @@ import { abrirInicio, sembrarUnRepaso } from './helpers';
 
 // HU-11, RF-13 y Tabla 7: ajustes que se guardan al instante, persisten y no borran el progreso.
 // ADR-0028: pantalla «Ajustes» de Penpot (tema y modo, ritmo, audio y reducir movimiento) más el
-// nivel de las palabras nuevas, el tamaño del texto y restablecer. El «nivel de ayuda» se quitó al
+// tamaño del texto y restablecer; el nivel de las nuevas se quitó con el ADR-0042. El «nivel de ayuda» se quitó al
 // revisar el ADR (decisión del autor, 2026-11-30).
 
 async function abrirAjustes(page: Page): Promise<void> {
@@ -34,17 +34,18 @@ test('tema y modo por separado: Pop en oscuro persiste, y «Sistema» sigue al d
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'te');
 });
 
-test('el nivel de las nuevas y el ritmo cambian la siguiente sesión', async ({ page }) => {
+test('el ritmo cambia la siguiente sesión, y Ajustes ya no tiene el nivel de las nuevas (ADR-0042)', async ({ page }) => {
   await abrirInicio(page);
   await abrirAjustes(page);
-  await page.getByRole('radio', { name: /^HSK 2/ }).check();
+  await expect(page.getByRole('radio', { name: /^HSK/ })).toHaveCount(0);
+  await expect(page.getByText('Palabras nuevas · nivel')).toHaveCount(0);
   await page.getByRole('radio', { name: /^Relajado/ }).check();
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name: 'Inicio' }).click();
   // ADR-0028: ritmo relajado, 5 palabras nuevas por día.
   await expect(page.getByText('5 nuevas de hoy')).toBeVisible();
   await page.getByRole('button', { name: 'Empezar sesión' }).click();
-  // HSK 2 empieza por 吧 (orden de la lista oficial); se presenta y empieza en la guía (ADR-0018).
-  await expect(page.getByRole('img', { name: '吧' })).toBeVisible();
+  // ADR-0038 y ADR-0042: con HSK 1 en práctica, la primera nueva es la de su lección 1 (对不起), en la guía.
+  await expect(page.getByRole('img', { name: '对不起' })).toBeVisible();
   await page.getByRole('button', { name: 'Empezar a trazar' }).click();
   await expect(page.getByRole('img', { name: 'Paso 2 de 4: Trazos guía' })).toBeVisible();
 });
@@ -101,5 +102,8 @@ test('la cuenta no pide datos personales, tiene el respaldo y las licencias', as
   await expect(page.getByText('CC BY-SA 4.0').first()).toBeVisible();
   await expect(page.getByText('Arphic Public License')).toBeVisible();
   await expect(page.getByText('SIL Open Font License 1.1')).toBeVisible();
-  await expect(page.getByText('AGPLv3').first()).toBeVisible();
+  // H-05: la licencia del código se nombra como AGPL-3.0-only, sin «o posterior».
+  await expect(page.getByText(/AGPL-3\.0-only/).first()).toBeVisible();
+  // ADR-0051: el contenido escrito con IA se declara.
+  await expect(page.getByRole('heading', { name: 'Contenido escrito con IA' })).toBeVisible();
 });

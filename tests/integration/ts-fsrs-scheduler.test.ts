@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTsFsrsScheduler } from '../../src/adapters/scheduling/ts-fsrs-scheduler';
+import { createTsFsrsScheduler, TARGET_RETENTION } from '../../src/adapters/scheduling/ts-fsrs-scheduler';
 
 // El adaptador traduce el puerto Scheduler (dominio) a ts-fsrs (ADR-0003).
 const T0 = Date.parse('2026-11-27T12:00:00.000Z');
@@ -23,6 +23,15 @@ describe('TsFsrsScheduler (adaptador del puerto Scheduler)', () => {
     expect(good.dueMs).toBeGreaterThan(again.dueMs);
     expect(good.reps).toBe(1);
     expect(good.stability).toBeGreaterThan(0);
+  });
+
+  it('traduce «excelente» a Easy y programa después de «bien»', () => {
+    const scheduler = createTsFsrsScheduler();
+    const state = scheduler.initialState('w-hao', T0);
+    const good = scheduler.schedule(state, 'good', T0);
+    const easy = scheduler.schedule(state, 'easy', T0);
+    expect(easy.dueMs).toBeGreaterThan(good.dueMs);
+    expect(easy.stage).toBe('review');
   });
 
   it('ADR-0023: «difícil» (Rating.Hard) programa entre «otra vez» y «bien»', () => {
@@ -53,6 +62,21 @@ describe('TsFsrsScheduler (adaptador del puerto Scheduler)', () => {
     }
     expect(intervals.at(-1)).toBeGreaterThan(intervals[0] ?? 0);
     expect(intervals.at(-1)).toBeGreaterThanOrEqual(DAY);
+  });
+
+  it('usa retención objetivo de 0.85 y programa intervalos más largos que el 0.90 por defecto', () => {
+    expect(TARGET_RETENTION).toBe(0.85);
+    const scheduler85 = createTsFsrsScheduler();
+    let state85 = scheduler85.initialState('w-hao', T0);
+    state85 = scheduler85.schedule(state85, 'good', T0);
+    state85 = scheduler85.schedule(state85, 'good', state85.dueMs);
+
+    const scheduler90 = createTsFsrsScheduler(0.9);
+    let state90 = scheduler90.initialState('w-hao', T0);
+    state90 = scheduler90.schedule(state90, 'good', T0);
+    state90 = scheduler90.schedule(state90, 'good', state90.dueMs);
+
+    expect(state85.dueMs).toBeGreaterThan(state90.dueMs);
   });
 
   it('es determinista: la misma secuencia de repasos produce el mismo estado', () => {

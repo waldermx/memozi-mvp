@@ -6,13 +6,15 @@ import type { QueueItem } from './queue';
  * Sesión de estudio como máquina de estados pura (Figura 3, Tabla 6, ADR-0024).
  * Cada elemento de la cola es un turno: una palabra en una etapa de ayuda. Las etapas sin calificar
  * (guía y contorno) devuelven la palabra unos turnos más atrás con la etapa siguiente; el lienzo en
- * blanco se califica: «bien» y «difícil» la quitan, «otra vez» la devuelve al final de la cola.
+ * blanco se califica: «excelente», «bien» y «difícil» la quitan; «otra vez» la devuelve a la cola.
  */
 
 export interface AttemptLogEntry {
   readonly wordId: string;
   readonly kind: QueueItem['kind'];
   readonly grade: Grade;
+  /** Si se especifica, indica que el intento fue sin errores ni pistas. */
+  readonly clean?: boolean;
 }
 
 /** Un turno: la palabra y la etapa en que se practica ahora. */
@@ -32,7 +34,7 @@ export interface SessionSummary {
   readonly newWords: number;
   /** Penpot «Resumen de sesión»: las palabras nuevas de hoy, en el orden en que se terminaron. */
   readonly newWordIds: readonly string[];
-  /** Palabras cuyo primer intento fue «bien». */
+  /** Palabras cuyo primer intento fue sin errores ni pistas. */
   readonly firstTryCorrect: number;
   readonly done: boolean;
   readonly nextDueMs: number | null;
@@ -51,6 +53,11 @@ export function startSession(items: readonly QueueItem[]): StudySession {
 
 export function currentItem(session: StudySession): SessionItem | undefined {
   return session.queue[0];
+}
+
+/** Una palabra declarada conocida no es un intento escrito. */
+export function skipItem(session: StudySession): StudySession {
+  return { ...session, queue: session.queue.slice(1) };
 }
 
 /** ADR-0024: termina un turno de guía o contorno; la palabra vuelve con la etapa siguiente. */
@@ -84,14 +91,14 @@ function reinsert(item: SessionItem, rest: readonly SessionItem[]): SessionItem[
 /**
  * Termina el turno calificado. Tabla 6: «otra vez» devuelve la palabra al final de la cola de la
  * sesión; una nueva, con la etapa de su tarjeta recalculada (ADR-0018), y un repaso, en blanco
- * (§3.4). «Bien» y «difícil» la quitan (ADR-0023).
+ * (§3.4). Las demás notas la quitan (ADR-0023).
  */
-export function completeItem(session: StudySession, grade: Grade, retryStage?: HelpStage): StudySession {
+export function completeItem(session: StudySession, grade: Grade, retryStage?: HelpStage, clean?: boolean): StudySession {
   const [head, ...rest] = session.queue;
   if (head === undefined) {
     return session;
   }
-  const log = [...session.log, { wordId: head.wordId, kind: head.kind, grade }];
+  const log = [...session.log, { wordId: head.wordId, kind: head.kind, grade, ...(clean === undefined ? {} : { clean }) }];
   // §3.4: un repaso vuelve en blanco; una palabra nueva, con la etapa de su tarjeta (ADR-0018).
   const retry: SessionItem = { ...head, helpStage: head.kind === 'review' ? 'lienzo' : (retryStage ?? 'contorno') };
   const queue = grade === 'again' ? [...rest, retry] : rest;
@@ -114,7 +121,7 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     kinds.set(entry.wordId, entry.kind);
   }
   const newWordIds = [...kinds].filter(([, kind]) => kind === 'new').map(([id]) => id);
-  const firstTryCorrect = [...firstAttempt.values()].filter((e) => e.grade === 'good').length;
+  const firstTryCorrect = [...firstAttempt.values()].filter(isCleanAttempt).length;
   return {
     // HU-07: repasadas y nuevas por separado; antes las repasadas incluían las nuevas.
     reviewed: kinds.size - newWordIds.length,
@@ -124,6 +131,11 @@ export function summarizeSession(session: StudySession, nextDueMs: number | null
     done: session.queue.length === 0,
     nextDueMs,
   };
+}
+
+/** Los registros antiguos de sesión identificaban un intento limpio mediante «bien». */
+export function isCleanAttempt(entry: AttemptLogEntry): boolean {
+  return entry.clean ?? (entry.grade === 'good' || entry.grade === 'easy');
 }
 
 /**

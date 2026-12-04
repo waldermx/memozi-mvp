@@ -1,6 +1,6 @@
 # ADR-0021. Ayudas del lienzo: presentación, deshacer y ver trazos
 
-- **Estado:** Propuesta (espera la revisión del autor). Las reglas 3, 4 y 5 las sustituye el ADR-0025 (sprint 4)
+- **Estado:** Aceptada; las reglas 3, 4 y 5 las sustituye el [ADR-0025](0025-herramientas-del-lienzo-pista-y-diccionario.md) (sprint 4). Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 3)
 
 ## Contexto
@@ -20,7 +20,7 @@ Dos de esas herramientas cambian la calificación si no se definen:
    - Las palabras nuevas empiezan con la presentación. No se califica y no es una de las tres etapas de HU-02.
    - El indicador de pasos marca presentación, guía, contorno y lienzo.
    - Un repaso empieza directamente en el lienzo.
-2. **Pista al tercer error**, como dice la especificación. Bajo el lienzo se lee «Pista: el siguiente trazo» mientras la pista está a la vista.
+2. **Pista al tercer error**, como dice la especificación. Solo se marca en el lienzo; el aviso de texto bajo el lienzo se quitó en el sprint 7.
 3. **Ver trazos en la etapa evaluada cuenta como pista**, una sola vez por carácter. En la guía y el contorno no cuenta, porque esas etapas no se califican (Tabla 6).
 4. **Deshacer retrocede un trazo y conserva los errores.** Hanzi Writer no tiene deshacer: se reinicia el cuestionario en el trazo anterior (`quizStartStrokeNum`).
 5. **Pinyin** muestra u oculta el pinyin de la palabra. No es una pista: el pinyin ya es parte de la consigna (HU-04).

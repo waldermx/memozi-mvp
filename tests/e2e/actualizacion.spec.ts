@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, sembrarUnRepaso } from './helpers';
+import { abrirInicio, continuar, dibujarCaracter, lienzoDe, medianasDe, saludoInicio, sembrarUnRepaso } from './helpers';
 
 // Pedido n.º 13 del autor y ADR-0030: una versión nueva publicada a media sesión no corta la sesión
 // ni pierde el repaso. Wargo (2020, caps. 3 y 9): el service worker nuevo se instala, toma el control
@@ -41,6 +41,6 @@ test('una versión nueva a media sesión no corta la sesión ni pierde el repaso
   // Con la versión nueva activa, la aplicación sigue funcionando sin conexión (precaché completo).
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+  await expect(saludoInicio(page)).toBeVisible();
   await expect(page.getByText('Todo al día')).toBeVisible();
 });

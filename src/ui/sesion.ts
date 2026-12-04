@@ -4,6 +4,7 @@ import { es } from '../i18n/es';
 import { format } from '../i18n/format';
 import { barraSuperior, boton, botonHerramienta, indicadorPasos, tarjeta } from './componentes';
 import { h } from './dom';
+import { caracteresView } from './diccionario';
 import { miniaturaOrden } from './escritura/dibujo';
 import type { Stage } from './escritura/hanzi-writer-quiz';
 
@@ -73,6 +74,29 @@ export function ordenDeTrazos(piezas: readonly { character: string; data: Charac
   );
 }
 
+let siguientePanelCaracteres = 0;
+
+/** ADR-0048: el significado por carácter queda contraído en la presentación y se abre a petición. */
+function significadosPorCaracter(piezas: readonly { character: string; data: CharacterStrokes }[]): HTMLElement | null {
+  const contenido = caracteresView(piezas);
+  if (contenido === null) { return null; }
+  const id = `mz-sesion-significados-${String(++siguientePanelCaracteres)}`;
+  contenido.id = id;
+  contenido.hidden = true;
+  const botonSignificado = h('button', {
+    type: 'button',
+    class: 'mz-boton mz-boton--secundario mz-sesion__ver-significado',
+    'aria-expanded': 'false',
+    'aria-controls': id,
+    onclick: () => {
+      const expandir = botonSignificado.getAttribute('aria-expanded') !== 'true';
+      botonSignificado.setAttribute('aria-expanded', String(expandir));
+      contenido.hidden = !expandir;
+    },
+  }, es.sesion.verSignificadoCaracter);
+  return h('div', { class: 'mz-sesion__significados' }, botonSignificado, contenido);
+}
+
 /** Penpot «Aprendizaje 1 · Presentación» (ADR-0021): el carácter, su orden y «Empezar a trazar». */
 export function presentacionView(p: {
   palabra: ContentWord;
@@ -80,7 +104,7 @@ export function presentacionView(p: {
   progreso: Progreso;
   pasos: Pasos;
   onSalir: () => void;
-  onVerTrazos: () => void;
+  onYaMeLaSe: () => void;
   onEmpezar: () => void;
 }): { view: HTMLElement; modelos: HTMLElement[] } {
   const modelos = p.piezas.map(() => h('div', { class: 'mz-lienzo mz-lienzo--modelo' }));
@@ -105,11 +129,12 @@ export function presentacionView(p: {
           ),
         ),
       ),
-      tarjeta({ rotulo: es.sesion.ordenTrazos }, ordenDeTrazos(p.piezas), h('p', { class: 'mz-t-cuerpo mz-ayuda' }, es.sesion.ordenAyuda)),
-      boton({ texto: es.sesion.verTrazos, variante: 'secundario', onClick: p.onVerTrazos }),
+      significadosPorCaracter(p.piezas),
       pasos(p.pasos),
     ),
-    h('div', { class: 'mz-sesion__pie' }, boton({ texto: es.sesion.empezarTrazar, variante: 'primario', onClick: p.onEmpezar })),
+    h('div', { class: 'mz-sesion__pie' },
+      boton({ texto: es.sesion.yaMeLaSe, variante: 'secundario', onClick: p.onYaMeLaSe }),
+      boton({ texto: es.sesion.empezarTrazar, variante: 'primario', onClick: p.onEmpezar })),
   );
   return { view, modelos };
 }
@@ -119,13 +144,13 @@ export interface TrazoView {
   readonly lienzo: HTMLElement;
   /** Fila de herramientas; el mensaje se aparta de ella (ADR-0022). */
   readonly herramientas: HTMLElement;
-  /** Rótulo bajo el lienzo: la etapa o la pista (ADR-0021). */
-  readonly rotulo: (p: { pista: boolean }) => void;
   /**
    * Pedido n.º 9 y HU-04 (Penpot «Repaso · carácter terminado»): al terminar la palabra, el pie deja
-   * las herramientas y muestra el próximo repaso con «Continuar». Se resuelve al pulsarlo.
+   * las herramientas y muestra el próximo repaso con «Continuar» o permite salir.
    */
-  readonly cerrar: (detalle: string) => Promise<void>;
+  readonly cerrar: (detalle: string) => Promise<'continuar' | 'salir'>;
+  /** Conserva la salida confirmada aunque llegue antes de mostrar el cierre. */
+  readonly salir: () => void;
 }
 
 /** Penpot «Aprendizaje 2 a 4» y «Repaso»: consigna, lienzo, pasos y herramientas. */
@@ -143,6 +168,8 @@ export function trazoView(p: {
   onPista: () => void;
   onDiccionario: () => void;
   onAudio: () => void;
+  /** ADR-0044: «No me lo sé» en el repaso. */
+  onNoLaSe: () => void;
 }): TrazoView {
   const pinyin = h('p', { class: p.tipo === 'review' ? 'mz-t-pinyin-grande mz-pinyin' : 'mz-t-pinyin-de-practica mz-pinyin' }, p.palabra.pinyin);
   const consigna =
@@ -166,7 +193,6 @@ export function trazoView(p: {
         h('div', { class: 'mz-consigna mz-consigna--repaso' }, pinyin, h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition));
   const total = p.palabra.characters.length;
   const lienzo = h('div', { class: 'mz-lienzo', role: 'img', 'aria-label': format(es.sesion.lienzo, { n: p.indice + 1, total }) });
-  const rotulo = h('p', { class: 'mz-t-etiqueta mz-rotulo-etapa', 'aria-live': 'polite' }, p.pasos.nombre);
   const herramienta = (t: CanvasTool): HTMLButtonElement => {
     switch (t.tool) {
       case 'verTrazos':
@@ -177,6 +203,8 @@ export function trazoView(p: {
         return botonHerramienta({ icono: 'dict', texto: es.sesion.diccionario, onClick: p.onDiccionario });
       case 'audio':
         return botonHerramienta({ icono: 'audio', texto: es.sesion.audio, onClick: p.onAudio });
+      case 'noLaSe':
+        return botonHerramienta({ icono: 'x', texto: es.sesion.noLaSe, onClick: p.onNoLaSe });
     }
   };
   const herramientas = h(
@@ -188,19 +216,27 @@ export function trazoView(p: {
     'section',
     { class: 'mz-pantalla mz-sesion', 'aria-label': p.tipo === 'new' ? es.sesion.palabraNueva : es.sesion.repaso },
     cabecera(p.progreso, p.tipo, p.onSalir),
-    h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos), rotulo),
+    h('div', { class: 'mz-sesion__cuerpo' }, consigna, lienzo, pasos(p.pasos)),
     herramientas,
   );
+  let salidaConfirmada = false;
+  let resolverCierre: ((resultado: 'continuar' | 'salir') => void) | undefined;
   return {
     view,
     lienzo,
     herramientas,
-    rotulo: ({ pista }) => {
-      rotulo.textContent = pista ? es.sesion.pista : p.pasos.nombre;
+    salir: () => {
+      salidaConfirmada = true;
+      resolverCierre?.('salir');
     },
     cerrar: (detalle) =>
       new Promise((resolve) => {
-        const continuar = boton({ texto: es.sesion.continuar, variante: 'primario', onClick: () => { resolve(); } });
+        if (salidaConfirmada) {
+          resolve('salir');
+          return;
+        }
+        resolverCierre = resolve;
+        const continuar = boton({ texto: es.sesion.continuar, variante: 'primario', onClick: () => { resolve('continuar'); } });
         herramientas.removeAttribute('role');
         herramientas.removeAttribute('aria-label');
         herramientas.className = 'mz-sesion__pie mz-cierre';
@@ -209,4 +245,28 @@ export function trazoView(p: {
         continuar.focus();
       }),
   };
+}
+
+const MODELO_MAX_PX = 160;
+const HUECO_PX = 6;
+
+/**
+ * ADR-0044, regla 2: con «No me lo sé», el lienzo muestra la palabra completa, un modelo por carácter.
+ * Devuelve los modelos para montar en ellos los caracteres.
+ */
+export function palabraCompleta(lienzo: HTMLElement, palabra: ContentWord): HTMLElement[] {
+  // Los modelos se reparten el ancho del lienzo, sin pasar del tamaño de la presentación.
+  const n = palabra.characters.length;
+  const lado = Math.floor(Math.min(MODELO_MAX_PX, (lienzo.clientWidth - 2 * HUECO_PX - (n - 1) * HUECO_PX) / n));
+  // La CSP no admite el atributo style; el tamaño va por el CSSOM.
+  const modelos = palabra.characters.map(() => {
+    const modelo = h('div', { class: 'mz-lienzo mz-lienzo--modelo' });
+    modelo.style.width = `${String(lado)}px`;
+    modelo.style.height = `${String(lado)}px`;
+    return modelo;
+  });
+  lienzo.replaceChildren(h('div', { class: 'mz-palabra-completa' }, ...modelos));
+  // El lienzo ya es una imagen; su nombre pasa a ser la palabra.
+  lienzo.setAttribute('aria-label', palabra.simplified);
+  return modelos;
 }

@@ -60,6 +60,14 @@ describe('sesión de estudio', () => {
     });
   });
 
+  it('distingue «excelente» con y sin errores en los aciertos a la primera', () => {
+    let s = startSession(items);
+    s = completeItem(s, 'easy', undefined, true);
+    s = completeItem(s, 'easy', undefined, false);
+    s = completeItem(s, 'good', undefined, false);
+    expect(summarizeSession(s, null).firstTryCorrect).toBe(1);
+  });
+
   it('el resumen incluye el próximo repaso y no contiene la cola pendiente', () => {
     const s = completeItem(startSession([items[0] as QueueItem]), 'good');
     expect(summarizeSession(s, 123_456)).toEqual({

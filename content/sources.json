@@ -1,5 +1,5 @@
 {
-  "description": "Fuentes de los paquetes de contenido HSK 1 a 3. Cada archivo se descarga a content/sources/ y se verifica con su SHA-256 antes de usarse (ADR-0006).",
+  "description": "Fuentes de los paquetes de contenido HSK 1 a 6. Cada archivo se descarga a content/sources/ y se verifica con su SHA-256 antes de usarse (ADR-0006).",
   "sources": [
     {
       "file": "cedict.zip",
@@ -59,12 +59,44 @@
       "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
     },
     {
+      "file": "hsk-4.json",
+      "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/4ce901fc7e7b4e6efcc268fe42994c4445584511/wordlists/exclusive/old/4.json",
+      "sha256": "0e4ec38a9ce0614c2a1da5bdb861e603fe1b994fe84900918a766ca13f4e1e5b",
+      "name": "complete-hsk-vocabulary: lista de HSK 4 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
+    },
+    {
+      "file": "hsk-5.json",
+      "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/4ce901fc7e7b4e6efcc268fe42994c4445584511/wordlists/exclusive/old/5.json",
+      "sha256": "9f1a3762ea0d2b75dc7f93b0a559c17583b112f90611ba6d7ff8cb596ba8b065",
+      "name": "complete-hsk-vocabulary: lista de HSK 5 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
+    },
+    {
+      "file": "hsk-6.json",
+      "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/4ce901fc7e7b4e6efcc268fe42994c4445584511/wordlists/exclusive/old/6.json",
+      "sha256": "1069b72681ecbd9df15862a18bdb39762a330e9194b9e17c5e19eaaa1deeca37",
+      "name": "complete-hsk-vocabulary: lista de HSK 6 de 2010 (commit 4ce901f)",
+      "license": "MIT (compilación); significados de CC-CEDICT, CC BY-SA 4.0",
+      "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
+    },
+    {
       "file": "complete-hsk-vocabulary-LICENSE",
       "url": "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE",
       "sha256": "bc66c3799c6e6bc4c7671e6224baf00fad0ea735fe7aed429279de0a17d0d1d8",
       "name": "complete-hsk-vocabulary: texto de la licencia MIT (commit 4ce901f)",
       "license": "MIT",
       "licenseUrl": "https://github.com/drkameleon/complete-hsk-vocabulary/blob/4ce901fc7e7b4e6efcc268fe42994c4445584511/LICENSE"
+    },
+    {
+      "file": "audio-cmn.psv",
+      "url": "https://raw.githubusercontent.com/hugolpz/audio-cmn/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk/",
+      "sha256": "8d32da5660c1e737dcd02b2d23f7f61b14eddabac77bb455255ea8db546a51a9",
+      "name": "audio-cmn: grabaciones de 64k/hsk/ (commit f759a0f); content/data/audio-cmn.psv fija el SHA-256 de cada archivo",
+      "license": "CC BY-SA 3.0 Estados Unidos (Yue Tan, colección Shtooka)",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/"
     }
   ]
 }

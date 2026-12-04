@@ -1,6 +1,6 @@
 import type { CardState } from './card';
 import { addDaysToKey, endOfLocalDayMs, localDayKey, type UtcOffset } from './calendar';
-import { isDue } from './queue';
+import { availableAtMs, isDue } from './queue';
 import type { Review } from './review';
 
 /**
@@ -22,7 +22,7 @@ interface Clocked {
 }
 
 /** HU-09: «aprendidas, por repasar y nuevas por nivel». */
-export function levelBreakdown(input: Clocked & { readonly words: readonly { readonly id: string; readonly level: number }[]; readonly cards: readonly CardState[] }): LevelStats[] {
+export function levelBreakdown(input: Clocked & { readonly words: readonly { readonly id: string; readonly level: number }[]; readonly cards: readonly CardState[]; readonly retryWordIds?: ReadonlySet<string> }): LevelStats[] {
   const dayEndMs = endOfLocalDayMs(input.nowMs, input.utcOffset);
   const cards = new Map(input.cards.map((c) => [c.wordId, c]));
   const levels = [...new Set(input.words.map((w) => w.level))].sort((a, b) => a - b);
@@ -34,7 +34,7 @@ export function levelBreakdown(input: Clocked & { readonly words: readonly { rea
       total: own.length,
       aprendidas: withCard.filter((c) => c.stage === 'review').length,
       // RF-02: la misma regla que la cola, para que Avances y la sesión coincidan.
-      porRepasar: withCard.filter((c) => isDue(c, input.nowMs, dayEndMs)).length,
+      porRepasar: withCard.filter((c) => isDue(c, dayEndMs, input.utcOffset, input.retryWordIds?.has(c.wordId))).length,
       nuevas: own.length - withCard.length,
     };
   });
@@ -47,7 +47,7 @@ export interface Streak {
 }
 
 function studiedDays(reviews: readonly Review[], utcOffset: UtcOffset): Set<string> {
-  return new Set(reviews.map((r) => localDayKey(r.atMs, utcOffset)));
+  return new Set(reviews.filter((r) => r.origen !== 'omitida').map((r) => localDayKey(r.atMs, utcOffset)));
 }
 
 /**
@@ -67,60 +67,118 @@ export function streakOf(input: Clocked & { readonly reviews: readonly Review[] 
   return { dias, ultimosSiete };
 }
 
-/** Penpot «Previsión de repasos · 7 días»: las atrasadas cuentan hoy, porque ahí se repasan. */
-export function reviewForecast(input: Clocked & { readonly cards: readonly CardState[] }): { dia: string; repasos: number }[] {
-  const today = localDayKey(input.nowMs, input.utcOffset);
-  const dias = Array.from({ length: 7 }, (_, i) => addDaysToKey(today, i));
-  const counts = new Map<string, number>();
-  for (const card of input.cards) {
-    const key = card.dueMs <= input.nowMs ? today : localDayKey(card.dueMs, input.utcOffset);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return dias.map((dia) => ({ dia, repasos: counts.get(dia) ?? 0 }));
+/** Semanas que muestra el mapa de calor de Inicio (estilo GitHub/Anki). */
+export const HEATMAP_WEEKS = 13;
+
+/** Un repaso cuenta como acierto limpio si es «bien» o «excelente», sin pistas ni errores (ADR-0031). */
+function isCleanReview(review: Review): boolean {
+  return (review.grade === 'good' || review.grade === 'easy') && review.hints === 0 && Object.values(review.errorsByChar).every((errors) => errors === 0);
 }
 
-export interface WeekAccuracy {
-  readonly desde: string;
-  readonly hasta: string;
+/** Los días locales de una ventana que termina hoy, del más antiguo al más reciente. */
+function dayWindow(nowMs: number, utcOffset: UtcOffset, days: number): string[] {
+  const today = localDayKey(nowMs, utcOffset);
+  return Array.from({ length: days }, (_, i) => addDaysToKey(today, i - (days - 1)));
+}
+
+export interface DailyReviews {
+  readonly dia: string;
   readonly repasos: number;
-  /** Repasos con «bien»: sin errores ni pistas (Tabla 6, ADR-0023). */
-  readonly aciertos: number;
-}
-
-const WEEKS = 4;
-
-/** Penpot «Aciertos por semana»: cuatro bloques de siete días que terminan hoy (S1, el más antiguo). */
-export function weeklyAccuracy(input: Clocked & { readonly reviews: readonly Review[] }): WeekAccuracy[] {
-  const today = localDayKey(input.nowMs, input.utcOffset);
-  const weeks = Array.from({ length: WEEKS }, (_, i) => {
-    const hasta = addDaysToKey(today, -7 * (WEEKS - 1 - i));
-    return { desde: addDaysToKey(hasta, -6), hasta, repasos: 0, aciertos: 0 };
-  });
-  for (const review of input.reviews) {
-    const key = localDayKey(review.atMs, input.utcOffset);
-    // Las claves AAAA-MM-DD se comparan como texto en orden de calendario.
-    const week = weeks.find((w) => w.desde <= key && key <= w.hasta);
-    if (week !== undefined) {
-      week.repasos++;
-      week.aciertos += review.grade === 'good' ? 1 : 0;
-    }
-  }
-  return weeks;
+  /** Repasos sin «otra vez»: la retención de Anki. */
+  readonly retenidos: number;
+  /** Repasos «bien» o «excelente», sin pistas ni errores (ADR-0031). */
+  readonly limpios: number;
+  readonly ms: number;
 }
 
 /**
- * Penpot «Últimos caracteres aprendidos»: las palabras escritas de memoria por primera vez (un «bien» o
- * un «difícil») más recientemente.
+ * Estadísticas de Anki, adaptadas: repasos de cada día local de la ventana. Marcar una palabra como
+ * conocida no cuenta. Es la gráfica «Repasos» de Anki con la retención encima.
  */
-export function recentlyLearned(reviews: readonly Review[], n: number): string[] {
-  const firstLearned = new Map<string, number>();
-  for (const r of reviews) {
-    if (r.grade !== 'again') {
-      firstLearned.set(r.wordId, Math.min(firstLearned.get(r.wordId) ?? Infinity, r.atMs));
+export function dailyReviews(input: Clocked & { readonly reviews: readonly Review[]; readonly days?: number }): DailyReviews[] {
+  const days = dayWindow(input.nowMs, input.utcOffset, input.days ?? 30);
+  const byDay = new Map(days.map((dia) => [dia, { dia, repasos: 0, retenidos: 0, limpios: 0, ms: 0 }]));
+  for (const review of input.reviews) {
+    if (review.origen === 'omitida') {
+      continue;
     }
+    const day = byDay.get(localDayKey(review.atMs, input.utcOffset));
+    if (day === undefined) {
+      continue;
+    }
+    day.repasos++;
+    day.ms += review.durationMs;
+    day.retenidos += review.grade === 'again' ? 0 : 1;
+    day.limpios += isCleanReview(review) ? 1 : 0;
   }
-  return [...firstLearned.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, n)
-    .map(([id]) => id);
+  return days.map((dia) => byDay.get(dia) ?? { dia, repasos: 0, retenidos: 0, limpios: 0, ms: 0 });
+}
+
+export interface StudyTotals {
+  readonly repasos: number;
+  readonly retenidos: number;
+  readonly ms: number;
+  /** Días locales distintos con al menos un repaso. */
+  readonly dias: number;
+}
+
+/** Totales de toda la colección, para la cabecera de Avances. */
+export function studyTotals(input: Clocked & { readonly reviews: readonly Review[] }): StudyTotals {
+  let repasos = 0;
+  let retenidos = 0;
+  let ms = 0;
+  for (const review of input.reviews) {
+    if (review.origen === 'omitida') {
+      continue;
+    }
+    repasos++;
+    retenidos += review.grade === 'again' ? 0 : 1;
+    ms += review.durationMs;
+  }
+  return { repasos, retenidos, ms, dias: studiedDays(input.reviews, input.utcOffset).size };
+}
+
+export interface HeatDay {
+  readonly dia: string;
+  readonly repasos: number;
+  /** Día posterior a hoy: la celda se deja vacía. */
+  readonly futuro: boolean;
+}
+
+/**
+ * Mapa de calor de Inicio: columnas de semanas, de la más antigua a la actual, y filas de lunes a
+ * domingo. Cada palabra cuenta una vez por repaso real; las marcadas como conocidas no cuentan.
+ */
+export function heatmapOf(input: Clocked & { readonly reviews: readonly Review[] }): HeatDay[][] {
+  const counts = new Map<string, number>();
+  for (const review of input.reviews) {
+    if (review.origen === 'omitida') {
+      continue;
+    }
+    const key = localDayKey(review.atMs, input.utcOffset);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const today = localDayKey(input.nowMs, input.utcOffset);
+  // Lunes = 0, domingo = 6; la última columna es la semana en curso.
+  const weekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const first = addDaysToKey(today, -weekday - (HEATMAP_WEEKS - 1) * 7);
+  return Array.from({ length: HEATMAP_WEEKS }, (_, week) =>
+    Array.from({ length: 7 }, (_, day) => {
+      const dia = addDaysToKey(first, week * 7 + day);
+      return { dia, repasos: counts.get(dia) ?? 0, futuro: dia > today };
+    }),
+  );
+}
+
+/** Penpot «Previsión de repasos · 7 días»: las atrasadas cuentan hoy, porque ahí se repasan. */
+export function reviewForecast(input: Clocked & { readonly cards: readonly CardState[]; readonly retryWordIds?: ReadonlySet<string>; readonly dias?: number }): { dia: string; repasos: number }[] {
+  const today = localDayKey(input.nowMs, input.utcOffset);
+  const dias = Array.from({ length: input.dias ?? 7 }, (_, i) => addDaysToKey(today, i));
+  const counts = new Map<string, number>();
+  for (const card of input.cards) {
+    const due = availableAtMs(card, input.utcOffset, input.retryWordIds?.has(card.wordId));
+    const key = due <= input.nowMs ? today : localDayKey(due, input.utcOffset);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return dias.map((dia) => ({ dia, repasos: counts.get(dia) ?? 0 }));
 }

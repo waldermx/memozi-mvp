@@ -1,228 +1,243 @@
 {
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "level": "HSK2",
   "lessons": [
     {
       "number": 1,
+      "title": "Viajar y opinar",
       "wordIds": [
-        "吧",
-        "白",
-        "百",
-        "帮助",
-        "报纸",
-        "比",
-        "便宜",
-        "别",
-        "唱歌",
-        "出"
+        "觉得",
+        "旅游",
+        "它",
+        "玩",
+        "新",
+        "眼睛",
+        "要",
+        "也",
+        "一起",
+        "运动",
+        "最"
       ]
     },
     {
       "number": 2,
+      "title": "La rutina diaria",
       "wordIds": [
-        "穿",
-        "船",
-        "次",
-        "从",
-        "错",
-        "打篮球",
-        "大家",
-        "但是",
-        "到",
-        "得"
+        "出",
+        "高",
+        "累",
+        "忙",
+        "每",
+        "跑步",
+        "起床",
+        "身体",
+        "生病",
+        "时间",
+        "休息",
+        "药",
+        "早上",
+        "知道"
       ]
     },
     {
       "number": 3,
+      "title": "Colores y posiciones",
       "wordIds": [
-        "弟弟",
-        "第一",
-        "懂",
+        "报纸",
         "房间",
-        "非常",
-        "服务员",
-        "高",
-        "告诉",
-        "哥哥",
-        "给"
+        "红",
+        "牛奶",
+        "旁边",
+        "千",
+        "手表",
+        "送",
+        "颜色",
+        "丈夫",
+        "真",
+        "左边"
       ]
     },
     {
       "number": 4,
+      "title": "Cumpleaños y presentaciones",
       "wordIds": [
-        "公共汽车",
-        "公斤",
-        "公司",
-        "贵",
-        "还",
-        "孩子",
-        "好吃",
+        "非常",
+        "给",
         "号",
-        "黑",
-        "红"
+        "介绍",
+        "开始",
+        "快乐",
+        "两",
+        "您",
+        "生日",
+        "晚上",
+        "问",
+        "已经",
+        "长"
       ]
     },
     {
       "number": 5,
+      "title": "Sugerencias y planes",
       "wordIds": [
-        "欢迎",
-        "回答",
-        "机场",
-        "鸡蛋",
+        "吧",
+        "还",
         "件",
-        "教室",
-        "介绍",
-        "姐姐",
-        "近",
-        "进"
+        "就",
+        "咖啡",
+        "考试",
+        "可以",
+        "意思",
+        "鱼",
+        "准备"
       ]
     },
     {
       "number": 6,
+      "title": "Comida y deportes",
       "wordIds": [
-        "就",
-        "觉得",
-        "咖啡",
-        "开始",
-        "考试",
-        "可能",
-        "可以",
-        "课",
-        "快",
-        "快乐"
+        "打篮球",
+        "公斤",
+        "好吃",
+        "姐姐",
+        "门",
+        "所以",
+        "踢",
+        "外",
+        "为",
+        "羊肉",
+        "因为",
+        "游泳",
+        "自行车"
       ]
     },
     {
       "number": 7,
+      "title": "Distancias y transporte",
       "wordIds": [
-        "累",
+        "船",
+        "到",
+        "公共汽车",
+        "公司",
+        "机场",
+        "教室",
+        "快",
         "离",
-        "两",
         "路",
-        "旅游",
-        "卖",
         "慢",
-        "忙",
-        "每",
-        "妹妹"
+        "向",
+        "小时",
+        "远",
+        "走"
       ]
     },
     {
       "number": 8,
+      "title": "En la tienda",
       "wordIds": [
-        "门",
-        "男人",
-        "您",
-        "牛奶",
-        "女人",
-        "旁边",
-        "跑步",
-        "票",
-        "妻子",
-        "起床"
+        "白",
+        "服务员",
+        "告诉",
+        "贵",
+        "黑",
+        "卖",
+        "让",
+        "事情",
+        "再",
+        "找"
       ]
     },
     {
       "number": 9,
+      "title": "Exámenes y tareas",
       "wordIds": [
-        "千",
-        "晴",
-        "去年",
-        "让",
+        "从",
+        "错",
+        "第一",
+        "懂",
+        "欢迎",
+        "回答",
         "上班",
-        "身体",
-        "生病",
-        "生日",
-        "时间",
-        "事情"
+        "题",
+        "跳舞",
+        "完",
+        "问题",
+        "希望"
       ]
     },
     {
       "number": 10,
+      "title": "Ayudar en casa",
       "wordIds": [
-        "手表",
+        "帮助",
+        "别",
+        "哥哥",
+        "鸡蛋",
+        "课",
         "手机",
-        "送",
-        "所以",
-        "它",
-        "踢",
-        "题",
-        "跳舞",
-        "外",
-        "完"
+        "洗",
+        "西瓜",
+        "正在"
       ]
     },
     {
       "number": 11,
+      "title": "Comparaciones",
       "wordIds": [
-        "玩",
-        "晚上",
-        "为",
-        "问",
-        "问题",
-        "希望",
-        "洗",
-        "西瓜",
-        "向",
-        "小时"
-      ]
-    },
-    {
-      "number": 12,
-      "wordIds": [
-        "笑",
-        "新",
+        "比",
+        "便宜",
+        "唱歌",
+        "孩子",
+        "可能",
+        "去年",
         "姓",
-        "休息",
-        "雪",
-        "颜色",
-        "眼睛",
-        "羊肉",
-        "药",
-        "要"
-      ]
-    },
-    {
-      "number": 13,
-      "wordIds": [
-        "也",
-        "一起",
-        "已经",
-        "意思",
-        "因为",
-        "阴",
-        "游泳",
         "右边",
-        "鱼",
         "元"
       ]
     },
     {
-      "number": 14,
+      "number": 12,
+      "title": "Ropa y tiempo",
       "wordIds": [
-        "远",
-        "运动",
-        "再",
-        "早上",
-        "张",
-        "长",
-        "丈夫",
-        "找",
-        "着",
-        "真"
+        "穿",
+        "得",
+        "弟弟",
+        "近",
+        "进",
+        "男人",
+        "女人",
+        "妻子",
+        "雪"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Gestos y expresiones",
+      "wordIds": [
+        "笑",
+        "着"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Experiencias y cine",
+      "wordIds": [
+        "百",
+        "次",
+        "但是",
+        "晴"
       ]
     },
     {
       "number": 15,
+      "title": "Año nuevo",
       "wordIds": [
-        "正在",
-        "知道",
-        "准备",
-        "自行车",
-        "走",
-        "最",
-        "左边"
+        "大家",
+        "妹妹",
+        "票",
+        "阴",
+        "张"
       ]
     }
   ],
@@ -230,7 +245,7 @@
     {
       "id": "吧",
       "number": 1,
-      "lesson": 1,
+      "lesson": 5,
       "simplified": "吧",
       "pinyin": "ba",
       "hsk": 2,
@@ -242,12 +257,13 @@
       },
       "characters": [
         "吧"
-      ]
+      ],
+      "audio": "audio/1.mp3"
     },
     {
       "id": "白",
       "number": 2,
-      "lesson": 1,
+      "lesson": 8,
       "simplified": "白",
       "pinyin": "bái",
       "hsk": 2,
@@ -259,12 +275,13 @@
       },
       "characters": [
         "白"
-      ]
+      ],
+      "audio": "audio/2.mp3"
     },
     {
       "id": "百",
       "number": 3,
-      "lesson": 1,
+      "lesson": 14,
       "simplified": "百",
       "pinyin": "bǎi",
       "hsk": 2,
@@ -276,12 +293,13 @@
       },
       "characters": [
         "百"
-      ]
+      ],
+      "audio": "audio/3.mp3"
     },
     {
       "id": "帮助",
       "number": 4,
-      "lesson": 1,
+      "lesson": 10,
       "simplified": "帮助",
       "pinyin": "bāng zhù",
       "hsk": 2,
@@ -294,12 +312,13 @@
       "characters": [
         "帮",
         "助"
-      ]
+      ],
+      "audio": "audio/4.mp3"
     },
     {
       "id": "报纸",
       "number": 5,
-      "lesson": 1,
+      "lesson": 3,
       "simplified": "报纸",
       "pinyin": "bào zhǐ",
       "hsk": 2,
@@ -312,12 +331,13 @@
       "characters": [
         "报",
         "纸"
-      ]
+      ],
+      "audio": "audio/5.mp3"
     },
     {
       "id": "比",
       "number": 6,
-      "lesson": 1,
+      "lesson": 11,
       "simplified": "比",
       "pinyin": "bǐ",
       "hsk": 2,
@@ -329,12 +349,13 @@
       },
       "characters": [
         "比"
-      ]
+      ],
+      "audio": "audio/6.mp3"
     },
     {
       "id": "便宜",
       "number": 7,
-      "lesson": 1,
+      "lesson": 11,
       "simplified": "便宜",
       "pinyin": "pián yi",
       "hsk": 2,
@@ -347,12 +368,13 @@
       "characters": [
         "便",
         "宜"
-      ]
+      ],
+      "audio": "audio/7.mp3"
     },
     {
       "id": "别",
       "number": 8,
-      "lesson": 1,
+      "lesson": 10,
       "simplified": "别",
       "pinyin": "bié",
       "hsk": 2,
@@ -364,12 +386,13 @@
       },
       "characters": [
         "别"
-      ]
+      ],
+      "audio": "audio/8.mp3"
     },
     {
       "id": "唱歌",
       "number": 9,
-      "lesson": 1,
+      "lesson": 11,
       "simplified": "唱歌",
       "pinyin": "chàng gē",
       "hsk": 2,
@@ -387,7 +410,7 @@
     {
       "id": "出",
       "number": 10,
-      "lesson": 1,
+      "lesson": 2,
       "simplified": "出",
       "pinyin": "chū",
       "hsk": 2,
@@ -399,12 +422,13 @@
       },
       "characters": [
         "出"
-      ]
+      ],
+      "audio": "audio/10.mp3"
     },
     {
       "id": "穿",
       "number": 11,
-      "lesson": 2,
+      "lesson": 12,
       "simplified": "穿",
       "pinyin": "chuān",
       "hsk": 2,
@@ -416,12 +440,13 @@
       },
       "characters": [
         "穿"
-      ]
+      ],
+      "audio": "audio/11.mp3"
     },
     {
       "id": "船",
       "number": 12,
-      "lesson": 2,
+      "lesson": 7,
       "simplified": "船",
       "pinyin": "chuán",
       "hsk": 2,
@@ -433,12 +458,13 @@
       },
       "characters": [
         "船"
-      ]
+      ],
+      "audio": "audio/12.mp3"
     },
     {
       "id": "次",
       "number": 13,
-      "lesson": 2,
+      "lesson": 14,
       "simplified": "次",
       "pinyin": "cì",
       "hsk": 2,
@@ -450,12 +476,13 @@
       },
       "characters": [
         "次"
-      ]
+      ],
+      "audio": "audio/13.mp3"
     },
     {
       "id": "从",
       "number": 14,
-      "lesson": 2,
+      "lesson": 9,
       "simplified": "从",
       "pinyin": "cóng",
       "hsk": 2,
@@ -467,12 +494,13 @@
       },
       "characters": [
         "从"
-      ]
+      ],
+      "audio": "audio/14.mp3"
     },
     {
       "id": "错",
       "number": 15,
-      "lesson": 2,
+      "lesson": 9,
       "simplified": "错",
       "pinyin": "cuò",
       "hsk": 2,
@@ -484,12 +512,13 @@
       },
       "characters": [
         "错"
-      ]
+      ],
+      "audio": "audio/15.mp3"
     },
     {
       "id": "打篮球",
       "number": 16,
-      "lesson": 2,
+      "lesson": 6,
       "simplified": "打篮球",
       "pinyin": "dǎ lán qiú",
       "hsk": 2,
@@ -508,7 +537,7 @@
     {
       "id": "大家",
       "number": 17,
-      "lesson": 2,
+      "lesson": 15,
       "simplified": "大家",
       "pinyin": "dà jiā",
       "hsk": 2,
@@ -521,12 +550,13 @@
       "characters": [
         "大",
         "家"
-      ]
+      ],
+      "audio": "audio/17.mp3"
     },
     {
       "id": "但是",
       "number": 18,
-      "lesson": 2,
+      "lesson": 14,
       "simplified": "但是",
       "pinyin": "dàn shì",
       "hsk": 2,
@@ -539,12 +569,13 @@
       "characters": [
         "但",
         "是"
-      ]
+      ],
+      "audio": "audio/18.mp3"
     },
     {
       "id": "到",
       "number": 19,
-      "lesson": 2,
+      "lesson": 7,
       "simplified": "到",
       "pinyin": "dào",
       "hsk": 2,
@@ -556,12 +587,13 @@
       },
       "characters": [
         "到"
-      ]
+      ],
+      "audio": "audio/19.mp3"
     },
     {
       "id": "得",
       "number": 20,
-      "lesson": 2,
+      "lesson": 12,
       "simplified": "得",
       "pinyin": "de",
       "hsk": 2,
@@ -573,12 +605,13 @@
       },
       "characters": [
         "得"
-      ]
+      ],
+      "audio": "audio/20.mp3"
     },
     {
       "id": "弟弟",
       "number": 21,
-      "lesson": 3,
+      "lesson": 12,
       "simplified": "弟弟",
       "pinyin": "dì di",
       "hsk": 2,
@@ -591,12 +624,13 @@
       "characters": [
         "弟",
         "弟"
-      ]
+      ],
+      "audio": "audio/21.mp3"
     },
     {
       "id": "第一",
       "number": 22,
-      "lesson": 3,
+      "lesson": 9,
       "simplified": "第一",
       "pinyin": "dì yī",
       "hsk": 2,
@@ -614,7 +648,7 @@
     {
       "id": "懂",
       "number": 23,
-      "lesson": 3,
+      "lesson": 9,
       "simplified": "懂",
       "pinyin": "dǒng",
       "hsk": 2,
@@ -626,7 +660,8 @@
       },
       "characters": [
         "懂"
-      ]
+      ],
+      "audio": "audio/23.mp3"
     },
     {
       "id": "房间",
@@ -644,12 +679,13 @@
       "characters": [
         "房",
         "间"
-      ]
+      ],
+      "audio": "audio/24.mp3"
     },
     {
       "id": "非常",
       "number": 25,
-      "lesson": 3,
+      "lesson": 4,
       "simplified": "非常",
       "pinyin": "fēi cháng",
       "hsk": 2,
@@ -662,12 +698,13 @@
       "characters": [
         "非",
         "常"
-      ]
+      ],
+      "audio": "audio/25.mp3"
     },
     {
       "id": "服务员",
       "number": 26,
-      "lesson": 3,
+      "lesson": 8,
       "simplified": "服务员",
       "pinyin": "fú wù yuán",
       "hsk": 2,
@@ -681,12 +718,13 @@
         "服",
         "务",
         "员"
-      ]
+      ],
+      "audio": "audio/26.mp3"
     },
     {
       "id": "高",
       "number": 27,
-      "lesson": 3,
+      "lesson": 2,
       "simplified": "高",
       "pinyin": "gāo",
       "hsk": 2,
@@ -698,12 +736,13 @@
       },
       "characters": [
         "高"
-      ]
+      ],
+      "audio": "audio/27.mp3"
     },
     {
       "id": "告诉",
       "number": 28,
-      "lesson": 3,
+      "lesson": 8,
       "simplified": "告诉",
       "pinyin": "gào su",
       "hsk": 2,
@@ -716,12 +755,13 @@
       "characters": [
         "告",
         "诉"
-      ]
+      ],
+      "audio": "audio/28.mp3"
     },
     {
       "id": "哥哥",
       "number": 29,
-      "lesson": 3,
+      "lesson": 10,
       "simplified": "哥哥",
       "pinyin": "gē ge",
       "hsk": 2,
@@ -734,12 +774,13 @@
       "characters": [
         "哥",
         "哥"
-      ]
+      ],
+      "audio": "audio/29.mp3"
     },
     {
       "id": "给",
       "number": 30,
-      "lesson": 3,
+      "lesson": 4,
       "simplified": "给",
       "pinyin": "gěi",
       "hsk": 2,
@@ -751,12 +792,13 @@
       },
       "characters": [
         "给"
-      ]
+      ],
+      "audio": "audio/30.mp3"
     },
     {
       "id": "公共汽车",
       "number": 31,
-      "lesson": 4,
+      "lesson": 7,
       "simplified": "公共汽车",
       "pinyin": "gōng gòng qì chē",
       "hsk": 2,
@@ -771,12 +813,13 @@
         "共",
         "汽",
         "车"
-      ]
+      ],
+      "audio": "audio/31.mp3"
     },
     {
       "id": "公斤",
       "number": 32,
-      "lesson": 4,
+      "lesson": 6,
       "simplified": "公斤",
       "pinyin": "gōng jīn",
       "hsk": 2,
@@ -789,12 +832,13 @@
       "characters": [
         "公",
         "斤"
-      ]
+      ],
+      "audio": "audio/32.mp3"
     },
     {
       "id": "公司",
       "number": 33,
-      "lesson": 4,
+      "lesson": 7,
       "simplified": "公司",
       "pinyin": "gōng sī",
       "hsk": 2,
@@ -807,12 +851,13 @@
       "characters": [
         "公",
         "司"
-      ]
+      ],
+      "audio": "audio/33.mp3"
     },
     {
       "id": "贵",
       "number": 34,
-      "lesson": 4,
+      "lesson": 8,
       "simplified": "贵",
       "pinyin": "guì",
       "hsk": 2,
@@ -824,12 +869,13 @@
       },
       "characters": [
         "贵"
-      ]
+      ],
+      "audio": "audio/34.mp3"
     },
     {
       "id": "还",
       "number": 35,
-      "lesson": 4,
+      "lesson": 5,
       "simplified": "还",
       "pinyin": "hái",
       "hsk": 2,
@@ -841,12 +887,13 @@
       },
       "characters": [
         "还"
-      ]
+      ],
+      "audio": "audio/35.mp3"
     },
     {
       "id": "孩子",
       "number": 36,
-      "lesson": 4,
+      "lesson": 11,
       "simplified": "孩子",
       "pinyin": "hái zi",
       "hsk": 2,
@@ -859,12 +906,13 @@
       "characters": [
         "孩",
         "子"
-      ]
+      ],
+      "audio": "audio/36.mp3"
     },
     {
       "id": "好吃",
       "number": 37,
-      "lesson": 4,
+      "lesson": 6,
       "simplified": "好吃",
       "pinyin": "hǎo chī",
       "hsk": 2,
@@ -877,7 +925,8 @@
       "characters": [
         "好",
         "吃"
-      ]
+      ],
+      "audio": "audio/37.mp3"
     },
     {
       "id": "号",
@@ -894,12 +943,13 @@
       },
       "characters": [
         "号"
-      ]
+      ],
+      "audio": "audio/38.mp3"
     },
     {
       "id": "黑",
       "number": 39,
-      "lesson": 4,
+      "lesson": 8,
       "simplified": "黑",
       "pinyin": "hēi",
       "hsk": 2,
@@ -911,12 +961,13 @@
       },
       "characters": [
         "黑"
-      ]
+      ],
+      "audio": "audio/39.mp3"
     },
     {
       "id": "红",
       "number": 40,
-      "lesson": 4,
+      "lesson": 3,
       "simplified": "红",
       "pinyin": "hóng",
       "hsk": 2,
@@ -928,12 +979,13 @@
       },
       "characters": [
         "红"
-      ]
+      ],
+      "audio": "audio/40.mp3"
     },
     {
       "id": "欢迎",
       "number": 41,
-      "lesson": 5,
+      "lesson": 9,
       "simplified": "欢迎",
       "pinyin": "huān yíng",
       "hsk": 2,
@@ -946,12 +998,13 @@
       "characters": [
         "欢",
         "迎"
-      ]
+      ],
+      "audio": "audio/41.mp3"
     },
     {
       "id": "回答",
       "number": 42,
-      "lesson": 5,
+      "lesson": 9,
       "simplified": "回答",
       "pinyin": "huí dá",
       "hsk": 2,
@@ -964,12 +1017,13 @@
       "characters": [
         "回",
         "答"
-      ]
+      ],
+      "audio": "audio/42.mp3"
     },
     {
       "id": "机场",
       "number": 43,
-      "lesson": 5,
+      "lesson": 7,
       "simplified": "机场",
       "pinyin": "jī chǎng",
       "hsk": 2,
@@ -982,12 +1036,13 @@
       "characters": [
         "机",
         "场"
-      ]
+      ],
+      "audio": "audio/43.mp3"
     },
     {
       "id": "鸡蛋",
       "number": 44,
-      "lesson": 5,
+      "lesson": 10,
       "simplified": "鸡蛋",
       "pinyin": "jī dàn",
       "hsk": 2,
@@ -1000,7 +1055,8 @@
       "characters": [
         "鸡",
         "蛋"
-      ]
+      ],
+      "audio": "audio/44.mp3"
     },
     {
       "id": "件",
@@ -1017,12 +1073,13 @@
       },
       "characters": [
         "件"
-      ]
+      ],
+      "audio": "audio/45.mp3"
     },
     {
       "id": "教室",
       "number": 46,
-      "lesson": 5,
+      "lesson": 7,
       "simplified": "教室",
       "pinyin": "jiào shì",
       "hsk": 2,
@@ -1035,12 +1092,13 @@
       "characters": [
         "教",
         "室"
-      ]
+      ],
+      "audio": "audio/46.mp3"
     },
     {
       "id": "介绍",
       "number": 47,
-      "lesson": 5,
+      "lesson": 4,
       "simplified": "介绍",
       "pinyin": "jiè shào",
       "hsk": 2,
@@ -1053,12 +1111,13 @@
       "characters": [
         "介",
         "绍"
-      ]
+      ],
+      "audio": "audio/47.mp3"
     },
     {
       "id": "姐姐",
       "number": 48,
-      "lesson": 5,
+      "lesson": 6,
       "simplified": "姐姐",
       "pinyin": "jiě jie",
       "hsk": 2,
@@ -1071,12 +1130,13 @@
       "characters": [
         "姐",
         "姐"
-      ]
+      ],
+      "audio": "audio/48.mp3"
     },
     {
       "id": "近",
       "number": 49,
-      "lesson": 5,
+      "lesson": 12,
       "simplified": "近",
       "pinyin": "jìn",
       "hsk": 2,
@@ -1088,12 +1148,13 @@
       },
       "characters": [
         "近"
-      ]
+      ],
+      "audio": "audio/49.mp3"
     },
     {
       "id": "进",
       "number": 50,
-      "lesson": 5,
+      "lesson": 12,
       "simplified": "进",
       "pinyin": "jìn",
       "hsk": 2,
@@ -1105,12 +1166,13 @@
       },
       "characters": [
         "进"
-      ]
+      ],
+      "audio": "audio/50.mp3"
     },
     {
       "id": "就",
       "number": 51,
-      "lesson": 6,
+      "lesson": 5,
       "simplified": "就",
       "pinyin": "jiù",
       "hsk": 2,
@@ -1122,12 +1184,13 @@
       },
       "characters": [
         "就"
-      ]
+      ],
+      "audio": "audio/51.mp3"
     },
     {
       "id": "觉得",
       "number": 52,
-      "lesson": 6,
+      "lesson": 1,
       "simplified": "觉得",
       "pinyin": "jué de",
       "hsk": 2,
@@ -1140,12 +1203,13 @@
       "characters": [
         "觉",
         "得"
-      ]
+      ],
+      "audio": "audio/52.mp3"
     },
     {
       "id": "咖啡",
       "number": 53,
-      "lesson": 6,
+      "lesson": 5,
       "simplified": "咖啡",
       "pinyin": "kā fēi",
       "hsk": 2,
@@ -1158,12 +1222,13 @@
       "characters": [
         "咖",
         "啡"
-      ]
+      ],
+      "audio": "audio/53.mp3"
     },
     {
       "id": "开始",
       "number": 54,
-      "lesson": 6,
+      "lesson": 4,
       "simplified": "开始",
       "pinyin": "kāi shǐ",
       "hsk": 2,
@@ -1176,12 +1241,13 @@
       "characters": [
         "开",
         "始"
-      ]
+      ],
+      "audio": "audio/54.mp3"
     },
     {
       "id": "考试",
       "number": 55,
-      "lesson": 6,
+      "lesson": 5,
       "simplified": "考试",
       "pinyin": "kǎo shì",
       "hsk": 2,
@@ -1194,12 +1260,13 @@
       "characters": [
         "考",
         "试"
-      ]
+      ],
+      "audio": "audio/55.mp3"
     },
     {
       "id": "可能",
       "number": 56,
-      "lesson": 6,
+      "lesson": 11,
       "simplified": "可能",
       "pinyin": "kě néng",
       "hsk": 2,
@@ -1212,12 +1279,13 @@
       "characters": [
         "可",
         "能"
-      ]
+      ],
+      "audio": "audio/56.mp3"
     },
     {
       "id": "可以",
       "number": 57,
-      "lesson": 6,
+      "lesson": 5,
       "simplified": "可以",
       "pinyin": "kě yǐ",
       "hsk": 2,
@@ -1230,12 +1298,13 @@
       "characters": [
         "可",
         "以"
-      ]
+      ],
+      "audio": "audio/57.mp3"
     },
     {
       "id": "课",
       "number": 58,
-      "lesson": 6,
+      "lesson": 10,
       "simplified": "课",
       "pinyin": "kè",
       "hsk": 2,
@@ -1247,12 +1316,13 @@
       },
       "characters": [
         "课"
-      ]
+      ],
+      "audio": "audio/58.mp3"
     },
     {
       "id": "快",
       "number": 59,
-      "lesson": 6,
+      "lesson": 7,
       "simplified": "快",
       "pinyin": "kuài",
       "hsk": 2,
@@ -1264,12 +1334,13 @@
       },
       "characters": [
         "快"
-      ]
+      ],
+      "audio": "audio/59.mp3"
     },
     {
       "id": "快乐",
       "number": 60,
-      "lesson": 6,
+      "lesson": 4,
       "simplified": "快乐",
       "pinyin": "kuài lè",
       "hsk": 2,
@@ -1282,12 +1353,13 @@
       "characters": [
         "快",
         "乐"
-      ]
+      ],
+      "audio": "audio/60.mp3"
     },
     {
       "id": "累",
       "number": 61,
-      "lesson": 7,
+      "lesson": 2,
       "simplified": "累",
       "pinyin": "lèi",
       "hsk": 2,
@@ -1299,7 +1371,8 @@
       },
       "characters": [
         "累"
-      ]
+      ],
+      "audio": "audio/61.mp3"
     },
     {
       "id": "离",
@@ -1316,12 +1389,13 @@
       },
       "characters": [
         "离"
-      ]
+      ],
+      "audio": "audio/62.mp3"
     },
     {
       "id": "两",
       "number": 63,
-      "lesson": 7,
+      "lesson": 4,
       "simplified": "两",
       "pinyin": "liǎng",
       "hsk": 2,
@@ -1333,7 +1407,8 @@
       },
       "characters": [
         "两"
-      ]
+      ],
+      "audio": "audio/63.mp3"
     },
     {
       "id": "路",
@@ -1350,12 +1425,13 @@
       },
       "characters": [
         "路"
-      ]
+      ],
+      "audio": "audio/64.mp3"
     },
     {
       "id": "旅游",
       "number": 65,
-      "lesson": 7,
+      "lesson": 1,
       "simplified": "旅游",
       "pinyin": "lǚ yóu",
       "hsk": 2,
@@ -1368,12 +1444,13 @@
       "characters": [
         "旅",
         "游"
-      ]
+      ],
+      "audio": "audio/65.mp3"
     },
     {
       "id": "卖",
       "number": 66,
-      "lesson": 7,
+      "lesson": 8,
       "simplified": "卖",
       "pinyin": "mài",
       "hsk": 2,
@@ -1385,7 +1462,8 @@
       },
       "characters": [
         "卖"
-      ]
+      ],
+      "audio": "audio/66.mp3"
     },
     {
       "id": "慢",
@@ -1402,12 +1480,13 @@
       },
       "characters": [
         "慢"
-      ]
+      ],
+      "audio": "audio/67.mp3"
     },
     {
       "id": "忙",
       "number": 68,
-      "lesson": 7,
+      "lesson": 2,
       "simplified": "忙",
       "pinyin": "máng",
       "hsk": 2,
@@ -1419,12 +1498,13 @@
       },
       "characters": [
         "忙"
-      ]
+      ],
+      "audio": "audio/68.mp3"
     },
     {
       "id": "每",
       "number": 69,
-      "lesson": 7,
+      "lesson": 2,
       "simplified": "每",
       "pinyin": "měi",
       "hsk": 2,
@@ -1436,12 +1516,13 @@
       },
       "characters": [
         "每"
-      ]
+      ],
+      "audio": "audio/69.mp3"
     },
     {
       "id": "妹妹",
       "number": 70,
-      "lesson": 7,
+      "lesson": 15,
       "simplified": "妹妹",
       "pinyin": "mèi mei",
       "hsk": 2,
@@ -1454,12 +1535,13 @@
       "characters": [
         "妹",
         "妹"
-      ]
+      ],
+      "audio": "audio/70.mp3"
     },
     {
       "id": "门",
       "number": 71,
-      "lesson": 8,
+      "lesson": 6,
       "simplified": "门",
       "pinyin": "mén",
       "hsk": 2,
@@ -1471,12 +1553,13 @@
       },
       "characters": [
         "门"
-      ]
+      ],
+      "audio": "audio/71.mp3"
     },
     {
       "id": "男人",
       "number": 72,
-      "lesson": 8,
+      "lesson": 12,
       "simplified": "男人",
       "pinyin": "nán rén",
       "hsk": 2,
@@ -1489,12 +1572,13 @@
       "characters": [
         "男",
         "人"
-      ]
+      ],
+      "audio": "audio/72.mp3"
     },
     {
       "id": "您",
       "number": 73,
-      "lesson": 8,
+      "lesson": 4,
       "simplified": "您",
       "pinyin": "nín",
       "hsk": 2,
@@ -1506,12 +1590,13 @@
       },
       "characters": [
         "您"
-      ]
+      ],
+      "audio": "audio/73.mp3"
     },
     {
       "id": "牛奶",
       "number": 74,
-      "lesson": 8,
+      "lesson": 3,
       "simplified": "牛奶",
       "pinyin": "niú nǎi",
       "hsk": 2,
@@ -1524,12 +1609,13 @@
       "characters": [
         "牛",
         "奶"
-      ]
+      ],
+      "audio": "audio/74.mp3"
     },
     {
       "id": "女人",
       "number": 75,
-      "lesson": 8,
+      "lesson": 12,
       "simplified": "女人",
       "pinyin": "nǚ rén",
       "hsk": 2,
@@ -1542,12 +1628,13 @@
       "characters": [
         "女",
         "人"
-      ]
+      ],
+      "audio": "audio/75.mp3"
     },
     {
       "id": "旁边",
       "number": 76,
-      "lesson": 8,
+      "lesson": 3,
       "simplified": "旁边",
       "pinyin": "páng biān",
       "hsk": 2,
@@ -1560,12 +1647,13 @@
       "characters": [
         "旁",
         "边"
-      ]
+      ],
+      "audio": "audio/76.mp3"
     },
     {
       "id": "跑步",
       "number": 77,
-      "lesson": 8,
+      "lesson": 2,
       "simplified": "跑步",
       "pinyin": "pǎo bù",
       "hsk": 2,
@@ -1578,12 +1666,13 @@
       "characters": [
         "跑",
         "步"
-      ]
+      ],
+      "audio": "audio/77.mp3"
     },
     {
       "id": "票",
       "number": 78,
-      "lesson": 8,
+      "lesson": 15,
       "simplified": "票",
       "pinyin": "piào",
       "hsk": 2,
@@ -1595,12 +1684,13 @@
       },
       "characters": [
         "票"
-      ]
+      ],
+      "audio": "audio/78.mp3"
     },
     {
       "id": "妻子",
       "number": 79,
-      "lesson": 8,
+      "lesson": 12,
       "simplified": "妻子",
       "pinyin": "qī zi",
       "hsk": 2,
@@ -1613,12 +1703,13 @@
       "characters": [
         "妻",
         "子"
-      ]
+      ],
+      "audio": "audio/79.mp3"
     },
     {
       "id": "起床",
       "number": 80,
-      "lesson": 8,
+      "lesson": 2,
       "simplified": "起床",
       "pinyin": "qǐ chuáng",
       "hsk": 2,
@@ -1631,12 +1722,13 @@
       "characters": [
         "起",
         "床"
-      ]
+      ],
+      "audio": "audio/80.mp3"
     },
     {
       "id": "千",
       "number": 81,
-      "lesson": 9,
+      "lesson": 3,
       "simplified": "千",
       "pinyin": "qiān",
       "hsk": 2,
@@ -1648,12 +1740,13 @@
       },
       "characters": [
         "千"
-      ]
+      ],
+      "audio": "audio/81.mp3"
     },
     {
       "id": "晴",
       "number": 82,
-      "lesson": 9,
+      "lesson": 14,
       "simplified": "晴",
       "pinyin": "qíng",
       "hsk": 2,
@@ -1665,12 +1758,13 @@
       },
       "characters": [
         "晴"
-      ]
+      ],
+      "audio": "audio/82.mp3"
     },
     {
       "id": "去年",
       "number": 83,
-      "lesson": 9,
+      "lesson": 11,
       "simplified": "去年",
       "pinyin": "qù nián",
       "hsk": 2,
@@ -1683,12 +1777,13 @@
       "characters": [
         "去",
         "年"
-      ]
+      ],
+      "audio": "audio/83.mp3"
     },
     {
       "id": "让",
       "number": 84,
-      "lesson": 9,
+      "lesson": 8,
       "simplified": "让",
       "pinyin": "ràng",
       "hsk": 2,
@@ -1700,7 +1795,8 @@
       },
       "characters": [
         "让"
-      ]
+      ],
+      "audio": "audio/84.mp3"
     },
     {
       "id": "上班",
@@ -1718,12 +1814,13 @@
       "characters": [
         "上",
         "班"
-      ]
+      ],
+      "audio": "audio/85.mp3"
     },
     {
       "id": "身体",
       "number": 86,
-      "lesson": 9,
+      "lesson": 2,
       "simplified": "身体",
       "pinyin": "shēn tǐ",
       "hsk": 2,
@@ -1736,12 +1833,13 @@
       "characters": [
         "身",
         "体"
-      ]
+      ],
+      "audio": "audio/86.mp3"
     },
     {
       "id": "生病",
       "number": 87,
-      "lesson": 9,
+      "lesson": 2,
       "simplified": "生病",
       "pinyin": "shēng bìng",
       "hsk": 2,
@@ -1754,12 +1852,13 @@
       "characters": [
         "生",
         "病"
-      ]
+      ],
+      "audio": "audio/87.mp3"
     },
     {
       "id": "生日",
       "number": 88,
-      "lesson": 9,
+      "lesson": 4,
       "simplified": "生日",
       "pinyin": "shēng rì",
       "hsk": 2,
@@ -1772,12 +1871,13 @@
       "characters": [
         "生",
         "日"
-      ]
+      ],
+      "audio": "audio/88.mp3"
     },
     {
       "id": "时间",
       "number": 89,
-      "lesson": 9,
+      "lesson": 2,
       "simplified": "时间",
       "pinyin": "shí jiān",
       "hsk": 2,
@@ -1790,12 +1890,13 @@
       "characters": [
         "时",
         "间"
-      ]
+      ],
+      "audio": "audio/89.mp3"
     },
     {
       "id": "事情",
       "number": 90,
-      "lesson": 9,
+      "lesson": 8,
       "simplified": "事情",
       "pinyin": "shì qing",
       "hsk": 2,
@@ -1808,12 +1909,13 @@
       "characters": [
         "事",
         "情"
-      ]
+      ],
+      "audio": "audio/90.mp3"
     },
     {
       "id": "手表",
       "number": 91,
-      "lesson": 10,
+      "lesson": 3,
       "simplified": "手表",
       "pinyin": "shǒu biǎo",
       "hsk": 2,
@@ -1826,7 +1928,8 @@
       "characters": [
         "手",
         "表"
-      ]
+      ],
+      "audio": "audio/91.mp3"
     },
     {
       "id": "手机",
@@ -1849,7 +1952,7 @@
     {
       "id": "送",
       "number": 93,
-      "lesson": 10,
+      "lesson": 3,
       "simplified": "送",
       "pinyin": "sòng",
       "hsk": 2,
@@ -1861,12 +1964,13 @@
       },
       "characters": [
         "送"
-      ]
+      ],
+      "audio": "audio/93.mp3"
     },
     {
       "id": "所以",
       "number": 94,
-      "lesson": 10,
+      "lesson": 6,
       "simplified": "所以",
       "pinyin": "suǒ yǐ",
       "hsk": 2,
@@ -1879,12 +1983,13 @@
       "characters": [
         "所",
         "以"
-      ]
+      ],
+      "audio": "audio/94.mp3"
     },
     {
       "id": "它",
       "number": 95,
-      "lesson": 10,
+      "lesson": 1,
       "simplified": "它",
       "pinyin": "tā",
       "hsk": 2,
@@ -1896,12 +2001,13 @@
       },
       "characters": [
         "它"
-      ]
+      ],
+      "audio": "audio/95.mp3"
     },
     {
       "id": "踢",
       "number": 96,
-      "lesson": 10,
+      "lesson": 6,
       "simplified": "踢",
       "pinyin": "tī",
       "hsk": 2,
@@ -1913,12 +2019,13 @@
       },
       "characters": [
         "踢"
-      ]
+      ],
+      "audio": "audio/96.mp3"
     },
     {
       "id": "题",
       "number": 97,
-      "lesson": 10,
+      "lesson": 9,
       "simplified": "题",
       "pinyin": "tí",
       "hsk": 2,
@@ -1930,12 +2037,13 @@
       },
       "characters": [
         "题"
-      ]
+      ],
+      "audio": "audio/97.mp3"
     },
     {
       "id": "跳舞",
       "number": 98,
-      "lesson": 10,
+      "lesson": 9,
       "simplified": "跳舞",
       "pinyin": "tiào wǔ",
       "hsk": 2,
@@ -1948,12 +2056,13 @@
       "characters": [
         "跳",
         "舞"
-      ]
+      ],
+      "audio": "audio/98.mp3"
     },
     {
       "id": "外",
       "number": 99,
-      "lesson": 10,
+      "lesson": 6,
       "simplified": "外",
       "pinyin": "wài",
       "hsk": 2,
@@ -1965,12 +2074,13 @@
       },
       "characters": [
         "外"
-      ]
+      ],
+      "audio": "audio/99.mp3"
     },
     {
       "id": "完",
       "number": 100,
-      "lesson": 10,
+      "lesson": 9,
       "simplified": "完",
       "pinyin": "wán",
       "hsk": 2,
@@ -1982,12 +2092,13 @@
       },
       "characters": [
         "完"
-      ]
+      ],
+      "audio": "audio/100.mp3"
     },
     {
       "id": "玩",
       "number": 101,
-      "lesson": 11,
+      "lesson": 1,
       "simplified": "玩",
       "pinyin": "wán",
       "hsk": 2,
@@ -2004,7 +2115,7 @@
     {
       "id": "晚上",
       "number": 102,
-      "lesson": 11,
+      "lesson": 4,
       "simplified": "晚上",
       "pinyin": "wǎn shang",
       "hsk": 2,
@@ -2017,12 +2128,13 @@
       "characters": [
         "晚",
         "上"
-      ]
+      ],
+      "audio": "audio/102.mp3"
     },
     {
       "id": "为",
       "number": 103,
-      "lesson": 11,
+      "lesson": 6,
       "simplified": "为",
       "pinyin": "wèi",
       "hsk": 2,
@@ -2034,12 +2146,13 @@
       },
       "characters": [
         "为"
-      ]
+      ],
+      "audio": "audio/103.mp3"
     },
     {
       "id": "问",
       "number": 104,
-      "lesson": 11,
+      "lesson": 4,
       "simplified": "问",
       "pinyin": "wèn",
       "hsk": 2,
@@ -2051,12 +2164,13 @@
       },
       "characters": [
         "问"
-      ]
+      ],
+      "audio": "audio/104.mp3"
     },
     {
       "id": "问题",
       "number": 105,
-      "lesson": 11,
+      "lesson": 9,
       "simplified": "问题",
       "pinyin": "wèn tí",
       "hsk": 2,
@@ -2069,12 +2183,13 @@
       "characters": [
         "问",
         "题"
-      ]
+      ],
+      "audio": "audio/105.mp3"
     },
     {
       "id": "希望",
       "number": 106,
-      "lesson": 11,
+      "lesson": 9,
       "simplified": "希望",
       "pinyin": "xī wàng",
       "hsk": 2,
@@ -2087,12 +2202,13 @@
       "characters": [
         "希",
         "望"
-      ]
+      ],
+      "audio": "audio/106.mp3"
     },
     {
       "id": "洗",
       "number": 107,
-      "lesson": 11,
+      "lesson": 10,
       "simplified": "洗",
       "pinyin": "xǐ",
       "hsk": 2,
@@ -2104,12 +2220,13 @@
       },
       "characters": [
         "洗"
-      ]
+      ],
+      "audio": "audio/107.mp3"
     },
     {
       "id": "西瓜",
       "number": 108,
-      "lesson": 11,
+      "lesson": 10,
       "simplified": "西瓜",
       "pinyin": "xī guā",
       "hsk": 2,
@@ -2122,12 +2239,13 @@
       "characters": [
         "西",
         "瓜"
-      ]
+      ],
+      "audio": "audio/108.mp3"
     },
     {
       "id": "向",
       "number": 109,
-      "lesson": 11,
+      "lesson": 7,
       "simplified": "向",
       "pinyin": "xiàng",
       "hsk": 2,
@@ -2139,12 +2257,13 @@
       },
       "characters": [
         "向"
-      ]
+      ],
+      "audio": "audio/109.mp3"
     },
     {
       "id": "小时",
       "number": 110,
-      "lesson": 11,
+      "lesson": 7,
       "simplified": "小时",
       "pinyin": "xiǎo shí",
       "hsk": 2,
@@ -2157,12 +2276,13 @@
       "characters": [
         "小",
         "时"
-      ]
+      ],
+      "audio": "audio/110.mp3"
     },
     {
       "id": "笑",
       "number": 111,
-      "lesson": 12,
+      "lesson": 13,
       "simplified": "笑",
       "pinyin": "xiào",
       "hsk": 2,
@@ -2174,12 +2294,13 @@
       },
       "characters": [
         "笑"
-      ]
+      ],
+      "audio": "audio/111.mp3"
     },
     {
       "id": "新",
       "number": 112,
-      "lesson": 12,
+      "lesson": 1,
       "simplified": "新",
       "pinyin": "xīn",
       "hsk": 2,
@@ -2191,12 +2312,13 @@
       },
       "characters": [
         "新"
-      ]
+      ],
+      "audio": "audio/112.mp3"
     },
     {
       "id": "姓",
       "number": 113,
-      "lesson": 12,
+      "lesson": 11,
       "simplified": "姓",
       "pinyin": "xìng",
       "hsk": 2,
@@ -2208,12 +2330,13 @@
       },
       "characters": [
         "姓"
-      ]
+      ],
+      "audio": "audio/113.mp3"
     },
     {
       "id": "休息",
       "number": 114,
-      "lesson": 12,
+      "lesson": 2,
       "simplified": "休息",
       "pinyin": "xiū xi",
       "hsk": 2,
@@ -2226,7 +2349,8 @@
       "characters": [
         "休",
         "息"
-      ]
+      ],
+      "audio": "audio/114.mp3"
     },
     {
       "id": "雪",
@@ -2243,12 +2367,13 @@
       },
       "characters": [
         "雪"
-      ]
+      ],
+      "audio": "audio/115.mp3"
     },
     {
       "id": "颜色",
       "number": 116,
-      "lesson": 12,
+      "lesson": 3,
       "simplified": "颜色",
       "pinyin": "yán sè",
       "hsk": 2,
@@ -2261,12 +2386,13 @@
       "characters": [
         "颜",
         "色"
-      ]
+      ],
+      "audio": "audio/116.mp3"
     },
     {
       "id": "眼睛",
       "number": 117,
-      "lesson": 12,
+      "lesson": 1,
       "simplified": "眼睛",
       "pinyin": "yǎn jing",
       "hsk": 2,
@@ -2279,12 +2405,13 @@
       "characters": [
         "眼",
         "睛"
-      ]
+      ],
+      "audio": "audio/117.mp3"
     },
     {
       "id": "羊肉",
       "number": 118,
-      "lesson": 12,
+      "lesson": 6,
       "simplified": "羊肉",
       "pinyin": "yáng ròu",
       "hsk": 2,
@@ -2302,7 +2429,7 @@
     {
       "id": "药",
       "number": 119,
-      "lesson": 12,
+      "lesson": 2,
       "simplified": "药",
       "pinyin": "yào",
       "hsk": 2,
@@ -2314,12 +2441,13 @@
       },
       "characters": [
         "药"
-      ]
+      ],
+      "audio": "audio/119.mp3"
     },
     {
       "id": "要",
       "number": 120,
-      "lesson": 12,
+      "lesson": 1,
       "simplified": "要",
       "pinyin": "yào",
       "hsk": 2,
@@ -2331,12 +2459,13 @@
       },
       "characters": [
         "要"
-      ]
+      ],
+      "audio": "audio/120.mp3"
     },
     {
       "id": "也",
       "number": 121,
-      "lesson": 13,
+      "lesson": 1,
       "simplified": "也",
       "pinyin": "yě",
       "hsk": 2,
@@ -2348,12 +2477,13 @@
       },
       "characters": [
         "也"
-      ]
+      ],
+      "audio": "audio/121.mp3"
     },
     {
       "id": "一起",
       "number": 122,
-      "lesson": 13,
+      "lesson": 1,
       "simplified": "一起",
       "pinyin": "yī qǐ",
       "hsk": 2,
@@ -2366,12 +2496,13 @@
       "characters": [
         "一",
         "起"
-      ]
+      ],
+      "audio": "audio/122.mp3"
     },
     {
       "id": "已经",
       "number": 123,
-      "lesson": 13,
+      "lesson": 4,
       "simplified": "已经",
       "pinyin": "yǐ jīng",
       "hsk": 2,
@@ -2384,12 +2515,13 @@
       "characters": [
         "已",
         "经"
-      ]
+      ],
+      "audio": "audio/123.mp3"
     },
     {
       "id": "意思",
       "number": 124,
-      "lesson": 13,
+      "lesson": 5,
       "simplified": "意思",
       "pinyin": "yì si",
       "hsk": 2,
@@ -2402,12 +2534,13 @@
       "characters": [
         "意",
         "思"
-      ]
+      ],
+      "audio": "audio/124.mp3"
     },
     {
       "id": "因为",
       "number": 125,
-      "lesson": 13,
+      "lesson": 6,
       "simplified": "因为",
       "pinyin": "yīn wèi",
       "hsk": 2,
@@ -2420,12 +2553,13 @@
       "characters": [
         "因",
         "为"
-      ]
+      ],
+      "audio": "audio/125.mp3"
     },
     {
       "id": "阴",
       "number": 126,
-      "lesson": 13,
+      "lesson": 15,
       "simplified": "阴",
       "pinyin": "yīn",
       "hsk": 2,
@@ -2437,12 +2571,13 @@
       },
       "characters": [
         "阴"
-      ]
+      ],
+      "audio": "audio/126.mp3"
     },
     {
       "id": "游泳",
       "number": 127,
-      "lesson": 13,
+      "lesson": 6,
       "simplified": "游泳",
       "pinyin": "yóu yǒng",
       "hsk": 2,
@@ -2455,12 +2590,13 @@
       "characters": [
         "游",
         "泳"
-      ]
+      ],
+      "audio": "audio/127.mp3"
     },
     {
       "id": "右边",
       "number": 128,
-      "lesson": 13,
+      "lesson": 11,
       "simplified": "右边",
       "pinyin": "yòu bian",
       "hsk": 2,
@@ -2473,12 +2609,13 @@
       "characters": [
         "右",
         "边"
-      ]
+      ],
+      "audio": "audio/128.mp3"
     },
     {
       "id": "鱼",
       "number": 129,
-      "lesson": 13,
+      "lesson": 5,
       "simplified": "鱼",
       "pinyin": "yú",
       "hsk": 2,
@@ -2490,12 +2627,13 @@
       },
       "characters": [
         "鱼"
-      ]
+      ],
+      "audio": "audio/129.mp3"
     },
     {
       "id": "元",
       "number": 130,
-      "lesson": 13,
+      "lesson": 11,
       "simplified": "元",
       "pinyin": "yuán",
       "hsk": 2,
@@ -2507,12 +2645,13 @@
       },
       "characters": [
         "元"
-      ]
+      ],
+      "audio": "audio/130.mp3"
     },
     {
       "id": "远",
       "number": 131,
-      "lesson": 14,
+      "lesson": 7,
       "simplified": "远",
       "pinyin": "yuǎn",
       "hsk": 2,
@@ -2524,12 +2663,13 @@
       },
       "characters": [
         "远"
-      ]
+      ],
+      "audio": "audio/131.mp3"
     },
     {
       "id": "运动",
       "number": 132,
-      "lesson": 14,
+      "lesson": 1,
       "simplified": "运动",
       "pinyin": "yùn dòng",
       "hsk": 2,
@@ -2542,12 +2682,13 @@
       "characters": [
         "运",
         "动"
-      ]
+      ],
+      "audio": "audio/132.mp3"
     },
     {
       "id": "再",
       "number": 133,
-      "lesson": 14,
+      "lesson": 8,
       "simplified": "再",
       "pinyin": "zài",
       "hsk": 2,
@@ -2559,12 +2700,13 @@
       },
       "characters": [
         "再"
-      ]
+      ],
+      "audio": "audio/133.mp3"
     },
     {
       "id": "早上",
       "number": 134,
-      "lesson": 14,
+      "lesson": 2,
       "simplified": "早上",
       "pinyin": "zǎo shang",
       "hsk": 2,
@@ -2582,7 +2724,7 @@
     {
       "id": "张",
       "number": 135,
-      "lesson": 14,
+      "lesson": 15,
       "simplified": "张",
       "pinyin": "zhāng",
       "hsk": 2,
@@ -2594,12 +2736,13 @@
       },
       "characters": [
         "张"
-      ]
+      ],
+      "audio": "audio/135.mp3"
     },
     {
       "id": "长",
       "number": 136,
-      "lesson": 14,
+      "lesson": 4,
       "simplified": "长",
       "pinyin": "cháng",
       "hsk": 2,
@@ -2611,12 +2754,13 @@
       },
       "characters": [
         "长"
-      ]
+      ],
+      "audio": "audio/136.mp3"
     },
     {
       "id": "丈夫",
       "number": 137,
-      "lesson": 14,
+      "lesson": 3,
       "simplified": "丈夫",
       "pinyin": "zhàng fu",
       "hsk": 2,
@@ -2629,12 +2773,13 @@
       "characters": [
         "丈",
         "夫"
-      ]
+      ],
+      "audio": "audio/137.mp3"
     },
     {
       "id": "找",
       "number": 138,
-      "lesson": 14,
+      "lesson": 8,
       "simplified": "找",
       "pinyin": "zhǎo",
       "hsk": 2,
@@ -2646,12 +2791,13 @@
       },
       "characters": [
         "找"
-      ]
+      ],
+      "audio": "audio/138.mp3"
     },
     {
       "id": "着",
       "number": 139,
-      "lesson": 14,
+      "lesson": 13,
       "simplified": "着",
       "pinyin": "zhe",
       "hsk": 2,
@@ -2663,12 +2809,13 @@
       },
       "characters": [
         "着"
-      ]
+      ],
+      "audio": "audio/139.mp3"
     },
     {
       "id": "真",
       "number": 140,
-      "lesson": 14,
+      "lesson": 3,
       "simplified": "真",
       "pinyin": "zhēn",
       "hsk": 2,
@@ -2680,12 +2827,13 @@
       },
       "characters": [
         "真"
-      ]
+      ],
+      "audio": "audio/140.mp3"
     },
     {
       "id": "正在",
       "number": 141,
-      "lesson": 15,
+      "lesson": 10,
       "simplified": "正在",
       "pinyin": "zhèng zài",
       "hsk": 2,
@@ -2698,12 +2846,13 @@
       "characters": [
         "正",
         "在"
-      ]
+      ],
+      "audio": "audio/141.mp3"
     },
     {
       "id": "知道",
       "number": 142,
-      "lesson": 15,
+      "lesson": 2,
       "simplified": "知道",
       "pinyin": "zhī dào",
       "hsk": 2,
@@ -2716,12 +2865,13 @@
       "characters": [
         "知",
         "道"
-      ]
+      ],
+      "audio": "audio/142.mp3"
     },
     {
       "id": "准备",
       "number": 143,
-      "lesson": 15,
+      "lesson": 5,
       "simplified": "准备",
       "pinyin": "zhǔn bèi",
       "hsk": 2,
@@ -2734,12 +2884,13 @@
       "characters": [
         "准",
         "备"
-      ]
+      ],
+      "audio": "audio/143.mp3"
     },
     {
       "id": "自行车",
       "number": 144,
-      "lesson": 15,
+      "lesson": 6,
       "simplified": "自行车",
       "pinyin": "zì xíng chē",
       "hsk": 2,
@@ -2753,12 +2904,13 @@
         "自",
         "行",
         "车"
-      ]
+      ],
+      "audio": "audio/144.mp3"
     },
     {
       "id": "走",
       "number": 145,
-      "lesson": 15,
+      "lesson": 7,
       "simplified": "走",
       "pinyin": "zǒu",
       "hsk": 2,
@@ -2770,12 +2922,13 @@
       },
       "characters": [
         "走"
-      ]
+      ],
+      "audio": "audio/145.mp3"
     },
     {
       "id": "最",
       "number": 146,
-      "lesson": 15,
+      "lesson": 1,
       "simplified": "最",
       "pinyin": "zuì",
       "hsk": 2,
@@ -2787,12 +2940,13 @@
       },
       "characters": [
         "最"
-      ]
+      ],
+      "audio": "audio/146.mp3"
     },
     {
       "id": "左边",
       "number": 147,
-      "lesson": 15,
+      "lesson": 3,
       "simplified": "左边",
       "pinyin": "zuǒ bian",
       "hsk": 2,
@@ -2805,7 +2959,8 @@
       "characters": [
         "左",
         "边"
-      ]
+      ],
+      "audio": "audio/147.mp3"
     }
   ]
 }

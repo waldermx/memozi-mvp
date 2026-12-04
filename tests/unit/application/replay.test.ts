@@ -3,6 +3,7 @@ import type { Scheduler } from '../../../src/application/ports';
 import { replayCard } from '../../../src/application/replay';
 import type { CardState } from '../../../src/domain/card';
 import { mergeReviews, type Review } from '../../../src/domain/review';
+import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
 
 // El estado de la tarjeta se recalcula desde sus repasos en orden (ADR-0004).
 // Dos dispositivos que juntan los mismos repasos deben llegar al mismo estado.
@@ -51,6 +52,13 @@ describe('replayCard', () => {
     expect(replayCard(fakeScheduler, 'w-hao', reviews)).toEqual(replayCard(fakeScheduler, 'w-hao', sorted));
   });
 
+  it('reconstruye correctamente un historial con «excelente»', () => {
+    const scheduler = createTsFsrsScheduler();
+    const reviews = [rev('1', 1000, 'easy'), rev('2', 86401000, 'good')];
+    const first = scheduler.schedule(scheduler.initialState('w-hao', 1000), 'easy', 1000);
+    expect(replayCard(scheduler, 'w-hao', reviews)).toEqual({ ...scheduler.schedule(first, 'good', 86401000), helpStage: 'lienzo' });
+  });
+
   it('dos dispositivos que se juntan en cualquier orden obtienen el mismo estado', () => {
     const a = [rev('1', 1000, 'good'), rev('2', 5000, 'again')];
     const b = [rev('3', 3000, 'good')];
@@ -71,5 +79,10 @@ describe('replayCard', () => {
     const a = [rev('x', 1000, 'again'), rev('y', 1000, 'good')];
     expect(replayCard(fakeScheduler, 'w-hao', a)).toEqual(replayCard(fakeScheduler, 'w-hao', [...a].reverse()));
   });
-});
 
+  it('desempata igual que la fusión de repasos, por unidades de código (H-20)', () => {
+    // compareReviews pone «B» antes que «a»: el último repaso es «bien».
+    const mismaFecha = [rev('a', 1000, 'good'), rev('B', 1000, 'again')];
+    expect(replayCard(fakeScheduler, 'w-hao', mismaFecha)?.dueMs).toBe(1000 + 86_400_000);
+  });
+});

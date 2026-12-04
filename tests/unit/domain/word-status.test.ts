@@ -54,6 +54,10 @@ describe('próximo repaso en la ficha (HU-10)', () => {
     expect(nextReviewOf(card('a', 'review', NOW + 3_600_000), NOW, mexico)).toEqual({ kind: 'dias', dias: 0 });
     expect(nextReviewOf(card('a', 'review', NOW - 3 * DAY), NOW, mexico)).toEqual({ kind: 'dias', dias: 0 });
   });
+
+  it('una tarjeta estudiada hoy con intervalo de minutos muestra mañana', () => {
+    expect(nextReviewOf({ ...card('a', 'learning', NOW + 60_000), lastReviewMs: NOW }, NOW, mexico)).toEqual({ kind: 'dias', dias: 1 });
+  });
 });
 
 describe('palabras que contienen el carácter (Penpot, ficha «Palabras»)', () => {

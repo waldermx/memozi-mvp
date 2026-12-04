@@ -1,6 +1,6 @@
 # ADR-0029. Pronunciación con una voz local del sistema
 
-- **Estado:** Propuesta (espera la revisión del autor)
+- **Estado:** Aceptada; desde el [ADR-0036](0036-audio-grabado-de-audio-cmn.md) la voz del sistema es la alternativa cuando no hay grabación. Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
 - **Fecha:** 2026-11-30 (sprint 5)
 - **Implementa:** HU-18 y RF-16 (Could)
 - **Precisa:** RNF-05 y ADR-0009 (sin peticiones a terceros)

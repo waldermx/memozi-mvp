@@ -20,7 +20,7 @@ export default defineConfig({
       manifest: {
         name: 'MemoZi',
         short_name: 'MemoZi',
-        description: 'Escritura de caracteres chinos HSK 1 con repetición espaciada. Funciona sin conexión.',
+        description: 'Escritura de caracteres chinos HSK 1 a 6 con repetición espaciada. Funciona sin conexión.',
         lang: 'es',
         start_url: '/',
         scope: '/',
@@ -35,8 +35,21 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt}'],
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // ADR-0036, regla 7: las grabaciones de HSK 1 a 3 (mp3) van en la precaché.
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt,mp3}'],
+        // ADR-0041, regla 2: los seis niveles van en la precaché salvo el audio de HSK 4 a 6.
+        globIgnores: ['**/content/hsk4/audio/**', '**/content/hsk5/audio/**', '**/content/hsk6/audio/**'],
+        // El audio de HSK 4 a 6 se guarda la primera vez que suena; la app lo trae completo antes de
+        // reproducirlo (src/ui/audio.ts), y luego `<audio>` lo pide por rangos a esta caché.
+        runtimeCaching: [
+          {
+            urlPattern: /\/content\/hsk[456]\/audio\//,
+            handler: 'CacheFirst' as const,
+            options: { cacheName: 'memozi-audio', rangeRequests: true, cacheableResponse: { statuses: [200] } },
+          },
+        ],
+        // ADR-0041: content/hsk6/caracteres.json pesa 5,6 MB; el tope por archivo se sube a 8 MB.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         // ADR-0030: la versión nueva toma el control sin recargar la página. Sin el registro inyectado
         // (ADR-0033), vite-plugin-pwa deja de poner clientsClaim, así que se declaran los dos.
