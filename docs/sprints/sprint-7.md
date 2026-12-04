@@ -112,6 +112,7 @@ Este documento junta el plan del sprint (antes en `docs/sprints/sprint-7-plan.md
 | H-16, H-17, H-18, H-27 | docs | README, CI, CHANGELOG, trazabilidad, pendientes y guía de estilo en `design/` |
 | H-19 | — | Pendiente: renombrar `origen` cambia datos guardados y el formato del respaldo |
 | H-24 | — | Sin cambio: el arreglo era opcional |
+| Corrida de cierre (E2E) | `a0f62c9`, `3811265`, `b6cc82f` | `sesion.spec.ts` buscaba «ocho» en toda la ficha, que ahora lo repite en el significado del carácter. Las cifras de «Hoy» en Inicio no contrastaban con el acento en Pop y Té (3,71:1 y 1,06:1); usan `--mz-on-accent-muted` y `design-tokens.test.ts` vigila ese par |
 
 ## Definición de terminado (Tabla 4)
 Las cifras de esta sección se tomaron en la PC de casa al cerrar el sprint. Ver «Verificación final».
@@ -127,9 +128,21 @@ Las cifras de esta sección se tomaron en la PC de casa al cerrar el sprint. Ver
 3. **Penpot y la app no se alinearon.** B4, B6, B9 y el grupo A quedan pendientes. El ADR-0040 se reserva para B9.
 4. **HU-17 queda a medias.** Falta el sitio y `frame-ancestors`, que dependen del dominio.
 5. **Cuatro notas en lugar de tres.** La tesis y la especificación dicen tres (H-01).
+6. **El arranque no se volvió a medir con HSK 1 a 6** (RNF-03, pendiente n.º 46). Al abrir se leen unos 4,2 MB de JSON antes de quitar «Cargando…», y el service worker precachea unos 21 MB.
 
 ## Verificación final
-(Se llena con la corrida de la PC de casa.)
+Corrida en la PC de casa (i5-6500, openSUSE Tumbleweed) el 2026-12-04, sobre un clon limpio en `b6cc82f`:
+
+- **`npm run ci`** (lint, tipos, pruebas y cobertura): pasa. 57 archivos y 539 pruebas.
+  - Cobertura de `src/domain` y `src/application` (umbral del 90 %): sentencias 97,34 %, ramas 94,73 %, funciones 98,21 % y líneas 97,66 %.
+- **Contenido reproducible:** `npm run content:build` no cambia nada en `public/content`.
+- **Build:** pasa. Precaché de 619 archivos (21 180 KiB). JS principal de 170 kB (54 kB con gzip).
+- **E2E (Playwright 1.65.1, tres perfiles):** 316 pasan, 38 se omiten a propósito, 0 fallan y 0 necesitaron reintento en Firefox. Tardaron 14,4 min.
+  - La primera corrida, en `c79c48e`, dio 312 pasan y 4 fallan:
+    - `sesion.spec.ts:112` en los tres perfiles: el localizador de «ocho» era ambiguo;
+    - `accesibilidad.spec.ts:129` en el tema Pop: el contraste de las cifras de «Hoy».
+  - Se arreglaron en `a0f62c9`, `3811265` y `b6cc82f` (tabla de arreglos).
+- **Sin medir en este sprint:** el arranque en el teléfono con HSK 1 a 6, el peso del APK y la instalación de la PWA (pendiente n.º 46).
 
 ## Anexo A. Datos de la planeación (verificados el 2026-12-01)
 

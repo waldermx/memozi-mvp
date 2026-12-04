@@ -28,13 +28,14 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 - «Hola» la primera vez y «Hola de nuevo» después. La descripción de la PWA dice HSK 1 a 6 (H-25).
 - Los mensajes técnicos de error están en inglés (H-23).
 - La licencia del código se nombra como AGPL-3.0-only en todos lados, y el `LEEME.md` de cada paquete dice qué texto se escribió con IA (H-05, ADR-0051).
+- Las cifras de «Hoy» en Inicio contrastan con el acento en los seis temas (RNF-04).
 
 ### Quitado
 - La descarga por nivel de HSK 4 a 6, «Más niveles» en Ajustes (revisión del ADR-0037 por el ADR-0041). `niveles.json` se sigue generando, reservado (H-28).
 - El código muerto de Avances (`progress-overview.ts`, cifras sin pantalla y `gradeReason`) y los textos sin uso (H-12).
 
 ### Pendiente
-- La revisión humana del contenido escrito con IA (ADR-0051), el renombre de `origen` (H-19) y los diseños de tableta y escritorio (ADR-0040). Ver `docs/pendientes.md` y `docs/sprints/sprint-7.md`.
+- La revisión humana del contenido escrito con IA (ADR-0051), el renombre de `origen` (H-19) y los diseños de tableta y escritorio (ADR-0040), y medir otra vez el arranque con HSK 1 a 6 (RNF-03). Ver `docs/pendientes.md` y `docs/sprints/sprint-7.md`.
 
 ## Sprint 6 (etiqueta `sprint-6`), 2026-12-01
 
