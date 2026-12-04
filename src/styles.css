@@ -242,6 +242,8 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-cifras--tres .mz-cifra, .mz-cifras--dos .mz-cifra { padding: 0.5rem 0; }
 .mz-cifra__valor { font-family: var(--mz-font-numeral); font-weight: var(--mz-weight-display); font-size: calc(30px * var(--mz-escala)); line-height: 1.2; white-space: nowrap; }
 .mz-cifra__texto { color: var(--mz-text-muted); font-size: calc(13px * var(--mz-escala)); line-height: 1.35; }
+/* RNF-04: sobre la tarjeta de acento (Inicio, «Hoy»), el texto atenuado usa el par del acento, como .mz-significado. */
+.mz-tarjeta--acento .mz-cifra__texto { color: var(--mz-on-accent-muted); }
 .mz-al-dia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; text-align: center; padding: 2rem 0.5rem; }
 .mz-al-dia__marca { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--mz-surface); color: var(--mz-text-muted); }
 .mz-al-dia__titulo { margin: 0.5rem 0 0; font-family: var(--mz-font-display); font-size: calc(26px * var(--mz-escala)); }
