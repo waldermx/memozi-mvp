@@ -125,7 +125,8 @@ test('abrir el diccionario en el repaso pide confirmación, vuelve al mismo traz
   await page.getByRole('dialog', { name: '¿Abrir el diccionario?' }).getByRole('button', { name: 'Abrir el diccionario' }).click();
   const ficha = page.getByRole('dialog', { name: 'Ficha de 八' });
   await expect(ficha).toBeVisible();
-  await expect(ficha.getByText('ocho')).toBeVisible();
+  // ADR-0048: «ocho» aparece también como significado del carácter; se busca la definición de la palabra.
+  await expect(ficha.getByRole('paragraph').filter({ hasText: /^ocho$/ })).toBeVisible();
   await expect(ficha.getByRole('group', { name: 'Caracteres' })).toBeVisible();
   await ficha.getByRole('button', { name: 'Ver trazos' }).click();
   const trazos = page.getByRole('dialog', { name: 'Trazos de 八' });
