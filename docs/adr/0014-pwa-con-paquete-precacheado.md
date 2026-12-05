@@ -1,6 +1,6 @@
 # ADR-0014. PWA con el paquete completo precacheado
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada; **revisada** por el [ADR-0041](0041-hsk-4-a-6-integrados-desde-la-instalacion.md): el audio de HSK 4 a 6 ya no se precachea, se guarda en caché la primera vez que suena (N-12 de la revisión del 2026-12-04).
 - **Fecha:** 2026-11-27
 
 ## Contexto

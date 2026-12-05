@@ -1,6 +1,6 @@
 # ADR-0030. Actualización de la PWA sin cortar la sesión
 
-- **Estado:** Aceptada. Pasó de «Propuesta» a «Aceptada» al cerrar el sprint 7 (2026-12-03) porque está implementada; **el autor debe ratificarla**.
+- **Estado:** Propuesta (implementada; espera la ratificación del autor). Al cerrar el sprint 7 (2026-12-03) se marcó «Aceptada» porque estaba implementada; el 2026-12-05 volvió a «Propuesta» (N-06 de la revisión del 2026-12-04): aceptarla es decisión del autor.
 - **Fecha:** 2026-11-30 (sprint 5)
 - **Completa:** ADR-0014 (PWA con el paquete precacheado)
 - **Origen:** pedido n.º 13 del autor (`docs/pendientes.md`); Wargo (2020), *Learning Progressive Web Apps*, caps. 3, 4 y 9

@@ -1,6 +1,6 @@
 # ADR-0049. Avances con la mirada de las estadísticas de Anki
 
-- **Estado:** Aceptada al cerrar el sprint 7 (2026-12-03): se conserva la pantalla y se documenta como quedó construida. Espera la ratificación del autor.
+- **Estado:** Propuesta (implementada; espera la ratificación del autor): al cerrar el sprint 7 (2026-12-03) se conservó la pantalla y se documentó como quedó construida. Al cerrar el sprint 7 (2026-12-03) se marcó «Aceptada» porque estaba implementada; el 2026-12-05 volvió a «Propuesta» (N-06 de la revisión del 2026-12-04): aceptarla es decisión del autor.
 - **Fecha:** 2026-12-03, escrito al cerrar el sprint. La pantalla se construyó el 2026-12-02 (`f42b6dc`).
 - **Revisa:** ADR-0031 (puntos 3 a 5: actividad, previsión a 7 días y aciertos por semana)
 - **Implementa:** HU-09, RF-11 y §3.5 de la especificación; pantallas «Avances» y «Avances · sin datos» de Penpot

@@ -1,6 +1,6 @@
 # ADR-0051. El contenido escrito con IA se muestra, se marca y espera revisión humana
 
-- **Estado:** Aceptada al cerrar el sprint 7 (2026-12-03). Espera la ratificación del autor.
+- **Estado:** Propuesta (implementada; espera la ratificación del autor). Al cerrar el sprint 7 (2026-12-03) se marcó «Aceptada» porque estaba implementada; el 2026-12-05 volvió a «Propuesta» (N-06 de la revisión del 2026-12-04): aceptarla es decisión del autor.
 - **Fecha:** 2026-12-03
 - **Precisa:** ADR-0019 (glosas de HSK 2 y 3), ADR-0037 y ADR-0041 (HSK 4 a 6), ADR-0039 (radical y origen), ADR-0048 (significado del carácter)
 - **Relacionada con:** RNF-09 (licencias) y la sección de uso de IA de `docs/proceso-spec-driven.md`
