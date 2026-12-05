@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-27
+- **Precisada por:** ADR-0053 (2026-12-05): la suscripción es trabajo futuro, condicionado a la adopción
 
 ## Contexto
 La versión gratuita solo necesita archivos estáticos. La sincronización necesita un proceso activo.

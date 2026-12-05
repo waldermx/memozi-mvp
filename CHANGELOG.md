@@ -2,6 +2,14 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Sin publicar]
+
+### Quitado
+- La tarjeta «Plan: Gratis / Pro · próximamente» de la Cuenta, con sus textos y estilos. El plan de pago queda como trabajo futuro condicionado a la adopción (ADR-0053, decisión del autor del 2026-12-05).
+
+### Agregado
+- ADR-0053: plan de pago como trabajo futuro, en estado «Aceptada». Precisa el ADR-0008.
+
 ## Sprint 8 (etiqueta `sprint-8`), 2026-12-05
 
 ### Agregado

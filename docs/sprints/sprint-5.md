@@ -105,7 +105,7 @@ La auditoría comparó la especificación, las pantallas de Penpot (Bienvenida 1
    - el altavoz de la barra de Ajustes, que no tiene una función clara;
    - el interruptor Recordatorios (RF-20, Won't);
    - el nombre del perfil, «Alex» (HU-08);
-   - el botón «Pro · próximamente», que queda como texto.
+   - el botón «Pro · próximamente», que queda como texto. (El 2026-12-05 se quitó también el texto: el plan de pago es trabajo futuro, ADR-0053.)
 4. **La actividad tiene 30 días (cinco o seis filas), no 28**, porque HU-09 pide 30.
 5. **El pedido n.º 13 no tiene par rojo y verde.** La E2E pasó a la primera: era una verificación. Si hubiera fallado, el plan B era `registerType: 'prompt'`.
 6. **La versión nueva del service worker se simula con una copia de `sw.js`.** Playwright no intercepta el script del service worker (ADR-0030).
