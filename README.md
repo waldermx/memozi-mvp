@@ -2,7 +2,7 @@
 
 Aplicación web progresiva (PWA), también empaquetada como APK de Android, para escribir caracteres chinos de los niveles HSK 1 a 6 con repetición espaciada (FSRS). Funciona **sin cuenta, sin servidor y sin conexión** después de la primera carga. El estudiante escribe cada carácter con el dedo, y la aplicación califica el repaso a partir de los trazos.
 
-> Estado: MVP en desarrollo. Lo implementado y lo pendiente está en [`docs/bitacora.md`](docs/bitacora.md).
+> Estado: versión alpha `0.1.0-alpha.1` (2026-12-05). Qué incluye y sus limitaciones: [`docs/release-0.1.0-alpha.1.md`](docs/release-0.1.0-alpha.1.md). Lo implementado y lo pendiente está en [`docs/trazabilidad.md`](docs/trazabilidad.md) y [`docs/pendientes.md`](docs/pendientes.md).
 
 ## Requisitos
 

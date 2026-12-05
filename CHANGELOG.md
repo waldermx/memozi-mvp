@@ -2,13 +2,32 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Sin publicar]
+## [0.1.0-alpha.1] - 2026-12-05
+
+Primera versión publicable para probar con otras personas. Junta los sprints 1 a 8; el detalle de cada uno está en las secciones de abajo y en `docs/sprints/`. Notas de release: [`docs/release-0.1.0-alpha.1.md`](docs/release-0.1.0-alpha.1.md).
+
+**Por qué es alpha**
+- Trae HSK 1 a 6 (4 993 palabras), pero el contenido escrito con IA (glosas de HSK 2 a 6, significados, radicales, origen y títulos de HSK 5 y 6) no tiene revisión humana; la ficha lo marca (ADR-0051).
+- No hay sitio de descarga ni tienda (HU-17 pendiente): la PWA se sirve desde `dist/` y el APK se compila desde el repositorio.
+- El APK usa todavía el ícono por omisión de Capacitor, no el de MemoZi.
+- El arranque (RNF-03) no se ha medido con HSK 1 a 6 en el teléfono, y varios ADR esperan la ratificación del autor.
+
+**Resumen de los sprints**
+- **Sprint 1:** núcleo con FSRS-6, vencimiento por día local, regla de dependencias en todas las capas, CI y medición de la latencia del trazo.
+- **Sprint 2:** HSK 2 y 3 con el mismo proceso que HSK 1, sesiones guardadas, etapa de ayuda derivada y esquema de IndexedDB v2.
+- **Sprint 3:** temas y componentes de Penpot, presentación de la palabra nueva, diccionario con filtros y ficha.
+- **Sprint 4:** calificación por niveles, Pista y Diccionario en el lienzo, cola intercalada, Inicio y Resumen de Penpot y política de seguridad de contenido.
+- **Sprint 5:** primer uso guiado, Avances, Ajustes, Cuenta, temas oscuros, voz del sistema y «Agregar a mi estudio».
+- **Sprint 6:** APK con Capacitor, Atrás del sistema, respaldo con «Guardar como» y «Abrir» de Android, avance que no se pierde y repositorio público con CI.
+- **Sprint 7:** HSK 4 a 6 integrados, grabaciones de audio-cmn, lecciones por tema, ficha con radical y origen, cuatro notas, retención 0,85 y Avances al estilo de Anki.
+- **Sprint 8:** controladores de la interfaz con pruebas unitarias, marca de borrador de IA en la ficha y cinco correcciones del contenido.
 
 ### Quitado
 - La tarjeta «Plan: Gratis / Pro · próximamente» de la Cuenta, con sus textos y estilos. El plan de pago queda como trabajo futuro condicionado a la adopción (ADR-0053, decisión del autor del 2026-12-05).
 
 ### Agregado
 - ADR-0053: plan de pago como trabajo futuro, en estado «Aceptada». Precisa el ADR-0008.
+- Versión `0.1.0-alpha.1` en `package.json` y `package-lock.json`; el APK la toma de ahí (`versionName`). Una prueba vigila que la versión, el CHANGELOG y las notas de release coincidan.
 
 ## Sprint 8 (etiqueta `sprint-8`), 2026-12-05
 
