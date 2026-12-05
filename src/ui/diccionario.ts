@@ -222,10 +222,16 @@ export function caracteresView(piezas: readonly { character: string; data: Chara
   if (items.length === 0) {
     return null;
   }
-  const card = tarjeta({ rotulo: es.ficha.caracteres }, h('ul', { class: 'mz-caracteres' }, ...items));
+  // ADR-0051: el significado, el radical y el origen de todos los niveles son borrador escrito con IA.
+  const card = tarjeta({ rotulo: es.ficha.caracteres }, h('ul', { class: 'mz-caracteres' }, ...items), notaBorradorIa(es.ficha.caracteresIa));
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', es.ficha.caracteres);
   return card;
+}
+
+/** ADR-0051 y N-05: nota discreta (texto atenuado, RNF-04) de que el texto de al lado es borrador de IA. */
+function notaBorradorIa(texto: string): HTMLElement {
+  return h('p', { class: 'mz-ayuda mz-borrador-ia' }, texto);
 }
 
 function botonVerTrazos(onClick: () => void): HTMLButtonElement {
@@ -280,7 +286,11 @@ export function fichaView(p: {
           p.estado === 'nuevo' ? estampa(es.ficha.estampa, es.ficha.nueva) : null,
         ),
       ),
-      tarjeta({ rotulo: es.ficha.definicion }, h('p', { class: 'mz-t-definicion' }, p.palabra.definition)),
+      tarjeta(
+        { rotulo: es.ficha.definicion },
+        h('p', { class: 'mz-t-definicion' }, p.palabra.definition),
+        p.palabra.definitionDraft === true ? notaBorradorIa(es.ficha.definicionIa) : null,
+      ),
       caracteresView(p.piezas),
       botonVerTrazos(p.onVerTrazos),
       p.relacionadas.length > 0
@@ -349,6 +359,7 @@ export function fichaSesionView(p: {
           h('p', { class: 'mz-t-etiqueta' }, format(es.diccionario.nivel, { n: p.palabra.level })),
           h('p', { class: 'mz-t-etiqueta' }, `${es.ficha.trazos} ${p.piezas.map((x) => x.data.strokes.length).join(' + ')}`),
           h('p', { class: 'mz-t-significado mz-significado' }, p.palabra.definition),
+          p.palabra.definitionDraft === true ? notaBorradorIa(es.ficha.definicionIa) : null,
         ),
       ),
     ),

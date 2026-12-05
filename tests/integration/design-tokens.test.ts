@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildTokensCss, contrastRatio, THEMES, themeColors, type PenpotExport } from '../../scripts/design/tokens';
+import { buildFallbackColorsTs, buildTokensCss, contrastRatio, THEMES, themeColors, type PenpotExport } from '../../scripts/design/tokens';
 
 // Diseño de Penpot como fuente de verdad: los temas (RF-17, ADR-0028) salen de la exportación de
 // tokens, sin valores escritos a mano. RNF-04: contraste AA en cada tema.
@@ -11,6 +11,17 @@ const source = JSON.parse(readFileSync(join(ROOT, 'design', 'penpot', 'tokens.js
 describe('tokens de Penpot (RF-17)', () => {
   it('el CSS publicado es exactamente el que genera la exportación de Penpot', () => {
     expect(readFileSync(join(ROOT, 'src', 'ui', 'tema', 'tokens.css'), 'utf8')).toBe(buildTokensCss(source));
+  });
+
+  // H-24 de la revisión del 2026-12-03: los colores de respaldo del lienzo salen del mismo generador.
+  it('los colores de respaldo del lienzo son los del tema por defecto y salen del generador', () => {
+    expect(readFileSync(join(ROOT, 'src', 'ui', 'tema', 'colores-respaldo.ts'), 'utf8')).toBe(buildFallbackColorsTs(source));
+    const calma = themeColors(source, 'Calma');
+    const ts = buildFallbackColorsTs(source);
+    expect(ts).toContain(`ink: '${calma.ink ?? ''}'`);
+    expect(ts).toContain(`ghost: '${calma.ghost ?? ''}'`);
+    expect(ts).toContain(`brand: '${calma.brand ?? ''}'`);
+    expect(ts).toContain("ghostOpacity: '0.13'");
   });
 
   // ADR-0028: tema y modo por separado; Pop y Té también tienen su variante oscura (decisión del autor).
@@ -36,7 +47,7 @@ describe('tokens de Penpot (RF-17)', () => {
 describe.each(THEMES)('contraste del tema $name (RNF-04)', ({ name }) => {
   const c = themeColors(source, name);
   const text: [string, string][] = [
-    ['text', 'bg'], ['text-muted', 'bg'], ['text', 'surface'], ['text', 'canvas'],
+    ['text', 'bg'], ['text-muted', 'bg'], ['text-muted', 'surface'], ['text', 'surface'], ['text', 'canvas'],
     ['on-brand', 'brand'], ['cta-fg', 'cta-bg'], ['on-accent', 'accent'], ['on-accent-muted', 'accent'], ['text', 'error-bg'], ['drawer-fg', 'drawer-bg'], ['closing-fg', 'closing-bg'],
   ];
   // El aviso de Penpot («Aviso y banner») escribe el mensaje con mz.text; mz.error solo pinta el ícono y el borde.

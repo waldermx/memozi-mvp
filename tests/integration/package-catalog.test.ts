@@ -45,3 +45,35 @@ describe('catalogFromPackages', () => {
   });
 });
 
+
+// ADR-0051 y N-05 de la revisión del 2026-12-03: el catálogo marca las definiciones que son borrador
+// escrito con IA (HSK 2 a 6) a partir de la fuente que publica el paquete; las de HSK 1 son propias.
+describe('marca de borrador escrito con IA', () => {
+  const level = (n: number): PackageWordsFile =>
+    JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'public', 'content', `hsk${String(n)}`, 'palabras.json'), 'utf8')) as PackageWordsFile;
+
+  it('ninguna definición de HSK 1 lleva la marca', () => {
+    expect(catalogFromPackage(level(1)).words().filter((w) => w.definitionDraft === true)).toHaveLength(0);
+  });
+
+  it.each([2, 3, 4, 5, 6])('todas las definiciones de HSK %i la llevan', (n) => {
+    const all = catalogFromPackage(level(n)).words();
+    expect(all.length).toBeGreaterThan(0);
+    expect(all.every((w) => w.definitionDraft === true)).toBe(true);
+  });
+
+  it('la marca depende de la fuente, no del nivel', () => {
+    const file: PackageWordsFile = {
+      level: 'HSK 1',
+      words: [
+        { id: 'a', number: 1, hsk: 1, lesson: 1, simplified: 'a', pinyin: 'a', characters: ['a'], definitions: { es: { text: 'x', source: 'Borrador escrito con IA a partir de CC-CEDICT' } } },
+        { id: 'b', number: 2, hsk: 1, lesson: 1, simplified: 'b', pinyin: 'b', characters: ['b'], definitions: { es: { text: 'y', source: 'Traducción propia a partir de CC-CEDICT' } } },
+        { id: 'c', number: 3, hsk: 1, lesson: 1, simplified: 'c', pinyin: 'c', characters: ['c'], definitions: { es: { text: 'z' } } },
+      ],
+    };
+    const [a, b, c] = catalogFromPackage(file).words();
+    expect(a?.definitionDraft).toBe(true);
+    expect(b).not.toHaveProperty('definitionDraft');
+    expect(c).not.toHaveProperty('definitionDraft');
+  });
+});

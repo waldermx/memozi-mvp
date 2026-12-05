@@ -1,7 +1,7 @@
 {
   "name": "memozi-hsk1",
   "schema": 1,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "level": "HSK1",
   "archivos": [
     {
@@ -716,8 +716,8 @@
     },
     {
       "ruta": "caracteres.json",
-      "bytes": 378843,
-      "sha256": "74adbb046565fc18c76b6c2cc3bed0df4b9313fbcbd848f4b7f6cb95e4f6913c"
+      "bytes": 378853,
+      "sha256": "ac83b457bb1dbdcbbdf13bc5d9c5ff77f3682142c1354c3321dd88ca63f35313"
     },
     {
       "ruta": "licencias/LEEME.md",
@@ -742,7 +742,7 @@
     {
       "ruta": "palabras.json",
       "bytes": 63235,
-      "sha256": "39a763a3ea2f198fac2d8850ffc928db97fbce4cd3c621302fa2a444c104d4cb"
+      "sha256": "d18b587b69a3ec80b9a19f69c5972477180f40e4e70db7c9e1fc31aa7e7b7802"
     }
   ],
   "sources": [

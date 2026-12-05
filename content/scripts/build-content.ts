@@ -27,8 +27,10 @@ import { asignarAudio, audioSourceFile, audioSourceUrl, parseAudioManifest, pars
 /**
  * 1.1.0: se agregan HSK 2 y 3 (RF-15) y la lista de referencia de cada nivel.
  * 1.2.0: HSK 4 a 6 (ADR-0037), caracteres.json compacto y manifiesto con el SHA-256 de cada archivo.
+ * 1.2.1: correcciones a mano de la muestra revisada (H-07) y la fuente de las glosas de HSK 2 y 3 dice
+ *        que son un borrador con asistencia de IA (ADR-0051).
  */
-const CONTENT_VERSION = '1.2.0';
+const CONTENT_VERSION = '1.2.1';
 /** ADR-0037: estos niveles no van en la precaché ni en git; la PWA los descarga desde Ajustes. */
 const DOWNLOADABLE: readonly HskLevel[] = [4, 5, 6];
 const LESSON_SIZE = 10;

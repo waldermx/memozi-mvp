@@ -22,3 +22,20 @@ export function replayCard(scheduler: Scheduler, wordId: string, reviews: readon
   // Tabla 9 y ADR-0018: la etapa de ayuda se recalcula con la tarjeta.
   return { ...state, helpStage: helpStageOf(ordered) };
 }
+
+/**
+ * N-09 y ADR-0045: recalcula la tarjeta de cada palabra con repasos, en el orden en que aparece cada
+ * palabra por primera vez.
+ */
+export function replayAll(scheduler: Scheduler, reviews: readonly Review[]): CardState[] {
+  const byWord = new Map<string, Review[]>();
+  for (const review of reviews) {
+    const own = byWord.get(review.wordId);
+    if (own === undefined) {
+      byWord.set(review.wordId, [review]);
+    } else {
+      own.push(review);
+    }
+  }
+  return [...byWord].flatMap(([wordId, own]) => replayCard(scheduler, wordId, own) ?? []);
+}

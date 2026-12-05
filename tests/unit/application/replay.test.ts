@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Scheduler } from '../../../src/application/ports';
-import { replayCard } from '../../../src/application/replay';
+import { replayAll, replayCard } from '../../../src/application/replay';
 import type { CardState } from '../../../src/domain/card';
 import { mergeReviews, type Review } from '../../../src/domain/review';
 import { createTsFsrsScheduler } from '../../../src/adapters/scheduling/ts-fsrs-scheduler';
@@ -84,5 +84,37 @@ describe('replayCard', () => {
     // compareReviews pone «B» antes que «a»: el último repaso es «bien».
     const mismaFecha = [rev('a', 1000, 'good'), rev('B', 1000, 'again')];
     expect(replayCard(fakeScheduler, 'w-hao', mismaFecha)?.dueMs).toBe(1000 + 86_400_000);
+  });
+});
+
+// N-09 de la revisión del 2026-12-03: recalcular todas las tarjetas agrupa los repasos por palabra
+// una sola vez, en lugar de filtrar la lista completa por cada palabra (ADR-0045).
+describe('replayAll', () => {
+  const r = (id: string, wordId: string, atMs: number, grade: Review['grade']): Review => ({
+    id, wordId, atMs, grade, errorsByChar: {}, hints: 0, durationMs: 1000, deviceId: 'd', schedulerVersion: 'fsrs-6',
+  });
+  const reviews = [r('1', '好', 300, 'good'), r('2', '你', 100, 'hard'), r('3', '好', 200, 'again'), r('4', '你', 400, 'easy'), r('5', '七', 50, 'good')];
+
+  it('da por cada palabra la misma tarjeta que replayCard, en el orden en que aparece', () => {
+    const fsrs = createTsFsrsScheduler();
+    expect(replayAll(fsrs, reviews)).toEqual(['好', '你', '七'].map((w) => replayCard(fsrs, w, reviews)));
+  });
+
+  it('sin repasos no da tarjetas', () => {
+    expect(replayAll(createTsFsrsScheduler(), [])).toEqual([]);
+  });
+
+  it('recorre la lista de repasos una sola vez', () => {
+    let lecturas = 0;
+    const contadas = new Proxy(reviews, {
+      get(target, prop, receiver): unknown {
+        if (prop === Symbol.iterator || prop === 'forEach' || prop === 'filter' || prop === 'map') {
+          lecturas += 1;
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    replayAll(createTsFsrsScheduler(), contadas);
+    expect(lecturas).toBe(1);
   });
 });

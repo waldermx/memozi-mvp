@@ -1,6 +1,6 @@
 # ADR-0047. Disponibilidad de los repasos por día local
 
-- **Estado:** Aceptada (sprint 7). Espera la ratificación del autor.
+- **Estado:** Propuesta (implementada; espera la ratificación del autor); sprint 7. Al cerrar el sprint 7 (2026-12-03) se marcó «Aceptada» porque estaba implementada; el 2026-12-05 volvió a «Propuesta» (N-06 de la revisión del 2026-12-04): aceptarla es decisión del autor.
 - **Fecha:** 2026-12-02; pasada a la plantilla el 2026-12-03 (H-11 de la revisión)
 - **Sustituye en parte:** ADR-0017 (la excepción de minutos de las etapas de aprendizaje y reaprendizaje)
 - **Implementa:** RF-02 y HU-03 de la especificación

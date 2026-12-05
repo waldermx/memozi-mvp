@@ -1,7 +1,7 @@
 {
   "name": "memozi-mvp",
   "version": "0.1.0",
-  "description": "MemoZi: práctica de escritura de caracteres chinos HSK 1 con repetición espaciada (FSRS). PWA local primero.",
+  "description": "MemoZi: práctica de escritura de caracteres chinos HSK 1 a 6 con repetición espaciada (FSRS). PWA y APK local primero.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

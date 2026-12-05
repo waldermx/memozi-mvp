@@ -1,6 +1,8 @@
 # Origen de 2439 caracteres de HSK 1 a 6 (ADR-0039). Columnas: caracter|pista
 # Pistas de etimología de Make Me a Hanzi (dictionary.txt), traducidas con IA (anthropic/claude-sonnet-5.5, por OpenRouter, 2026-12-01) con
 # content/scripts/borrador-fichas.ts. Licencia LGPL-3.0 o posterior, la de su fuente. Pendiente de revisión.
+# 墨 se corrigió a mano el 2026-12-05 (sprint 8; H-07, ADR-0051, regla 3): la pista de Make Me a Hanzi dice
+# «Chalk», pero 墨 es la tinta china. Sigue pendiente de la revisión del autor, como el resto de la tabla.
 爱|Llevar a un amigo 友 a la casa 冖 de uno
 八|Dos líneas curvas que significan «dividir»
 爸|Padre
@@ -2079,7 +2081,7 @@
 磨|piedra
 魔|demonio
 抹|mano
-墨|Tiza hecha de tierra 土 negra 黑
+墨|Tinta hecha de tierra 土 negra 黑
 睹|ojo
 沐|Agua
 浴|Agua

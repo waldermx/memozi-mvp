@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseCedict } from '../../content/scripts/lib/cedict';
 import { parseDictionary, parseGraphics } from '../../content/scripts/lib/makemeahanzi';
@@ -109,5 +111,37 @@ describe('cargador de caracteres con radical y origen (ADR-0039 y ADR-0048)', ()
       meaning: 'beber',
       etymology: { type: 'pictophonetic', semantic: '口', phonetic: '曷', hint: 'boca' },
     });
+  });
+});
+
+// H-07 de la revisión del 2026-12-03 y ADR-0051 (regla 3): cinco errores de la muestra se corrigen a
+// mano en la tabla y llegan al paquete publicado de todos los niveles donde aparece el carácter.
+describe('correcciones a mano de la muestra revisada (H-07, ADR-0051)', () => {
+  const nivel = (n: number): CharactersFile =>
+    JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'public', 'content', `hsk${String(n)}`, 'caracteres.json'), 'utf8')) as CharactersFile;
+  const datos = (c: string): ReturnType<ReturnType<typeof createCharacterLoader>>[] =>
+    [1, 2, 3, 4, 5, 6].map((n) => createCharacterLoader(nivel(n))(c)).filter((d) => d !== undefined);
+  const PROHIBIDO: readonly [string, RegExp][] = [['子', /semilla|huevo/], ['菜', /malo/], ['北', /derrotado/], ['车', /tornear/]];
+
+  it.each(PROHIBIDO)('el significado de %s ya no trae el sentido que confunde', (c, mal) => {
+    const tabla = parseSignificados(readFileSync(join(import.meta.dirname, '..', '..', 'content', 'data', 'significados.psv'), 'utf8')).significados;
+    expect(tabla.get(c)).not.toMatch(mal);
+    const publicados = datos(c);
+    expect(publicados.length).toBeGreaterThan(0);
+    for (const d of publicados) {
+      expect(d?.meaning).toBe(tabla.get(c));
+    }
+  });
+
+  it('子 se explica también como sufijo (ADR-0048)', () => {
+    expect(datos('子')[0]?.meaning).toMatch(/sufijo/);
+  });
+
+  it('el origen de 墨 habla de tinta, no de tiza', () => {
+    const publicados = datos('墨');
+    expect(publicados.length).toBeGreaterThan(0);
+    for (const d of publicados) {
+      expect(d?.etymology?.hint).toMatch(/^Tinta /);
+    }
   });
 });

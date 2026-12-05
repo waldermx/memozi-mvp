@@ -1,23 +1,25 @@
 # Significado de 2632 caracteres de HSK 1 a 6 por separado (ADR-0048). Columnas: caracter|significado
 # Borrador escrito con IA (Claude Code, modelo Haiku, 2026-12-02) a partir de CC-CEDICT;
 # ensamblado con content/scripts/borrador-fichas.ts. Licencia CC BY-SA 4.0. Pendiente de revisión.
+# 子, 北, 菜 y 车 se corrigieron a mano el 2026-12-05 (sprint 8) según la revisión del 2026-12-03 (H-07,
+# ADR-0051, regla 3); siguen pendientes de la revisión del autor, como el resto de la tabla.
 爱|amar; querer; gustar mucho
 八|ocho
 爸|papá; papi
 杯|vaso; taza; copa
-子|hijo; semilla; huevo
-北|norte; ser derrotado
+子|niño; hijo; sufijo de sustantivos
+北|norte; del norte
 京|capital; grande
 本|origen; raíz; propio
 不|no; prefijo in-
 客|cliente; visitante; invitado
 气|aire; gas; enojo
-菜|verdura; platillo; malo
+菜|verdura; platillo; comida
 茶|té; planta de té
 吃|comer; sufrir; destruir
 出|salir; ocurrir; producir
 租|rentar; alquilar; arrendar
-车|carro; vehículo; tornear
+车|vehículo; carro; coche
 打|pegar; golpear; pelear
 电|electricidad; llamada; rayo
 话|palabras; habla; plática

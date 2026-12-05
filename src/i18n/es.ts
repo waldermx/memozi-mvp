@@ -327,6 +327,9 @@ export const es = {
     quiereDecir: '{parte} quiere decir «{texto}».',
     leerMas: 'Leer más',
     leerMenos: 'Leer menos',
+    // ADR-0051 y N-05: la ficha dice, junto al texto, qué es un borrador escrito con IA.
+    definicionIa: 'Borrador escrito con IA, pendiente de revisión: puede tener errores.',
+    caracteresIa: 'Estas notas son un borrador escrito con IA, pendiente de revisión: pueden tener errores.',
   },
   comun: {
     cancelar: 'Cancelar',

@@ -2,6 +2,26 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## Sprint 8 (etiqueta `sprint-8`), 2026-12-05
+
+### Agregado
+- La ficha dice, con una nota discreta junto al texto, qué es un borrador escrito con IA: la definición de HSK 2 a 6 y las notas de cada carácter (significado, radical y origen). El catálogo lo sabe por la fuente que publica el paquete (N-05, ADR-0051).
+- 62 pruebas unitarias de los controladores de la interfaz, con jsdom y un lienzo falso (H-13, ADR-0052).
+- ADR-0052: controladores de la interfaz con dependencias explícitas, en estado «Propuesta».
+
+### Cambiado
+- `startApp` solo compone siete módulos de `src/ui/controladores/` (contexto, apariencia, navegación, diálogos, respaldo, bienvenida y sesión); `app.ts` pasa de 1 011 a 369 líneas sin cambiar el comportamiento (H-13, ADR-0052).
+- Contenido 1.2.1: significado de 子, 菜, 北 y 车 y origen de 墨 corregidos a mano en las tablas (H-07, N-04), y la fuente de las glosas de HSK 2 y 3 dice que son un borrador con asistencia de IA. Siguen pendientes de la revisión del autor.
+- `migrateScheduler` agrupa los repasos por palabra una sola vez (`replayAll`), en lugar de filtrar la lista por cada palabra (N-09).
+- Los colores de respaldo del lienzo salen del generador de tokens (`src/ui/tema/colores-respaldo.ts`, H-24).
+- Los 14 ADR que se habían marcado «Aceptada» sin el autor vuelven a «Propuesta (implementada)»; el ADR-0014 dice que lo revisó el 0041 (N-06, N-12).
+- RNF-03 queda «Parcial» en la matriz hasta medir el arranque con HSK 1 a 6 (N-07), y los textos que decían que la tesis choca con la Tabla 9 se actualizan (N-08).
+- Regla de idioma de los identificadores en `CONTRIBUTING.md` (N-13); la descripción de `package.json` dice HSK 1 a 6; un solo rótulo «Agregado» en este archivo.
+
+### Pendiente
+- El renombre de `origen` en los repasos (H-19): cambia el formato del respaldo que describe la tesis. Ver `docs/pendientes.md`, n.º 39.
+- La revisión humana del resto del contenido escrito con IA (ADR-0051) y medir el arranque con HSK 1 a 6 en el teléfono (RNF-03).
+
 ## Sprint 7 (etiqueta `sprint-7`), 2026-12-03
 
 ### Agregado
@@ -151,11 +171,9 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 - El diccionario agrupa por nivel y lección (`groupByLesson`, en el dominio).
 - Versión del contenido: 1.1.0.
 
-## [Sin publicar]
-
 ## Sprint 1 · núcleo, integración continua y latencia del trazo (etiqueta `sprint-1`) - 2026-11-30
 
-### Añadido
+### Agregado
 - **Vencimiento por día local** (RF-02, ADR-0017). Una tarjeta en repaso se presenta durante todo el día en que vence; los pasos de aprendizaje respetan la hora exacta. El reloj aporta la zona horaria (`Clock.utcOffsetMinutes`).
 - `src/domain/calendar.ts`: día local, fin del día y suma de días de calendario. Tiene pruebas de zona horaria y de cambio de horario (Tabla 14).
 - `src/domain/word-outcome.ts`: las palabras de varios caracteres se califican al terminar el último (nota de la Figura 3).
@@ -171,7 +189,7 @@ Todos los cambios notables de este proyecto se documentan aquí. El formato sigu
 
 ## Borrador (etiqueta `borrador-haiku`) - 2026-11-27
 
-### Añadido
+### Agregado
 - Núcleo: calificación derivada del trazo (Tabla 6), cola de sesión (HU-03), sesión con «otra vez» al final de la cola (HU-04, HU-07), fusión de repasos por identificador (ADR-0004, ADR-0007), avances (HU-09), búsqueda (HU-10) y respaldo con validación (HU-12).
 - Planificador FSRS-6 detrás de un puerto (ADR-0003, ADR-0010).
 - Progreso en IndexedDB que persiste entre aperturas (HU-05, RNF-06).

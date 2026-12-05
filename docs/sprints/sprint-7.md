@@ -60,7 +60,7 @@ Este documento junta el plan del sprint (antes en `docs/sprints/sprint-7-plan.md
    - Queda como pregunta abierta que un solo error ya baje de «Excelente» a «Bien».
 4. **Retención objetivo de 0,85** (ADR-0045).
 5. **Aprendizaje extra sin tope diario** (ADR-0050).
-   - Choca con la Tabla 9 de la tesis, que dice «tope de uno al día».
+   - Chocaba con la Tabla 9 de la tesis («tope de uno al día»). La tesis se alineó el 2026-12-04 (T2/T6) y ya dice «sin tope diario» (nota del sprint 8, N-08).
 6. **Avances con la mirada de Anki** (ADR-0049), que revisa los puntos 3 a 5 del ADR-0031.
 7. **El contenido escrito con IA no se esconde** (ADR-0051).
    - Se dice dónde está y que falta su revisión humana.
@@ -124,7 +124,7 @@ Las cifras de esta sección se tomaron en la PC de casa al cerrar el sprint. Ver
    - 北 «norte; ser derrotado»;
    - 车 «carro; vehículo; tornear»;
    - el origen de 墨: «Tiza hecha de tierra…».
-2. **El alcance creció sin cambiar la especificación ni la tesis** (H-07). Lo agregado se lista en `docs/trazabilidad.md`.
+2. **El alcance creció sin cambiar la especificación ni la tesis** (H-07). Lo agregado se lista en `docs/trazabilidad.md`. Nota del sprint 8 (N-08): la tesis se alineó el 2026-12-04 (T2/T6); la especificación sigue pendiente (C-1).
 3. **Penpot y la app no se alinearon.** B4, B6, B9 y el grupo A quedan pendientes. El ADR-0040 se reserva para B9.
 4. **HU-17 queda a medias.** Falta el sitio y `frame-ancestors`, que dependen del dominio.
 5. **Cuatro notas en lugar de tres.** La tesis y la especificación dicen tres (H-01).

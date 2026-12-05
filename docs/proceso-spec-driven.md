@@ -72,6 +72,8 @@ Los commits siguen Conventional Commits en español, son pequeños y compilan. N
 | 4 | `sprint-4-sesion` | 29 (11 pares rojo y verde) | 312 | 98,5 % (ramas 93,8 %) | 95/95 y 19 omitidas (2,9 min; HU-14 a pedido) | Pendiente |
 | 5 | `sprint-5-primer-uso` | 25 (11 pares rojo y verde) | 398 | 97,8 % (ramas 94,2 %) | 184/185 (1 inestable en Firefox) y 37 omitidas (4,5 min) | Pendiente: pasada heurística, prueba con tres personas y propuestas n.º 16 a 24 |
 | 6 | `sprint-6-listo-para-otros` | 46 (11 pares rojo y verde) | 431 | 98,2 % (ramas 94,6 %) | 239/239 y 37 omitidas (5,6 min, primera CI verde en GitHub) | Pendiente: ADR-0033 y 0035 propuestos, y propuestas n.º 25 a 30 |
+| 7 | `sprint-7-contenido` | 74 | 539 | 97,66 % (ramas 94,73 %) | 316/316 y 38 omitidas (14,4 min, PC de casa) | Hecha: revisiones del 2026-12-03 y del 2026-12-04 |
+| 8 | `sprint-8-calidad` | 19 (5 pares rojo y verde) | 629 | 97,88 % (ramas 94,76 %) | 322/322 y 38 omitidas (15,0 min, PC de casa) | Pendiente: ADR-0052 y los 14 ADR devueltos a «Propuesta» |
 
 ### Cómputo
 Las corridas largas (E2E en tres navegadores y mediciones de latencia) se hacen en una PC de escritorio de casa (i5-6500), a la que se copia el árbol con `rsync`; no es un remoto de git. La laptop de desarrollo (Celeron N4500) tarda unas cinco veces más. Las cifras de cada sprint indican en qué equipo se obtuvieron. Desde el sprint 4 las E2E corren con un worker por núcleo, y la medición de latencia (HU-14) se corre a pedido con `npm run medir:latencia`.

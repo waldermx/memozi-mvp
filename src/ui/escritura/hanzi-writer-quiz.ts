@@ -4,6 +4,7 @@ import { applyAttempt, attemptResult, HINT_AFTER_MISTAKES, isComplete, startAtte
 import type { HelpStage } from '../../domain/help-stage';
 import type { Animacion } from './cadena';
 import { cuadricula, type Grid } from './dibujo';
+import { COLORES_RESPALDO } from '../tema/colores-respaldo';
 
 /**
  * Lienzo con Hanzi Writer (ADR-0002): único archivo que conoce la librería de trazos.
@@ -75,9 +76,10 @@ interface ThemeColors {
 function themeColors(el: HTMLElement): ThemeColors {
   const style = getComputedStyle(el);
   const v = (name: string, fallback: string): string => style.getPropertyValue(name).trim() || fallback;
-  const ghost = v('--mz-ghost', '#6B6259');
-  const opacity = Number(v('--mz-ghost-opacity', '0.13'));
-  return { ink: v('--mz-ink', '#2E2A26'), outline: rgba(ghost, Math.min(1, opacity * 2)), highlight: v('--mz-brand', '#A4443A') };
+  // H-24: el respaldo sale del generador de tokens, no de valores escritos a mano.
+  const ghost = v('--mz-ghost', COLORES_RESPALDO.ghost);
+  const opacity = Number(v('--mz-ghost-opacity', COLORES_RESPALDO.ghostOpacity));
+  return { ink: v('--mz-ink', COLORES_RESPALDO.ink), outline: rgba(ghost, Math.min(1, opacity * 2)), highlight: v('--mz-brand', COLORES_RESPALDO.brand) };
 }
 
 function rgba(hex: string, alpha: number): string {

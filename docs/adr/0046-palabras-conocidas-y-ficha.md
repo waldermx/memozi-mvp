@@ -1,6 +1,6 @@
 # ADR-0046. Palabras conocidas y ficha durante el estudio
 
-- **Estado:** Aceptada (sprint 7). Espera la ratificación del autor.
+- **Estado:** Propuesta (implementada; espera la ratificación del autor); sprint 7. Al cerrar el sprint 7 (2026-12-03) se marcó «Aceptada» porque estaba implementada; el 2026-12-05 volvió a «Propuesta» (N-06 de la revisión del 2026-12-04): aceptarla es decisión del autor.
 - **Fecha:** 2026-12-02; pasada a la plantilla el 2026-12-03 (H-11 de la revisión)
 - **Revisa:** ADR-0016 (formato del respaldo), ADR-0023 (calificación), ADR-0026 (cupo diario), ADR-0031 (racha), ADR-0043 (ficha y ventana de trazos)
 - **Relacionada con:** HU-04 (calificación) y HU-12 (respaldo) de la especificación
