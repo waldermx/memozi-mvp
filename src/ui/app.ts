@@ -290,7 +290,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
     );
   }
 
-  /** Penpot «Cuenta»: respaldo, plan, ajustes y licencias (Figura 1). */
+  /** Penpot «Cuenta»: respaldo, ajustes y licencias (Figura 1; sin plan de pago, ADR-0053). */
   async function showCuenta(mensaje: { texto: string; error: boolean } | null = null): Promise<void> {
     const antiguo = await respaldo.pendiente(await deps.progress.listReviews());
     screen(

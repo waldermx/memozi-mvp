@@ -19,7 +19,7 @@ Este índice se regenera completo a partir de la primera línea y del estado de 
 | [0005](0005-calificacion-derivada-del-trazo.md) | Calificación derivada del trazo | Aceptada |
 | [0006](0006-contenido-versionado-aparte.md) | Contenido versionado aparte del código | Aceptada |
 | [0007](0007-sincronizacion-union-de-repasos.md) | Sincronización por unión de repasos | Aceptada |
-| [0008](0008-netlify-y-vps-con-suscripcion.md) | Netlify primero y VPS con la suscripción | Aceptada |
+| [0008](0008-netlify-y-vps-con-suscripcion.md) | Netlify primero y VPS con la suscripción | Aceptada; la suscripción queda como trabajo futuro (0053) |
 | [0009](0009-sin-analitica-ni-rastreo.md) | Sin analítica ni rastreo | Aceptada |
 | [0010](0010-version-fsrs-6.md) | Versión del algoritmo: FSRS-6 mediante la API heredada de ts-fsrs | Aceptada |
 | [0011](0011-ritmos-y-lecciones-provisionales.md) | Ritmos de estudio y lecciones de 10 palabras (valores provisionales) | Propuesta (implementada; espera ratificación); sustituida por la 0028 (ritmos) y la 0038 (lecciones) |
@@ -64,3 +64,4 @@ Este índice se regenera completo a partir de la primera línea y del estado de 
 | [0050](0050-aprendizaje-extra-sin-tope.md) | Aprendizaje extra con cantidad libre y sin tope diario | Aceptada al cerrar el sprint 7; la Tabla 9 de la tesis se alineó el 2026-12-04 |
 | [0051](0051-contenido-escrito-con-ia-visible.md) | El contenido escrito con IA se muestra, se marca y espera revisión humana | Propuesta (implementada; espera ratificación) |
 | [0052](0052-controladores-de-la-interfaz.md) | Controladores de la interfaz con dependencias explícitas | Propuesta (implementada en el sprint 8) |
+| [0053](0053-plan-de-pago-trabajo-futuro.md) | Plan de pago: trabajo futuro condicionado a la adopción | Aceptada |

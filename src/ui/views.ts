@@ -477,10 +477,6 @@ export function cuentaView(p: {
         botonImportar(es.cuenta.importar, p.importar),
       ),
     ),
-    tarjeta(
-      { rotulo: es.cuenta.plan },
-      h('p', { class: 'mz-plan' }, h('span', { class: 'mz-plan__nombre' }, es.cuenta.gratis), h('span', { class: 'mz-plan__proximo' }, es.cuenta.pro)),
-    ),
     fila({ icono: 'set', titulo: es.cuenta.ajustes, detalle: es.cuenta.ajustesDetalle, onClick: p.onAjustes }),
     fila({ icono: 'dict', titulo: es.cuenta.acerca, detalle: es.cuenta.acercaDetalle, onClick: p.onAcerca }),
   );
