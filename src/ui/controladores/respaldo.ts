@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- esqueleto del commit en rojo (proceso-spec-driven.md, paso 3) */
 import { exportBackup, importBackup, type ImportResult } from '../../application/backup-use-cases';
 import type { Clock, ProgressRepository, Scheduler } from '../../application/ports';
 import { backupReminderDue, type BackupError } from '../../domain/backup';
@@ -46,5 +45,49 @@ export function crearRespaldo(p: {
   readonly abrirArchivo: AbrirArchivo | null;
   readonly mensajes: Pick<Mensajes, 'mostrar'>;
 }): Respaldo {
-  throw new Error('Not implemented');
+  // Tabla 14: el día del nombre del respaldo es el del reloj local.
+  const dayKey = (ms: number): string => localDayKey(ms, (at) => p.clock.utcOffsetMinutes(at));
+  return {
+    pendiente: async (reviews) => {
+      const lastBackupMs = Number((await p.progress.getMeta('lastBackupMs')) ?? '0');
+      return backupReminderDue({ reviews, lastBackupMs, nowMs: p.clock.nowMs() });
+    },
+    exportar: async (volver) => {
+      const ahora = p.clock.nowMs();
+      const nombre = `memozi-respaldo-${dayKey(ahora)}.json`;
+      let resultado: 'guardado' | 'cancelado';
+      try {
+        resultado = await p.guardarArchivo(nombre, await exportBackup({ progress: p.progress, nowMs: () => ahora }));
+      } catch (error: unknown) {
+        console.error(error);
+        p.mensajes.mostrar(es.respaldo.errorExportar, { aviso: true });
+        return;
+      }
+      if (resultado === 'cancelado') {
+        return;
+      }
+      await p.progress.setMeta('lastBackupMs', String(ahora));
+      await volver();
+      p.mensajes.mostrar(format(es.respaldo.exportado, { archivo: nombre }), { duracionMs: MENSAJE_MS });
+    },
+    origenImportar: (alTexto) => {
+      const abrir = p.abrirArchivo;
+      if (abrir === null) {
+        return { tipo: 'archivo', onArchivo: (archivo) => { void archivo.text().then(alTexto); } };
+      }
+      return {
+        tipo: 'selector',
+        onPulsar: () => {
+          void abrir().then(
+            (elegido) => (elegido === null ? undefined : alTexto(elegido.texto)),
+            (error: unknown) => {
+              console.error(error);
+              p.mensajes.mostrar(es.respaldo.errorLeer, { aviso: true });
+            },
+          );
+        },
+      };
+    },
+    importar: (texto) => importBackup({ progress: p.progress, scheduler: p.scheduler }, texto),
+  };
 }
