@@ -34,3 +34,23 @@ test('sin pista de origen, la ficha muestra el significado y el radical pero no 
   await expect(caracteres.getByText(/^Radical 一 · \S/)).toBeVisible();
   await expect(caracteres.getByText('Origen')).toHaveCount(0);
 });
+
+// ADR-0051 y N-05 de la revisión del 2026-12-03: la ficha dice qué es un borrador escrito con IA.
+const NOTA_DEFINICION = 'Borrador escrito con IA, pendiente de revisión: puede tener errores.';
+const NOTA_CARACTERES = 'Estas notas son un borrador escrito con IA, pendiente de revisión: pueden tener errores.';
+
+test('en HSK 1 la definición es propia y solo las notas del carácter dicen que son borrador de IA', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  await page.getByRole('button', { name: /^好 hǎo/ }).click();
+  await expect(page.getByRole('group', { name: 'Caracteres' }).getByText(NOTA_CARACTERES)).toBeVisible();
+  await expect(page.getByText(NOTA_DEFINICION)).toHaveCount(0);
+});
+
+test('en HSK 2 la definición dice que es un borrador escrito con IA', async ({ page }) => {
+  await abrirInicio(page);
+  await abrirDiccionario(page);
+  await page.getByRole('button', { name: 'HSK 2', exact: true }).click();
+  await page.getByRole('button', { name: /^吧 ba/ }).click();
+  await expect(page.getByText(NOTA_DEFINICION)).toBeVisible();
+});

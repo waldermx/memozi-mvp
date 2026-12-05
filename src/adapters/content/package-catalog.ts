@@ -14,7 +14,8 @@ export interface PackageWordsFile {
     readonly simplified: string;
     readonly pinyin: string;
     readonly characters: readonly string[];
-    readonly definitions: { readonly es: { readonly text: string } };
+    /** ADR-0051: `source` dice si la definición es propia o un borrador escrito con IA. */
+    readonly definitions: { readonly es: { readonly text: string; readonly source?: string } };
     /** ADR-0036: grabación de audio-cmn dentro del paquete («audio/12.mp3»). */
     readonly audio?: string;
   }[];

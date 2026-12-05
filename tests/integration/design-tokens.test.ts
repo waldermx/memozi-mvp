@@ -36,7 +36,7 @@ describe('tokens de Penpot (RF-17)', () => {
 describe.each(THEMES)('contraste del tema $name (RNF-04)', ({ name }) => {
   const c = themeColors(source, name);
   const text: [string, string][] = [
-    ['text', 'bg'], ['text-muted', 'bg'], ['text', 'surface'], ['text', 'canvas'],
+    ['text', 'bg'], ['text-muted', 'bg'], ['text-muted', 'surface'], ['text', 'surface'], ['text', 'canvas'],
     ['on-brand', 'brand'], ['cta-fg', 'cta-bg'], ['on-accent', 'accent'], ['on-accent-muted', 'accent'], ['text', 'error-bg'], ['drawer-fg', 'drawer-bg'], ['closing-fg', 'closing-bg'],
   ];
   // El aviso de Penpot («Aviso y banner») escribe el mensaje con mz.text; mz.error solo pinta el ícono y el borde.

@@ -37,6 +37,11 @@ export interface ContentWord {
   readonly pinyin: string;
   readonly characters: readonly string[];
   readonly definition: string;
+  /**
+   * ADR-0051 y N-05 de la revisión del 2026-12-03: la definición es un borrador escrito con IA,
+   * pendiente de revisión humana (HSK 2 a 6). La ficha lo dice junto a la definición.
+   */
+  readonly definitionDraft?: true;
   /** ADR-0036: grabación de audio-cmn, como ruta dentro del paquete del nivel («audio/12.mp3»). */
   readonly audio?: string;
 }
