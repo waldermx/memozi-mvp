@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- esqueleto del commit en rojo (proceso-spec-driven.md, paso 3) */
 import type { CharacterStrokes, ContentCatalog, ContentWord, ProgressRepository, StrokeSource } from '../../application/ports';
 import { localDaysBetween } from '../../domain/calendar';
 import type { HskLevel } from '../../domain/levels';
@@ -28,12 +27,30 @@ export interface IndicePalabras {
 }
 
 export function crearIndicePalabras(catalog: ContentCatalog): IndicePalabras {
-  throw new Error('Not implemented');
+  let indexadas: readonly ContentWord[] = [];
+  let indice = new Map<string, ContentWord>();
+  return {
+    porId: () => {
+      const words = catalog.words();
+      if (words !== indexadas) {
+        indexadas = words;
+        indice = new Map(words.map((w) => [w.id, w]));
+      }
+      return indice;
+    },
+    niveles: () => [...new Set(catalog.words().map((w) => w.level))].sort((a, b) => a - b),
+  };
 }
 
 /** Los trazos de cada carácter de la palabra; falla si el paquete no trae alguno (RNF-05). */
 export function piezasDe(characterData: StrokeSource, word: ContentWord): Pieza[] {
-  throw new Error('Not implemented');
+  return word.characters.map((character) => {
+    const data = characterData(character);
+    if (data === undefined) {
+      throw new Error(format(es.errores.sinTrazos, { caracter: character }));
+    }
+    return { character, data };
+  });
 }
 
 export interface AudioDePalabra {
@@ -43,10 +60,17 @@ export interface AudioDePalabra {
 }
 
 export function crearAudioDePalabra(p: { pronunciacion: Pronunciacion; progress: Pick<ProgressRepository, 'getSettings'> }): AudioDePalabra {
-  throw new Error('Not implemented');
+  return {
+    activo: async (word) => p.pronunciacion.fuente(word) !== null && ((await p.progress.getSettings()) ?? DEFAULT_SETTINGS).audio,
+    decir: (word) => { void p.pronunciacion.decir(word); },
+  };
 }
 
 /** ADR-0047: los repasos están disponibles durante todo el día local; `null` si no hay próximo. */
 export function textoCuando(clock: { nowMs(): number; utcOffsetMinutes(atMs: number): number }, ms: number | null): string | null {
-  throw new Error('Not implemented');
+  if (ms === null) {
+    return null;
+  }
+  const dias = localDaysBetween(clock.nowMs(), ms, (at) => clock.utcOffsetMinutes(at));
+  return proximoTexto({ kind: 'dias', dias });
 }

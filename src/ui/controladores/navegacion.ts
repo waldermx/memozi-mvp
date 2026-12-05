@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- esqueleto del commit en rojo (proceso-spec-driven.md, paso 3) */
 import { es } from '../../i18n/es';
 import type { Atras } from '../atras';
 import { navegacion } from '../componentes';
@@ -38,5 +37,33 @@ export function crearPantalla(p: {
   /** Sube al principio de la página (en producción, `window.scrollTo(0, 0)`). */
   readonly subir: () => void;
 }): Pantalla {
-  throw new Error('Not implemented');
+  const pintar = (...nodes: HTMLElement[]): void => {
+    p.root.replaceChildren(...nodes);
+    p.subir();
+  };
+  return {
+    pintar,
+    mostrar: (content, tab, volver) => {
+      p.atras.fijar(volver ?? (tab === null || tab === 'inicio' ? null : p.destinos.inicio));
+      p.mensajes.mostrar(null);
+      p.mensajes.apartarDe(null);
+      p.raiz.dataset['vista'] = 'app';
+      const nodes: HTMLElement[] = [content];
+      if (tab !== null) {
+        nodes.push(
+          navegacion({
+            etiqueta: es.nav.principal,
+            activa: tab,
+            destinos: [
+              { id: 'inicio', texto: es.nav.inicio, icono: 'home', onClick: p.destinos.inicio },
+              { id: 'diccionario', texto: es.nav.diccionario, icono: 'dict', onClick: p.destinos.diccionario },
+              { id: 'avances', texto: es.nav.avances, icono: 'chart', onClick: p.destinos.avances },
+              { id: 'cuenta', texto: es.nav.cuenta, icono: 'user', onClick: p.destinos.cuenta },
+            ],
+          }),
+        );
+      }
+      pintar(...nodes);
+    },
+  };
 }
