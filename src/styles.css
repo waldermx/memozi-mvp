@@ -232,6 +232,9 @@ button.primario { background: var(--mz-cta-bg); color: var(--mz-cta-fg); border:
 .mz-significado { margin: 0; color: var(--mz-text-muted); }
 .mz-tarjeta--acento .mz-pinyin { color: var(--mz-on-accent); }
 .mz-tarjeta--acento .mz-significado { color: var(--mz-on-accent-muted); }
+/* ADR-0051 y N-05: la nota de borrador de IA es pequeña y atenuada, con el contraste de RNF-04. */
+.mz-borrador-ia { margin: 0.5rem 0 0; font-size: calc(13px * var(--mz-escala)); line-height: 1.35; }
+.mz-tarjeta--acento .mz-borrador-ia { color: var(--mz-on-accent-muted); }
 /* ---------- Inicio, «Todo al día» y resumen (Penpot; HU-03 y HU-07) ---------- */
 .mz-inicio, .mz-resumen, .mz-avances { min-height: calc(100dvh - 9rem); }
 .mz-inicio__cuerpo { flex: 1; }

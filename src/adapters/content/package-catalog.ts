@@ -26,6 +26,8 @@ export function catalogFromPackage(file: PackageWordsFile): ContentCatalog {
   const titles = new Map((file.lessons ?? []).flatMap((l) => (l.title === undefined ? [] : [[l.number, l.title] as const])));
   const words: ContentWord[] = file.words.map((w) => {
     const lessonTitle = titles.get(w.lesson);
+    // ADR-0051 y N-05: content:build escribe «Borrador…» como fuente de las definiciones de HSK 2 a 6.
+    const draft = w.definitions.es.source?.startsWith('Borrador') === true;
     return {
       id: w.id,
       number: w.number,
@@ -36,6 +38,7 @@ export function catalogFromPackage(file: PackageWordsFile): ContentCatalog {
       characters: w.characters,
       definition: w.definitions.es.text,
       ...(lessonTitle === undefined ? {} : { lessonTitle }),
+      ...(draft ? { definitionDraft: true as const } : {}),
       ...(w.audio === undefined ? {} : { audio: w.audio }),
     };
   });
