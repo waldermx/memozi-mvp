@@ -135,9 +135,29 @@ export function buildTokensCss(source: PenpotExport): string {
   ].join('\n\n') + '\n';
 }
 
-/** H-24: colores literales de respaldo del lienzo (tema por defecto), para Hanzi Writer. */
+/**
+ * H-24 de la revisión del 2026-12-03: Hanzi Writer necesita colores literales (ADR-0020). Si el CSS
+ * del tema no ha cargado, el lienzo usa estos, del tema por defecto, en lugar de valores a mano.
+ */
 export function buildFallbackColorsTs(source: PenpotExport): string {
-  throw new Error(`Not implemented: ${String(source.temas.length)}`);
+  const name = THEMES[0]?.name ?? 'Calma';
+  const c = themeColors(source, name);
+  const opacity = setFor(source, name).find((t) => t.name === 'mz.ghost-opacity');
+  const req = (v: string | undefined, token: string): string => {
+    if (v === undefined) throw new Error(`Penpot no tiene ${token} en el tema «${name}»`);
+    return v;
+  };
+  return [
+    '// Generado por scripts/design/build-tokens.ts desde design/penpot/tokens.json. No editar a mano.',
+    `/** H-24: colores de respaldo del lienzo, del tema por defecto (${name}). */`,
+    'export const COLORES_RESPALDO = {',
+    `  ink: '${req(c.ink, 'mz.ink')}',`,
+    `  ghost: '${req(c.ghost, 'mz.ghost')}',`,
+    `  ghostOpacity: '${req(opacity === undefined ? undefined : String(opacity.value), 'mz.ghost-opacity')}',`,
+    `  brand: '${req(c.brand, 'mz.brand')}',`,
+    '} as const;',
+    '',
+  ].join('\n');
 }
 
 export function themeColors(source: PenpotExport, theme: string): Record<string, string> {
