@@ -135,6 +135,11 @@ export function buildTokensCss(source: PenpotExport): string {
   ].join('\n\n') + '\n';
 }
 
+/** H-24: colores literales de respaldo del lienzo (tema por defecto), para Hanzi Writer. */
+export function buildFallbackColorsTs(source: PenpotExport): string {
+  throw new Error(`Not implemented: ${String(source.temas.length)}`);
+}
+
 export function themeColors(source: PenpotExport, theme: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const t of setFor(source, theme)) {
