@@ -1,6 +1,5 @@
-import type { CardState } from '../domain/card';
 import type { ProgressRepository, Scheduler } from './ports';
-import { replayCard } from './replay';
+import { replayAll } from './replay';
 
 /**
  * ADR-0045: las tarjetas guardadas son un resultado derivado de los repasos (ADR-0004). Si la versión
@@ -14,14 +13,8 @@ export async function migrateScheduler(deps: { progress: ProgressRepository; sch
   if ((await deps.progress.getMeta('schedulerVersion')) === deps.schedulerVersion) {
     return 0;
   }
-  const reviews = await deps.progress.listReviews();
-  const cards: CardState[] = [];
-  for (const wordId of new Set(reviews.map((r) => r.wordId))) {
-    const card = replayCard(deps.scheduler, wordId, reviews);
-    if (card !== null) {
-      cards.push(card);
-    }
-  }
+  // N-09: los repasos se agrupan por palabra una sola vez (antes, O(palabras × repasos)).
+  const cards = replayAll(deps.scheduler, await deps.progress.listReviews());
   await deps.progress.writeAtomically({ cards, meta: [['schedulerVersion', deps.schedulerVersion]] });
   return cards.length;
 }

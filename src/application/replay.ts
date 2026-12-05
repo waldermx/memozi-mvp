@@ -28,5 +28,14 @@ export function replayCard(scheduler: Scheduler, wordId: string, reviews: readon
  * palabra por primera vez.
  */
 export function replayAll(scheduler: Scheduler, reviews: readonly Review[]): CardState[] {
-  throw new Error(`Not implemented: ${String(reviews.length)} ${typeof scheduler}`);
+  const byWord = new Map<string, Review[]>();
+  for (const review of reviews) {
+    const own = byWord.get(review.wordId);
+    if (own === undefined) {
+      byWord.set(review.wordId, [review]);
+    } else {
+      own.push(review);
+    }
+  }
+  return [...byWord].flatMap(([wordId, own]) => replayCard(scheduler, wordId, own) ?? []);
 }
