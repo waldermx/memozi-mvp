@@ -13,6 +13,20 @@ describe('Acerca de y licencias', () => {
     expect(privacidad?.textContent).toContain('docs/privacidad.md');
   });
 
+  // ADR-0054: el logotipo definitivo se muestra con su nombre accesible y se explica cómo se lee.
+  it('muestra el logotipo con el texto alternativo «MemoZi» y explica su lectura', () => {
+    const img = vista.querySelector('img');
+    expect(img?.getAttribute('alt')).toBe('MemoZi');
+    expect(img?.getAttribute('src')).toBe('/logo-256.webp');
+    expect(img?.getAttribute('srcset')).toContain('/logo-512.webp 512w');
+    const explicacion = vista.querySelector('figcaption')?.textContent ?? '';
+    expect(explicacion).toContain('MEMO en dos líneas');
+    expect(explicacion).toContain('记');
+    expect(explicacion).toContain('«recordar»');
+    expect(explicacion).toContain('«Zi»');
+    expect(explicacion).toContain('«memo sí»');
+  });
+
   it('nombra la licencia del código como AGPL-3.0-only', () => {
     expect(vista.textContent).toContain('AGPL-3.0-only');
   });

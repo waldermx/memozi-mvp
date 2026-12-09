@@ -199,6 +199,10 @@ export const es = {
     titulo: 'Acerca de y licencias',
     volver: 'Volver a la cuenta',
     texto: 'MemoZi es software libre para aprender a escribir los caracteres de HSK 1 a 6. Funciona sin conexión y no recopila datos.',
+    // ADR-0054: el logotipo definitivo y cómo se lee.
+    logoAlt: 'MemoZi',
+    logoTexto:
+      'El logotipo escribe MEMO en dos líneas y, a su derecha, el carácter 记 (jì, «recordar») dibujado de modo que también se lee «Zi». Así, el nombre MemoZi, que en español suena «memo sí», une el significado del carácter con la lectura del nombre.',
     codigo: 'Código de MemoZi',
     // H-05: la misma licencia que package.json y LICENSE, sin «o posterior».
     codigoLicencia: 'AGPL-3.0-only (GNU Affero General Public License, solo la versión 3)',

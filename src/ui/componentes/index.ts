@@ -162,7 +162,7 @@ export function navegacion(p: { etiqueta: string; activa: string; destinos: read
   );
 }
 
-/** «Sello»: carácter en tinta de sello (logo y marcas). */
+/** «Sello»: carácter en tinta de sello, un motivo de la interfaz. No es la marca: el logotipo es un mapa de bits (ADR-0054). */
 export function sello(texto: string): HTMLElement {
   return h('span', { class: 'mz-sello', lang: 'zh-Hans' }, texto);
 }

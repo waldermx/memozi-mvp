@@ -491,6 +491,8 @@ legend { font-weight: 600; margin-bottom: 0.25rem; }
 .mz-fila-cuenta__textos { flex: 1; display: flex; flex-direction: column; }
 .mz-fila-cuenta__titulo { font-weight: 700; }
 .mz-fila-cuenta__detalle { font-weight: 400; font-size: calc(13px * var(--mz-escala)); color: var(--mz-text-muted); }
+.mz-acerca__logo { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin: 0 0 1rem; text-align: center; }
+.mz-acerca__logo img { width: 160px; height: 160px; border-radius: var(--mz-radius-lg); }
 .mz-licencias { margin: 0; }
 .mz-licencias dt { margin-top: 0.6rem; font-weight: 600; }
 .mz-licencias dt:first-child { margin-top: 0; }

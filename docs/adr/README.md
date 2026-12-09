@@ -65,3 +65,4 @@ Este índice se regenera completo a partir de la primera línea y del estado de 
 | [0051](0051-contenido-escrito-con-ia-visible.md) | El contenido escrito con IA se muestra, se marca y espera revisión humana | Propuesta (implementada; espera ratificación) |
 | [0052](0052-controladores-de-la-interfaz.md) | Controladores de la interfaz con dependencias explícitas | Propuesta (implementada en el sprint 8) |
 | [0053](0053-plan-de-pago-trabajo-futuro.md) | Plan de pago: trabajo futuro condicionado a la adopción | Aceptada |
+| [0054](0054-logotipo-definitivo.md) | Logotipo definitivo: MEMO y el carácter 记 que también se lee «Zi» | Aceptada |
