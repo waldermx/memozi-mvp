@@ -2,6 +2,18 @@
 
 Todos los cambios notables de este proyecto se documentan aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Sin publicar]
+
+### Agregado
+- Nuevo logotipo definitivo, elegido por el autor el 2026-12-09 (ADR-0054): MEMO en dos líneas y el carácter 记 (jì, «recordar») dibujado de modo que también se lee «Zi», con lo que MemoZi suena «memo sí». Es un mapa de bits; `design/logo-final/generar.sh` genera todos los tamaños.
+- «Acerca de y licencias» muestra el logotipo y explica cómo se lee.
+- Ícono «maskable» (`icono-maskable-512.png`), `apple-touch-icon.png` y `favicon-32.png`.
+
+### Cambiado
+- Los íconos de la PWA, el favicon y `icono.svg` pasan del isotipo 记 rojo y verde al nuevo logotipo; `background_color` del manifiesto es ahora `#AC2F2B`.
+- El APK deja el ícono por omisión de Capacitor: íconos de lanzador, ícono adaptable con fondo `#AC2F2B` y pantallas de arranque con el logotipo (se verá al volver a compilar el APK).
+- La precaché de la PWA incluye imágenes WebP.
+
 ## [0.1.0-alpha.1] - 2026-12-05
 
 Primera versión publicable para probar con otras personas. Junta los sprints 1 a 8; el detalle de cada uno está en las secciones de abajo y en `docs/sprints/`. Notas de release: [`docs/release-0.1.0-alpha.1.md`](docs/release-0.1.0-alpha.1.md).

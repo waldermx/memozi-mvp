@@ -573,6 +573,20 @@ export function acercaView(p: { onVolver: () => void }): HTMLElement {
     h(
       'div',
       { class: 'mz-ajustes__cuerpo' },
+      // ADR-0054: el logotipo (mapa de bits, 256 y 512 px) y la explicación de cómo se lee.
+      h(
+        'figure',
+        { class: 'mz-acerca__logo' },
+        h('img', {
+          src: '/logo-256.webp',
+          srcset: '/logo-256.webp 256w, /logo-512.webp 512w',
+          sizes: '160px',
+          width: '160',
+          height: '160',
+          alt: es.acerca.logoAlt,
+        }),
+        h('figcaption', { class: 'mz-t-cuerpo mz-ayuda' }, es.acerca.logoTexto),
+      ),
       h('p', { class: 'mz-t-cuerpo' }, es.acerca.texto),
       tarjeta({ rotulo: es.acerca.codigo }, h('p', { class: 'mz-licencia' }, es.acerca.codigoLicencia)),
       // HU-17 (H-14 de la revisión del 2026-12-03): la política de privacidad, resumida.

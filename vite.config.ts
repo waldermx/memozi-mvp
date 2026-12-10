@@ -16,7 +16,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // ADR-0033: el registro lo hace src/main.ts, que lo omite dentro del APK.
       injectRegister: false,
-      includeAssets: ['icono.svg'],
+      includeAssets: ['icono.svg', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'MemoZi',
         short_name: 'MemoZi',
@@ -26,17 +26,21 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F2EDE3',
+        // ADR-0054: el fondo de arranque es el rojo del logotipo, para que la pantalla de inicio de
+        // Android y el ícono se fundan sin borde; la barra del sistema (theme_color) sigue en el crema
+        // de la interfaz, porque la app es clara u oscura según el tema y un rojo fijo chocaría con ambos.
+        background_color: '#AC2F2B',
         theme_color: '#F2EDE3',
         icons: [
-          { src: 'icono-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           { src: 'icono.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
       workbox: {
         // ADR-0036, regla 7: las grabaciones de HSK 1 a 3 (mp3) van en la precaché.
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,txt,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,woff2,txt,mp3}'],
         // ADR-0041, regla 2: los seis niveles van en la precaché salvo el audio de HSK 4 a 6.
         globIgnores: ['**/content/hsk4/audio/**', '**/content/hsk5/audio/**', '**/content/hsk6/audio/**'],
         // El audio de HSK 4 a 6 se guarda la primera vez que suena; la app lo trae completo antes de
