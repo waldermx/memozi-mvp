@@ -7,5 +7,8 @@ export function registrarServiceWorker(entorno: { readonly nativo: boolean; read
   if (entorno.nativo || entorno.sw === undefined) {
     return;
   }
-  void entorno.sw.register('/sw.js', { scope: '/' });
+  // La base de Vite manda: publicada en un subdirectorio (por ejemplo /app/) el service worker
+  // vive ahí y su alcance no puede salirse de esa ruta.
+  const base = import.meta.env.BASE_URL;
+  void entorno.sw.register(`${base}sw.js`, { scope: base });
 }
